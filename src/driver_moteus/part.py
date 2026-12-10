@@ -694,6 +694,18 @@ class RealMoteusServoPart(MoteusServoPart):
             return 1.0
         return min(1.0, max(0.0, gain / (board_gain_per_rev / TAU)))
 
+    def prepare(self) -> dict[str, float]:
+        """Read the board's ceilings and gains now (console reads only), so the first command does no console work.
+
+        WHY (2026-12-10, a real-time loop on a loaded host): the first ``command()`` would otherwise spend several bounded
+        console round trips inside the loop's first cycle; a caller that times its cycles calls this before the loop."""
+
+        if self.read_only:
+            raise ValueError(f"{self.name!r} is read-only: nothing to prepare for commanding")
+        board = self._board_limits()
+        self._check_caps(board)
+        return dict(board)
+
     def _board_limits(self) -> dict[str, float]:
         """The board's ceilings (max_effort, max_velocity, SI) and position gains, read once (console reads only)."""
 

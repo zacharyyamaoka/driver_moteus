@@ -284,6 +284,18 @@ def test_a_late_command_stops_the_board_and_raises_with_the_gap():
     servo.close()
 
 
+def test_prepare_reads_the_ceilings_before_the_loop_so_the_first_command_sends_no_console_line():
+    board = board_with_gains()
+    servo = commanding(board)
+    assert servo.prepare()["max_effort"] == pytest.approx(20.0)
+    lines = len(board.console_lines)
+    servo.command(command(START_RAD))
+    assert len(board.console_lines) == lines and len(position_frames(board)) == 1
+    with pytest.raises(ValueError, match="above the board"):
+        commanding(board_with_gains(), max_effort_nm=25.0).prepare()
+    servo.close()
+
+
 def test_every_command_await_is_bounded():
     board = board_with_gains(hang=True)
     servo = commanding(board, reply_timeout_s=0.05, console_timeout_s=0.05)
