@@ -1,0 +1,57 @@
+[project]
+name = "driver-moteus"
+version = "0.1.0"
+description = "moteus servo commands + config in → board feedback out, on a real board or its firmware twin, one API"
+readme = "README.md"  # WHY not ../README.md: hatchling refuses a readme outside the project; this one points up
+license = "MIT"
+authors = [{name = "Zach Yamaoka"}]
+requires-python = ">=3.12"
+# WHY .python-version = 3.13: mkdocs-gallery 0.10.4 (its latest, 2024) uses ast.Str, removed in Python 3.14.
+# Lift the pin when it ships a fix, or when the docs move to Zensical.
+#
+# WHY the vendor SDK is pinned exactly and never copied (robotparts PEP 0008 §3): a vendor update is a version bump
+# plus the conformance tests. 1.0.0 because the lifted frame budget is proven against its encoder (tests/lifted:
+# test_the_encoder_is_moteus_1_0_0 fails on 1.1.1); bam_rack_twin uses 1.1.1, see docs/provenance.md.
+dependencies = ["moteus==1.0.0"]
+
+[project.optional-dependencies]
+# robot_models' Servo outside (driver_moteus.part.MoteusServoPart) and its conformance suite. Optional: the driver
+# itself needs only the vendor SDK.
+robot-models = ["robot-models-lib>=0.4.0", "robot-msgs>=0.27.0"]
+# The dora wrapper's loop (driver_moteus.dora_node.main). The Service it wraps needs neither.
+dora = ["dora-rs==0.5.0", "pyarrow"]
+
+[project.entry-points."robotparts.drivers"]
+# robotparts PEP 0008 §3: robotparts.drivers.moteus resolves to this package through this entry point.
+moteus = "driver_moteus"
+
+[project.scripts]
+moteus-net = "driver_moteus.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "robot-models-lib>=0.4.0", "robot-msgs>=0.27.0"]
+# WHY pinned majors: every package's site must look the same; bump them here in the template, then `copier update`.
+docs = [
+    "mkdocs>=1.6,<2",          # 2.0 drops plugins; stay on 1.x until Zensical
+    "mkdocs-material>=9.7,<10",
+    "mkdocstrings[python]>=0.29",
+    "mkdocs-gallery>=0.10",
+    "pillow>=11",              # mkdocs-gallery makes the card thumbnails with it
+]
+
+[tool.uv.sources]
+robot-models-lib = { path = "/home/bam/robot_models", editable = true }
+robot-msgs = { path = "/home/bam/robot_msgs", editable = true }
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/driver_moteus"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "real: runs against a real moteus board; skipped unless DRIVER_MOTEUS_REAL=1",
+]

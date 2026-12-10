@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+site/
+docs/gallery/
+reports/media/
+node_modules/
+build/
