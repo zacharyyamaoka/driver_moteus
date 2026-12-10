@@ -1253,8 +1253,9 @@ def test_the_cli_prints_contract_json_lines(rig, contract, monkeypatch, capsys):
     )
     lines = capsys.readouterr().out.splitlines()
     records = [json.loads(line) for line in lines]
-    # 5 entities; adapter usb + setup + bus; servo, id, config, firmware per board
-    assert len(records) == 5 + 3 + 3 * 4
+    # 5 entities; adapter usb + setup + bus; servo, id, config, firmware per board; one servo reading per board (the contract
+    # page, tests/test_diagnostics_contract_page.py)
+    assert len(records) == 5 + 3 + 3 * 4 + 3
     conform(contract, records)
     assert {record["path"] for record in by_kind(records, "entity")} == {
         "host/usb-1-3",

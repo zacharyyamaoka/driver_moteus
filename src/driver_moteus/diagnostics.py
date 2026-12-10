@@ -1164,6 +1164,12 @@ class BoardReading:
     model: str = ""
     git_hash: str = ""
     git_dirty: bool | None = None
+    # what the same query replies carry beside mode / fault / voltage / temperature, in moteus's own units (the output after
+    # rotor_to_output_ratio): revolutions, revolutions per second, N.m; None = no reply had it. The servo reading converts
+    # them to SI (servo_readings).
+    position_rev: float | None = None
+    velocity_rev_s: float | None = None
+    torque_nm: float | None = None
     family: int | None = None  # the firmware telemetry's board family (0 moteus r4, 2 c1, ...)
     hw_rev: int | None = None  # its hardware revision within the family
     identity_note: str = ""  # why the identity could not be read; "" when it was
@@ -1239,6 +1245,8 @@ class DiagnoseOptions:
     firmware_updater: Path = DEFAULT_FIRMWARE_UPDATER
     config_dir: Path = DEFAULT_CONFIG_DIR
     loaded_ids: tuple[int, ...] = ()  # boards whose joint has a hard stop or a gravity load
+    # a deployment's hardware folder (robot_msgs hwc/1): the motor wired to each board it names, and its joint's name
+    hardware_folder: Path | None = None
 
 
 def moteus_tool_of(options: DiagnoseOptions) -> str:
@@ -1340,6 +1348,17 @@ def _register_values(reply: Any, moteus: Any) -> tuple[Any, Any, Any, Any]:
     )
 
 
+def _take_motion(board: BoardReading, reply: Any, moteus: Any) -> None:
+    """Keep the latest position / velocity / torque a query reply carried (moteus's default query asks for them, so this
+    reads no frame the check did not already send)."""
+
+    values = reply.values
+    for name, register in (("position_rev", "POSITION"), ("velocity_rev_s", "VELOCITY"), ("torque_nm", "TORQUE")):
+        found = _float_or_none(values.get(getattr(moteus.Register, register)))
+        if found is not None:
+            setattr(board, name, found)
+
+
 async def _scan(
     findings: BusFindings, transport: Any, moteus: Any, scan_range: tuple[int, int]
 ) -> None:
@@ -1361,6 +1380,7 @@ async def _scan(
         board.answered_scan = True
         board.mode, board.fault = _int_or_none(mode), _int_or_none(fault)
         board.voltage, board.temperature = _float_or_none(voltage), _float_or_none(temperature)
+        _take_motion(board, reply, moteus)
     findings.scanned = (low, high)
 
 
@@ -1371,6 +1391,7 @@ async def _query_cycles(
     can_ids: list[int],
     cycles: int,
     on_cycle: Callable[[Mapping[int, Any], Any], None],
+    on_reply: Callable[[int, Any], None] | None = None,
 ) -> None:
     """``cycles`` query cycles over ``can_ids``, counted by can_bus_triage's own NodeStats /
     BusStats and handed to ``on_cycle`` after every cycle (so a check stopped mid-way still shows
@@ -1393,6 +1414,8 @@ async def _query_cycles(
                 missing.add(can_id)
             else:
                 nodes[can_id].observe_reply(*_register_values(reply, moteus))
+                if on_reply is not None:
+                    on_reply(can_id, reply)
         bus.observe_cycle(missing, 1000.0 * (time.monotonic() - started))
         on_cycle(nodes, bus)
         silent = silent + 1 if len(missing) == len(controllers) else 0
@@ -1446,8 +1469,11 @@ async def _measure_reply_loss(
         findings.cycle_ms = list(bus.cycle_ms)
         _take_node_stats(findings, nodes)
 
+    def take_reply(can_id: int, reply: Any) -> None:
+        _take_motion(findings.board(can_id), reply, moteus)
+
     if answering:
-        await _query_cycles(transport, moteus, tools, answering, queries, take_cycle)
+        await _query_cycles(transport, moteus, tools, answering, queries, take_cycle, take_reply)
     for can_id in silent_ids:
         await _query_cycles(
             transport,
@@ -1456,6 +1482,7 @@ async def _measure_reply_loss(
             [can_id],
             SILENT_BOARD_QUERIES,
             lambda nodes, _bus: _take_node_stats(findings, nodes),
+            take_reply,
         )
 
 
@@ -2927,7 +2954,207 @@ def build_records(
                     **common,
                 )
             )
+    joints, folder_problem = hardware_joints(options.hardware_folder, adapter.serial)
+    if folder_problem:
+        records.append(
+            status(
+                level="warn",
+                name=f"{adapter.name}: hardware folder",
+                path=root,
+                code="HardwareFolderUnreadable",
+                hardware_id=adapter.hardware_id,
+                message=folder_problem,
+                **common,
+            )
+        )
+    records += motor_entities(bus_path, board_ids, joints)
+    records += servo_readings(bus_path, [nodes[can_id][0] for can_id in board_ids], joints, common)
     return records
+
+
+# ================================================================ the servo contract page (RobotDx)
+# io-diagnostics docs/contract-pages.md: describe declares robot_models' SERVO page as JSON; diagnose adds one `reading` per
+# board, a robot_msgs ServoState. RobotDx's one renderer draws it; nothing there knows moteus.
+
+PAGE_SCHEMA = "contract-page/0"
+SERVO_PAGE_KEY = "servo"  # robot_models SERVO.key: the page a board's reading names
+
+
+def _snake(name: str) -> str:
+    return re.sub(r"(?<!^)(?=[A-Z])", "_", name).lower()
+
+
+def _message_fields(kind: Any) -> list[dict]:
+    """Every field of a message type as a form row (``header`` left out: a stamp is not something a person sets)."""
+
+    import typing  # noqa: PLC0415
+
+    if kind is None or not dataclasses.is_dataclass(kind):
+        return []
+    hints = typing.get_type_hints(kind)
+
+    def type_name(annotation: Any) -> str:
+        args = [arg for arg in typing.get_args(annotation) if arg is not type(None)]
+        if typing.get_origin(annotation) is tuple:
+            return f"tuple[{type_name(args[0])}]" if args else "tuple"
+        if args and len(args) == 1 and typing.get_origin(annotation) is not None:
+            return type_name(args[0])
+        return getattr(annotation, "__name__", str(annotation))
+
+    return [
+        {"path": spec.name, "unit": "", "label": spec.name.replace("_", " "), "type": type_name(hints[spec.name])}
+        for spec in dataclasses.fields(kind)
+        if spec.name != "header"
+    ]
+
+
+def page_json(page: Any, contract: Any) -> dict:
+    """A robot_models page as ``contract-page/0`` JSON; a form that names no fields lists its contract type's fields
+    (``"generated": true``).
+
+    WHY a local copy (2026-12-10): the one encoding lives in driver_computer (``driver_computer.pages.page_json``), which this
+    driver must not depend on, and robot_models 0.7.0 has no serializer yet. driver_computer's pages.py already proposes the
+    move: put ``page_json`` and ``plain`` beside ``page_problems`` in ``robot_models.interfaces.page``, then delete this and
+    import that. Same output shape, field for field."""
+
+    sources = {"state": contract.read_type, "command": contract.command_type, "settings": contract.settings_type}
+
+    def panel_json(panel: Any) -> dict:
+        kind = _snake(type(panel).__name__)
+        out: dict[str, Any] = {"kind": kind, "title": panel.title, "source": panel.source, "side_effect": panel.side_effect}
+        if hasattr(panel, "fields"):
+            out["fields"] = [{"path": item.path, "unit": item.unit, "label": item.label} for item in panel.fields]
+            if kind in ("settings_form", "command_form") and not panel.fields:
+                out["fields"] = _message_fields(sources.get(panel.source))
+                out["generated"] = True
+        if kind == "stream":
+            out.update(field=panel.field, show=panel.show)
+        if kind == "link":
+            out.update(field=panel.field, to=panel.to)
+        if kind == "custom":
+            out["plugin"] = panel.plugin
+        return out
+
+    return {
+        "schema": PAGE_SCHEMA,
+        "title": page.title,
+        "sections": [
+            {"title": section.title, "panels": [panel_json(panel) for panel in section.panels]}
+            for section in page.sections
+        ],
+    }
+
+
+def servo_pages() -> dict[str, dict]:
+    """``{"servo": <SERVO's page as JSON>}``: what describe declares as ``pages``."""
+
+    from robot_models.interfaces import SERVO  # noqa: PLC0415 - robot_models is heavy; describe alone pays for it
+
+    return {SERVO.key: page_json(SERVO.page, SERVO)}
+
+
+def _json_number(value: Any) -> Any:
+    """A message's value as plain JSON: arrays to lists, NaN to None (as driver_computer.pages.plain)."""
+
+    if dataclasses.is_dataclass(value) and not isinstance(value, type):
+        return {spec.name: _json_number(getattr(value, spec.name)) for spec in dataclasses.fields(value)}
+    if hasattr(value, "tolist"):
+        return _json_number(value.tolist())
+    if isinstance(value, (list, tuple)):
+        return [_json_number(item) for item in value]
+    if isinstance(value, Mapping):
+        return {str(key): _json_number(item) for key, item in value.items()}
+    if isinstance(value, float):
+        return value if math.isfinite(value) else None
+    return value
+
+
+def servo_state_of(board: BoardReading, joint: str, stamp: float) -> Any:
+    """The board's latest query reply as a robot_msgs ServoState of one servo named ``joint``, in SI: moteus's output
+    revolutions -> rad, rev/s -> rad/s, N.m as is; °C and V as the contract types them. An unmeasured field is None (the
+    position, which ServoState requires, is NaN: unknown, never 0)."""
+
+    from robot_msgs.control import ServoState  # noqa: PLC0415
+    from robot_msgs.std import Header  # noqa: PLC0415
+
+    def one(value: float | None, scale: float = 1.0) -> list[float] | None:
+        return None if value is None else [value * scale]
+
+    turn = 2.0 * math.pi
+    return ServoState(
+        name=(joint,),
+        position=one(board.position_rev, turn) or [math.nan],
+        velocity=one(board.velocity_rev_s, turn),
+        effort=one(board.torque_nm),
+        temperature=one(board.temperature),
+        voltage=one(board.voltage),
+        fault=None if board.fault is None else [board.fault],
+        header=Header(stamp=stamp),
+    )
+
+
+def servo_readings(
+    bus_path: str, boards: Iterable[BoardReading], joints: Mapping[int, Any], common: Mapping[str, Any]
+) -> list[dict]:
+    """One ``reading`` per board that answered this run: its ServoState, drawn with the servo page. A board that did not
+    answer has nothing to show (its row and its statuses say why). WHY no level here: a reading makes no health claim; the
+    board's ``servo`` status stays the verdict."""
+
+    out = []
+    for board in boards:
+        if not board.answered:
+            continue
+        spec = joints.get(board.can_id)
+        joint = spec.name if spec is not None else f"can{board.can_id}"
+        value = _json_number(servo_state_of(board, joint, common["stamp"]))
+        record = {"schema": SCHEMA, "record": "reading", "path": f"{bus_path}/{board.can_id}", "page": SERVO_PAGE_KEY,
+                  "stamp": common["stamp"], "expected_period_s": common.get("expected_period_s"), "source": SOURCE,
+                  "value": value}
+        out.append({key: item for key, item in record.items() if item is not None})
+    return out
+
+
+# ================================================================ the deployment's hardware folder (wired parts)
+
+
+def hardware_joints(folder: Path | None, adapter_serial: str) -> tuple[dict[int, Any], str]:
+    """``({CAN id: ComponentSpec}, problem)`` for the joints a robot_msgs hardware folder puts on THIS adapter's bus
+    (``bus = "fdcanusb:<serial>"``); ``({}, "")`` without a folder or for another adapter's. A folder that does not load
+    (missing, stale lock) is ``({}, "<why>")``: a warning on the adapter, never a crash.
+
+    WHY a new source beside discovery (io-diagnostics PEP 0007): a motor has no driver of its own to report it; the
+    deployment's folder is where it is written down which motor is wired to which board."""
+
+    if folder is None:
+        return {}, ""
+    try:
+        from robot_msgs.control.hardware_folder import load_hardware_folder  # noqa: PLC0415
+
+        hardware = load_hardware_folder(folder).flat()
+    except Exception as error:  # noqa: BLE001 - any failure to load is this one warning, never the run's crash
+        return {}, f"the hardware folder {folder} did not load: {type(error).__name__}: {error}"
+    if hardware.bus.lower() != f"fdcanusb:{adapter_serial}".lower():
+        return {}, ""
+    return {component.can_id: component for component in hardware.components}, ""
+
+
+def motor_entities(bus_path: str, board_ids: Iterable[int], joints: Mapping[int, Any]) -> list[dict]:
+    """The motor wired to each board the folder names: ``<board>/motor``, reached via the board (its phase leads go there),
+    identified by its robotparts id; no reading, no page. WHY ``via`` and not ``part_of``: the motor is its own product with
+    its own identity (a JMC servo motor), wired to the board, not a piece of the board, and the record contract keeps
+    identity off a ``part_of`` part. WHY only the motor: a gearbox or a link plate is bolted, not wired; it belongs to the
+    kinematic tree and is reached from the board page's Link to the joint, never nested here (io-diagnostics PEP 0007)."""
+
+    out = []
+    for can_id in board_ids:
+        spec = joints.get(can_id)
+        for part in getattr(spec, "parts", ()):
+            if part.role != "motor":
+                continue
+            board_path = f"{bus_path}/{can_id}"
+            out.append(entity(path=f"{board_path}/motor", name=f"motor {part.part_id}", kind="part", via=board_path,
+                              identity={"model_id": part.part_id}))
+    return out
 
 
 def _config_status(
@@ -3041,6 +3268,7 @@ def describe(inventory: Path | None = None) -> dict:
             "--firmware-updater FILE",
             "--config-dir DIR",
             "--loaded-ids LIST",
+            "--hardware-folder DIR",
         ],
         "act_options": [
             "--node ID",
@@ -3053,6 +3281,10 @@ def describe(inventory: Path | None = None) -> dict:
         # WHY additive (host lane, 2026-10-22): every adapter the rack has seen, so the host shows
         # one that is not on USB now as a row with its plain-words reason and the kernel's evidence
         "expected": expected_adapters(inventory),
+        # WHY (io-diagnostics docs/contract-pages.md, 2026-12-10): each board is a servo, drawn in RobotDx with robot_models'
+        # SERVO page (State / Command / Settings); diagnose's `reading` lines name this key.
+        "contract": SERVO_PAGE_KEY,
+        "pages": servo_pages(),
     }
 
 
@@ -4097,6 +4329,11 @@ def build_parser() -> argparse.ArgumentParser:
         type=_ids,
         default=(),
         help="boards whose joint has a hard stop or a gravity load, e.g. 1 (confirms name them)",
+    )
+    parser.add_argument(
+        "--hardware-folder",
+        type=Path,
+        help="a deployment's hardware folder (robot_msgs hwc/1): the motor wired to each board it names on this adapter",
     )
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("describe", help="what this plugin matches and the actions it registers")
