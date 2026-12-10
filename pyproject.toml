@@ -14,14 +14,17 @@ requires-python = ">=3.12"
 # test_the_encoder_is_moteus_1_0_0 fails on 1.1.1); bam_rack_twin uses 1.1.1, see docs/provenance.md.
 #
 # WHY robot-msgs + robot-models-lib are required (2026-12-10, the driver pass 2): the contract is robot_msgs' data types
-# (ServoCommand/State/Settings, DeviceAddress for discovery, 0.28.0), and the firmware twin's default plant is
-# robot_models' (robot_models.joint_plant: "it belongs to robot models"). Both stay lazy imports, so `import
+# (ServoCommand/State/Settings, DeviceAddress for discovery, 0.28.0), and the firmware twin's default model is
+# robot_models' (robot_models.joint_model, 0.6.0: "it belongs to robot models"). Both stay lazy imports, so `import
 # driver_moteus` still needs the standard library alone (tests/lifted test_package_imports_with_the_standard_library_alone).
-dependencies = ["moteus==1.0.0", "robot-msgs>=0.28.0", "robot-models-lib>=0.4.0"]
+dependencies = ["moteus==1.0.0", "robot-msgs>=0.28.0", "robot-models-lib>=0.6.0"]
 
 [project.optional-dependencies]
 # Kept so `driver-moteus[robot-models]` still resolves; both are now required dependencies.
-robot-models = ["robot-models-lib>=0.4.0", "robot-msgs>=0.28.0"]
+robot-models = ["robot-models-lib>=0.6.0", "robot-msgs>=0.28.0"]
+# A shared MuJoCo world under several firmware twins (robot_models.mujoco_world; tests/test_shared_mujoco_world.py).
+# WHY an extra, never a dependency: the twin needs only a JointModel; mujoco is one backend of the model.
+sim = ["robot-models-lib[mujoco]>=0.6.0"]
 # The dora wrapper's loop (driver_moteus.dora_node.main). The Service it wraps needs neither.
 dora = ["dora-rs==0.5.0", "pyarrow"]
 
@@ -33,7 +36,10 @@ moteus = "driver_moteus"
 moteus-net = "driver_moteus.cli:main"
 
 [dependency-groups]
-dev = ["pytest>=8", "robot-models-lib>=0.4.0", "robot-msgs>=0.28.0"]
+# WHY like_keras here and never in dependencies (Zach, 2026-12-10, the burger): like_keras sits ABOVE the driver; the
+# D3 rung (examples/03_like_keras_component.py, tests/test_d3_like_keras.py) proves the driver under it, the driver
+# never imports it.
+dev = ["pytest>=8", "robot-models-lib[mujoco]>=0.6.0", "robot-msgs>=0.28.0", "like-keras[robot,wire]"]
 # WHY pinned majors: every package's site must look the same; bump them here in the template, then `copier update`.
 docs = [
     "mkdocs>=1.6,<2",          # 2.0 drops plugins; stay on 1.x until Zensical
@@ -49,8 +55,9 @@ docs = [
 override-dependencies = ["robot-msgs @ git+https://github.com/zacharyyamaoka/robot_msgs@57a8121"]
 
 [tool.uv.sources]
-robot-models-lib = { git = "https://github.com/zacharyyamaoka/robot_models", rev = "87d7d21" }  # WHY git: as above
+robot-models-lib = { git = "https://github.com/zacharyyamaoka/robot_models", rev = "88a7931" }  # WHY git: as above
 robot-msgs = { git = "https://github.com/zacharyyamaoka/robot_msgs", rev = "57a8121" }  # WHY git, not the local path: CI (docs workflow) has no /home/bam; bump rev with robot_msgs
+like-keras = { git = "https://github.com/zacharyyamaoka/like_keras", rev = "c0a75ad" }  # dev only (D3); same WHY git
 
 [build-system]
 requires = ["hatchling"]
