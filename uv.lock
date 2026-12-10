@@ -220,6 +220,8 @@ version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "moteus" },
+    { name = "robot-models-lib" },
+    { name = "robot-msgs" },
 ]
 
 [package.optional-dependencies]
@@ -251,7 +253,9 @@ requires-dist = [
     { name = "dora-rs", marker = "extra == 'dora'", specifier = "==0.5.0" },
     { name = "moteus", specifier = "==1.0.0" },
     { name = "pyarrow", marker = "extra == 'dora'" },
+    { name = "robot-models-lib", editable = "/home/bam/robot_models" },
     { name = "robot-models-lib", marker = "extra == 'robot-models'", editable = "/home/bam/robot_models" },
+    { name = "robot-msgs", editable = "/home/bam/robot_msgs" },
     { name = "robot-msgs", marker = "extra == 'robot-models'", editable = "/home/bam/robot_msgs" },
 ]
 provides-extras = ["robot-models", "dora"]

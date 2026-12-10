@@ -12,12 +12,16 @@ requires-python = ">=3.12"
 # WHY the vendor SDK is pinned exactly and never copied (robotparts PEP 0008 §3): a vendor update is a version bump
 # plus the conformance tests. 1.0.0 because the lifted frame budget is proven against its encoder (tests/lifted:
 # test_the_encoder_is_moteus_1_0_0 fails on 1.1.1); bam_rack_twin uses 1.1.1, see docs/provenance.md.
-dependencies = ["moteus==1.0.0"]
+#
+# WHY robot-msgs + robot-models-lib are required (2026-12-10, the driver pass 2): the contract is robot_msgs' data types
+# (ServoCommand/State/Settings, DeviceAddress for discovery, 0.28.0), and the firmware twin's default plant is
+# robot_models' (robot_models.joint_plant: "it belongs to robot models"). Both stay lazy imports, so `import
+# driver_moteus` still needs the standard library alone (tests/lifted test_package_imports_with_the_standard_library_alone).
+dependencies = ["moteus==1.0.0", "robot-msgs>=0.28.0", "robot-models-lib>=0.4.0"]
 
 [project.optional-dependencies]
-# robot_models' Servo outside (driver_moteus.part.MoteusServoPart) and its conformance suite. Optional: the driver
-# itself needs only the vendor SDK.
-robot-models = ["robot-models-lib>=0.4.0", "robot-msgs>=0.27.0"]
+# Kept so `driver-moteus[robot-models]` still resolves; both are now required dependencies.
+robot-models = ["robot-models-lib>=0.4.0", "robot-msgs>=0.28.0"]
 # The dora wrapper's loop (driver_moteus.dora_node.main). The Service it wraps needs neither.
 dora = ["dora-rs==0.5.0", "pyarrow"]
 
@@ -29,7 +33,7 @@ moteus = "driver_moteus"
 moteus-net = "driver_moteus.cli:main"
 
 [dependency-groups]
-dev = ["pytest>=8", "robot-models-lib>=0.4.0", "robot-msgs>=0.27.0"]
+dev = ["pytest>=8", "robot-models-lib>=0.4.0", "robot-msgs>=0.28.0"]
 # WHY pinned majors: every package's site must look the same; bump them here in the template, then `copier update`.
 docs = [
     "mkdocs>=1.6,<2",          # 2.0 drops plugins; stay on 1.x until Zensical

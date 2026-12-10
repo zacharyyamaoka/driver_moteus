@@ -104,4 +104,8 @@ def __getattr__(name: str):
         from .plant import RigidJointPlant
 
         return RigidJointPlant
+    if name in ("MATCHES", "discover"):  # robot_msgs' DeviceAddress (numpy): loaded on first use, like the plant
+        from . import discovery
+
+        return getattr(discovery, name)
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
