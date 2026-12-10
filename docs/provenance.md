@@ -19,13 +19,13 @@ was clean in that tree (no local changes); the sha beside each file is its last 
 | `src/driver_moteus/actuator_model.py` | `…/moteus_servo/actuator_model.py` | `23c99085a` | renamed only |
 | `src/driver_moteus/twin.py` | `src/core/mdp/env/bam_sim/bam_sim/twin_hardware.py` (`MoteusTwinHardware`) | `9f5697fdd` | the time model, reply-at-receipt semantics and async surface kept; its plant/controller seam (`MjcfEngine` + `MoteusMjcfAdapter`, MuJoCo) replaced by `MoteusBoard` + any plant; config through the board's table; renamed `MoteusServoTwin` |
 | `src/driver_moteus/configwrite.py` | `src/dev/bam_rack_twin/bam_rack_twin/hardware/configwrite.py` | `35f05f325` | the backup → read back → roll back → flash-only-when-stopped sequence kept; runs over the driver's `conf_*` (so on the twin too) instead of the rack's paced stream; the rack's bus lock and port-holder check stay in bam_ws |
-| `src/driver_moteus/plant.py` | terms from `src/dev/bam_rack_twin/bam_rack_twin/twin.py` | `1185fd60c` | not a copy: the rack twin is a MuJoCo replay rig (1519 lines, cad2robot payloads). Its first identified knobs (inertia, viscous damping, Coulomb, gravity) became a pure-Python `RigidJointPlant`; its accel limit is now the board's own (`firmware.py`); its PLL, backlash, Stribeck/LuGre/rate-state friction and torque ripple were **not** lifted (see "Not done") |
+| `src/driver_moteus/plant.py` (since 2026-12-10 robot_models `joint_plant.py`, robot_models `4754c22`; see "Pass 2") | terms from `src/dev/bam_rack_twin/bam_rack_twin/twin.py` | `1185fd60c` | not a copy: the rack twin is a MuJoCo replay rig (1519 lines, cad2robot payloads). Its first identified knobs (inertia, viscous damping, Coulomb, gravity) became a pure-Python `RigidJointPlant`; its accel limit is now the board's own (`firmware.py`); its PLL, backlash, Stribeck/LuGre/rate-state friction and torque ripple were **not** lifted (see "Not done") |
 | `tests/lifted/*` | `…/moteus_servo/tests/` (`test_hardware`, `test_model`, `test_fdcanusb_path`, `test_actuator_model`, the three `test_h3_w6*_frame_budget` suites and their `h3_*` oracles) | `76fc593cc`, `e0f519c8d`, `4c37414e2`, `0ca83d7a3`, `c9aad8d1c`, `5ad458e88` | renamed module; `PACKAGE_ROOT` one level deeper; four rows added to the send-path table (the new `conf_*` coroutines); the bam_ws-only tests skipped by name in `tests/lifted/conftest.py` (workspace lints, `utils/` scripts, the zero-dependency rule) |
 | `tests/test_twin_time.py` | `src/core/mdp/env/bam_sim/tests/test_twin_hardware.py` | `593da8943` | ported, not copied: the same contract (state at receipt, delay under the new command, never ahead of the clock, nothing between readings, configure_pid on the next command) against a hand-stepped `MoteusBoard` + plant oracle instead of MuJoCo |
 | `src/driver_moteus/{gateway,cli}.py` | robotparts `templates/dora_driver/example_driver/` | robotparts working tree, 2026-12-10 | renamed; the CLI's verbs are moteus's |
 
-`diagnostics.py` (4207 lines, RobotDx plugins), `regen.py` and `utils/` were not needed by the driver and were not
-lifted.
+`regen.py` and `utils/` were not needed by the driver and were not lifted. `diagnostics.py` (RobotDx plugin) was
+lifted later: see "RobotDx diagnostics plugin" below.
 
 ## The vendor SDK
 
@@ -98,3 +98,31 @@ Run on 2026-12-10 behind `no_device_run.py`: the lifted file 69 passed, with the
 command, retargeted at this package, was also run through io-diagnostics' `passive_guard.py` and its `once --plugins`
 host on a scratch copy of `tests/fixtures/plugins-live-passive/moteus_servo.toml` (passive: no port opened): both
 rack adapters matched, outcome `ok`, the CAN bus hangs under each adapter, every unknown status is `PassiveOnly`.
+
+## Pass 2 (2026-12-10): firmware twin, plant plug, contract as data, discovery, the ladder
+
+Zach's seven decisions (dispatcher brief `driver-pass2-brief.md`, his words quoted in the code's WHY comments):
+
+- **Renamed, old names kept:** `twin.py` -> `firmware_twin.py` (`twin.py` re-exports it), `MoteusServoTwin` ->
+  `FirmwareTwin` (alias kept), backend `"twin"` -> `"firmware_twin"` (`"twin"` accepted, `driver.BACKEND_ALIASES`).
+- **The twin's core is pure** (`firmware_twin.initial_state / step / receive / advance_to / conf_set / conf_get`) over
+  a frozen `FirmwareState`; `FirmwareTwin` holds one state and maps its clock and coroutines onto them. The time model
+  is unchanged; `FirmwareState` now separates the present (`time_s`) from the integrated plant time
+  (`plant_time_s`), which the shell used to keep as its clock origin plus `_plant_time_s`. `MoteusBoard.copy()` is
+  what makes the functions pure (a deep copy sharing the read-only key table, flash and config snapshot). Every
+  existing test passed unchanged on the refactor (609 passed); `tests/test_firmware_twin_core.py` holds the core to
+  the shell reply for reply.
+- **The plant moved to robot_models** (`robot_models.joint_plant`, commit `4754c22`, pushed to its main): `RigidJoint`
+  + `JointMotion` + pure `step_rigid_joint` + the `RigidJointPlant` shell (same keywords and defaults) + the
+  `JointPlant` protocol, with its own closed-form tests (semi-implicit Euler, stiction band, friction stop, pendulum
+  period, viscous decay). `driver_moteus.plant` keeps only the `Plant` protocol and lazily re-exports robot_models'
+  names, so `import driver_moteus` still needs the standard library alone (the lifted
+  `test_package_imports_with_the_standard_library_alone` is unchanged and green).
+- **Contract as data:** `messages.py`, robot_msgs `ServoCommand` / `ServoState` / `ServoSettings` <-> `MoteusCommand` /
+  `MoteusFeedback` as pure functions, lifted out of `part.py` (which now calls them; behaviour unchanged).
+- **Discovery:** `discovery.MATCHES` / `discover()` over robot_msgs 0.28.0 `DeviceAddress`; sysfs files only.
+- **D2 evidence:** the seven guarded config writes bam_rack_twin recorded on 2026-11-15/16
+  (`/archive/datasets/bam_rig/onedof_2026-11-15/config_backups/*-write.json`, each with its full `--dump-config`
+  `*-before.cfg`; CAN 11, 12, 13, 15) replay on the firmware twin with every reply identical: 33 steps, all accepts
+  (`max_current_A` 4 -> 19.4 not clamped, kp/kd doubled). No recorded session yet holds a refusal or a clamp; the
+  harness's own tests cover those against the board's documented lines.

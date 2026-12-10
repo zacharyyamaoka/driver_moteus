@@ -8,7 +8,7 @@ below verbatim (pymdownx.snippets), so they are written once. Headings are the p
 <!-- --8<-- [start:overview] -->
 **moteus servo commands + config in → board feedback out, on a real board or its firmware twin, one API**
 
-The moteus driver package (robotparts PEP 0008): the real board through mjbots' moteus SDK and a twin that simulates what runs on the board (position PID, limits, faults, the config key table) behind one API.
+The moteus driver package (robotparts PEP 0008): the real board through mjbots' moteus SDK and a **firmware twin** that copies what runs on the board (the config key table and its answers, position loop, limits, faults) behind one API. The joint the twin pushes on is a plant plugged in from robot_models.
 
 📖 **[Docs](https://zacharyyamaoka.github.io/driver-moteus/)** · [Gallery](https://zacharyyamaoka.github.io/driver-moteus/gallery/) · [Contract](https://zacharyyamaoka.github.io/driver-moteus/explanation/contract/) · [Decisions](https://zacharyyamaoka.github.io/driver-moteus/peps/)
 <!-- --8<-- [end:overview] -->
@@ -24,7 +24,7 @@ pip install "driver-moteus @ git+https://github.com/zacharyyamaoka/driver-moteus
 ## Quick start
 
 <!-- --8<-- [start:quickstart] -->
-On the twin (no hardware; a virtual clock, so it runs faster than real time):
+On the firmware twin (no hardware; a virtual clock, so it runs faster than real time):
 
 ```python
 import asyncio
@@ -35,7 +35,7 @@ from driver_moteus import MoteusCommand, MoteusConfig, MoteusConfigError, Moteus
 async def main():
     clock = VirtualClock()
     config = MoteusConfig(pid=MoteusPidConfig(kp=200.0, ki=0.0, kd=4.0, ilimit=0.0))
-    servo = Servo(config, 11, backend="twin", clock=clock)
+    servo = Servo(config, 11, backend="firmware_twin", clock=clock)
 
     for _ in range(100):
         feedback = await servo.cycle(MoteusCommand.position(0.5, velocity_limit_rad_s=1.0))
@@ -70,8 +70,13 @@ A longer walk-through, with the fault register: [`examples/plot_01_twin_quicksta
 **In scope:**
 
 - One moteus board (r4.11, c1, n1) behind one API: the real board through mjbots' `moteus` SDK (pinned, never
-  copied), or a twin that simulates what runs on the board: its config table (`conf get/set` answered as the board
-  does), position loop, trajectory limiter, position bounds, current and torque limits, watchdog and fault codes.
+  copied), or the firmware twin (`FirmwareTwin`, backend `"firmware_twin"`; `"twin"` still accepted) that copies
+  what runs on the board: its config table (`conf get/set` answered as the board does), position loop, trajectory
+  limiter, position bounds, current and torque limits, watchdog and fault codes. Its core is pure functions over a
+  frozen `FirmwareState` (`firmware_twin.step(state, command, dt) -> (state, reply)`); the class is a thin shell.
+- The contract as data: robot_msgs `ServoCommand` / `ServoState` / `ServoSettings` <-> the board's types
+  (`driver_moteus.messages`), and passive discovery (`MATCHES`, `discover()`: robot_msgs `DeviceAddress`).
+- The RobotDx plugin (`python -m driver_moteus.diagnostics`), with "open tview" behind the port-free gate.
 - `MoteusConfig`, this driver's config type (robotparts PEP 0008 §4).
 - The dora wrapper per robotparts `docs/drivers.md`: a `Service` with no dora in it, `dora_node.py`, `protocol.py`
   (`moteus-net/1`), a gateway and the `moteus-net` CLI.
@@ -79,12 +84,59 @@ A longer walk-through, with the fault register: [`examples/plot_01_twin_quicksta
 
 **Out of scope, and where to look instead:**
 
-- The joint's physics beyond a rigid inertia with friction and gravity: plug a richer plant in (bam_ws
-  `bam_rack_twin` for identified MuJoCo twins).
+- Physics: the plant is a plug (`position_rad`, `velocity_rad_s`, `step(torque_nm, dt_s)`); the default rigid joint
+  is robot_models' (`robot_models.joint_plant`), and richer plants (MuJoCo, bam_ws `bam_rack_twin`'s identified
+  twins) belong there too.
 - Bus ownership and locks: the hardware interface that owns the CAN adapter (sim2real `hwi`, bam_ws rack tools).
 - Firmware updates: the `update-moteus-firmware` skill.
 - The part's datasheet and its `driver_config()`: robotparts.
 <!-- --8<-- [end:scope] -->
+
+## API
+
+Every part has the same four things (Zach, 2026-12-10: "each thing will have a state, and configuration, and logs and
+utilities"). For moteus, on both backends unless marked:
+
+### State
+
+- `await servo.cycle(MoteusCommand)` / `query()` / `stop()` -> `MoteusFeedback` (position, velocity, torque, mode,
+  fault, voltage, temperature): the board's registers at receipt.
+- As robot_msgs: `messages.to_servo_state(name, feedback)`; commands in with `messages.to_moteus_command`.
+- Firmware twin only, as data: `firmware_twin.initial_state(...)`, `step(state, command, dt) -> (state, reply)`.
+
+### Configuration
+
+- `conf_get(key)`, `conf_set(key, value)` (RAM), `conf_write()` (flash; refused on the twin), `apply_config()`
+  (this driver's `MoteusConfig`), `configure_pid(...)`; the twin answers with the board's own `OK` / `ERR` lines and
+  clamps (`firmware_twin.conf_set(state, key, value)` as a pure function).
+- Guarded writes with backup and roll back: `driver_moteus.configwrite`. As robot_msgs: `messages.servo_settings`.
+
+### Logs
+
+- The fault register on every feedback (codes in `firmware.py`, `safety.py`).
+- Config-write records (`configwrite`: the full dump before, what changed) and recorded `conf` sessions
+  (`python -m driver_moteus.replay record`, JSONL), both replayable on the twin.
+- RobotDx records (`diagnostics-record/0` JSON lines) from the plugin.
+
+### Utilities
+
+- `discover()` / `MATCHES`: which adapters are plugged in (passive, sysfs only).
+- RobotDx plugin `python -m driver_moteus.diagnostics` (`describe | diagnose | act`): identity, firmware vs latest,
+  config, CAN status, reply loss; actions incl. **open tview** (`open_console`), run only when no other process holds
+  the adapter (`port_free`).
+- `python -m driver_moteus.replay replay <recordings>`: the D2 check.
+
+## Success ladder
+
+Each rung's oracle is never this package's own code.
+
+| Rung | What | Oracle | Status |
+|---|---|---|---|
+| D0 | [`examples/00_vendor_only.py`](examples/00_vendor_only.py): mjbots' `moteus` SDK alone, no wrapping | the board | written, not run on hardware |
+| D1 | our driver: robot_msgs <-> the board's types and back (`messages`); real `conf_get` == the vendor tool | `moteus_tool --dump-config`; the round trip | round trip green on the twin (`tests/test_messages.py`); real half written, gated on `DRIVER_MOTEUS_REAL=1`, not run on hardware (`tests/test_d1_vendor_tool.py`) |
+| D2 | firmware twin replays a recorded real `conf` session: every accept / reject / clamp identical (physics not compared) | the board's recorded replies | **green on 7 real sessions** (the rack's guarded writes, 2026-11-15/16, CAN 11/12/13/15; 33 steps, accepts only); refusal/clamp lines covered by the harness tests; recorder ready (`python -m driver_moteus.replay record`), no session with a refusal recorded yet |
+| D3 | like_keras component over this driver (robotparts PEP 0010) | like_keras' component gates | not started: like_keras builds one component per contract (`SERVO`); this package ships no component class |
+| D4 | RobotDx: plug it in and every tab fills (State, Config, Log, Utilities, Command) | io-diagnostics' host | plugin lifted and passing its 72 tests; a passive host run on a scratch toml matched both rack adapters; plugins.d not yet pointed here; device reads not yet through like_keras; Command tab not built |
 
 ## Run the tests
 
@@ -92,7 +144,7 @@ A longer walk-through, with the fault register: [`examples/plot_01_twin_quicksta
 env -u VIRTUAL_ENV /usr/bin/python3 -I /home/bam/arm_motion_bench/scripts/no_device_run.py -- uv run --project /home/bam/driver_moteus --group dev pytest -q /home/bam/driver_moteus/tests
 ```
 
-The real-board half of `tests/test_conformance.py` is skipped unless `DRIVER_MOTEUS_REAL=1` (see its docstring).
+The real-board halves (`tests/test_conformance.py`, `tests/test_d1_vendor_tool.py`) are skipped unless `DRIVER_MOTEUS_REAL=1` (see their docstrings).
 Where the lifted code came from: [`docs/provenance.md`](docs/provenance.md).
 
 
@@ -113,6 +165,7 @@ One record per real decision, in [`docs/peps/`](docs/peps/) (newest first; all o
 [docs site](https://zacharyyamaoka.github.io/driver-moteus/peps/)).
 
 <!-- package-graph:decisions — generated from docs/peps frontmatter by tools/package_graph.py -->
+- [0003 · The twin is a firmware twin with a pure core over data, and its physics is a plant plugged in from robot_models](docs/peps/0003-the-twin-is-a-firmware-twin-with-a.md) — accepted, 2026-12-10
 - [0002 · The twin's board answers conf exactly as the firmware does, and board limits stay off unless a command asks](docs/peps/0002-the-twin-s-board-answers-conf-exactly-as.md) — accepted, 2026-12-10
 - [0001 · driver-moteus follows the package standard (package_template)](docs/peps/0001-adopt-the-package-standard.md) — accepted, 2026-12-10
 <!-- /package-graph:decisions -->
@@ -124,8 +177,8 @@ One record per real decision, in [`docs/peps/`](docs/peps/) (newest first; all o
 | Part | Kind | Used for |
 |---|---|---|
 | [moteus](https://github.com/mjbots/moteus) | stock | talking to a real board (the vendor SDK, pinned at 1.0.0); the twin ports its firmware e158ce7 |
-| [robot-models-lib](https://github.com/zacharyyamaoka/robot_models) | ours | the Servo outside and its conformance suite (optional extra) |
-| [robot-msgs](https://github.com/zacharyyamaoka/robot_msgs) | ours | ServoCommand / ServoState / ServoSettings for the Servo outside (optional extra) |
+| [robot-models-lib](https://github.com/zacharyyamaoka/robot_models) | ours | the firmware twin's default plant (joint_plant), the Servo outside and its conformance suite |
+| [robot-msgs](https://github.com/zacharyyamaoka/robot_msgs) | ours | the contract's data types: ServoCommand / ServoState / ServoSettings, DeviceAddress for discovery |
 <!-- /package-graph:built-on -->
 <!-- --8<-- [end:built-on] -->
 

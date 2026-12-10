@@ -68,6 +68,12 @@ Plain-words reasons: a status whose cause has a known checklist carries the valu
 machine and carries ``fix_<check>`` values with the command that fixes it.
 """  # noqa: E501 - the second command is one paste-ready line
 
+# TODO(robotdx-via-like_keras): RobotDx is to talk to the device THROUGH like_keras (Zach's daily note, 2026-12-10):
+# on plug-in a registry maps the DeviceAddress (driver_moteus.discovery) to this part/driver, then either launches the
+# like_keras component or attaches to the running one as a remote hardware interface; only host facts (sysfs, udev,
+# permissions) stay direct. This plugin still opens the adapter itself (behind the port-free gate and the rack bus
+# lock), as lifted; move its device reads onto the component when D3 (the like_keras component) exists.
+
 from __future__ import annotations
 
 import argparse
