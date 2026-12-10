@@ -180,6 +180,11 @@ def test_resetting_a_part_on_its_own_rigid_joint_puts_the_joint_back_without_cop
     assert part.run("reset").ok
 
     assert part.read().position[0] == 0.0 and part.read().velocity[0] == 0.0
+    # ... and the rebuilt twin holds the very model object handed in, put back in place, never a copy of it. (While it
+    # runs, the twin's pure core forks a rigid joint per physics step, copy.copy, so before the reset `part.twin.model`
+    # is a fork; a MuJoCo joint's fork is a handle on the same world.)
+    assert part.twin.model is model
+    assert model.position_rad == 0.0 and model.velocity_rad_s == 0.0
 
 
 def test_a_part_on_a_shared_world_joint_passes_robot_models_conformance_reset_check():
