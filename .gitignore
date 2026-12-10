@@ -5,3 +5,4 @@ docs/gallery/
 reports/media/
 node_modules/
 build/
+.pytest_cache/

@@ -17,3 +17,21 @@ docs = "https://zacharyyamaoka.github.io/driver-moteus/"
 # url = "https://python-pillow.org/"
 # kind = "stock"
 # for = "compositing marks into images"
+
+[[built_on]]
+name = "moteus"
+url = "https://github.com/mjbots/moteus"
+kind = "stock"
+for = "talking to a real board (the vendor SDK, pinned at 1.0.0); the twin ports its firmware e158ce7"
+
+[[built_on]]
+name = "robot-models-lib"
+url = "https://github.com/zacharyyamaoka/robot_models"
+kind = "ours"
+for = "the Servo outside and its conformance suite (optional extra)"
+
+[[built_on]]
+name = "robot-msgs"
+url = "https://github.com/zacharyyamaoka/robot_msgs"
+kind = "ours"
+for = "ServoCommand / ServoState / ServoSettings for the Servo outside (optional extra)"

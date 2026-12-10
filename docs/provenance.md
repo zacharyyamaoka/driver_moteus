@@ -1,0 +1,85 @@
+# Provenance
+
+Where every lifted file came from, what changed after the lift, and which real-board data and firmware source the
+twin is built on. The bam_ws originals were not edited; switching bam_ws callers to this package is a later step.
+
+bam_ws checkout: `/home/bam/bam_ws`, HEAD `0ef98e96334974af52d77eac6d4fa386dd4d5134` (2026-12-10). Every lifted file
+was clean in that tree (no local changes); the sha beside each file is its last commit.
+
+## Lifted source
+
+| Here | From (bam_ws) | Last commit | After the lift |
+|---|---|---|---|
+| `src/driver_moteus/hardware.py` | `src/core/mdp/agent/actuators/moteus_servo/src/moteus_servo/hardware.py` | `dc3479ec4` | renamed module; added `MoteusConfigError`, `render_config_value`, `conf_get` / `conf_set` / `conf_write`; `command_to_python_kwargs` sends the board's limits only when a command asks (default unchanged) |
+| `src/driver_moteus/types.py` | `…/moteus_servo/types.py` | `76fc593cc` | `MoteusCommand` gains `velocity_limit_rad_s`, `accel_limit_rad_s2`, `firmware_limits` (default off); the 19-value checkpoint refuses a command that uses them |
+| `src/driver_moteus/model.py` | `…/moteus_servo/model.py` | `76fc593cc` | renamed only (the reference the board's port is held to) |
+| `src/driver_moteus/safety.py` | `…/moteus_servo/safety.py` | `3d1c13554` | renamed only |
+| `src/driver_moteus/fdcanusb_path.py` | `…/moteus_servo/fdcanusb_path.py` | `e0f519c8d` | renamed only |
+| `src/driver_moteus/frame_budget.py` | `…/moteus_servo/frame_budget.py` | `dc3479ec4` | renamed only |
+| `src/driver_moteus/actuator_model.py` | `…/moteus_servo/actuator_model.py` | `23c99085a` | renamed only |
+| `src/driver_moteus/twin.py` | `src/core/mdp/env/bam_sim/bam_sim/twin_hardware.py` (`MoteusTwinHardware`) | `9f5697fdd` | the time model, reply-at-receipt semantics and async surface kept; its plant/controller seam (`MjcfEngine` + `MoteusMjcfAdapter`, MuJoCo) replaced by `MoteusBoard` + any plant; config through the board's table; renamed `MoteusServoTwin` |
+| `src/driver_moteus/configwrite.py` | `src/dev/bam_rack_twin/bam_rack_twin/hardware/configwrite.py` | `35f05f325` | the backup → read back → roll back → flash-only-when-stopped sequence kept; runs over the driver's `conf_*` (so on the twin too) instead of the rack's paced stream; the rack's bus lock and port-holder check stay in bam_ws |
+| `src/driver_moteus/plant.py` | terms from `src/dev/bam_rack_twin/bam_rack_twin/twin.py` | `1185fd60c` | not a copy: the rack twin is a MuJoCo replay rig (1519 lines, cad2robot payloads). Its first identified knobs (inertia, viscous damping, Coulomb, gravity) became a pure-Python `RigidJointPlant`; its accel limit is now the board's own (`firmware.py`); its PLL, backlash, Stribeck/LuGre/rate-state friction and torque ripple were **not** lifted (see "Not done") |
+| `tests/lifted/*` | `…/moteus_servo/tests/` (`test_hardware`, `test_model`, `test_fdcanusb_path`, `test_actuator_model`, the three `test_h3_w6*_frame_budget` suites and their `h3_*` oracles) | `76fc593cc`, `e0f519c8d`, `4c37414e2`, `0ca83d7a3`, `c9aad8d1c`, `5ad458e88` | renamed module; `PACKAGE_ROOT` one level deeper; four rows added to the send-path table (the new `conf_*` coroutines); the bam_ws-only tests skipped by name in `tests/lifted/conftest.py` (workspace lints, `utils/` scripts, the zero-dependency rule) |
+| `tests/test_twin_time.py` | `src/core/mdp/env/bam_sim/tests/test_twin_hardware.py` | `593da8943` | ported, not copied: the same contract (state at receipt, delay under the new command, never ahead of the clock, nothing between readings, configure_pid on the next command) against a hand-stepped `MoteusBoard` + plant oracle instead of MuJoCo |
+| `src/driver_moteus/{gateway,cli}.py` | robotparts `templates/dora_driver/example_driver/` | robotparts working tree, 2026-12-10 | renamed; the CLI's verbs are moteus's |
+
+`diagnostics.py` (4207 lines, RobotDx plugins), `regen.py` and `utils/` were not needed by the driver and were not
+lifted.
+
+## The vendor SDK
+
+`moteus==1.0.0`, pinned in `pyproject.toml`. WHY 1.0.0 and not 1.1.1 (what `bam_rack_twin` uses): the lifted frame
+budget replays moteus 1.0.0's encoder (`tests/lifted/test_h3_w6_frame_budget.py::test_the_encoder_is_moteus_1_0_0`
+fails on 1.1.1). Moving to 1.1.1 is a version bump plus re-proving the frame budget's goldens.
+
+## The board's config table
+
+The twin's key table is a real board's dump, never read from a device for this package:
+
+- **File:** `/archive/datasets/bam_rig/onedof_2026-11-15/config_backups/can11-20261115T204720Z-before.cfg`
+  (sha256 `df83b983648edcce8b374e1d49f4c91e9f9db6704178922ce92f3e48f88454e2`, 2116 lines) — the full backup
+  `bam_rack_twin`'s guarded config write took with `moteus_tool --dump-config` before a write to CAN 11 (r4.11,
+  the JMC pendulum station) on 2026-11-15. `--dump-config` prints `conf enumerate`.
+- **Shipped as** `src/driver_moteus/data/r4_11_can11_2026-11-15.cfg`, identical except the 16 `uuid.uuid.N` values,
+  zeroed (a board's identity, not its behaviour).
+- **Types:** `servo.*`, `servopos.*`, `motor.*` scalars and arrays, and `motor_position`'s top level are the firmware's
+  C types at moteus `e158ce7e84b9e514611bdaa63b5e59a3aa8da01e` (`fw/bldc_servo_structs.h`, `fw/pid.h`,
+  `fw/motor_position.h`; the commit `types.MOTEUS_FIRMWARE_REFERENCE` pins), read from the local cache
+  `~/.cache/robotparts/moteus-src/e158ce7…/fw/`. Every other key's type is inferred from the dump's literal and
+  marked `inferred` in `ConfKey`. The dump's `servo` keys match e158ce7's `BldcServoConfig::Serialize` field for field.
+- **How `conf` answers:** mjlib `0dacef30b190c4dc89c91eaf2f7cd8476a951018` (the commit e158ce7 pins in
+  `tools/workspace/mjlib/repository.bzl`), `mjlib/micro/persistent_config.cc` and
+  `mjlib/micro/serializable_handler_detail.h`, read on GitHub (raw.githubusercontent.com, read-only). Unknown group →
+  `ERR unknown group`; unknown field → `ERR error setting` / `ERR error reading`; a value is parsed with
+  `strtof` / `strtoll` / `strtoull` with the end pointer ignored, so no value is ever refused.
+- **Ranges the board enforces:** `BldcServo::UpdateConfig` (`fw/bldc_servo.cc`: `pwm_rate_hz` to an even 15-60 kHz,
+  `max_current_A` to the sensable current) and at use (`fw/bldc_servo_control.h`: `kStartOutsideLimit`,
+  `kInvalidLimits`).
+
+## Twin gaps, red first
+
+The four gaps Zach's brief named (fault reporting, firmware velocity/accel limits, position bounds, max-current clamp)
+are `tests/test_twin_gaps.py`. Before the board port, they were run on the lifted controller: `MoteusDigitalTwin`
+driven per tick the way bam_sim's `MoteusTwinHardware` drives it (no limits, fault always 0), via the pytest plugin
+`docs/evidence/legacy_board.py`, which keeps `conf_set` and `set_environment` so a test fails on controller behaviour
+and not on a missing call. Result: **10 failed, 2 passed** (`docs/evidence/twin-gaps-red-2026-12-10.txt`; the two that
+passed are the controls: a healthy board reports 0, and a default command ignores bounds). After: 12 passed.
+
+Three test expectations changed after the first green run, each a test bug, written down here rather than hidden:
+
+- the velocity-limit tests first capped the joint's *peak* speed at 1.1 x the limit. With no accel limit the board's
+  control velocity steps to the limit at once and this PD joint overshoots a velocity step by ~22 %; the limiter's
+  property is the cruise, now checked to 3 % (the peak to 1.3 x; unlimited it reaches ~28 rad/s);
+- the start-outside-limit test held "position 0" after the stop, from 1 rad away, which correctly saturates the
+  current (fault 99): it now holds where the joint is;
+- an accepted-change test stepped 0.1 rad, which the 4 A current limit clamps; it now steps 0.01 rad.
+
+## Not done
+
+- **Not lifted from the rack twin:** encoder PLL (`encoder_pll_hz`), gear backlash, Stribeck / LuGre / rate-and-state
+  friction, torque ripple, command delay, MuJoCo plants. The plant seam takes any object with `position_rad`,
+  `velocity_rad_s` and `step(torque_nm, dt_s)`, so a MuJoCo joint can be plugged in later; the PLL belongs in the
+  board (it is firmware) and is the next realism step.
+- **Firmware parts not modelled:** see `firmware.py`'s docstring (d axis, field weakening, flux braking, power and
+  voltage limits, current loop and slew, `motor_max_velocity`, velocity filter, the enabling ticks).

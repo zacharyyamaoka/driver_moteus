@@ -1,15 +1,19 @@
 # System
 
-The parts and how data flows through them, at a glance. Drawn by hand: replace the placeholder below with this
-package's real parts (what comes in, each stage, what comes out, and the packages it hands off to).
-
 <!-- --8<-- [start:diagram] -->
 ```mermaid
 flowchart LR
-  inputs([What comes in]) --> core[This package]
-  core --> outputs([What comes out])
-  upstream[(Built on: a package it uses)] -.-> core
-  core -.-> downstream[(Used by: a package that uses it)]
+  part[(robotparts part.py<br/>driver_config)] -.->|MoteusConfig| servo
+  caller([caller: hwi, dora node, robot_models Servo]) -->|MoteusCommand, conf_set| servo{{"Servo(config, can_id, backend=)"}}
+  servo -->|backend=real| real[MoteusServo<br/>lifted MoteusHardware]
+  real -->|moteus SDK 1.0.0, frame budget| board_real[(moteus board on CAN-FD)]
+  servo -->|backend=twin| twin[MoteusServoTwin<br/>time model, reply at receipt]
+  twin --> board[MoteusBoard<br/>conf table, modes, faults]
+  board --> fw[firmware.py<br/>PrepareCommand, UpdateCommand,<br/>PID, torque and current limits]
+  twin --> plant[plant<br/>RigidJointPlant or any]
+  servo -->|MoteusFeedback| caller
+  node[dora_node.Service] --> servo
+  gateway[gateway + moteus-net CLI] <-->|moteus-net/1 JSON| node
 ```
 <!-- --8<-- [end:diagram] -->
 
@@ -17,4 +21,10 @@ flowchart LR
 
 | Part | Job | Code |
 |---|---|---|
-| TODO | TODO | `src/...` |
+| Base driver | one API, two backends; `Servo(backend=)` | `src/driver_moteus/driver.py`, `twin.py`, `hardware.py` |
+| Board twin | what runs on the board: config table, mode machine, fault register, position loop | `board.py`, `firmware.py`, `conf_table.py`, `data/` |
+| Plant | the joint the twin drives | `plant.py` |
+| Config | this driver's config type | `config.py` |
+| Guarded write | backup, read back, roll back, flash rules | `configwrite.py` |
+| dora wrapper | Service (no dora) + thin loop, protocol, gateway, CLI | `dora_node.py`, `protocol.py`, `gateway.py`, `cli.py` |
+| robot_models outside | the Servo contract over the twin | `part.py` |

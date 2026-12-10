@@ -1,0 +1,5 @@
+#!/bin/sh
+# WHY a wrapper (docs/drivers.md): dora 0.5.0 resolves `path` through symlinks, so a venv's python would run outside
+# the venv; `exec` keeps one process, so a stop reaches the Python that holds the adapter.
+# The venv needs this package with its `dora` extra (dora-rs==0.5.0, pyarrow).
+exec "${MOTEUS_VENV:-/home/bam/driver_moteus/.venv}/bin/python" -m driver_moteus.dora_node "$@"

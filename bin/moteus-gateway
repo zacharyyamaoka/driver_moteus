@@ -1,0 +1,2 @@
+#!/bin/sh
+exec "${MOTEUS_VENV:-/home/bam/driver_moteus/.venv}/bin/python" -m driver_moteus.gateway "$@"

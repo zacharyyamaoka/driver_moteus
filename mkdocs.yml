@@ -25,6 +25,8 @@ nav:
       - System: explanation/system.md
       - Domain model: explanation/domain-model.md
       - Contract: explanation/contract.md
+      - robot_models Servo: explanation/robot-models.md
+      - Provenance: provenance.md
       - Decisions: peps/index.md
       - Built on · Used by: explanation/graph.md
 hooks:

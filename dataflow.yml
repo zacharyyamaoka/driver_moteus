@@ -1,0 +1,34 @@
+# moteus: one board's dora graph (robotparts docs/drivers.md). Not started by anything in this repo.
+# It runs on the twin as written; for a real board set MOTEUS_TWIN to "0" and name the board and its adapter, and
+# only on the machine whose CAN adapter it is, with nothing else holding that adapter (the node owns it).
+#   dora start /home/bam/driver_moteus/dataflow.yml --name moteus --detach
+nodes:
+  - id: moteus_node
+    _unstable_deploy:
+      machine: ubuntu
+    path: /home/bam/driver_moteus/bin/moteus-node
+    restart_policy: always     # WHY: without it a crashed node stays dead while the dataflow reads Running
+    env:
+      MOTEUS_TWIN: "1"
+      MOTEUS_CAN_ID: "11"
+      # MOTEUS_FDCANUSB: <adapter serial or /dev/serial/by-id path>
+    inputs:
+      tick: dora/timer/millis/100
+      command: moteus_gateway/command
+    outputs:
+      - state
+      - health
+      - reply
+  - id: moteus_gateway
+    _unstable_deploy:
+      machine: ubuntu
+    path: /home/bam/driver_moteus/bin/moteus-gateway
+    restart_policy: always
+    env:
+      MOTEUS_NET_SOCKET: /home/bam/.local/share/moteus-net/run/moteus.sock
+    inputs:
+      state: moteus_node/state
+      health: moteus_node/health
+      reply: moteus_node/reply
+    outputs:
+      - command
