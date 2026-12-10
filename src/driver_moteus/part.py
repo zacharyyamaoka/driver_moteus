@@ -27,12 +27,12 @@ The mapping is ``driver_moteus.messages`` (pure functions); the two places the s
 from __future__ import annotations
 
 import asyncio
-import copy
 import math
 from typing import Any
 
 from robot_models.interfaces import servo as _servo
 from robot_models.interfaces.base import ActuatorBase, wiggle
+from robot_models.joint_model import JointSnapshot, restore_joint, snapshot_joint
 from robot_msgs.control import ServoCommand, ServoSettings, ServoState
 
 from . import messages
@@ -53,13 +53,21 @@ class MoteusServoPart(ActuatorBase):
         self.period_s = float(period_s)
         self._config, self._can_id, self._twin_options = config, can_id, dict(twin_options)
         self._loop = asyncio.new_event_loop()
+        self._model_start: JointSnapshot | None = None
         self._build()
 
     def _build(self) -> None:
         options = dict(self._twin_options)
         if "model" in options:
-            # WHY a copy per build: reset must bring the joint back where it started, and a model is mutable.
-            options["model"] = copy.deepcopy(options["model"])
+            # WHY restore in place, never a copy (robot_models 0.7.0 reset contract, PEP 0008): reset must bring the
+            # joint back where it started, and a joint of a shared MujocoWorld cannot be copied without copying the
+            # whole arm. Keep the model, snapshot it at the first build, restore that snapshot on every later one; a
+            # MuJoCo joint restores only its own dof, so the other parts' joints stay where they are.
+            model = options["model"]
+            if self._model_start is None:
+                self._model_start = snapshot_joint(model)
+            else:
+                restore_joint(model, self._model_start)
         self.clock = options.pop("clock", None) or VirtualClock()
         self.twin = MoteusServoTwin(self._config, self._can_id, clock=self.clock, **options)
         self._seq = 0

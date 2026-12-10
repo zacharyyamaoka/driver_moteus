@@ -83,8 +83,9 @@ A longer walk-through, with the fault register: [`examples/plot_01_twin_quicksta
 - robot_models' `Servo` outside over the twin (`driver_moteus.part`, extra `robot-models`), judged by robot_models'
   shared driver rulers (`tests/test_driver_rulers.py`, one `DriverSpec`).
 - The twin over any robot_models joint model: the rigid joint, a servo ladder rung (`tests/test_steppable_rungs.py`),
-  or one joint of a shared MuJoCo world driven by several twins in lockstep (`tests/test_shared_mujoco_world.py`,
-  extra `sim`).
+  or one joint of a shared MuJoCo world driven by several twins, or several `MoteusServoPart`s, in lockstep
+  (`tests/test_shared_mujoco_world.py`, extra `sim`). A part's reset puts back only its own joint, in place, through
+  robot_models' reset contract (`snapshot_joint` / `restore_joint`, robot_models 0.7.0); it never copies the model.
 
 **Out of scope, and where to look instead:**
 
@@ -141,7 +142,7 @@ Each rung's oracle is never this package's own code.
 | D0 | [`examples/00_vendor_only.py`](examples/00_vendor_only.py): mjbots' `moteus` SDK alone, no wrapping | the board | written, not run on hardware |
 | D1 | our driver: robot_msgs <-> the board's types and back (`messages`); real `conf_get` == the vendor tool | `moteus_tool --dump-config`; the round trip | round trip green on the twin (`tests/test_messages.py`); real half written, gated on `DRIVER_MOTEUS_REAL=1`, not run on hardware (`tests/test_d1_vendor_tool.py`) |
 | D2 | firmware twin replays a recorded real `conf` session: every accept / reject / clamp identical (physics not compared) | the board's recorded replies | **green on 7 real sessions** (the rack's guarded writes, 2026-11-15/16, CAN 11/12/13/15; 33 steps, accepts only), run since 2026-12-10 through robot_models' shared `DriverRulers` (`tests/test_driver_rulers.py`: conformance on the twin, the replay, a doctored recording held red, a twin whose board ignores commands held red); refusal/clamp lines covered by the harness tests; recorder ready (`python -m driver_moteus.replay record`), no session with a refusal recorded yet; the sessions live on /archive, so off this machine the replay ruler skips |
-| D3 | like_keras component over this driver (robotparts PEP 0010) | the run proved before the test (2026-12-10): overshoot to 0.521 rad at 80 ms, settled on 0.500 by 0.2 s | **green on the firmware twin**: [`examples/03_like_keras_component.py`](examples/03_like_keras_component.py) (`part_component(MoteusServoPart)` on `RigidJointModel`, 0.5 rad) reproduces it (`tests/test_d3_like_keras.py`); like_keras builds the component from `SERVO`, this package ships no component class and never imports like_keras (dev group only); not run on hardware |
+| D3 | like_keras component over this driver (robotparts PEP 0010) | the run proved before the test (2026-12-10): overshoot to 0.521 rad at 80 ms, settled on 0.500 by 0.2 s | **green on the firmware twin**: [`examples/03_like_keras_component.py`](examples/03_like_keras_component.py) (`part_component(MoteusServoPart)` on `RigidJointModel`, 0.5 rad) reproduces it (`tests/test_d3_like_keras.py`); like_keras builds the component from `SERVO`, this package ships no component class and never imports like_keras (dev group only); two `MoteusServoPart`s on one shared MuJoCo arm (shoulder + elbow, robot_models 0.7.0, mujoco 4.1.0) drive in lockstep and reset one joint in place, robot_models' conformance `check_reset` green on that part (`tests/test_shared_mujoco_world.py`), not yet through a like_keras component; not run on hardware |
 | D4 | RobotDx: plug it in and every tab fills (State, Config, Log, Utilities, Command) | io-diagnostics' host | plugin lifted and passing its 72 tests; a passive host run on a scratch toml matched both rack adapters; io-diagnostics plugins.d runs it live since ba04407 (a passive diagnose found adapter 12038DC8); device reads not yet through like_keras; Command tab not built |
 
 ## Run the tests

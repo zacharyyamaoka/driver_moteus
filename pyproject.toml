@@ -17,17 +17,17 @@ requires-python = ">=3.12"
 # (ServoCommand/State/Settings, DeviceAddress for discovery, 0.28.0), and the firmware twin's default model is
 # robot_models' (robot_models.joint_model, 0.6.0: "it belongs to robot models"). Both stay lazy imports, so `import
 # driver_moteus` still needs the standard library alone (tests/lifted test_package_imports_with_the_standard_library_alone).
-dependencies = ["moteus==1.0.0", "robot-msgs>=0.28.0", "robot-models-lib>=0.6.0"]
+dependencies = ["moteus==1.0.0", "robot-msgs>=0.28.0", "robot-models-lib>=0.7.0"]
 
 [project.optional-dependencies]
 # Kept so `driver-moteus[robot-models]` still resolves; both are now required dependencies.
-robot-models = ["robot-models-lib>=0.6.0", "robot-msgs>=0.28.0"]
+robot-models = ["robot-models-lib>=0.7.0", "robot-msgs>=0.28.0"]
 # A shared MuJoCo world under several firmware twins (robot_models.mujoco_world; tests/test_shared_mujoco_world.py).
 # WHY an extra, never a dependency: the twin needs only a JointModel; mujoco is one backend of the model.
-# WHY mujoco==3.11.0 (robot_models' own test pin, and sim2real's): robot_models 0.6.0's MujocoWorld.joint() refuses
-# every hinge on newer mujoco (3.17.0 and 4.1.0 measured: `numpy.int32(3) in (mjtJoint.mjJNT_HINGE, ...)` is False
-# there, though == is True). Lift when robot_models fixes it (reported, not patched here).
-sim = ["robot-models-lib[mujoco]>=0.6.0", "mujoco==3.11.0"]
+# WHY no mujoco pin of its own (2026-12-10): the pin to 3.11.0 worked around robot_models 0.6.0 refusing every hinge on
+# mujoco >= 3.17; robot_models 0.7.0 fixed it (ONE_DOF_JOINT_TYPES), so mujoco comes from robot_models' extra at its
+# floor (mujoco>=3.11) and the lock takes the newest.
+sim = ["robot-models-lib[mujoco]>=0.7.0"]
 # The dora wrapper's loop (driver_moteus.dora_node.main). The Service it wraps needs neither.
 dora = ["dora-rs==0.5.0", "pyarrow"]
 
@@ -42,7 +42,7 @@ moteus-net = "driver_moteus.cli:main"
 # WHY like_keras here and never in dependencies (Zach, 2026-12-10, the burger): like_keras sits ABOVE the driver; the
 # D3 rung (examples/03_like_keras_component.py, tests/test_d3_like_keras.py) proves the driver under it, the driver
 # never imports it.
-dev = ["pytest>=8", "robot-models-lib[mujoco]>=0.6.0", "mujoco==3.11.0", "robot-msgs>=0.28.0", "like-keras[robot,wire]"]
+dev = ["pytest>=8", "robot-models-lib[mujoco]>=0.7.0", "robot-msgs>=0.28.0", "like-keras[robot,wire]"]
 # WHY pinned majors: every package's site must look the same; bump them here in the template, then `copier update`.
 docs = [
     "mkdocs>=1.6,<2",          # 2.0 drops plugins; stay on 1.x until Zensical
@@ -59,7 +59,7 @@ docs = [
 override-dependencies = ["robot-msgs @ git+https://github.com/zacharyyamaoka/robot_msgs@57a8121"]
 
 [tool.uv.sources]
-robot-models-lib = { git = "https://github.com/zacharyyamaoka/robot_models", rev = "88a7931" }  # WHY git: as above
+robot-models-lib = { git = "https://github.com/zacharyyamaoka/robot_models", rev = "85069a7" }  # WHY git: as above
 robot-msgs = { git = "https://github.com/zacharyyamaoka/robot_msgs", rev = "57a8121" }  # WHY git, not the local path: CI (docs workflow) has no /home/bam; bump rev with robot_msgs
 like-keras = { git = "https://github.com/zacharyyamaoka/like_keras", rev = "c0a75ad" }  # dev only (D3); same WHY git
 
