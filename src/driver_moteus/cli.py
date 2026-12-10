@@ -78,46 +78,51 @@ def main(argv: list[str] | None = None) -> int:
     timer.daemon = True
     timer.start()  # WHY a watchdog: an agent's shell never hangs on this command
 
-    sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
     try:
-        sock.connect(str(arguments.socket or socket_path()))
-    except OSError as exc:
-        sock.close()
-        print(json.dumps({"ok": False, "error": f"no gateway: {exc}"}))
-        return EXIT_NO_LINK
-    try:
-        if arguments.command == "status":
-            seen: dict = {}
-            for message in _lines(sock, min(arguments.timeout, 1.0)):
-                for kind in ("state", "health"):
-                    if kind in message:
-                        seen[kind] = (message[kind], message["rx_wall"])
-                if len(seen) == 2:
-                    break
-            if len(seen) < 2:
-                print(json.dumps({"ok": False, "error": "no status from the node yet", "age_s": None}))
-                return EXIT_NO_LINK
-            age = round(time.time() - min(rx for _, rx in seen.values()), 3)
-            result = {"ok": age <= arguments.max_age, "age_s": age, "level": seen["health"][0].get("level"),
-                      "state": seen["state"][0], "health": seen["health"][0]}
-            print(json.dumps(result) if arguments.json else
-                  f"level {result['level']}  age {age} s  {seen['health'][0].get('message')}")
-            return EXIT_OK if result["ok"] else EXIT_STALE
-        seq = int(time.time() * 1000) % 2_000_000_000
-        command = Command(op=arguments.op, sender=arguments.sender, seq=seq, ttl_s=arguments.ttl,
-                          position_rad=arguments.position, velocity_rad_s=arguments.velocity,
-                          max_torque_nm=arguments.max_torque, watchdog_s=arguments.watchdog, key=arguments.key,
-                          value=_number(arguments.value))
-        sock.sendall(command.to_json().encode() + b"\n")
-        for message in _lines(sock, arguments.timeout):
-            reply = message.get("reply")
-            if reply and reply.get("seq") in (seq, -1):
-                print(json.dumps({"ok": reply["accepted"], **reply}))
-                return EXIT_OK if reply["accepted"] else EXIT_REFUSED
-        print(json.dumps({"ok": False, "error": "no reply"}))
-        return EXIT_NO_LINK
+        sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        try:
+            sock.connect(str(arguments.socket or socket_path()))
+        except OSError as exc:
+            sock.close()
+            print(json.dumps({"ok": False, "error": f"no gateway: {exc}"}))
+            return EXIT_NO_LINK
+        try:
+            if arguments.command == "status":
+                seen: dict = {}
+                for message in _lines(sock, min(arguments.timeout, 1.0)):
+                    for kind in ("state", "health"):
+                        if kind in message:
+                            seen[kind] = (message[kind], message["rx_wall"])
+                    if len(seen) == 2:
+                        break
+                if len(seen) < 2:
+                    print(json.dumps({"ok": False, "error": "no status from the node yet", "age_s": None}))
+                    return EXIT_NO_LINK
+                age = round(time.time() - min(rx for _, rx in seen.values()), 3)
+                result = {"ok": age <= arguments.max_age, "age_s": age, "level": seen["health"][0].get("level"),
+                          "state": seen["state"][0], "health": seen["health"][0]}
+                print(json.dumps(result) if arguments.json else
+                      f"level {result['level']}  age {age} s  {seen['health'][0].get('message')}")
+                return EXIT_OK if result["ok"] else EXIT_STALE
+            seq = int(time.time() * 1000) % 2_000_000_000
+            command = Command(op=arguments.op, sender=arguments.sender, seq=seq, ttl_s=arguments.ttl,
+                              position_rad=arguments.position, velocity_rad_s=arguments.velocity,
+                              max_torque_nm=arguments.max_torque, watchdog_s=arguments.watchdog, key=arguments.key,
+                              value=_number(arguments.value))
+            sock.sendall(command.to_json().encode() + b"\n")
+            for message in _lines(sock, arguments.timeout):
+                reply = message.get("reply")
+                if reply and reply.get("seq") in (seq, -1):
+                    print(json.dumps({"ok": reply["accepted"], **reply}))
+                    return EXIT_OK if reply["accepted"] else EXIT_REFUSED
+            print(json.dumps({"ok": False, "error": "no reply"}))
+            return EXIT_NO_LINK
+        finally:
+            sock.close()
     finally:
-        sock.close()
+        # WHY cancel: the watchdog guards this call only. main() also runs in-process (tests/test_service.py), and a
+        # timer left running os._exit(3)s its host 11 s later (it killed the test run mid-way, 2026-12-10).
+        timer.cancel()
 
 
 if __name__ == "__main__":

@@ -135,3 +135,22 @@ def test_no_gateway_is_exit_three(tmp_path):
     with contextlib.redirect_stdout(out):
         code = cli.main(["--socket", str(tmp_path / "none.sock"), "status", "--json"])
     assert code == cli.EXIT_NO_LINK
+
+
+def test_the_cli_watchdog_is_gone_once_main_returns(tmp_path):
+    """The CLI's watchdog (os._exit after timeout x 2 + 5 s, so an agent's shell never hangs) must end with ``main``.
+
+    Found 2026-12-10: left running, the timer of every in-process ``cli.main`` call (this file's end-to-end test makes
+    six) killed the whole pytest process 11 s later with exit code 3, mid-way through whichever tests were running then,
+    with no summary printed."""
+
+    def watchdogs():
+        return [thread for thread in threading.enumerate() if isinstance(thread, threading.Timer) and thread.is_alive()]
+
+    before = set(watchdogs())
+    with contextlib.redirect_stdout(io.StringIO()):
+        assert cli.main(["--socket", str(tmp_path / "none.sock"), "status", "--json"]) == cli.EXIT_NO_LINK
+    started = set(watchdogs()) - before
+    for watchdog in started:
+        watchdog.join(timeout=1.0)  # a cancelled timer ends at once; a live one waits its 11 s
+    assert [watchdog for watchdog in started if watchdog.is_alive()] == []
