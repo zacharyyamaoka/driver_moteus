@@ -136,7 +136,7 @@ Each rung's oracle is never this package's own code.
 | D1 | our driver: robot_msgs <-> the board's types and back (`messages`); real `conf_get` == the vendor tool | `moteus_tool --dump-config`; the round trip | round trip green on the twin (`tests/test_messages.py`); real half written, gated on `DRIVER_MOTEUS_REAL=1`, not run on hardware (`tests/test_d1_vendor_tool.py`) |
 | D2 | firmware twin replays a recorded real `conf` session: every accept / reject / clamp identical (physics not compared) | the board's recorded replies | **green on 7 real sessions** (the rack's guarded writes, 2026-11-15/16, CAN 11/12/13/15; 33 steps, accepts only); refusal/clamp lines covered by the harness tests; recorder ready (`python -m driver_moteus.replay record`), no session with a refusal recorded yet |
 | D3 | like_keras component over this driver (robotparts PEP 0010) | like_keras' component gates | not started: like_keras builds one component per contract (`SERVO`); this package ships no component class |
-| D4 | RobotDx: plug it in and every tab fills (State, Config, Log, Utilities, Command) | io-diagnostics' host | plugin lifted and passing its 72 tests; a passive host run on a scratch toml matched both rack adapters; plugins.d not yet pointed here; device reads not yet through like_keras; Command tab not built |
+| D4 | RobotDx: plug it in and every tab fills (State, Config, Log, Utilities, Command) | io-diagnostics' host | plugin lifted and passing its 72 tests; a passive host run on a scratch toml matched both rack adapters; io-diagnostics plugins.d runs it live since ba04407 (a passive diagnose found adapter 12038DC8); device reads not yet through like_keras; Command tab not built |
 
 ## Run the tests
 
