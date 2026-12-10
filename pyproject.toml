@@ -24,7 +24,10 @@ dependencies = ["moteus==1.0.0", "robot-msgs>=0.28.0", "robot-models-lib>=0.6.0"
 robot-models = ["robot-models-lib>=0.6.0", "robot-msgs>=0.28.0"]
 # A shared MuJoCo world under several firmware twins (robot_models.mujoco_world; tests/test_shared_mujoco_world.py).
 # WHY an extra, never a dependency: the twin needs only a JointModel; mujoco is one backend of the model.
-sim = ["robot-models-lib[mujoco]>=0.6.0"]
+# WHY mujoco==3.11.0 (robot_models' own test pin, and sim2real's): robot_models 0.6.0's MujocoWorld.joint() refuses
+# every hinge on newer mujoco (3.17.0 and 4.1.0 measured: `numpy.int32(3) in (mjtJoint.mjJNT_HINGE, ...)` is False
+# there, though == is True). Lift when robot_models fixes it (reported, not patched here).
+sim = ["robot-models-lib[mujoco]>=0.6.0", "mujoco==3.11.0"]
 # The dora wrapper's loop (driver_moteus.dora_node.main). The Service it wraps needs neither.
 dora = ["dora-rs==0.5.0", "pyarrow"]
 
@@ -39,7 +42,7 @@ moteus-net = "driver_moteus.cli:main"
 # WHY like_keras here and never in dependencies (Zach, 2026-12-10, the burger): like_keras sits ABOVE the driver; the
 # D3 rung (examples/03_like_keras_component.py, tests/test_d3_like_keras.py) proves the driver under it, the driver
 # never imports it.
-dev = ["pytest>=8", "robot-models-lib[mujoco]>=0.6.0", "robot-msgs>=0.28.0", "like-keras[robot,wire]"]
+dev = ["pytest>=8", "robot-models-lib[mujoco]>=0.6.0", "mujoco==3.11.0", "robot-msgs>=0.28.0", "like-keras[robot,wire]"]
 # WHY pinned majors: every package's site must look the same; bump them here in the template, then `copier update`.
 docs = [
     "mkdocs>=1.6,<2",          # 2.0 drops plugins; stay on 1.x until Zensical

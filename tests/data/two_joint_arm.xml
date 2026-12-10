@@ -1,0 +1,17 @@
+<!-- Two hinges in series in a horizontal plane (axes along z, so gravity does no work on them): a shoulder on the
+     world, an elbow on the upper arm. Only the links' inertia couples the joints: drive the shoulder and the elbow
+     swings. For driver_moteus tests/test_shared_mujoco_world.py (robot_models PEP 0008: one arm = one MujocoWorld).
+     timestep 1 ms = one firmware-twin physics step at ticks_per_step 30 (30 control ticks at the board's 30 kHz). -->
+<mujoco model="two_joint_arm">
+  <option timestep="0.001" integrator="implicitfast"/>
+  <worldbody>
+    <body name="upper_arm">
+      <joint name="shoulder" type="hinge" axis="0 0 1"/>
+      <geom type="capsule" fromto="0 0 0 0.3 0 0" size="0.02" mass="1.0"/>
+      <body name="forearm" pos="0.3 0 0">
+        <joint name="elbow" type="hinge" axis="0 0 1"/>
+        <geom type="capsule" fromto="0 0 0 0.25 0 0" size="0.02" mass="0.6"/>
+      </body>
+    </body>
+  </worldbody>
+</mujoco>
