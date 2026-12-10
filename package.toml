@@ -28,7 +28,7 @@ for = "talking to a real board (the vendor SDK, pinned at 1.0.0); the twin ports
 name = "robot-models-lib"
 url = "https://github.com/zacharyyamaoka/robot_models"
 kind = "ours"
-for = "the firmware twin's models (joint_model, the servo rungs, the shared MuJoCo world), the Servo outside, its conformance suite and the shared driver rulers"
+for = "the firmware twin's models (joint_model, the servo rungs, the shared MuJoCo world) behind the inner JOINT_MODEL contract, the Servo outside, its conformance suite and the shared driver rulers"
 
 [[built_on]]
 name = "robot-msgs"
