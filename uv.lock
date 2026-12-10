@@ -3,7 +3,7 @@ revision = 3
 requires-python = ">=3.12"
 
 [manifest]
-overrides = [{ name = "robot-msgs", git = "https://github.com/zacharyyamaoka/robot_msgs?rev=57a8121" }]
+overrides = [{ name = "robot-msgs", git = "https://github.com/zacharyyamaoka/robot_msgs?rev=b2d96e8" }]
 
 [[package]]
 name = "babel"
@@ -351,11 +351,11 @@ requires-dist = [
     { name = "dora-rs", marker = "extra == 'dora'", specifier = "==0.5.0" },
     { name = "moteus", specifier = "==1.0.0" },
     { name = "pyarrow", marker = "extra == 'dora'" },
-    { name = "robot-models-lib", git = "https://github.com/zacharyyamaoka/robot_models?rev=85069a7" },
-    { name = "robot-models-lib", marker = "extra == 'robot-models'", git = "https://github.com/zacharyyamaoka/robot_models?rev=85069a7" },
-    { name = "robot-models-lib", extras = ["mujoco"], marker = "extra == 'sim'", git = "https://github.com/zacharyyamaoka/robot_models?rev=85069a7" },
-    { name = "robot-msgs", git = "https://github.com/zacharyyamaoka/robot_msgs?rev=57a8121" },
-    { name = "robot-msgs", marker = "extra == 'robot-models'", git = "https://github.com/zacharyyamaoka/robot_msgs?rev=57a8121" },
+    { name = "robot-models-lib", git = "https://github.com/zacharyyamaoka/robot_models?rev=5fd2ec6" },
+    { name = "robot-models-lib", marker = "extra == 'robot-models'", git = "https://github.com/zacharyyamaoka/robot_models?rev=5fd2ec6" },
+    { name = "robot-models-lib", extras = ["mujoco"], marker = "extra == 'sim'", git = "https://github.com/zacharyyamaoka/robot_models?rev=5fd2ec6" },
+    { name = "robot-msgs", git = "https://github.com/zacharyyamaoka/robot_msgs?rev=b2d96e8" },
+    { name = "robot-msgs", marker = "extra == 'robot-models'", git = "https://github.com/zacharyyamaoka/robot_msgs?rev=b2d96e8" },
 ]
 provides-extras = ["robot-models", "sim", "dora"]
 
@@ -363,8 +363,8 @@ provides-extras = ["robot-models", "sim", "dora"]
 dev = [
     { name = "like-keras", extras = ["robot", "wire"], git = "https://github.com/zacharyyamaoka/like_keras?rev=c0a75ad" },
     { name = "pytest", specifier = ">=8" },
-    { name = "robot-models-lib", extras = ["mujoco"], git = "https://github.com/zacharyyamaoka/robot_models?rev=85069a7" },
-    { name = "robot-msgs", git = "https://github.com/zacharyyamaoka/robot_msgs?rev=57a8121" },
+    { name = "robot-models-lib", extras = ["mujoco"], git = "https://github.com/zacharyyamaoka/robot_models?rev=5fd2ec6" },
+    { name = "robot-msgs", git = "https://github.com/zacharyyamaoka/robot_msgs?rev=b2d96e8" },
 ]
 docs = [
     { name = "matplotlib", specifier = ">=3.9" },
@@ -1561,8 +1561,8 @@ wheels = [
 
 [[package]]
 name = "robot-models-lib"
-version = "0.7.0"
-source = { git = "https://github.com/zacharyyamaoka/robot_models?rev=85069a7#85069a75c0947b87e0b8013c637b7f3e1ae63d1a" }
+version = "0.7.1"
+source = { git = "https://github.com/zacharyyamaoka/robot_models?rev=5fd2ec6#5fd2ec6a27df125759e6fb5460c49ebf7109c94f" }
 dependencies = [
     { name = "numpy" },
     { name = "robot-msgs" },
@@ -1575,8 +1575,8 @@ mujoco = [
 
 [[package]]
 name = "robot-msgs"
-version = "0.29.0"
-source = { git = "https://github.com/zacharyyamaoka/robot_msgs?rev=57a8121#57a8121d6c0088f97f53794d943573fc8098a044" }
+version = "0.31.0"
+source = { git = "https://github.com/zacharyyamaoka/robot_msgs?rev=b2d96e8#b2d96e88478c6b9530a5bb4123a44acb35ca7f3b" }
 dependencies = [
     { name = "dataclass-values" },
     { name = "numpy" },
