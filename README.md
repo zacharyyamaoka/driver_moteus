@@ -8,7 +8,7 @@ below verbatim (pymdownx.snippets), so they are written once. Headings are the p
 <!-- --8<-- [start:overview] -->
 **moteus servo commands + config in → board feedback out, on a real board or its firmware twin, one API**
 
-The moteus driver package (robotparts PEP 0008): the real board through mjbots' moteus SDK and a **firmware twin** that copies what runs on the board (the config key table and its answers, position loop, limits, faults) behind one API. The joint the twin pushes on is a plant plugged in from robot_models.
+The moteus driver package (robotparts PEP 0008): the real board through mjbots' moteus SDK and a **firmware twin** that copies what runs on the board (the config key table and its answers, position loop, limits, faults) behind one API. The joint the twin pushes on is a **model** plugged in from robot_models ("a twin copies software, a model approximates physics").
 
 📖 **[Docs](https://driver-moteus.zacharyyamaoka.com/)** · [Gallery](https://driver-moteus.zacharyyamaoka.com/gallery/) · [Contract](https://driver-moteus.zacharyyamaoka.com/explanation/contract/) · [Decisions](https://driver-moteus.zacharyyamaoka.com/peps/)
 <!-- --8<-- [end:overview] -->
@@ -84,8 +84,10 @@ A longer walk-through, with the fault register: [`examples/plot_01_twin_quicksta
 
 **Out of scope, and where to look instead:**
 
-- Physics: the plant is a plug (`position_rad`, `velocity_rad_s`, `step(torque_nm, dt_s)`); the default rigid joint
-  is robot_models' (`robot_models.joint_plant`), and richer plants (MuJoCo, bam_ws `bam_rack_twin`'s identified
+- Physics: the model is a plug, `FirmwareTwin(model=...)` (`position_rad`, `velocity_rad_s`, `step(torque_nm, dt_s)`:
+  robot_models' `JointModel`); the default rigid joint is robot_models' (`robot_models.joint_model.RigidJointModel`),
+  a servo ladder rung plugs in as `rung.joint_model()`, one joint of a shared MuJoCo world as `world.joint(name)` (the
+  `sim` extra), and richer models (bam_ws `bam_rack_twin`'s identified
   twins) belong there too.
 - Bus ownership and locks: the hardware interface that owns the CAN adapter (sim2real `hwi`, bam_ws rack tools).
 - Firmware updates: the `update-moteus-firmware` skill.
@@ -165,7 +167,7 @@ One record per real decision, in [`docs/peps/`](docs/peps/) (newest first; all o
 [docs site](https://driver-moteus.zacharyyamaoka.com/peps/)).
 
 <!-- package-graph:decisions — generated from docs/peps frontmatter by tools/package_graph.py -->
-- [0003 · The twin is a firmware twin with a pure core over data, and its physics is a plant plugged in from robot_models](docs/peps/0003-the-twin-is-a-firmware-twin-with-a.md) — accepted, 2026-12-10
+- [0003 · The twin is a firmware twin with a pure core over data, and its physics is a model plugged in from robot_models](docs/peps/0003-the-twin-is-a-firmware-twin-with-a.md) — accepted, 2026-12-10
 - [0002 · The twin's board answers conf exactly as the firmware does, and board limits stay off unless a command asks](docs/peps/0002-the-twin-s-board-answers-conf-exactly-as.md) — accepted, 2026-12-10
 - [0001 · driver-moteus follows the package standard (package_template)](docs/peps/0001-adopt-the-package-standard.md) — accepted, 2026-12-10
 <!-- /package-graph:decisions -->
@@ -177,7 +179,7 @@ One record per real decision, in [`docs/peps/`](docs/peps/) (newest first; all o
 | Part | Kind | Used for |
 |---|---|---|
 | [moteus](https://github.com/mjbots/moteus) | stock | talking to a real board (the vendor SDK, pinned at 1.0.0); the twin ports its firmware e158ce7 |
-| [robot-models-lib](https://github.com/zacharyyamaoka/robot_models) | ours | the firmware twin's default plant (joint_plant), the Servo outside and its conformance suite |
+| [robot-models-lib](https://github.com/zacharyyamaoka/robot_models) | ours | the firmware twin's models (joint_model, the servo rungs, the shared MuJoCo world), the Servo outside, its conformance suite and the shared driver rulers |
 | [robot-msgs](https://github.com/zacharyyamaoka/robot_msgs) | ours | the contract's data types: ServoCommand / ServoState / ServoSettings, DeviceAddress for discovery |
 <!-- /package-graph:built-on -->
 <!-- --8<-- [end:built-on] -->

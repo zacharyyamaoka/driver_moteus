@@ -18,7 +18,7 @@ import os
 import pytest
 
 from driver_moteus import (MoteusCommand, MoteusConfig, MoteusConfigError, MoteusFeedback, MoteusPidConfig,
-                           MoteusServo, MoteusServoTwin, RigidJointPlant, Servo, VirtualClock)
+                           MoteusServo, MoteusServoTwin, RigidJointModel, Servo, VirtualClock)
 
 REAL = os.environ.get("DRIVER_MOTEUS_REAL") == "1"
 REAL_MOTION = REAL and os.environ.get("DRIVER_MOTEUS_REAL_MOTION") == "1"
@@ -37,7 +37,7 @@ class Backend:
             self.clock = VirtualClock()
             pid = MoteusPidConfig(kp=200.0, ki=0.0, kd=4.0, ilimit=0.0)
             self.servo = Servo(MoteusConfig(pid=pid), 11, backend="twin", clock=self.clock,
-                               plant=RigidJointPlant(inertia_kg_m2=0.01, damping_nm_s_rad=0.05))
+                               model=RigidJointModel(inertia_kg_m2=0.01, damping_nm_s_rad=0.05))
         else:
             config = MoteusConfig(fdcanusb=os.environ.get("DRIVER_MOTEUS_FDCANUSB") or None)
             self.servo = Servo(config, int(os.environ.get("DRIVER_MOTEUS_CAN_ID", "1")), backend="real")

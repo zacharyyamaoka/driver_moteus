@@ -8,15 +8,15 @@ board's own velocity limit, a config key the board refuses, one it accepts, and 
 
 import asyncio
 
-from driver_moteus import (MoteusCommand, MoteusConfig, MoteusConfigError, MoteusPidConfig, RigidJointPlant, Servo,
+from driver_moteus import (MoteusCommand, MoteusConfig, MoteusConfigError, MoteusPidConfig, RigidJointModel, Servo,
                            VirtualClock)
 
 
 async def main():
     clock = VirtualClock()
     config = MoteusConfig(pid=MoteusPidConfig(kp=200.0, ki=0.0, kd=4.0, ilimit=0.0))
-    plant = RigidJointPlant(inertia_kg_m2=0.01, damping_nm_s_rad=0.05)
-    servo = Servo(config, 11, backend="twin", clock=clock, plant=plant)
+    model = RigidJointModel(inertia_kg_m2=0.01, damping_nm_s_rad=0.05)
+    servo = Servo(config, 11, backend="twin", clock=clock, model=model)
 
     move = MoteusCommand.position(0.5, velocity_limit_rad_s=1.0, watchdog_timeout_s=0.5)
     for step in range(100):

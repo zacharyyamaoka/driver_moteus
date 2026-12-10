@@ -2,30 +2,33 @@
 
 The firmware twin copies what runs ON the board (the config key table and its answers, clamp / quantize, refusals,
 the mode machine, limits, fault codes, the position loop: ``MoteusBoard`` over ``firmware.py``). The joint it pushes on
-is not the board's: it is a plant plugged in from robot_models (``robot_models.joint_plant``; any ``JointPlant`` with
-``position_rad``, ``velocity_rad_s`` and ``step(torque_nm, dt_s)``), ``RigidJointPlant`` by default.
+is not the board's: it is a **model** plugged in from robot_models (any ``robot_models.joint_model.JointModel``:
+``position_rad``, ``velocity_rad_s`` and ``step(torque_nm, dt_s)``), ``RigidJointModel`` by default; a servo ladder
+rung's ``.joint_model()`` or one joint of a shared ``MujocoWorld`` plug in the same way (``joint_model.py``).
+WHY (Zach, 2026-12-10): "a twin copies software, a model approximates physics".
 
 **The core is pure functions over a frozen ``FirmwareState``** (Zach, 2026-12-10: "we want to follow like functional
 programming so really the contract than is just like the data types that the driver needs to accept and produce"):
 
-    state = initial_state(MoteusConfig(), plant=RigidJointPlant())
+    state = initial_state(MoteusConfig(), model=RigidJointModel())
     state, reply = step(state, MoteusCommand.position(0.5), 0.01)    # reply: MoteusFeedback at receipt
     state = conf_set(state, "servo.pid_position.kp", 40.0)            # ConfError as the board refuses
     value = conf_get(state, "servo.pid_position.kp")
 
-Each returns a new state and leaves its input untouched (the board and the plant are copied before they change).
+Each returns a new state and leaves its input untouched (the board and the model are copied before they change; a
+joint of a shared MuJoCo world is the exception: its copies share the one world, see ``FirmwareState``).
 ``FirmwareTwin`` (was ``MoteusServoTwin``, still importable under that name) is a thin shell: it holds one state, maps
 its clock to ``advance_to`` and its coroutines to these functions.
 
 Lifted from bam_ws ``bam_sim.twin_hardware.MoteusTwinHardware`` (docs/provenance.md): the same time model and reply
-semantics, with its plant/controller seam (``MjcfEngine`` + ``MoteusMjcfAdapter``, which ran the lifted PID twin) replaced
-by a ``MoteusBoard`` (the firmware: config table, mode machine, limits, faults) and any plant with ``position_rad``,
-``velocity_rad_s`` and ``step(torque_nm, dt_s)`` (``RigidJointPlant`` by default).
+semantics, with its physics/controller seam (``MjcfEngine`` + ``MoteusMjcfAdapter``, which ran the lifted PID twin)
+replaced by a ``MoteusBoard`` (the firmware: config table, mode machine, limits, faults) and any model with
+``position_rad``, ``velocity_rad_s`` and ``step(torque_nm, dt_s)`` (``RigidJointModel`` by default).
 
-Time model (as lifted): the plant's time 0 is the clock's reading at construction. Every call first integrates the
-plant, under the command latched until then, over the whole physics steps that fit before the clock's present reading,
-never past it; between clock readings nothing moves. A physics step samples the plant once and runs the board's
-control ticks that fit in it (``ticks_per_step`` x ``1 / control rate``) on that sample; the plant gets their mean
+Time model (as lifted): the model's time 0 is the clock's reading at construction. Every call first integrates the
+model, under the command latched until then, over the whole physics steps that fit before the clock's present reading,
+never past it; between clock readings nothing moves. A physics step samples the model once and runs the board's
+control ticks that fit in it (``ticks_per_step`` x ``1 / control rate``) on that sample; the model gets their mean
 torque. ``cycle`` samples the feedback first (the state at receipt), then latches the command, then spends
 ``reply_delay_s`` on the clock and returns the sample taken earlier.
 
@@ -56,7 +59,7 @@ from .board import MoteusBoard
 from .conf_table import ConfError, ConfTable
 from .config import PID_KEYS, MoteusConfig
 from .hardware import MoteusConfigError
-from .plant import Plant
+from .joint_model import JointModel, default_model
 from .types import MoteusCommand, MoteusFeedback, MoteusPidConfig
 
 # WHY: clock readings are large floats (a monotonic clock sits at thousands of seconds), so an elapsed time that is a
@@ -108,19 +111,22 @@ TorqueModel = Callable[[float, MoteusFeedback, float], float]
 @dataclass(frozen=True)
 class FirmwareState:
     """Everything the firmware twin is at one instant: the board (config table, mode, fault, loop state, queued frames),
-    the plant it drives, the present (``time_s``, s since power-up) and how far the plant has been integrated
-    (``plant_time_s``: whole physics steps, never past the present), the board's last mean torque (output N.m), the
-    physics step's size in control ticks and the actuator's torque model (board torque -> applied torque).
+    the model it drives (the joint: a robot_models ``JointModel``), the present (``time_s``, s since power-up) and how
+    far the model has been integrated (``model_time_s``: whole physics steps, never past the present), the board's last
+    mean torque (output N.m), the physics step's size in control ticks and the actuator's torque model (board torque ->
+    applied torque).
 
-    Treat it as a value: the functions below never change a state they are given (they copy the board and the plant
-    first). WHY a plant must survive ``copy.copy``: that is how a state forks it; a plant whose state lives elsewhere
-    (MuJoCo data) implements ``__copy__``.
+    Treat it as a value: the functions below never change a state they are given (they copy the board and the model
+    first). WHY a model must survive ``copy.copy``: that is how a state forks it. A joint of a shared ``MujocoWorld``
+    copies to a second handle on the SAME world (its state is the world's, which every twin on it shares), so for it a
+    fork is not independent: step such twins forward only, one physics step per world tick
+    (tests/test_shared_mujoco_world.py).
     """
 
     board: MoteusBoard
-    plant: Plant
+    model: JointModel
     time_s: float = 0.0
-    plant_time_s: float = 0.0
+    model_time_s: float = 0.0
     torque_nm: float = 0.0
     ticks_per_step: int = DEFAULT_TICKS_PER_STEP
     torque_model: TorqueModel | None = None
@@ -130,7 +136,7 @@ class FirmwareState:
         return self.ticks_per_step * self.board.config.period_s
 
 
-def initial_state(config: MoteusConfig | None = None, *, plant: Plant | None = None,
+def initial_state(config: MoteusConfig | None = None, *, model: JointModel | None = None,
                   image: str | Path | ConfTable | None = None, bus_voltage_v: float = 24.0,
                   temperature_c: float = 30.0, ticks_per_step: int = DEFAULT_TICKS_PER_STEP,
                   actuator_model: ActuatorModel | None = None) -> FirmwareState:
@@ -149,47 +155,43 @@ def initial_state(config: MoteusConfig | None = None, *, plant: Plant | None = N
             error.key = key  # the shell names the key in its MoteusConfigError
             raise
     board.conf_write()
-    if plant is None:
-        from .plant import RigidJointPlant  # robot_models' rigid joint: the default plant
-
-        plant = RigidJointPlant()
-    return FirmwareState(board=board, plant=plant,
+    return FirmwareState(board=board, model=model if model is not None else default_model(),
                          ticks_per_step=ticks_per_step,
                          torque_model=(actuator_model or ActuatorModel()).torque_model())
 
 
 def feedback(state: FirmwareState) -> MoteusFeedback:
-    """What a query reads now: the plant's position and velocity, the board's torque, mode, fault and sensors."""
+    """What a query reads now: the model's position and velocity, the board's torque, mode, fault and sensors."""
 
     board = state.board
-    return MoteusFeedback(position_rad=float(state.plant.position_rad), velocity_rad_s=float(state.plant.velocity_rad_s),
+    return MoteusFeedback(position_rad=float(state.model.position_rad), velocity_rad_s=float(state.model.velocity_rad_s),
                           torque_nm=float(state.torque_nm), mode=board.mode, fault=board.fault,
                           voltage_v=board.bus_voltage_v, temperature_c=board.temperature_c)
 
 
-def _fork(state: FirmwareState) -> tuple[MoteusBoard, Plant]:
-    return state.board.copy(), copy.copy(state.plant)
+def _fork(state: FirmwareState) -> tuple[MoteusBoard, JointModel]:
+    return state.board.copy(), copy.copy(state.model)
 
 
 def advance_to(state: FirmwareState, time_s: float) -> FirmwareState:
     """Move the present to ``time_s``, integrating, under the command latched so far, every whole physics step that
     ends at or before it (never past it: the remainder waits for the next call).
 
-    A physics step samples the plant once, runs the board's ``ticks_per_step`` control ticks on that sample and pushes
-    the plant with their mean applied torque. Nothing moves between steps.
+    A physics step samples the model once, runs the board's ``ticks_per_step`` control ticks on that sample and pushes
+    the model with their mean applied torque. Nothing moves between steps.
     """
 
     present = max(state.time_s, float(time_s))
-    if state.plant_time_s + state.physics_dt_s > present + CLOCK_TOLERANCE_S:
+    if state.model_time_s + state.physics_dt_s > present + CLOCK_TOLERANCE_S:
         return state if present == state.time_s else replace(state, time_s=present)
-    board, plant = _fork(state)
+    board, model = _fork(state)
     torque_model = state.torque_model or ActuatorModel().torque_model()
-    now, torque = state.plant_time_s, state.torque_nm
+    now, torque = state.model_time_s, state.torque_nm
     while True:
         dt = state.ticks_per_step * board.config.period_s
         if now + dt > present + CLOCK_TOLERANCE_S:
             break
-        position, velocity = plant.position_rad, plant.velocity_rad_s
+        position, velocity = model.position_rad, model.velocity_rad_s
         sample = MoteusFeedback(position_rad=position, velocity_rad_s=velocity)
         board_sum = applied_sum = 0.0
         for _ in range(state.ticks_per_step):
@@ -197,9 +199,9 @@ def advance_to(state: FirmwareState, time_s: float) -> FirmwareState:
             board_sum += tick.torque_nm
             applied_sum += torque_model(tick.torque_nm, sample, dt)
         torque = board_sum / state.ticks_per_step
-        plant.step(applied_sum / state.ticks_per_step, dt)
+        model.step(applied_sum / state.ticks_per_step, dt)
         now += dt
-    return replace(state, board=board, plant=plant, time_s=present, plant_time_s=now, torque_nm=torque)
+    return replace(state, board=board, model=model, time_s=present, model_time_s=now, torque_nm=torque)
 
 
 def advance(state: FirmwareState, dt_s: float) -> FirmwareState:
@@ -280,7 +282,7 @@ class FirmwareTwin:
         can_id: int = 1,
         *,
         clock: TwinClock | None = None,
-        plant: Plant | None = None,
+        model: JointModel | None = None,
         image: str | Path | ConfTable | None = None,
         bus_voltage_v: float = 24.0,
         temperature_c: float = 30.0,
@@ -298,7 +300,7 @@ class FirmwareTwin:
         self.can_id = can_id
         try:
             # WHY applied and flashed at construction: the twin's flash IS the commissioned board this config describes.
-            self.state = initial_state(self.config, plant=plant, image=image, bus_voltage_v=bus_voltage_v,
+            self.state = initial_state(self.config, model=model, image=image, bus_voltage_v=bus_voltage_v,
                                        temperature_c=temperature_c, ticks_per_step=ticks_per_step,
                                        actuator_model=actuator_model)
         except ConfError as error:
@@ -315,16 +317,17 @@ class FirmwareTwin:
         return self.state.board
 
     @property
-    def plant(self) -> Plant:
-        return self.state.plant
+    def model(self) -> JointModel:
+        """The joint this twin pushes on (a robot_models ``JointModel``)."""
+        return self.state.model
 
     @property
     def physics_dt_s(self) -> float:
         return self.state.physics_dt_s
 
     @property
-    def _plant_time_s(self) -> float:
-        return self.state.plant_time_s
+    def _model_time_s(self) -> float:
+        return self.state.model_time_s
 
     def _advance_to_present(self) -> None:
         self.state = advance_to(self.state, self._clock.monotonic() - self._origin_s)
@@ -447,6 +450,6 @@ class FirmwareTwin:
 # WHY kept: the name before the firmware-twin rename (2026-12-10); callers keep working.
 MoteusServoTwin = FirmwareTwin
 
-__all__ = ["FirmwareState", "FirmwareTwin", "MoteusServoTwin", "Plant", "TwinClock", "VirtualClock", "WallClock",
+__all__ = ["FirmwareState", "FirmwareTwin", "JointModel", "MoteusServoTwin", "TwinClock", "VirtualClock", "WallClock",
            "advance", "advance_to", "conf_enumerate", "conf_get", "conf_set", "feedback", "initial_state", "receive",
            "step", "stop", "with_environment"]

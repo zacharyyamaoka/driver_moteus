@@ -11,7 +11,7 @@ import threading
 import time
 from pathlib import Path
 
-from driver_moteus import MoteusConfig, MoteusPidConfig, MoteusServo, RigidJointPlant, Servo, WallClock, cli
+from driver_moteus import MoteusConfig, MoteusPidConfig, MoteusServo, RigidJointModel, Servo, WallClock, cli
 from driver_moteus.dora_node import Service, servo_from_env
 from driver_moteus.gateway import Gateway
 from driver_moteus.protocol import Command
@@ -21,7 +21,7 @@ PID = MoteusPidConfig(kp=200.0, ki=0.0, kd=4.0, ilimit=0.0)
 
 def twin_service() -> Service:
     servo = Servo(MoteusConfig(pid=PID), 11, backend="twin", clock=WallClock(),
-                  plant=RigidJointPlant(inertia_kg_m2=0.01, damping_nm_s_rad=0.05))
+                  model=RigidJointModel(inertia_kg_m2=0.01, damping_nm_s_rad=0.05))
     return Service(servo, log=lambda _text: None)
 
 

@@ -4,7 +4,7 @@ Written before the board had them; each fails on the lifted twin (fault always 0
 position bounds, no max-current clamp). The red run is recorded in docs/provenance.md ("Twin gaps, red first").
 
 Each expectation is the firmware's (moteus e158ce7, cited per test), not a tuned number: a limit is checked against the
-limit itself, with a margin for the plant's own lag behind the control trajectory.
+limit itself, with a margin for the model's own lag behind the control trajectory.
 """
 
 from __future__ import annotations
@@ -14,7 +14,7 @@ import math
 
 import pytest
 
-from driver_moteus import MoteusCommand, MoteusConfig, MoteusPidConfig, RigidJointPlant, Servo, VirtualClock
+from driver_moteus import MoteusCommand, MoteusConfig, MoteusPidConfig, RigidJointModel, Servo, VirtualClock
 
 TAU = 2.0 * math.pi
 PERIOD_S = 0.01
@@ -24,8 +24,8 @@ PID = MoteusPidConfig(kp=200.0, ki=0.0, kd=4.0, ilimit=0.0)
 
 def make(*, position_rad: float = 0.0, **config) -> tuple[object, VirtualClock]:
     clock = VirtualClock()
-    plant = RigidJointPlant(inertia_kg_m2=0.01, damping_nm_s_rad=0.05, position_rad=position_rad)
-    return Servo(MoteusConfig(pid=PID, **config), 11, backend="twin", clock=clock, plant=plant), clock
+    model = RigidJointModel(inertia_kg_m2=0.01, damping_nm_s_rad=0.05, position_rad=position_rad)
+    return Servo(MoteusConfig(pid=PID, **config), 11, backend="twin", clock=clock, model=model), clock
 
 
 def run(servo, clock, command: MoteusCommand, seconds: float) -> list:
@@ -113,7 +113,7 @@ def test_a_velocity_limit_caps_the_joint_speed_on_the_way_to_the_target():
     cruise = (seen[150].position_rad - seen[50].position_rad) / 1.0
     assert abs(cruise - 0.5) < 0.5 * 0.03, cruise
     # WHY 1.3 and not 1.1 on the peak: with no accel limit the control velocity steps to 0.5 at once, and this PD
-    # joint overshoots a velocity step by ~22 % before it settles on the cruise (plant dynamics, not the limiter).
+    # joint overshoots a velocity step by ~22 % before it settles on the cruise (model dynamics, not the limiter).
     assert max(abs(f.velocity_rad_s) for f in seen) <= 0.5 * 1.3
     assert abs(seen[-1].position_rad - 1.0) < 0.01  # it still gets there, slowly
 

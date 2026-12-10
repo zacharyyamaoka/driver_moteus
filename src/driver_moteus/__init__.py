@@ -6,7 +6,7 @@ from .conf_table import ConfError, ConfKey, ConfTable
 from .config import MoteusConfig
 from .driver import BACKEND_ALIASES, BACKENDS, MoteusServo, Servo
 from .firmware_twin import FirmwareState, FirmwareTwin, MoteusServoTwin, VirtualClock, WallClock
-from .plant import Plant
+from .joint_model import JointModel
 from .frame_budget import (
     CAN_FD_MAX_DATA_BYTES,
     CONSOLE_LINE_BYTES,
@@ -50,7 +50,7 @@ __all__ = [
     "BACKEND_ALIASES",
     "FirmwareState",
     "FirmwareTwin",
-    "Plant",
+    "JointModel",
     "BoardTick",
     "ConfError",
     "ConfKey",
@@ -60,7 +60,7 @@ __all__ = [
     "MoteusConfigError",
     "MoteusServo",
     "MoteusServoTwin",
-    "RigidJointPlant",
+    "RigidJointModel",
     "Servo",
     "VirtualClock",
     "WallClock",
@@ -99,12 +99,13 @@ __version__ = "0.1.0"
 
 
 def __getattr__(name: str):
-    # WHY lazy: RigidJointPlant is robot_models' (driver_moteus.plant); the package itself imports with the stdlib alone.
-    if name == "RigidJointPlant":
-        from .plant import RigidJointPlant
+    # WHY lazy: RigidJointModel is robot_models' (driver_moteus.joint_model); the package itself imports with the
+    # stdlib alone.
+    if name == "RigidJointModel":
+        from .joint_model import RigidJointModel
 
-        return RigidJointPlant
-    if name in ("MATCHES", "discover"):  # robot_msgs' DeviceAddress (numpy): loaded on first use, like the plant
+        return RigidJointModel
+    if name in ("MATCHES", "discover"):  # robot_msgs' DeviceAddress (numpy): loaded on first use, like the model
         from . import discovery
 
         return getattr(discovery, name)

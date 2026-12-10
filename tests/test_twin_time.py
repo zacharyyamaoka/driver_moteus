@@ -1,10 +1,10 @@
 """The twin's time model and reply semantics, ported from bam_ws ``bam_sim/tests/test_twin_hardware.py`` (provenance).
 
-Same contract as there: the plant's time 0 is the clock at construction; every call integrates whole physics steps up
+Same contract as there: the model's time 0 is the clock at construction; every call integrates whole physics steps up
 to the clock's present and never past it; nothing moves between clock readings; ``cycle`` replies with the state at
 receipt (sampled before the command latches) and spends ``reply_delay_s`` under the new command.
 
-Oracle, independent of the twin's clock bookkeeping: ``HandStepped`` drives a second ``MoteusBoard`` + plant by hand
+Oracle, independent of the twin's clock bookkeeping: ``HandStepped`` drives a second ``MoteusBoard`` + model by hand
 (latch, step n times, read). Same operations in the same order give the same floats (tolerance 1e-12).
 """
 
@@ -16,7 +16,7 @@ import math
 import pytest
 
 from driver_moteus import (MoteusBoard, MoteusCommand, MoteusConfig, MoteusPidConfig, MoteusServoTwin,
-                           RigidJointPlant, VirtualClock)
+                           RigidJointModel, VirtualClock)
 
 PID = MoteusPidConfig(kp=12.0, ki=0.0, kd=0.6, ilimit=0.0)
 OTHER_PID = MoteusPidConfig(kp=30.0, ki=0.0, kd=1.5, ilimit=0.0)
@@ -24,12 +24,12 @@ TICKS = 5
 EXACT = 1e-12
 
 
-def plant() -> RigidJointPlant:
-    return RigidJointPlant(inertia_kg_m2=0.002, damping_nm_s_rad=0.01, gravity_nm=0.3, position_rad=0.4)
+def rigid_joint() -> RigidJointModel:
+    return RigidJointModel(inertia_kg_m2=0.002, damping_nm_s_rad=0.01, gravity_nm=0.3, position_rad=0.4)
 
 
 def make(clock: VirtualClock, *, reply_delay_s: float = 0.0, pid: MoteusPidConfig = PID) -> MoteusServoTwin:
-    return MoteusServoTwin(MoteusConfig(pid=pid), 11, clock=clock, plant=plant(), reply_delay_s=reply_delay_s,
+    return MoteusServoTwin(MoteusConfig(pid=pid), 11, clock=clock, model=rigid_joint(), reply_delay_s=reply_delay_s,
                            ticks_per_step=TICKS)
 
 
@@ -37,17 +37,17 @@ class HandStepped:
     def __init__(self, pid: MoteusPidConfig = PID):
         self.twin_for_config = MoteusServoTwin(MoteusConfig(pid=pid), 11, clock=VirtualClock())
         self.board: MoteusBoard = self.twin_for_config.board
-        self.plant = plant()
+        self.model = rigid_joint()
         self.dt = TICKS * self.board.config.period_s
 
     def step(self, n: int) -> None:
         for _ in range(n):
-            q, v = self.plant.position_rad, self.plant.velocity_rad_s
+            q, v = self.model.position_rad, self.model.velocity_rad_s
             torques = [self.board.tick(q, v).torque_nm for _ in range(TICKS)]
-            self.plant.step(sum(torques) / TICKS, self.dt)
+            self.model.step(sum(torques) / TICKS, self.dt)
 
     def read(self) -> tuple[float, float]:
-        return self.plant.position_rad, self.plant.velocity_rad_s
+        return self.model.position_rad, self.model.velocity_rad_s
 
 
 def run(coroutine):
@@ -74,13 +74,13 @@ def test_nothing_moves_between_clock_readings():
     assert (a.position_rad, a.velocity_rad_s) == (b.position_rad, b.velocity_rad_s)
 
 
-def test_the_plant_never_runs_ahead_of_the_clock():
+def test_the_model_never_runs_ahead_of_the_clock():
     clock = VirtualClock()
     twin = make(clock)
     dt = twin.physics_dt_s
     clock.advance(dt * 2.5)
     run(twin.query())
-    assert twin._plant_time_s == pytest.approx(2 * dt, abs=EXACT)
+    assert twin._model_time_s == pytest.approx(2 * dt, abs=EXACT)
 
 
 def test_cycle_and_query_match_the_hand_stepped_oracle_at_receipt():

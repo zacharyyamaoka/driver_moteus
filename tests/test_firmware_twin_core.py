@@ -21,30 +21,30 @@ from driver_moteus.conf_table import ConfError
 PID = MoteusPidConfig(kp=200.0, ki=0.0, kd=4.0, ilimit=0.0)
 
 
-def plant():
-    return driver_moteus.RigidJointPlant(inertia_kg_m2=0.01, damping_nm_s_rad=0.05)
+def rigid_joint():
+    return driver_moteus.RigidJointModel(inertia_kg_m2=0.01, damping_nm_s_rad=0.05)
 
 
 def snapshot(state: FirmwareState):
     board = state.board
     return (dict(board.conf.values()), board.mode, board.fault, dataclasses.asdict(board.status), len(board._pending),
-            state.plant.position_rad, state.plant.velocity_rad_s, state.time_s, state.plant_time_s, state.torque_nm)
+            state.model.position_rad, state.model.velocity_rad_s, state.time_s, state.model_time_s, state.torque_nm)
 
 
 def test_step_returns_a_new_state_and_leaves_the_one_it_was_given_alone():
-    state = core.initial_state(MoteusConfig(pid=PID), plant=plant())
+    state = core.initial_state(MoteusConfig(pid=PID), model=rigid_joint())
     before = snapshot(state)
     after, reply = core.step(state, MoteusCommand.position(0.5), 0.05)
     assert snapshot(state) == before
-    assert after is not state and after.board is not state.board and after.plant is not state.plant
-    assert after.plant.position_rad != 0.0 and after.board.mode == 10
+    assert after is not state and after.board is not state.board and after.model is not state.model
+    assert after.model.position_rad != 0.0 and after.board.mode == 10
     assert reply.position_rad == 0.0 and reply.mode == 0  # the reply is the state at receipt
     again, reply_again = core.step(state, MoteusCommand.position(0.5), 0.05)
     assert snapshot(again) == snapshot(after) and reply_again == reply
 
 
 def test_conf_set_is_pure_and_a_refusal_changes_nothing():
-    state = core.initial_state(MoteusConfig(pid=PID), plant=plant())
+    state = core.initial_state(MoteusConfig(pid=PID), model=rigid_joint())
     before = snapshot(state)
     clamped = core.conf_set(state, "servo.pwm_rate_hz", 40001)
     assert core.conf_get(clamped, "servo.pwm_rate_hz") == 40000  # the update callback evens it
@@ -55,7 +55,7 @@ def test_conf_set_is_pure_and_a_refusal_changes_nothing():
 
 
 def test_the_state_and_its_inputs_are_frozen_values():
-    state = core.initial_state(plant=plant())
+    state = core.initial_state(model=rigid_joint())
     with pytest.raises(dataclasses.FrozenInstanceError):
         state.time_s = 1.0  # type: ignore[misc]
 
@@ -66,7 +66,7 @@ def test_the_shell_is_the_core_reply_for_reply():
     dt = 0.0125  # not a whole number of physics steps: the remainder carries over
 
     clock = VirtualClock()
-    twin = FirmwareTwin(MoteusConfig(pid=PID), 11, clock=clock, plant=plant())
+    twin = FirmwareTwin(MoteusConfig(pid=PID), 11, clock=clock, model=rigid_joint())
 
     async def shell():
         replies = []
@@ -75,7 +75,7 @@ def test_the_shell_is_the_core_reply_for_reply():
             await clock.sleep(dt)
         return replies
 
-    state = core.initial_state(MoteusConfig(pid=PID), plant=plant())
+    state = core.initial_state(MoteusConfig(pid=PID), model=rigid_joint())
     pure = []
     for command in commands * 10:
         state, reply = core.step(state, command, dt)
@@ -94,9 +94,9 @@ def test_firmware_twin_is_the_name_and_the_old_names_still_work():
         Servo(None, 1, backend="sim")
 
 
-def test_the_default_plant_is_robot_models_rigid_joint():
-    from robot_models.joint_plant import JointPlant, RigidJointPlant
+def test_the_default_model_is_robot_models_rigid_joint():
+    from robot_models.joint_model import JointModel, RigidJointModel
 
     state = core.initial_state()
-    assert type(state.plant) is RigidJointPlant and driver_moteus.RigidJointPlant is RigidJointPlant
-    assert isinstance(state.plant, JointPlant) and isinstance(state.plant, driver_moteus.Plant)
+    assert type(state.model) is RigidJointModel and driver_moteus.RigidJointModel is RigidJointModel
+    assert isinstance(state.model, JointModel) and isinstance(state.model, driver_moteus.JointModel)

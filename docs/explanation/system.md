@@ -10,7 +10,7 @@ flowchart LR
   servo -->|backend=twin| twin[MoteusServoTwin<br/>time model, reply at receipt]
   twin --> board[MoteusBoard<br/>conf table, modes, faults]
   board --> fw[firmware.py<br/>PrepareCommand, UpdateCommand,<br/>PID, torque and current limits]
-  twin --> plant[plant<br/>RigidJointPlant or any]
+  twin --> model[model: robot_models JointModel<br/>RigidJointModel, a servo rung, a MuJoCo joint]
   servo -->|MoteusFeedback| caller
   node[dora_node.Service] --> servo
   gateway[gateway + moteus-net CLI] <-->|moteus-net/1 JSON| node
@@ -21,9 +21,9 @@ flowchart LR
 
 | Part | Job | Code |
 |---|---|---|
-| Base driver | one API, two backends; `Servo(backend=)` | `src/driver_moteus/driver.py`, `twin.py`, `hardware.py` |
+| Base driver | one API, two backends; `Servo(backend=)` | `src/driver_moteus/driver.py`, `firmware_twin.py`, `hardware.py` |
 | Board twin | what runs on the board: config table, mode machine, fault register, position loop | `board.py`, `firmware.py`, `conf_table.py`, `data/` |
-| Plant | the joint the twin drives | `plant.py` |
+| Model | the joint the twin drives (physics, robot_models') | `joint_model.py` |
 | Config | this driver's config type | `config.py` |
 | Guarded write | backup, read back, roll back, flash rules | `configwrite.py` |
 | dora wrapper | Service (no dora) + thin loop, protocol, gateway, CLI | `dora_node.py`, `protocol.py`, `gateway.py`, `cli.py` |

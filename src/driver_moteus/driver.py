@@ -9,7 +9,7 @@ Both take ``(config: MoteusConfig, can_id)`` and have the same coroutines: ``cyc
 ``conf_get``, ``conf_set``, ``conf_write``, ``apply_config``, ``read_pid_config``, ``read_control_rate_hz``,
 ``read_rotor_to_output_ratio``, ``configure_pid``, ``configure_rotor_to_output_ratio``,
 ``configure_external_trajectory_mode``, plus ``close()``, ``environment`` ("real" / "sim") and ``simulated``.
-Backend-only keywords (a transport for the real one; a clock, a plant, a board image for the twin) are keywords after
+Backend-only keywords (a transport for the real one; a clock, a model, a board image for the twin) are keywords after
 those two.
 
 WHY one API with two classes (docs/drivers.md, "the twin uses the real driver's interface and configuration"):

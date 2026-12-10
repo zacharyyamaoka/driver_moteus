@@ -1,7 +1,7 @@
 ---
 type: decision
 id: "0003"
-title: "The twin is a firmware twin with a pure core over data, and its physics is a plant plugged in from robot_models"
+title: "The twin is a firmware twin with a pure core over data, and its physics is a model plugged in from robot_models"
 package: driver_moteus
 status: accepted
 date: 2026-12-10
@@ -12,7 +12,18 @@ related: ["[[0002-the-twin-s-board-answers-conf-exactly-as]]"]
 tags: [decision]
 ---
 
-# 0003 · The twin is a firmware twin with a pure core over data, and its physics is a plant plugged in from robot_models
+# 0003 · The twin is a firmware twin with a pure core over data, and its physics is a model plugged in from robot_models
+
+> **Amended 2026-12-10 (later the same day): plant -> model.** Zach: "a twin copies software, a model approximates
+> physics" (robot_models PEP 0008, robot_models 0.6.0 @ `88a7931`). Every "plant" below is now a **model**:
+> `driver_moteus.plant` (`Plant`, `RigidJointPlant`) became `driver_moteus.joint_model` (`JointModel`,
+> `RigidJointModel`, `default_model`); `FirmwareTwin(plant=)` / `initial_state(plant=)` became `model=`;
+> `FirmwareState.plant` / `plant_time_s` became `model` / `model_time_s`; `MoteusServoPart(plant=)` became `model=`.
+> No alias was kept: nothing outside this repo imported the old names (grep of /home/bam, 2026-12-10). The plug now
+> takes any robot_models `JointModel`: a servo ladder rung's `.joint_model()` (tests/test_steppable_rungs.py) and one
+> joint of a shared `MujocoWorld`, stepped on the world's tick contract (tests/test_shared_mujoco_world.py). The
+> module is `joint_model.py`, not the package template's `model.py`, because `driver_moteus.model` already holds the
+> lifted firmware equations (`step_moteus_controller`). The text below is the record as accepted.
 
 ## Context
 

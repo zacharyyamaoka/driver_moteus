@@ -2,7 +2,7 @@
 
     from driver_moteus.part import MoteusServoPart
     servo = MoteusServoPart("hinge")                     # a MoteusServoTwin on a virtual clock
-    servo.command(ServoCommand(name=("hinge",), position=np.array([0.1])))   # one period_s of board + plant
+    servo.command(ServoCommand(name=("hinge",), position=np.array([0.1])))   # one period_s of board + model
     servo.read()                                          # ServoState: position, velocity, effort, fault, ...
 
 It is how this driver joins robot_models' conformance grid (``robot_models.interfaces.conformance``, the ``SERVO``
@@ -57,9 +57,9 @@ class MoteusServoPart(ActuatorBase):
 
     def _build(self) -> None:
         options = dict(self._twin_options)
-        if "plant" in options:
-            # WHY a copy per build: reset must bring the joint back where it started, and a plant is mutable.
-            options["plant"] = copy.deepcopy(options["plant"])
+        if "model" in options:
+            # WHY a copy per build: reset must bring the joint back where it started, and a model is mutable.
+            options["model"] = copy.deepcopy(options["model"])
         self.clock = options.pop("clock", None) or VirtualClock()
         self.twin = MoteusServoTwin(self._config, self._can_id, clock=self.clock, **options)
         self._seq = 0

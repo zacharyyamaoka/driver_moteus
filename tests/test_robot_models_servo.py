@@ -22,7 +22,7 @@ from robot_models.interfaces import SERVO  # noqa: E402
 from robot_models.interfaces.conformance import Case, NotApplicable, checks  # noqa: E402
 from robot_msgs.control import ServoSettings  # noqa: E402
 
-from driver_moteus import MoteusConfig, MoteusPidConfig, RigidJointPlant  # noqa: E402
+from driver_moteus import MoteusConfig, MoteusPidConfig, RigidJointModel  # noqa: E402
 from driver_moteus.part import MoteusServoPart  # noqa: E402
 
 PID = MoteusPidConfig(kp=200.0, ki=0.0, kd=4.0, ilimit=0.0)
@@ -31,7 +31,7 @@ CASE = Case(
     "moteus twin (r4.11 CAN 11 image)",
     SERVO,
     make=lambda: MoteusServoPart("hinge", MoteusConfig(pid=PID),
-                                 plant=RigidJointPlant(inertia_kg_m2=0.01, damping_nm_s_rad=0.05)),
+                                 model=RigidJointModel(inertia_kg_m2=0.01, damping_nm_s_rad=0.05)),
     change=ServoSettings(max_velocity=250.0 * 2.0 * math.pi),
     refused=ServoSettings(max_effort=1e6),
 )
