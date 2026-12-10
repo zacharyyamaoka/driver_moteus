@@ -22,7 +22,7 @@ twin is float64), the d axis, field weakening and flux braking (``servo.fw.*``, 
 (``servo.max_power_W``: needs the phase voltages), the voltage limit, the current loop and its slew limit
 (``servo.pid_dq_hz``, ``servo.max_current_desired_rate``: the twin's torque arrives the tick it is asked for),
 ``motor_max_velocity`` (computed from bus voltage and Kv), the encoder PLL and the velocity filter (the twin's PID reads
-the plant exactly), and the enabling/calibrating ticks between STOP and position mode (entry is immediate).
+the joint model exactly), and the enabling/calibrating ticks between STOP and position mode (entry is immediate).
 
 WHY a port and not the lifted ``model.step_moteus_controller``: that function is the no-limits branch only ("mirror
 ... the no-trajectory-limits branch of fw/bldc_servo_position.h"). The board needs the whole of ``UpdateCommand``.

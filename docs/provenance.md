@@ -3,6 +3,11 @@
 Where every lifted file came from, what changed after the lift, and which real-board data and firmware source the
 twin is built on. The bam_ws originals were not edited; switching bam_ws callers to this package is a later step.
 
+> **Read "plant" below as "model" (2026-12-10, robot_models 0.6.0 @ `88a7931`, PEP 0008).** This page is dated
+> history, so its names stay as they were at each lift: `driver_moteus.plant` / `RigidJointPlant` / robot_models
+> `joint_plant` are now `driver_moteus.joint_model` / `RigidJointModel` / robot_models `joint_model`, and
+> `FirmwareTwin(plant=)` is `FirmwareTwin(model=)`. See [PEP 0003](peps/0003-the-twin-is-a-firmware-twin-with-a.md)'s amendment.
+
 bam_ws checkout: `/home/bam/bam_ws`, HEAD `0ef98e96334974af52d77eac6d4fa386dd4d5134` (2026-12-10). Every lifted file
 was clean in that tree (no local changes); the sha beside each file is its last commit.
 

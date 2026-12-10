@@ -52,7 +52,7 @@ class BoardTick:
 
 
 class MoteusBoard:
-    """One simulated moteus: config table, mode machine, fault register, position loop; no plant."""
+    """One simulated moteus: config table, mode machine, fault register, position loop; no physics model."""
 
     def __init__(self, image: str | Path | ConfTable | None = None, *, bus_voltage_v: float = 24.0,
                  temperature_c: float = 30.0, csa_gain: float | None = None):
