@@ -14,6 +14,21 @@ tags: [decision]
 
 # 0003 · The twin is a firmware twin with a pure core over data, and its physics is a model plugged in from robot_models
 
+> **Current state (2026-12-10, robot_models 0.7.0 @ `85069a7`, mujoco 4.1.0).** The plug is `model=`:
+> `FirmwareTwin(model=...)`, `initial_state(model=...)`, `MoteusServoPart(name, config, model=...)`, and the state
+> holds `FirmwareState.model` / `model_time_s`. (`scene=` is the camera drivers' plug; a servo has none.) The model
+> is any robot_models `JointModel`: `robot_models.joint_model.RigidJointModel` (the default), a servo ladder rung's
+> `.joint_model()`, or one joint of a shared `robot_models.mujoco_world.MujocoWorld` (`world.joint(name)`); the
+> robot_models 0.6.0 refusal of hinges on mujoco >= 3.17 is gone, so mujoco is no longer pinned here. A part's reset
+> restores its own joint in place through robot_models' reset contract (`snapshot_joint` / `restore_joint`) and keeps
+> the very model object handed in (`tests/test_shared_mujoco_world.py`). Two parts on one world run as like_keras
+> components of one `PartTree` in lockstep (`examples/plot_04_like_keras_arm.py`, `tests/test_d3_like_keras_arm.py`).
+> Frame times on this machine (2026-12-10, 24 cores, load average 46-53 from other work, two runs each): one twin on a
+> `RigidJointModel`, one 10 ms cycle (300 board ticks) per frame, 2.8-3.5 ms CPU and 2.8-6.0 ms wall; two parts on the
+> MuJoCo arm, one 1 ms arm tick (2 x 30 board ticks) per frame, 3.0-4.2 ms CPU and 3.0-6.8 ms wall; the same through
+> like_keras's `PartTree`, 3.0-4.1 ms CPU and 3.0-7.8 ms wall (the component layer adds no measurable CPU). The two
+> amendments below are dated history.
+
 > **Amended 2026-12-10 (later the same day): plant -> model.** Zach: "a twin copies software, a model approximates
 > physics" (robot_models PEP 0008, robot_models 0.6.0 @ `88a7931`). Every "plant" below is now a **model**:
 > `driver_moteus.plant` (`Plant`, `RigidJointPlant`) became `driver_moteus.joint_model` (`JointModel`,

@@ -1,4 +1,4 @@
-"""Success ladder D3: ``examples/03_like_keras_component.py`` runs, and the board's own loop shows through like_keras.
+"""Success ladder D3: ``examples/plot_03_like_keras_component.py`` runs, and the board's own loop shows through like_keras.
 
 Oracle: the run proved before this test existed (2026-12-10, Zach's daily note, "# Robot Models" round 3: driver_moteus
 5acb4df, robot_models 4754c22, like_keras main): at t = 0.08 s the joint is at +0.521 rad, past the 0.5 rad target, and
@@ -17,7 +17,7 @@ import pytest
 pytest.importorskip("like_keras")
 
 ROOT = Path(__file__).resolve().parents[1]
-EXAMPLE = ROOT / "examples" / "03_like_keras_component.py"
+EXAMPLE = ROOT / "examples" / "plot_03_like_keras_component.py"
 TARGET_RAD = 0.5
 
 

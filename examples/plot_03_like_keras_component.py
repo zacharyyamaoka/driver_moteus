@@ -87,3 +87,26 @@ if __name__ == "__main__":
               f"effort={state.effort[0]:+.3f} N.m")
     peak = max(state.position[0] for _, state in reads)
     print(f"peak {peak:.3f} rad, final {reads[-1][1].position[0]:.3f} rad")
+
+    # The read port over the second, in degrees (the data stays SI): the board's loop overshoots and settles.
+    import math
+
+    import matplotlib.pyplot as plt
+
+    plt.rcParams.update({"font.size": 13})
+    figure, axis = plt.subplots(figsize=(6.4, 4), constrained_layout=True)
+    axis.plot([time_s for time_s, _ in reads], [math.degrees(state.position[0]) for _, state in reads],
+              color="tab:blue", marker=".", markersize=4, label="read port: position")
+    axis.axhline(math.degrees(TARGET_RAD), color="0.4", linestyle="--", linewidth=1,
+                 label=f"command: {math.degrees(TARGET_RAD):.1f} deg")
+    peak_time, peak_state = max(reads, key=lambda row: row[1].position[0])
+    axis.annotate(f"overshoot {math.degrees(peak_state.position[0]):.1f} deg",
+                  (peak_time, math.degrees(peak_state.position[0])), xytext=(0.22, 18),
+                  arrowprops={"arrowstyle": "->", "color": "0.3"}, fontsize=12)
+    axis.set_xlim(0.0, 0.6)
+    axis.set_xlabel("time (s)")
+    axis.set_ylabel("angle (deg)")
+    axis.set_title("like_keras component over the moteus twin")
+    axis.legend(loc="lower right", fontsize=11)
+    axis.grid(alpha=0.3)
+    plt.show()

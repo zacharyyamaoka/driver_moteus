@@ -40,7 +40,7 @@ moteus-net = "driver_moteus.cli:main"
 
 [dependency-groups]
 # WHY like_keras here and never in dependencies (Zach, 2026-12-10, the burger): like_keras sits ABOVE the driver; the
-# D3 rung (examples/03_like_keras_component.py, tests/test_d3_like_keras.py) proves the driver under it, the driver
+# D3 rung (examples/plot_03_like_keras_component.py, tests/test_d3_like_keras.py) proves the driver under it, the driver
 # never imports it.
 dev = ["pytest>=8", "robot-models-lib[mujoco]>=0.7.0", "robot-msgs>=0.28.0", "like-keras[robot,wire]"]
 # WHY pinned majors: every package's site must look the same; bump them here in the template, then `copier update`.
@@ -49,8 +49,9 @@ docs = [
     "mkdocs-material>=9.7,<10",
     "mkdocstrings[python]>=0.29",
     "mkdocs-gallery>=0.10",
+    "mkdocs-panzoom-plugin>=0.5",  # full screen + zoom on diagrams and images
+    "matplotlib>=3.9",         # gallery examples draw their result (every card needs a picture)
     "pillow>=11",              # mkdocs-gallery makes the card thumbnails with it
-    "mkdocs-panzoom-plugin>=0.5",
 ]
 
 [tool.uv]
