@@ -1,10 +1,12 @@
 # robot_models' Servo outside
 
 `driver_moteus.part.MoteusServoPart` puts the twin behind robot_models' synchronous `Servo` contract
-(`robot_models.interfaces.SERVO`), and `tests/test_robot_models_servo.py` runs robot_models' own conformance suite on it
-unchanged: 15 checks pass, 2 are n/a for a servo (camera_info, encoder_zero).
+(`robot_models.interfaces.SERVO`), and `tests/test_driver_rulers.py` runs robot_models' shared driver rulers on it
+(`DriverRulers`, one `DriverSpec`, robot_models PEP 0008): the conformance suite unchanged (15 checks pass, 2 are n/a for
+a servo: camera_info, encoder_zero), the D2 replay of the rack's recorded sessions, a doctored recording held red, and a
+twin whose board ignores command frames held red.
 
-It fits without contortion, with two things the suite could not derive on its own, named in the test's `Case`:
+It fits without contortion, with two things the suite could not derive on its own, named in the spec:
 
 | | What the suite does by default | Why that does not fit a moteus | What the case names |
 |---|---|---|---|
