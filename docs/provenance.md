@@ -83,3 +83,18 @@ Three test expectations changed after the first green run, each a test bug, writ
   board (it is firmware) and is the next realism step.
 - **Firmware parts not modelled:** see `firmware.py`'s docstring (d axis, field weakening, flux braking, power and
   voltage limits, current loop and slew, `motor_max_velocity`, velocity filter, the enabling ticks).
+
+## RobotDx diagnostics plugin (lifted after the rest)
+
+This supersedes the line above saying `diagnostics.py` was not lifted: it now is, so io-diagnostics can run it as
+`python -m driver_moteus.diagnostics`. bam_ws HEAD `0ef98e963`; both files were clean there.
+
+| Here | From (bam_ws) | Last commit | After the lift |
+|---|---|---|---|
+| `src/driver_moteus/diagnostics.py` | `…/moteus_servo/src/moteus_servo/diagnostics.py` (4207 lines) | `f1c767e02` | kept as lifted; renamed only where it names itself: the docstring's run commands (`cd ~/driver_moteus`, no `--extra hardware`), `argparse` `prog`, and `_plugin_argv` (`-m driver_moteus.diagnostics`). The `fix_moteus` setup hint drops `--extra hardware` (moteus is this package's base dependency). Kept: `PLUGIN_NAME = "moteus_servo"`, the host's plugin name and every record's `source`, so RobotDx history and inventory keep one key. `UTILS_DIR` now points at bam_ws's `moteus_servo/utils` by absolute path (`~/bam_ws/...`): `can_bus_triage`, `list_fdcanusb`, `config_probe`, `moteus_find_ids` (imported in-process) and `moteus_with_targets`, `moteus_reassign_id` (run as subprocesses by the actions) were not lifted, and each puts bam_ws's `moteus_servo/src` on its own `sys.path`, so the plugin still needs a bam_ws checkout for any bus check or action. Its relative imports (`.frame_budget.guard_transport` / `paced_stream`, `.safety` codes, `.hardware._load_moteus`, `__version__`) all exist here. |
+| `tests/test_diagnostics_plugin.py` | `…/moteus_servo/tests/test_diagnostics_plugin.py` | `f1c767e02` | renamed module (`driver_moteus.diagnostics`, also in the `describe` subprocess test); one added `sys.path` line so `h3_w6r3_console` (the firmware oracle's console boards) is found in `tests/lifted/`; no test skipped or weakened. Added at the end, under "driver_moteus additions": three tests for tview (`open_console`) behind the port-free gate (described with `port_free`; a held port refuses, never scans and never calls the launcher; a free port calls the stubbed launcher with the tview argv and returns its pid). Mutation-checked: dropping `if not gate.free` in `act` turns the held-port test red. |
+
+Run on 2026-12-10 behind `no_device_run.py`: the lifted file 69 passed, with the three additions 72 passed. The real
+command, retargeted at this package, was also run through io-diagnostics' `passive_guard.py` and its `once --plugins`
+host on a scratch copy of `tests/fixtures/plugins-live-passive/moteus_servo.toml` (passive: no port opened): both
+rack adapters matched, outcome `ok`, the CAN bus hangs under each adapter, every unknown status is `PassiveOnly`.
