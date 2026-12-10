@@ -67,6 +67,22 @@ A longer walk-through, with the fault register: [`examples/plot_01_twin_quicksta
 ## Scope
 
 <!-- --8<-- [start:scope] -->
+**The burger: two contracts, one level apart** (Zach, 2026-12-10: "just like there is the contract between the outside
+world and the model there is a contract between the driver and the physics model"):
+
+```mermaid
+flowchart TB
+  caller([your code, like_keras, RobotDx]) -->|"SERVO: the OUTSIDE contract<br/>ServoCommand / ServoState / ServoSettings"| driver["driver_moteus: MoteusServoPart(backend=)"]
+  driver -->|real| board[(the real moteus board)]
+  driver -->|firmware_twin| twin["FirmwareTwin: a copy of the board's software<br/>conf table, modes, faults, position loop"]
+  twin -->|"JOINT_MODEL: the INNER contract (robot_models PEP 0011)<br/>JointCommand(effort) / JointState / JointModelSettings / reset"| model["the physics model (robot_models)<br/>RigidJointModel | a servo rung | a MuJoCo joint"]
+```
+
+Swap the board for the twin above the driver, swap the physics below the twin: `FirmwareTwin(model=...)` takes any
+robot_models joint model and pushes it through `JOINT_MODEL` (`twin.joint`, robot_models' `joint_model_part`); the
+twin's code does not change. Its hot loop takes the contract's fast path, `twin.joint.step(torque, twin.joint.period_s)`,
+the same tick as one `JointCommand(mode="effort")` without the message.
+
 **In scope:**
 
 - One moteus board (r4.11, c1, n1) behind one API: the real board through mjbots' `moteus` SDK (pinned, never
@@ -84,13 +100,14 @@ A longer walk-through, with the fault register: [`examples/plot_01_twin_quicksta
   shared driver rulers (`tests/test_driver_rulers.py`, one `DriverSpec`).
 - The twin over any robot_models joint model: the rigid joint, a servo ladder rung (`tests/test_steppable_rungs.py`),
   or one joint of a shared MuJoCo world driven by several twins, or several `MoteusServoPart`s, in lockstep
-  (`tests/test_shared_mujoco_world.py`, extra `sim`). A part's reset puts back only its own joint, in place, through
-  robot_models' reset contract (`snapshot_joint` / `restore_joint`, robot_models 0.7.0); it never copies the model.
+  (`tests/test_shared_mujoco_world.py`, extra `sim`), every one behind robot_models' inner `JOINT_MODEL` contract
+  (`tests/test_inner_seam.py`). A part's reset puts back only its own joint, in place, through that contract's
+  `reset` utility (`twin.joint.run("reset")`, robot_models 0.8); it never copies the model.
 
 **Out of scope, and where to look instead:**
 
 - Physics: the model is a plug, `FirmwareTwin(model=...)` (`position_rad`, `velocity_rad_s`, `step(torque_nm, dt_s)`:
-  robot_models' `JointModel`); the default rigid joint is robot_models' (`robot_models.joint_model.RigidJointModel`),
+  robot_models' `JointModel`, put behind robot_models' `JOINT_MODEL` contract); the default rigid joint is robot_models' (`robot_models.joint_model.RigidJointModel`),
   a servo ladder rung plugs in as `rung.joint_model()`, one joint of a shared MuJoCo world as `world.joint(name)` (the
   `sim` extra), and richer models (bam_ws `bam_rack_twin`'s identified
   twins) belong there too.
@@ -143,6 +160,7 @@ Each rung's oracle is never this package's own code.
 | D1 | our driver: robot_msgs <-> the board's types and back (`messages`); real `conf_get` == the vendor tool | `moteus_tool --dump-config`; the round trip | round trip green on the twin (`tests/test_messages.py`); real half written, gated on `DRIVER_MOTEUS_REAL=1`, not run on hardware (`tests/test_d1_vendor_tool.py`) |
 | D2 | firmware twin replays a recorded real `conf` session: every accept / reject / clamp identical (physics not compared) | the board's recorded replies | **green on 7 real sessions** (the rack's guarded writes, 2026-11-15/16, CAN 11/12/13/15; 33 steps, accepts only), run since 2026-12-10 through robot_models' shared `DriverRulers` (`tests/test_driver_rulers.py`: conformance on the twin, the replay, a doctored recording held red, a twin whose board ignores commands held red); refusal/clamp lines covered by the harness tests; recorder ready (`python -m driver_moteus.replay record`), no session with a refusal recorded yet; the sessions live on /archive, so off this machine the replay ruler skips |
 | D3 | like_keras component over this driver (robotparts PEP 0010) | the run proved before the test (2026-12-10): overshoot to 0.521 rad at 80 ms, settled on 0.500 by 0.2 s | **green on the firmware twin**: [`examples/plot_03_like_keras_component.py`](examples/plot_03_like_keras_component.py) (`part_component(MoteusServoPart)` on `RigidJointModel`, 0.5 rad) reproduces it (`tests/test_d3_like_keras.py`); like_keras builds the component from `SERVO`, this package ships no component class and never imports like_keras (dev group only); **a whole arm green on the twin**: [`examples/plot_04_like_keras_arm.py`](examples/plot_04_like_keras_arm.py), two `MoteusServoPart`s on one shared MuJoCo arm (shoulder + elbow, robot_models 0.7.0, mujoco 4.1.0) as the two like_keras components of one `PartTree` (`like_keras.part.hardware`), commanded only through their ports: the elbow stopped at 0 N.m swings to -79 deg under the shoulder's torque, then is held back to 0; 1000 ticks step the world 999 times with no `TickError`, on virtual time and on a realtime deployment (`tests/test_d3_like_keras_arm.py`; a group per part on a realtime deployment does raise it); one part's reset restores only its joint, in place, the same model object, robot_models' conformance `check_reset` green on that part (`tests/test_shared_mujoco_world.py`); not run on hardware |
+| D2.5 | the inner seam: the firmware twin pushes its physics model only through robot_models' `JOINT_MODEL` contract (robot_models PEP 0011), so the model swaps with one argument | robot_models' own `JOINT_MODEL` part and conformance suite: the efforts the twin read back across the seam, replayed as `JointCommand` messages on a fresh part over a fresh model, land on the twin's trajectory float for float | **green on the twin** (2026-12-10, robot_models 0.8.1 @ `934a046`): rigid, the M2 servo rung and a shared MuJoCo arm's joints behind `twin.joint` (`tests/test_inner_seam.py`); the shared rulers' inner conformance on the joint as the twin builds it, and a deaf model held red (`tests/test_driver_rulers.py`, `DriverSpec(inner=)`); hot loop on the contract's fast path; measured in `tools/bench_twin_inner_seam.py` |
 | D4 | RobotDx: plug it in and every tab fills (State, Config, Log, Utilities, Command) | io-diagnostics' host | plugin lifted and passing its 72 tests; a passive host run on a scratch toml matched both rack adapters; io-diagnostics plugins.d runs it live since ba04407 (a passive diagnose found adapter 12038DC8); device reads not yet through like_keras; Command tab not built |
 
 ## Run the tests
@@ -184,7 +202,7 @@ One record per real decision, in [`docs/peps/`](docs/peps/) (newest first; all o
 | Part | Kind | Used for |
 |---|---|---|
 | [moteus](https://github.com/mjbots/moteus) | stock | talking to a real board (the vendor SDK, pinned at 1.0.0); the twin ports its firmware e158ce7 |
-| [robot-models-lib](https://github.com/zacharyyamaoka/robot_models) | ours | the firmware twin's models (joint_model, the servo rungs, the shared MuJoCo world), the Servo outside, its conformance suite and the shared driver rulers |
+| [robot-models-lib](https://github.com/zacharyyamaoka/robot_models) | ours | the firmware twin's models (joint_model, the servo rungs, the shared MuJoCo world) behind the inner JOINT_MODEL contract, the Servo outside, its conformance suite and the shared driver rulers |
 | [robot-msgs](https://github.com/zacharyyamaoka/robot_msgs) | ours | the contract's data types: ServoCommand / ServoState / ServoSettings, DeviceAddress for discovery |
 <!-- /package-graph:built-on -->
 <!-- --8<-- [end:built-on] -->

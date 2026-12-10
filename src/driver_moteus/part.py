@@ -68,7 +68,6 @@ from typing import Any
 import numpy as np
 from robot_models.interfaces import servo as _servo
 from robot_models.interfaces.base import ActuatorBase, wiggle
-from robot_models.joint_model import JointSnapshot, restore_joint, snapshot_joint
 from robot_msgs.control import ServoCommand, ServoSettings, ServoState
 
 from . import firmware as fw
@@ -121,23 +120,22 @@ class MoteusServoPart(ActuatorBase):
         self.period_s = float(period_s)
         self._config, self._can_id, self._twin_options = config, can_id, dict(twin_options)
         self._loop = asyncio.new_event_loop()
-        self._model_start: JointSnapshot | None = None
+        self._joint: Any = None
         self._build()
 
     def _build(self) -> None:
         options = dict(self._twin_options)
-        if "model" in options:
-            # WHY restore in place, never a copy (robot_models 0.7.0 reset contract, PEP 0008): reset must bring the
-            # joint back where it started, and a joint of a shared MujocoWorld cannot be copied without copying the
-            # whole arm. Keep the model, snapshot it at the first build, restore that snapshot on every later one; a
-            # MuJoCo joint restores only its own dof, so the other parts' joints stay where they are.
-            model = options["model"]
-            if self._model_start is None:
-                self._model_start = snapshot_joint(model)
-            else:
-                restore_joint(model, self._model_start)
+        if self._joint is not None:
+            # WHY the joint's own reset utility, never a copy (robot_models PEP 0011, the inner seam's ``reset``): reset
+            # must bring the joint back where it was built, and a joint of a shared MujocoWorld cannot be copied without
+            # copying the whole arm. The first build puts the model behind JOINT_MODEL; every later one resets that same
+            # part and hands it back (a MuJoCo joint resets only its own dof, the other parts' joints stay put).
+            self._joint.run("reset")
+            options["model"] = self._joint
+        options.setdefault("joint_name", self.name)
         self.clock = options.pop("clock", None) or VirtualClock()
         self.twin = MoteusServoTwin(self._config, self._can_id, clock=self.clock, **options)
+        self._joint = self.twin.joint
         self._seq = 0
 
     def _run(self, coroutine: Any) -> Any:

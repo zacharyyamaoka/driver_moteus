@@ -9,6 +9,9 @@ One record, ``SPEC``; the rulers live in robot_models and are inherited:
 - ``test_a_doctored_recording_fails_the_replay``: one recorded accept flipped to the board's refusal line.
 - ``test_a_twin_that_ignores_commands_fails_conformance``: the board made deaf to command frames
   (``ignore_step("twin.board.command")``) must fail an acting check.
+- ``test_inner_model_conformance[<check>]``: the INNER seam (robot_models PEP 0011, ``JOINT_MODEL``) on the physics
+  model part exactly as the firmware twin builds it (``FirmwareTwin(...).joint``); and
+  ``test_an_inner_model_that_ignores_commands_fails_conformance``, that part made deaf, held red.
 
 The case's two fields, and why the suite could not derive them (docs/explanation/robot-models.md):
 
@@ -37,7 +40,7 @@ from robot_models.interfaces.driver_rulers import DriverRulers  # noqa: E402
 from robot_models.interfaces.driver_spec import DriverSpec, ignore_step  # noqa: E402
 from robot_msgs.control import ServoSettings  # noqa: E402
 
-from driver_moteus import MoteusConfig, MoteusPidConfig, RigidJointModel, replay  # noqa: E402
+from driver_moteus import FirmwareTwin, MoteusConfig, MoteusPidConfig, RigidJointModel, VirtualClock, replay  # noqa: E402
 from driver_moteus.conf_table import DEFAULT_IMAGE  # noqa: E402
 from driver_moteus.part import MoteusServoPart  # noqa: E402
 
@@ -50,6 +53,13 @@ SHIPPED_IMAGE = Path(replay.__file__).parent / "data" / DEFAULT_IMAGE
 def moteus_twin_part() -> MoteusServoPart:
     return MoteusServoPart("hinge", MoteusConfig(pid=PID),
                            model=RigidJointModel(inertia_kg_m2=0.01, damping_nm_s_rad=0.05))
+
+
+def moteus_inner_joint():
+    """The physics model behind the twin, as the twin builds it: a JOINT_MODEL part on its physics step's clock."""
+    twin = FirmwareTwin(MoteusConfig(pid=PID), 11, clock=VirtualClock(),
+                        model=RigidJointModel(inertia_kg_m2=0.01, damping_nm_s_rad=0.05))
+    return twin.joint
 
 
 def replay_recorded(path: Path) -> list[replay.Mismatch]:
@@ -85,6 +95,7 @@ SPEC = DriverSpec(
     mutate_twin=ignore_step("twin.board.command"),
     change=ServoSettings(max_velocity=250.0 * 2.0 * math.pi),
     refused=ServoSettings(max_effort=1e6),
+    inner=moteus_inner_joint,  # inner_contract defaults from SERVO: JOINT_MODEL
 )
 
 

@@ -7,6 +7,12 @@ is not the board's: it is a **model** plugged in from robot_models (any ``robot_
 rung's ``.joint_model()`` or one joint of a shared ``MujocoWorld`` plug in the same way (``joint_model.py``).
 WHY (Zach, 2026-12-10): "a twin copies software, a model approximates physics".
 
+**The twin talks to its model across robot_models' inner seam, ``JOINT_MODEL``** (robot_models PEP 0011; this
+package's PEP 0003, amended 2026-12-10): the state holds ``joint``, the model behind that contract (``joint.read()`` is a
+robot_msgs ``JointState``, ``joint.command(JointCommand(mode="effort"))`` one physics step, ``joint.run("reset")``), and
+the hot loop pushes it through the contract's fast path, ``joint.step(torque, joint.period_s)``: the same tick without
+the message. Swapping rigid, a servo rung or a shared MuJoCo joint is the ``model=`` argument; the twin does not change.
+
 **The core is pure functions over a frozen ``FirmwareState``** (Zach, 2026-12-10: "we want to follow like functional
 programming so really the contract than is just like the data types that the driver needs to accept and produce"):
 
@@ -52,15 +58,18 @@ import time
 from collections.abc import Callable
 from dataclasses import dataclass, replace
 from pathlib import Path
-from typing import Protocol
+from typing import TYPE_CHECKING, Protocol
 
 from .actuator_model import ActuatorModel
 from .board import MoteusBoard
 from .conf_table import ConfError, ConfTable
 from .config import PID_KEYS, MoteusConfig
 from .hardware import MoteusConfigError
-from .joint_model import JointModel, default_model
+from .joint_model import JointModel, inner_joint
 from .types import MoteusCommand, MoteusFeedback, MoteusPidConfig
+
+if TYPE_CHECKING:  # WHY: ``import driver_moteus`` stays stdlib-only; robot_models is imported when a state is built
+    from robot_models.interfaces.joint_model import JointModelBehindContract
 
 # WHY: clock readings are large floats (a monotonic clock sits at thousands of seconds), so an elapsed time that is a
 # whole number of physics steps can fall a few ulps short of it (lifted).
@@ -116,15 +125,19 @@ class FirmwareState:
     mean torque (output N.m), the physics step's size in control ticks and the actuator's torque model (board torque ->
     applied torque).
 
-    Treat it as a value: the functions below never change a state they are given (they copy the board and the model
-    first). WHY a model must survive ``copy.copy``: that is how a state forks it. A joint of a shared ``MujocoWorld``
+    ``joint`` is the model behind robot_models' ``JOINT_MODEL`` contract (``joint_model.inner_joint``), ticking once per
+    physics step; ``model`` is the float model inside it.
+
+    Treat it as a value: the functions below never change a state they are given (they copy the board and the joint
+    first: ``copy.copy`` of the part copies its model). WHY a model must survive ``copy.copy``: that is how a state
+    forks it. A joint of a shared ``MujocoWorld``
     copies to a second handle on the SAME world (its state is the world's, which every twin on it shares), so for it a
     fork is not independent: step such twins forward only, one physics step per world tick
     (tests/test_shared_mujoco_world.py).
     """
 
     board: MoteusBoard
-    model: JointModel
+    joint: JointModelBehindContract
     time_s: float = 0.0
     model_time_s: float = 0.0
     torque_nm: float = 0.0
@@ -135,14 +148,21 @@ class FirmwareState:
     def physics_dt_s(self) -> float:
         return self.ticks_per_step * self.board.config.period_s
 
+    @property
+    def model(self) -> JointModel:
+        """The float model behind the seam (``RigidJointModel``, a servo rung's joint, a MuJoCo joint)."""
+        return self.joint.model
+
 
 def initial_state(config: MoteusConfig | None = None, *, model: JointModel | None = None,
                   image: str | Path | ConfTable | None = None, bus_voltage_v: float = 24.0,
                   temperature_c: float = 30.0, ticks_per_step: int = DEFAULT_TICKS_PER_STEP,
-                  actuator_model: ActuatorModel | None = None) -> FirmwareState:
+                  actuator_model: ActuatorModel | None = None, joint_name: str | None = None) -> FirmwareState:
     """A powered-up board flashed with ``config`` (the commissioned board it describes), STOPPED, at time 0.
 
-    Raises ``ConfError`` for a config key the board's image lacks.
+    ``model``: a float ``JointModel``, a ``joint_model_part`` already built on the physics step's clock, or None (the
+    default ``RigidJointModel``); either way the state pushes it through ``JOINT_MODEL`` (``joint_model.inner_joint``,
+    named ``joint_name``). Raises ``ConfError`` for a config key the board's image lacks.
     """
 
     if not isinstance(ticks_per_step, int) or ticks_per_step < 1:
@@ -155,8 +175,8 @@ def initial_state(config: MoteusConfig | None = None, *, model: JointModel | Non
             error.key = key  # the shell names the key in its MoteusConfigError
             raise
     board.conf_write()
-    return FirmwareState(board=board, model=model if model is not None else default_model(),
-                         ticks_per_step=ticks_per_step,
+    joint = inner_joint(model, ticks_per_step * board.config.period_s, name=joint_name)
+    return FirmwareState(board=board, joint=joint, ticks_per_step=ticks_per_step,
                          torque_model=(actuator_model or ActuatorModel()).torque_model())
 
 
@@ -164,13 +184,13 @@ def feedback(state: FirmwareState) -> MoteusFeedback:
     """What a query reads now: the model's position and velocity, the board's torque, mode, fault and sensors."""
 
     board = state.board
-    return MoteusFeedback(position_rad=float(state.model.position_rad), velocity_rad_s=float(state.model.velocity_rad_s),
+    return MoteusFeedback(position_rad=state.joint.position_rad, velocity_rad_s=state.joint.velocity_rad_s,
                           torque_nm=float(state.torque_nm), mode=board.mode, fault=board.fault,
                           voltage_v=board.bus_voltage_v, temperature_c=board.temperature_c)
 
 
-def _fork(state: FirmwareState) -> tuple[MoteusBoard, JointModel]:
-    return state.board.copy(), copy.copy(state.model)
+def _fork(state: FirmwareState) -> tuple[MoteusBoard, JointModelBehindContract]:
+    return state.board.copy(), copy.copy(state.joint)
 
 
 def advance_to(state: FirmwareState, time_s: float) -> FirmwareState:
@@ -178,20 +198,25 @@ def advance_to(state: FirmwareState, time_s: float) -> FirmwareState:
     ends at or before it (never past it: the remainder waits for the next call).
 
     A physics step samples the model once, runs the board's ``ticks_per_step`` control ticks on that sample and pushes
-    the model with their mean applied torque. Nothing moves between steps.
+    the model with their mean applied torque, one ``JOINT_MODEL`` effort tick (the contract's fast path,
+    ``joint.step``). Nothing moves between steps.
     """
 
     present = max(state.time_s, float(time_s))
     if state.model_time_s + state.physics_dt_s > present + CLOCK_TOLERANCE_S:
         return state if present == state.time_s else replace(state, time_s=present)
-    board, model = _fork(state)
+    board, joint = _fork(state)
     torque_model = state.torque_model or ActuatorModel().torque_model()
     now, torque = state.model_time_s, state.torque_nm
     while True:
         dt = state.ticks_per_step * board.config.period_s
         if now + dt > present + CLOCK_TOLERANCE_S:
             break
-        position, velocity = model.position_rad, model.velocity_rad_s
+        if dt != joint.period_s:
+            # WHY: a ``conf set servo.pwm_rate_hz`` changes the board's control period, so one physics step; the seam
+            # ticks once per physics step, so its clock follows (on this fork only).
+            joint.period_s = dt
+        position, velocity = joint.position_rad, joint.velocity_rad_s
         sample = MoteusFeedback(position_rad=position, velocity_rad_s=velocity)
         board_sum = applied_sum = 0.0
         for _ in range(state.ticks_per_step):
@@ -199,9 +224,11 @@ def advance_to(state: FirmwareState, time_s: float) -> FirmwareState:
             board_sum += tick.torque_nm
             applied_sum += torque_model(tick.torque_nm, sample, dt)
         torque = board_sum / state.ticks_per_step
-        model.step(applied_sum / state.ticks_per_step, dt)
+        # WHY the fast path, not a JointCommand message (robot_models PEP 0011 measured ~8.5 us per message pair; a
+        # physics step here is 167 us of simulated time at the board's 30 kHz): the same tick, effort read back the same.
+        joint.step(applied_sum / state.ticks_per_step, dt)
         now += dt
-    return replace(state, board=board, model=model, time_s=present, model_time_s=now, torque_nm=torque)
+    return replace(state, board=board, joint=joint, time_s=present, model_time_s=now, torque_nm=torque)
 
 
 def advance(state: FirmwareState, dt_s: float) -> FirmwareState:
@@ -289,6 +316,7 @@ class FirmwareTwin:
         reply_delay_s: float = 0.0,
         ticks_per_step: int = DEFAULT_TICKS_PER_STEP,
         actuator_model: ActuatorModel | None = None,
+        joint_name: str | None = None,
     ):
         if not isinstance(can_id, int) or not 1 <= can_id <= 126:
             raise ValueError("can_id must be an integer in [1, 126]")
@@ -302,7 +330,7 @@ class FirmwareTwin:
             # WHY applied and flashed at construction: the twin's flash IS the commissioned board this config describes.
             self.state = initial_state(self.config, model=model, image=image, bus_voltage_v=bus_voltage_v,
                                        temperature_c=temperature_c, ticks_per_step=ticks_per_step,
-                                       actuator_model=actuator_model)
+                                       actuator_model=actuator_model, joint_name=joint_name)
         except ConfError as error:
             raise MoteusConfigError(getattr(error, "key", "?"), str(error)) from None
         self._clock = clock if clock is not None else WallClock()
@@ -318,8 +346,14 @@ class FirmwareTwin:
 
     @property
     def model(self) -> JointModel:
-        """The joint this twin pushes on (a robot_models ``JointModel``)."""
+        """The float model this twin pushes on (a robot_models ``JointModel``), inside ``joint``."""
         return self.state.model
+
+    @property
+    def joint(self) -> JointModelBehindContract:
+        """The model behind robot_models' ``JOINT_MODEL`` contract: ``joint.read()`` is a robot_msgs ``JointState``
+        (position, velocity, the effort applied in the last physics step, stamped in model time)."""
+        return self.state.joint
 
     @property
     def physics_dt_s(self) -> float:

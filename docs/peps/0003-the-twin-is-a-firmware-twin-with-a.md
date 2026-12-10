@@ -14,6 +14,33 @@ tags: [decision]
 
 # 0003 · The twin is a firmware twin with a pure core over data, and its physics is a model plugged in from robot_models
 
+> **Amended 2026-12-10 (evening): the twin talks to its model across robot_models' INNER contract, `JOINT_MODEL`.**
+> Zach: "just like there is the contract between the outside world and the model there is a contract between the
+> driver and the physics model. That allows us to just switch in and out the model and the driver doesn't care"
+> (robot_models PEP 0011, robot_models 0.8.1 @ `934a046`, robot_msgs 0.32.0 @ `55da777`). `FirmwareState.model` is
+> now `FirmwareState.joint`, the model behind that contract (`joint_model.inner_joint` wraps it with robot_models'
+> `joint_model_part`, on the physics step's clock, named after the part); `state.model` / `twin.model` still give the
+> float model inside it, and `twin.joint.read()` is a robot_msgs `JointState` (position, velocity, the effort applied
+> in the last physics step, stamped in model time). `model=` takes a float `JointModel` as before, or a part already
+> built on the twin's clock (any other `period_s` is refused). The hot loop pushes through the contract's documented
+> fast path, `joint.step(torque, joint.period_s)`: the same tick as one `JointCommand(mode="effort")` without building
+> the message (robot_models measured ~8.5 us per message pair against ~0.1 us for the fast path; a physics step here is
+> 167 us of simulated time at 30 kHz x 5 ticks). Options weighed: a message per physics step (lost: it would add ~8.5
+> us of CPU to every 1 ms of simulated board on top of what one physics step already costs, for no information the
+> fast path does not carry), or keeping the bare model (lost: the seam would stay this package's own protocol, so a
+> recorder, a viewer and the rulers could not read it). A fork of the state copies the part (`copy.copy`, which
+> robot_models 0.8.1 makes copy its model; a shared MuJoCo joint still forks to a handle on the same world), and a
+> `conf set servo.pwm_rate_hz` re-times the fork's part to the new physics step. `MoteusServoPart` reset now calls the
+> joint's own `reset` utility (`twin.joint.run("reset")`) instead of `snapshot_joint` / `restore_joint`, and still
+> hands back the very model object. The `DriverSpec` declares `inner=`, so robot_models' shared rulers run the
+> `JOINT_MODEL` conformance suite on the joint as the twin builds it and hold a deaf model red. Ruler:
+> `tests/test_inner_seam.py` (the efforts read across the seam, replayed as messages on a fresh part, land on the
+> twin's trajectory float for float). Cost (`tools/bench_twin_inner_seam.py`, 2026-12-10, 24 cores, load average
+> 28-32 from other work, median of 5): the seam itself adds 0.17 us CPU per push (0.87 us through the part vs 0.70 us
+> on the bare rigid model) and 0.9 us per fork (1.73 vs 0.82 us, once per `advance`); a whole 1 ms physics step of 30
+> board ticks costs 106-157 us CPU before and after, the run-to-run spread of four interleaved old/new runs (wall within
+> 1% of CPU), so the change is below what this loaded machine can resolve end to end.
+
 > **Current state (2026-12-10, robot_models 0.7.0 @ `85069a7`, mujoco 4.1.0).** The plug is `model=`:
 > `FirmwareTwin(model=...)`, `initial_state(model=...)`, `MoteusServoPart(name, config, model=...)`, and the state
 > holds `FirmwareState.model` / `model_time_s`. (`scene=` is the camera drivers' plug; a servo has none.) The model
