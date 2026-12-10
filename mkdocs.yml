@@ -51,6 +51,12 @@ markdown_extensions:
       check_paths: true
 plugins:
   - search
+  # WHY (Zach, 2026-12-10: "its to small for me to see"): full screen + Alt-scroll zoom on every diagram and image.
+  - panzoom:
+      mermaid: true
+      images: true
+      full_screen: true
+      always_show_hint: true
   - gallery:
       examples_dirs: examples
       gallery_dirs: docs/gallery
