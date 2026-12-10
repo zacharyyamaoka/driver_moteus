@@ -1,0 +1,41 @@
+E       AssertionError: [0, 0, 0, 0, 0, 0, ...]
+E       assert ([MoteusFeedback(position_rad=0.001000204064693568, velocity_rad_s=0.19516161435516152, torque_nm=0.2, mode=10, fault=0...94254734, velocity_rad_s=1.0370977091196585, torque_nm=0.2, mode=10, fault=0, voltage_v=24.0, temperature_c=30.0), ...] and False)
+E        +  where False = all(<generator object test_a_torque_cap_that_acts_reports_kLimitMaxTorque_102.<locals>.<genexpr> at 0x73e4b008a5a0>)
+E       assert (10, 0) == (1, 39)
+E         
+E         At index 0 diff: 10 != 1
+E         Use -v to get more diff
+E       assert (10, 0) == (1, 48)
+E         
+E         At index 0 diff: 10 != 1
+E         Use -v to get more diff
+E       assert (10, 0) == (1, 38)
+E         
+E         At index 0 diff: 10 != 1
+E         Use -v to get more diff
+E       assert (10, 0) == (1, 47)
+E         
+E         At index 0 diff: 10 != 1
+E         Use -v to get more diff
+E       assert 27.96743936572122 <= (0.5 * 1.1)
+E        +  where 27.96743936572122 = max(<generator object test_a_velocity_limit_caps_the_joint_speed_on_the_way_to_the_target.<locals>.<genexpr> at 0x73e4b008acf0>)
+E       AssertionError: MoteusFeedback(position_rad=2.0001919992526656, velocity_rad_s=-0.0249023651911884, torque_nm=0.009726207351543188, mode=10, fault=0, voltage_v=24.0, temperature_c=30.0)
+E       assert 0.3 < -0.0249023651911884
+E        +  where -0.0249023651911884 = MoteusFeedback(position_rad=2.0001919992526656, velocity_rad_s=-0.0249023651911884, torque_nm=0.009726207351543188, mode=10, fault=0, voltage_v=24.0, temperature_c=30.0).velocity_rad_s
+E       assert 27.96743936572122 <= (0.4 * 1.1)
+E        +  where 27.96743936572122 = max(<generator object test_firmware_limits_take_the_board_default_velocity_limit_from_its_config.<locals>.<genexpr> at 0x73e4b008a740>)
+E       assert 1.000000000000009 <= ((0.05 * 6.283185307179586) + 0.005)
+E        +  where 1.000000000000009 = MoteusFeedback(position_rad=1.000000000000009, velocity_rad_s=-4.2351262039994605e-13, torque_nm=-1.9018572215482855e-14, mode=10, fault=0, voltage_v=24.0, temperature_c=30.0).position_rad
+E       assert 14.078327247059075 <= (0.7319690873585736 * (1 + 1e-06))
+E        +  where 14.078327247059075 = max(<generator object test_max_current_clamps_the_torque_and_reports_kLimitMaxCurrent_99.<locals>.<genexpr> at 0x73e4b008adc0>)
+FAILED tests/test_twin_gaps.py::test_a_torque_cap_that_acts_reports_kLimitMaxTorque_102
+FAILED tests/test_twin_gaps.py::test_starting_outside_the_position_bounds_faults_39_until_a_stop
+FAILED tests/test_twin_gaps.py::test_bounds_beyond_32768_rev_fault_kInvalidLimits_48
+FAILED tests/test_twin_gaps.py::test_over_temperature_faults_38 - assert (10,...
+FAILED tests/test_twin_gaps.py::test_bemf_feedforward_without_an_accel_limit_is_refused_with_fault_47
+FAILED tests/test_twin_gaps.py::test_a_velocity_limit_caps_the_joint_speed_on_the_way_to_the_target
+FAILED tests/test_twin_gaps.py::test_an_accel_limit_ramps_the_speed - Asserti...
+FAILED tests/test_twin_gaps.py::test_firmware_limits_take_the_board_default_velocity_limit_from_its_config
+FAILED tests/test_twin_gaps.py::test_position_bounds_hold_the_control_position_inside_them
+FAILED tests/test_twin_gaps.py::test_max_current_clamps_the_torque_and_reports_kLimitMaxCurrent_99
+10 failed, 2 passed in 2.51s

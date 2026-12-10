@@ -684,6 +684,11 @@ SEND_PATHS = {
         lambda hardware: hardware.configure_external_trajectory_mode(),
     "configure_external_trajectory_mode(stop_first=False)":
         lambda hardware: hardware.configure_external_trajectory_mode(stop_first=False),
+    # driver_moteus: the generic config verbs are send paths too, so they get rows (and every check below).
+    "conf_get": lambda hardware: hardware.conf_get("servo.pid_position.kp"),
+    "conf_set": lambda hardware: hardware.conf_set("servo.pid_position.kp", 3.0),
+    "conf_set(persist=True)": lambda hardware: hardware.conf_set("servo.pid_position.kp", 3.0, persist=True),
+    "conf_write": lambda hardware: hardware.conf_write(),
 }
 
 

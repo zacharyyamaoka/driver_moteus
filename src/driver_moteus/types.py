@@ -40,6 +40,14 @@ class MoteusCommand:
     Velocity, acceleration, and position limits are intentionally absent.
     ``maximum_torque_nm`` is an explicit per-command safety request rather
     than an embedded trajectory policy.
+
+    driver_moteus addition (2026-12-10): the board's own trajectory limiter and
+    position bounds, OFF by default so a default command is sent exactly as
+    before (velocity/accel limit -1, ``ignore_position_bounds``).
+    ``velocity_limit_rad_s`` / ``accel_limit_rad_s2`` send that limit;
+    ``firmware_limits=True`` leaves an unset limit to the board's
+    ``servo.default_velocity_limit`` / ``servo.default_accel_limit`` and obeys
+    ``servopos.position_min`` / ``position_max``.
     """
 
     position_rad: float | None = None
@@ -50,6 +58,9 @@ class MoteusCommand:
     ilimit_scale: float = 1.0
     maximum_torque_nm: float | None = None
     watchdog_timeout_s: float | None = None
+    velocity_limit_rad_s: float | None = None
+    accel_limit_rad_s2: float | None = None
+    firmware_limits: bool = False
 
     def __post_init__(self) -> None:
         object.__setattr__(
@@ -80,6 +91,22 @@ class MoteusCommand:
         )
         if self.watchdog_timeout_s is not None and self.watchdog_timeout_s <= 0.0:
             raise ValueError("watchdog_timeout_s must be > 0")
+        for name in ("velocity_limit_rad_s", "accel_limit_rad_s2"):
+            value = _optional_finite(name, getattr(self, name))
+            if value is not None and value <= 0.0:
+                raise ValueError(f"{name} must be > 0 (leave it None for no limit)")
+            object.__setattr__(self, name, value)
+        object.__setattr__(self, "firmware_limits", bool(self.firmware_limits))
+
+    @property
+    def uses_firmware_trajectory(self) -> bool:
+        """True when the board's limiter or bounds act on this command (driver_moteus addition)."""
+
+        return (
+            self.firmware_limits
+            or self.velocity_limit_rad_s is not None
+            or self.accel_limit_rad_s2 is not None
+        )
 
     @classmethod
     def position(
@@ -89,6 +116,9 @@ class MoteusCommand:
         feedforward_torque_nm: float = 0.0,
         maximum_torque_nm: float | None = None,
         watchdog_timeout_s: float | None = None,
+        velocity_limit_rad_s: float | None = None,
+        accel_limit_rad_s2: float | None = None,
+        firmware_limits: bool = False,
     ) -> MoteusCommand:
         """Position control with a zero desired velocity."""
 
@@ -97,6 +127,9 @@ class MoteusCommand:
             feedforward_torque_nm=feedforward_torque_nm,
             maximum_torque_nm=maximum_torque_nm,
             watchdog_timeout_s=watchdog_timeout_s,
+            velocity_limit_rad_s=velocity_limit_rad_s,
+            accel_limit_rad_s2=accel_limit_rad_s2,
+            firmware_limits=firmware_limits,
         )
 
     @classmethod
@@ -107,6 +140,9 @@ class MoteusCommand:
         feedforward_torque_nm: float = 0.0,
         maximum_torque_nm: float | None = None,
         watchdog_timeout_s: float | None = None,
+        velocity_limit_rad_s: float | None = None,
+        accel_limit_rad_s2: float | None = None,
+        firmware_limits: bool = False,
     ) -> MoteusCommand:
         """Velocity control using Moteus's captured/integrated position."""
 
@@ -116,6 +152,9 @@ class MoteusCommand:
             feedforward_torque_nm=feedforward_torque_nm,
             maximum_torque_nm=maximum_torque_nm,
             watchdog_timeout_s=watchdog_timeout_s,
+            velocity_limit_rad_s=velocity_limit_rad_s,
+            accel_limit_rad_s2=accel_limit_rad_s2,
+            firmware_limits=firmware_limits,
         )
 
     @classmethod
@@ -151,6 +190,9 @@ class MoteusCommand:
         ilimit_scale: float = 1.0,
         maximum_torque_nm: float | None = None,
         watchdog_timeout_s: float | None = None,
+        velocity_limit_rad_s: float | None = None,
+        accel_limit_rad_s2: float | None = None,
+        firmware_limits: bool = False,
     ) -> MoteusCommand:
         """Combined position, velocity, and feedforward-torque control."""
 
@@ -163,6 +205,9 @@ class MoteusCommand:
             ilimit_scale=ilimit_scale,
             maximum_torque_nm=maximum_torque_nm,
             watchdog_timeout_s=watchdog_timeout_s,
+            velocity_limit_rad_s=velocity_limit_rad_s,
+            accel_limit_rad_s2=accel_limit_rad_s2,
+            firmware_limits=firmware_limits,
         )
 
 
@@ -281,6 +326,10 @@ def controller_state_to_vector(state: MoteusControllerState) -> tuple[float, ...
     """Encode controller state into a stable float vector for simulator checkpoints."""
 
     command = state.command
+    if command.uses_firmware_trajectory:
+        # WHY refuse (driver_moteus): the 19-value checkpoint has no slot for the board's limits, and dropping
+        # them silently would restore a different command.
+        raise ValueError("a command with firmware limits does not fit the 19-value controller checkpoint")
     return (
         command.position_rad if command.position_rad is not None else _OPTIONAL_FLOAT,
         command.velocity_rad_s,

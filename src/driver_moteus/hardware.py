@@ -20,6 +20,25 @@ class MoteusCommunicationError(RuntimeError):
     """Raised when a command that requested feedback receives none."""
 
 
+class MoteusConfigError(ValueError):
+    """The board refused a ``conf`` command: ``reply`` is its own ``ERR ...`` line (driver_moteus)."""
+
+    def __init__(self, key: str, reply: str):
+        super().__init__(f"conf {key}: {reply}")
+        self.key = key
+        self.reply = reply
+
+
+def render_config_value(value: float | int | bool | str) -> str:
+    """A value as the console line carries it (driver_moteus): bools 1/0, NaN ``nan``, floats to 9 digits."""
+
+    if isinstance(value, bool):
+        return "1" if value else "0"
+    if isinstance(value, float):
+        return "nan" if math.isnan(value) else format(value, ".9g")
+    return str(value)
+
+
 def command_to_python_kwargs(command: MoteusCommand) -> dict[str, Any]:
     """Convert an SI command to ``moteus.Controller.make_position`` kwargs.
 
@@ -29,7 +48,7 @@ def command_to_python_kwargs(command: MoteusCommand) -> dict[str, Any]:
     ``servo.default_accel_limit`` is non-NaN.
     """
 
-    return {
+    kwargs = {
         "position": (math.nan if command.position_rad is None else command.position_rad / TAU),
         "velocity": command.velocity_rad_s / TAU,
         "feedforward_torque": command.feedforward_torque_nm,
@@ -43,6 +62,19 @@ def command_to_python_kwargs(command: MoteusCommand) -> dict[str, Any]:
         "ignore_position_bounds": True,
         "query": True,
     }
+    # driver_moteus addition: the board's limiter, only when the command asks for it (the default above is
+    # unchanged). An omitted register (None is not sent) lets the board's servo.default_* apply.
+    if command.uses_firmware_trajectory:
+        for key, value in (
+            ("velocity_limit", command.velocity_limit_rad_s),
+            ("accel_limit", command.accel_limit_rad_s2),
+        ):
+            if value is not None:
+                kwargs[key] = value / TAU
+            elif command.firmware_limits:
+                del kwargs[key]
+        kwargs["ignore_position_bounds"] = not command.firmware_limits
+    return kwargs
 
 
 def feedback_from_result(result: Any, *, can_id: int | None = None) -> MoteusFeedback:
@@ -263,6 +295,41 @@ class MoteusHardware:
             await _set_config_float(stream, key, value)
         if persist:
             await stream.command(b"conf write")
+
+    # ------------------------------------------------------------------ generic config (driver_moteus)
+
+    async def conf_get(self, key: str) -> float:
+        """``conf get <key>``: the board's value; MoteusConfigError with the board's ERR line if it has no such key."""
+
+        stream = await self._configuration_stream()
+        raw = await stream.command(f"conf get {key}".encode("ascii"), allow_any_response=True)
+        text = (raw.decode("ascii", "replace") if isinstance(raw, bytes) else str(raw)).strip()
+        if text.startswith("ERR"):
+            raise MoteusConfigError(key, text)
+        return _parse_config_float(raw, key)
+
+    async def conf_set(self, key: str, value: float | int | bool | str, *, persist: bool = False) -> None:
+        """``conf set <key> <value>`` (RAM), then ``conf write`` only when ``persist``. MoteusConfigError with the
+        board's ERR line if the board refuses the key; a value the board parses differently is the board's business
+        (it never refuses a value: read it back with ``conf_get``)."""
+
+        stream = await self._configuration_stream()
+        line = f"conf set {key} {render_config_value(value)}".encode("ascii")
+        try:
+            await stream.command(line)
+        except Exception as exc:  # moteus.CommandError on an ERR line
+            message = getattr(exc, "message", None) or str(exc)
+            if "ERR" in str(message) or type(exc).__name__ == "CommandError":
+                raise MoteusConfigError(key, str(message).strip()) from exc
+            raise
+        if persist:
+            await stream.command(b"conf write")
+
+    async def conf_write(self) -> None:
+        """``conf write``: save the board's RAM config to flash."""
+
+        stream = await self._configuration_stream()
+        await stream.command(b"conf write")
 
     def _feedback(self, result: Any) -> MoteusFeedback:
         return feedback_from_result(result, can_id=self.can_id)
