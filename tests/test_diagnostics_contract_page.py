@@ -111,7 +111,8 @@ def test_describe_declares_the_servo_contract_and_its_page_as_contract_page_0():
     # Command and Settings name no fields: each lists its contract type's fields (generated from ServoCommand / ServoSettings)
     command = page["sections"][1]["panels"][0]
     assert command["kind"] == "command_form" and command["generated"] is True
-    assert "position" in [row["path"] for row in command["fields"]]
+    rows = {row["path"]: row for row in command["fields"]}
+    assert rows["position"]["type"] == "array" and rows["name"]["type"] == "tuple[str]"
     assert "header" not in [row["path"] for row in command["fields"]]
     settings = page["sections"][2]["panels"][0]
     assert settings["kind"] == "settings_form" and settings["generated"] is True and settings["fields"]

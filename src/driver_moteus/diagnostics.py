@@ -2999,6 +2999,8 @@ def _message_fields(kind: Any) -> list[dict]:
             return f"tuple[{type_name(args[0])}]" if args else "tuple"
         if args and len(args) == 1 and typing.get_origin(annotation) is not None:
             return type_name(args[0])
+        if getattr(annotation, "__module__", "") == "numpy" and getattr(annotation, "__name__", "") == "ndarray":
+            return "array"
         return getattr(annotation, "__name__", str(annotation))
 
     return [
