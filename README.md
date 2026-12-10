@@ -10,7 +10,7 @@ below verbatim (pymdownx.snippets), so they are written once. Headings are the p
 
 The moteus driver package (robotparts PEP 0008): the real board through mjbots' moteus SDK and a **firmware twin** that copies what runs on the board (the config key table and its answers, position loop, limits, faults) behind one API. The joint the twin pushes on is a plant plugged in from robot_models.
 
-📖 **[Docs](https://zacharyyamaoka.github.io/driver-moteus/)** · [Gallery](https://zacharyyamaoka.github.io/driver-moteus/gallery/) · [Contract](https://zacharyyamaoka.github.io/driver-moteus/explanation/contract/) · [Decisions](https://zacharyyamaoka.github.io/driver-moteus/peps/)
+📖 **[Docs](https://driver-moteus.zacharyyamaoka.com/)** · [Gallery](https://driver-moteus.zacharyyamaoka.com/gallery/) · [Contract](https://driver-moteus.zacharyyamaoka.com/explanation/contract/) · [Decisions](https://driver-moteus.zacharyyamaoka.com/peps/)
 <!-- --8<-- [end:overview] -->
 
 ## Install
@@ -153,16 +153,16 @@ Where the lifted code came from: [`docs/provenance.md`](docs/provenance.md).
 <!-- --8<-- [start:docs-map] -->
 | | |
 |---|---|
-| [Tutorial](https://zacharyyamaoka.github.io/driver-moteus/tutorial/) | learn it by doing, simple → complex (the gallery, in order) |
-| [How-to](https://zacharyyamaoka.github.io/driver-moteus/how-to/) | recipes for one goal each |
-| [Reference](https://zacharyyamaoka.github.io/driver-moteus/reference/) | the API, generated from the code |
-| [Explanation](https://zacharyyamaoka.github.io/driver-moteus/explanation/) | why: the [contract](https://zacharyyamaoka.github.io/driver-moteus/explanation/contract/), the [decisions](https://zacharyyamaoka.github.io/driver-moteus/peps/) |
+| [Tutorial](https://driver-moteus.zacharyyamaoka.com/tutorial/) | learn it by doing, simple → complex (the gallery, in order) |
+| [How-to](https://driver-moteus.zacharyyamaoka.com/how-to/) | recipes for one goal each |
+| [Reference](https://driver-moteus.zacharyyamaoka.com/reference/) | the API, generated from the code |
+| [Explanation](https://driver-moteus.zacharyyamaoka.com/explanation/) | why: the [contract](https://driver-moteus.zacharyyamaoka.com/explanation/contract/), the [decisions](https://driver-moteus.zacharyyamaoka.com/peps/) |
 <!-- --8<-- [end:docs-map] -->
 
 ## Decisions
 
 One record per real decision, in [`docs/peps/`](docs/peps/) (newest first; all of them on the
-[docs site](https://zacharyyamaoka.github.io/driver-moteus/peps/)).
+[docs site](https://driver-moteus.zacharyyamaoka.com/peps/)).
 
 <!-- package-graph:decisions — generated from docs/peps frontmatter by tools/package_graph.py -->
 - [0003 · The twin is a firmware twin with a pure core over data, and its physics is a plant plugged in from robot_models](docs/peps/0003-the-twin-is-a-firmware-twin-with-a.md) — accepted, 2026-12-10
