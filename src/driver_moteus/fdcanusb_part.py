@@ -46,9 +46,11 @@ from .fdcanusb_path import by_id_path
 # WHY a table: the fdcanusb's persistent-config keys (mjbots fdcanusb reference, `conf enumerate`), each mapped to one
 # CanBusSettings field. A key the firmware lacks answers ERR and reads as None, so a wrong guess here shows up as
 # "unsupported", never as a wrong value.
+# WHY can.fd_bitrate (2026-12-10): the real fdcanusb 272813EF's `conf enumerate` lists can.fd_bitrate (5000000) and answers
+# ERR to can.data_bitrate, the name first guessed here; the other three keys were confirmed on the same read.
 CONF_KEYS: Mapping[str, str] = {
     "nominal_bitrate": "can.bitrate",
-    "data_bitrate": "can.data_bitrate",
+    "data_bitrate": "can.fd_bitrate",
     "fd": "can.fdcan_frame",
     "termination": "can.termination",
 }
@@ -228,7 +230,7 @@ class FdcanusbTwin:
     def __init__(self, serial: str = "272813EF", *, conf: Mapping[str, str] | None = None) -> None:
         self.serial = serial
         self.stored = dict(conf) if conf is not None else {
-            "can.bitrate": "1000000", "can.data_bitrate": "5000000", "can.fdcan_frame": "1", "can.termination": "1"}
+            "can.bitrate": "1000000", "can.fd_bitrate": "5000000", "can.fdcan_frame": "1", "can.termination": "1"}
         self.live = dict(self.stored)
         self.flags = {"lec": 0, "dlec": 0, "err": 0, "warn": 0, "busoff": 0, "pexc": 0, "tdc": 0}
         self.written: list[str] = []

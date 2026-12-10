@@ -85,11 +85,27 @@ def test_settings_are_conf_gets_and_configure_is_conf_set() -> None:
 
 
 def test_a_key_the_firmware_lacks_reads_as_unsupported_and_is_refused() -> None:
-    twin = FdcanusbTwin(SERIAL, conf={"can.bitrate": "1000000", "can.data_bitrate": "5000000", "can.fdcan_frame": "1"})
+    twin = FdcanusbTwin(SERIAL, conf={"can.bitrate": "1000000", "can.fd_bitrate": "5000000", "can.fdcan_frame": "1"})
     part = FdcanusbPart.twin(serial=SERIAL, twin=twin)
     assert part.settings().termination is None
     with pytest.raises(ValueError, match="termination"):
         part.configure(CanBusSettings(termination=True))
+
+
+# The CAN keys the real fdcanusb 272813EF's firmware listed for `conf enumerate` on 2026-12-10 (read only, bam_ws
+# src/core/bam_robot_descriptions/hardware/pendulum_can11_adapter_read_only_check.py; evidence
+# /archive/datasets/bam_rig/rack_2026-12-10/adapter_check/run1.json). It knows `can.fd_bitrate`, not `can.data_bitrate`.
+REAL_FIRMWARE_CONF = {"can.bitrate": "1000000", "can.fd_bitrate": "5000000", "can.fdcan_frame": "1", "can.bitrate_switch": "1",
+                      "can.termination": "1", "can.autostart": "1", "can.autorecover": "0"}
+
+
+def test_every_mapped_key_is_one_the_real_firmware_knows() -> None:
+    twin = FdcanusbTwin(SERIAL, conf=REAL_FIRMWARE_CONF)
+    part = FdcanusbPart.twin(serial=SERIAL, twin=twin)
+    assert part.settings() == CanBusSettings(nominal_bitrate=1e6, data_bitrate=5e6, fd=True, termination=True)
+    assert part.read().data_bitrate == 5e6
+    back = part.configure(CanBusSettings(data_bitrate=2e6))
+    assert back.data_bitrate == 2e6 and twin.live["can.fd_bitrate"] == "2000000"
 
 
 def test_a_classic_bus_reports_no_data_bitrate() -> None:
