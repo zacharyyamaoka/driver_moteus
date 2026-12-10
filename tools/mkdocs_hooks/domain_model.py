@@ -1,5 +1,5 @@
 """MkDocs hook: draw the package's domain model from its code — the public types with their fields and methods, and
-the public functions — as pseudocode and as a block diagram (Mermaid class diagram).
+the public functions — as Python stubs and as a block diagram (Mermaid class diagram).
 
 WHY generated (Zach, 2026-12-10: "a standard page for domain model … the types, their parameters and the functions …
 and then also show it with like a block view"): read from the code with Griffe (the static analyser mkdocstrings
@@ -50,16 +50,26 @@ def _annotation(value) -> str:
 
 
 def _signature(function) -> str:
-    parts = []
-    for parameter in function.parameters:
-        if parameter.name in ("self", "cls"):
-            continue
-        text = parameter.name
+    """`(a, /, b: int = 1, *args, c: str, **kwargs) -> R`, with Python's parameter kinds, so the stub is valid Python."""
+    parts, slash_done, star_done = [], False, False
+    parameters = [p for p in function.parameters if p.name not in ("self", "cls")]
+    kinds = [str(getattr(p.kind, "value", p.kind)) for p in parameters]
+    for parameter, kind in zip(parameters, kinds):
+        if "positional-only" not in kind and not slash_done and "positional-only" in kinds:
+            parts.append("/")
+            slash_done = True
+        if kind == "keyword-only" and not star_done and "variadic positional" not in kinds:
+            parts.append("*")
+            star_done = True
+        prefix = "*" if kind == "variadic positional" else "**" if kind == "variadic keyword" else ""
+        text = prefix + parameter.name
         if parameter.annotation is not None:
             text += f": {_annotation(parameter.annotation)}"
-        if parameter.default is not None:
+        if parameter.default is not None and not prefix:
             text += f" = {parameter.default}"
         parts.append(text)
+    if "positional-only" in kinds and not slash_done:
+        parts.append("/")
     returns = f" -> {_annotation(function.returns)}" if function.returns is not None else ""
     return f"({', '.join(parts)}){returns}"
 
@@ -72,23 +82,55 @@ def _methods(cls) -> list:
     return [m for n, m in cls.members.items() if not n.startswith("_") and not m.is_alias and m.kind.value == "function"]
 
 
+def _decorators(obj) -> list[str]:
+    return [f"@{decorator.value}" for decorator in getattr(obj, "decorators", [])]
+
+
+def _def(function, indent: str = "", method: bool = False) -> list[str]:
+    labels = set(getattr(function, "labels", set()))
+    first = "cls, " if "classmethod" in labels else "" if "staticmethod" in labels or not method else "self, "
+    signature = _signature(function)
+    params, _, returns = signature.partition(")")
+    params = params[1:]
+    lines = [indent + decorator for decorator in _decorators(function)]
+    lines.append(f"{indent}def {function.name}({(first + params).rstrip(', ')}){returns}: ...")
+    return lines
+
+
+def _field(field, indent: str = "    ", dataclass: bool = False) -> list[str]:
+    labels = set(getattr(field, "labels", set()))
+    annotation = _annotation(field.annotation) or "Any"
+    if "property" in labels:  # Griffe reads a @property as an attribute; show it as the property it is
+        return [f"{indent}@property", f"{indent}def {field.name}(self) -> {annotation}: ..."]
+    # An attribute set in __init__ (`self.cache = cache`) has the parameter as its "value": not a default. A
+    # dataclass field is also an "instance-attribute" to Griffe, but its value IS the default, so keep it there.
+    instance = "instance-attribute" in labels and not dataclass
+    default = f" = {field.value}" if getattr(field, "value", None) is not None and not instance else ""
+    return [f"{indent}{field.name}: {annotation}{default}"]
+
+
 def _pseudocode(objects: list) -> str:
+    """Python stubs of the public API: what you'd type to use it, not how it works (bodies are `...`).
+
+    WHY Python, not invented pseudocode (Zach, 2026-12-10: "update the domain model code to be written in python with
+    syntax highlighting … like the type you can just do like @dataclass"): it reads as the code it came from.
+    """
     lines = []
     for obj in objects:
         if obj.kind.value == "class":
             bases = ", ".join(str(base) for base in obj.bases)
-            lines.append(f"type {obj.name}{f'({bases})' if bases else ''}:")
-            for field in _fields(obj):
-                lines.append(f"    {field.name}: {_annotation(field.annotation) or '?'}")
+            lines += _decorators(obj)
+            lines.append(f"class {obj.name}{f'({bases})' if bases else ''}:")
+            is_dataclass = any("dataclass" in str(d.value) for d in getattr(obj, "decorators", []))
+            body = [line for field in _fields(obj) for line in _field(field, dataclass=is_dataclass)]
             for method in _methods(obj):
-                lines.append(f"    {method.name}{_signature(method)}")
-            if not _fields(obj) and not _methods(obj):
-                lines.append("    …")
+                body += _def(method, "    ", method=True)
+            lines += body or ["    ..."]
+            lines.append("")
             lines.append("")
     functions = [obj for obj in objects if obj.kind.value == "function"]
-    if functions:
-        lines.append("functions:")
-        lines += [f"    {fn.name}{_signature(fn)}" for fn in functions]
+    for fn in functions:
+        lines += _def(fn)
     return "\n".join(lines).rstrip()
 
 
@@ -171,7 +213,7 @@ def render_modules(root: Path, dotted: list[str]) -> str:
     pseudocode = [_pseudocode(classes)] if classes else []
     for module_name, functions in groups:   # one block of functions per module, named as you'd call them
         if functions:
-            pseudocode.append(f"{module_name}:\n" + "\n".join(f"    {fn.name}{_signature(fn)}" for fn in functions))
+            pseudocode.append(f"# {module_name}\n" + "\n".join(line for fn in functions for line in _def(fn)))
     diagram = [_diagram(classes, "")]
     names = {cls.name for cls in classes}
     edges = set()
@@ -186,7 +228,7 @@ def render_modules(root: Path, dotted: list[str]) -> str:
             for other in names:
                 if re.search(rf"\b{re.escape(other)}\b", _annotation(fn.returns)):
                     edges.add(f"  {box} ..> {other} : {fn.name}()")
-    return (f"**As pseudocode**\n\n```text\n" + "\n\n".join(pseudocode) + "\n```\n\n"
+    return (f"**As Python**\n\n```python\n" + "\n\n".join(pseudocode) + "\n```\n\n"
             f"**As blocks**\n\n```mermaid\n" + "\n".join(diagram + sorted(edges)) + "\n```")
 
 
@@ -208,7 +250,7 @@ def render(root: Path, modules: list[str] | None = None) -> str:
             objects = _public(module)
             if not objects:
                 continue
-            blocks.append(f"### `{name}`\n\n**As pseudocode**\n\n```text\n{_pseudocode(objects)}\n```\n\n"
+            blocks.append(f"### `{name}`\n\n**As Python**\n\n```python\n{_pseudocode(objects)}\n```\n\n"
                           f"**As blocks**\n\n```mermaid\n{_diagram(objects, name)}\n```")
     return "\n\n".join(blocks) or "_No public Python types or functions found under src/._"
 
