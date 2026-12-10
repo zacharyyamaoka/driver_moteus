@@ -479,6 +479,11 @@ class RealMoteusServoPart(MoteusServoPart):
         self._owns_transport = transport is None
         self._adapter = transport if transport is not None else _LazyFdcanusb(adapter_path(config.fdcanusb))
         self._clock = clock
+        # a caller that times its cycles sets a list here: every transaction appends (perf_counter start, end, attempt,
+        # answered); off (None) by default. WHY: the 2026-12-10 stall hunt needs the wire's own share of each cycle
+        self.exchange_log: list | None = None
+        # and here: every command() / read() appends (kind "c"/"r", perf_counter in, out, how it ended)
+        self.timing_log: list | None = None
         self._loop = asyncio.new_event_loop()
         self._seq = 0
         # the commanding half (unused while read-only)
@@ -499,6 +504,11 @@ class RealMoteusServoPart(MoteusServoPart):
         self.stop_sent = 0
         self.clamps: dict[str, int] = {"window": 0, "slew": 0, "velocity": 0, "effort": 0, "feedforward": 0}
         self.command_errors: list[str] = []
+        # WHY one period, one attempt, for a commanding part's frames (2026-12-10, the coordinator's 19:20Z run: a lost
+        # reply cost 0.1 s, a lost retry 0.2 s, four in a row 0.49 s, all inside the 10 ms loop): a silent board is
+        # skipped to the next cycle, whose frame queries it again, and counted here; never waited for past one period.
+        self.lost_replies = 0
+        self._cycle: tuple[str, Any] | None = None  # this cycle's command reply, until read() takes it
         self.last_sent: Any = None  # the MoteusCommand of the last position frame (what went on the wire)
         if read_only:
             # WHY the query-only wire under the driver's own guard: the driver judges frame sizes, this judges intent.
@@ -533,14 +543,35 @@ class RealMoteusServoPart(MoteusServoPart):
         from .hardware import MoteusCommunicationError  # noqa: PLC0415
 
         controller = self.servo._guarded_controller()
+        log = self.exchange_log
         for attempt in (1, 2):
+            began = time.perf_counter()
             try:
-                return await asyncio.wait_for(controller.execute(make(controller)), self.reply_timeout_s)
+                reply = await asyncio.wait_for(controller.execute(make(controller)), self.reply_timeout_s)
+                if log is not None:
+                    log.append((began, time.perf_counter(), attempt, True))
+                return reply
             except (asyncio.TimeoutError, TimeoutError):
+                if log is not None:
+                    log.append((began, time.perf_counter(), attempt, False))
                 if attempt == 2:
                     raise MoteusCommunicationError(
                         f"CAN {self._can_id} did not answer a query within {self.reply_timeout_s:g} s (twice)") from None
         raise AssertionError("unreachable")
+
+    async def _send_once(self, make: Any, bound_s: float) -> Any:
+        """One transaction, ONE attempt, bounded by ``bound_s``: the reply, or None on silence (logged, not retried)."""
+
+        controller = self.servo._guarded_controller()
+        log = self.exchange_log
+        began = time.perf_counter()
+        try:
+            reply = await asyncio.wait_for(controller.execute(make(controller)), bound_s)
+        except (asyncio.TimeoutError, TimeoutError):
+            reply = None
+        if log is not None:
+            log.append((began, time.perf_counter(), 1, reply is not None))
+        return reply
 
     async def _console(self) -> Any:
         """A paced console stream with telemetry stopped and stale lines flushed, every step bounded."""
@@ -582,11 +613,40 @@ class RealMoteusServoPart(MoteusServoPart):
 
     # ---- the stream
     def _read(self) -> ServoState:
-        from .hardware import feedback_from_result  # noqa: PLC0415
+        from .hardware import MoteusCommunicationError  # noqa: PLC0415
 
-        reply = self._run(self._query(lambda controller: controller.make_query()))
+        timing = self.timing_log
+        began = time.perf_counter() if timing is not None else 0.0
+        if self.read_only or not self.commanded:
+            # before the first frame (opening the adapter, a preflight): the robust read, retried once on silence; the
+            # fdcanusb drops the first reply after 1 s of quiet (skill moteus-fdcanusb), and no loop is running yet
+            reply = self._run(self._query(lambda controller: controller.make_query()))
+            how = "query"
+        else:
+            # WHY the command's own reply: a position frame already asks the board for its state (query=True), so the
+            # cycle needs ONE transaction, not two; and a cycle whose reply was lost says so at once instead of
+            # spending a second wait on the same silent board (at most one period lost per cycle)
+            cycle, self._cycle = self._cycle, None
+            if cycle is not None and cycle[0] == "reply":
+                reply, how = cycle[1], "command reply"
+            elif cycle is not None:
+                if timing is not None:
+                    timing.append(("r", began, time.perf_counter(), "lost"))
+                raise MoteusCommunicationError(f"CAN {self._can_id}: no reply to this cycle's frame (lost, counted; the "
+                                               "next frame queries again)")
+            else:
+                reply = self._run(self._send_once(lambda controller: controller.make_query(), self.period_s))
+                how = "query"
+                if reply is None:
+                    self.lost_replies += 1
+                    if timing is not None:
+                        timing.append(("r", began, time.perf_counter(), "lost"))
+                    raise MoteusCommunicationError(f"CAN {self._can_id} did not answer a query within one period "
+                                                   f"({self.period_s:g} s; lost, counted)")
         feedback = feedback_from_result(reply, can_id=self._can_id)
         self._seq += 1
+        if timing is not None:
+            timing.append(("r", began, time.perf_counter(), how))
         return messages.to_servo_state(self.name, feedback, seq=self._seq, stamp=self._clock())
 
     def command(self, command: Any) -> None:
@@ -658,10 +718,22 @@ class RealMoteusServoPart(MoteusServoPart):
                              kp_scale=kp_scale, kd_scale=kd_scale, ilimit_scale=0.0, maximum_torque_nm=cap,
                              watchdog_timeout_s=self.watchdog_timeout)
         kwargs = command_to_python_kwargs(sent)
-        reply = self._run(self._query(lambda controller: controller.make_position(**kwargs)))
+        timing = self.timing_log
+        began = time.perf_counter() if timing is not None else 0.0
+        reply = self._run(self._send_once(lambda controller: controller.make_position(**kwargs), self.period_s))
+        # the frame went out (the write precedes the wait): the board runs it whether or not its reply came back
         self.commanded, self.last_sent = True, sent
         self._last_target, self._last_sent_at = target, now
+        if reply is None:
+            self.lost_replies += 1
+            self._cycle = ("lost", None)
+            if timing is not None:
+                timing.append(("c", began, time.perf_counter(), "lost"))
+            return
         feedback = feedback_from_result(reply, can_id=self._can_id)
+        self._cycle = ("reply", reply)
+        if timing is not None:
+            timing.append(("c", began, time.perf_counter(), "reply"))
         if feedback.fault or feedback.mode in (MODE_FAULT, MODE_TIMEOUT):
             # WHY stop at once: a faulted board, or one whose watchdog expired (timeout mode ignores position
             # commands until a stop), is not following this part; say so rather than keep writing targets.
@@ -678,6 +750,7 @@ class RealMoteusServoPart(MoteusServoPart):
         self._run(self._query(lambda controller: controller.make_stop(query=True)))
         self.stop_sent += 1
         self._last_target = self._last_sent_at = None
+        self._cycle = None
 
     def _measured_position(self) -> float:
         reply = self._run(self._query(lambda controller: controller.make_query()))

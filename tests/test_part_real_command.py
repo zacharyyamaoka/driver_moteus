@@ -296,6 +296,44 @@ def test_prepare_reads_the_ceilings_before_the_loop_so_the_first_command_sends_n
     servo.close()
 
 
+def test_a_lost_reply_costs_at_most_one_period_and_the_next_frame_queries_again():
+    """2026-12-10 19:20Z (the coordinator's real run): each lost reply cost 0.1 s, a lost retry 0.2 s, four 0.49 s, inside
+    a 10 ms loop. A commanding part sends ONE frame per command, waits at most one period, counts a silence and moves on;
+    read() then says the cycle had no reply at once (no second wait), and the next command's frame queries again."""
+
+    board, clock = board_with_gains(), Clock()
+    servo = commanding(board, clock=clock)
+    servo.prepare()
+    servo.command(command(START_RAD))
+    assert servo.read().position[0] == pytest.approx(START_RAD)  # the command's own reply: no second transaction
+    real_cycle, dropped = board.cycle, []
+
+    async def drop_once(commands, *args, **kwargs):
+        if not dropped:
+            dropped.append(True)
+            board.frames.extend(bytes(command.data) for command in commands)
+            await asyncio.Event().wait()  # this one reply never comes
+        return await real_cycle(commands, *args, **kwargs)
+
+    board.cycle = drop_once
+    frames_before = len(board.frames)
+    clock.now += PERIOD_S
+    started = time.monotonic()
+    servo.command(command(START_RAD))  # the dropped one: no raise, no retry
+    spent = time.monotonic() - started
+    assert spent < 0.09, f"a lost reply cost {spent * 1e3:.0f} ms (one period is {PERIOD_S * 1e3:.0f} ms)"
+    assert len(board.frames) - frames_before == 1 and servo.lost_replies == 1
+    started = time.monotonic()
+    with pytest.raises(Exception, match="no reply"):
+        servo.read()
+    assert time.monotonic() - started < 0.05 and len(board.frames) - frames_before == 1  # read sent nothing
+    clock.now += PERIOD_S
+    servo.command(command(START_RAD))  # the next frame goes out and answers
+    assert len(position_frames(board)) == 3 and servo.read().position[0] == pytest.approx(START_RAD)
+    assert servo.command_errors == []
+    servo.close()
+
+
 def test_every_command_await_is_bounded():
     board = board_with_gains(hang=True)
     servo = commanding(board, reply_timeout_s=0.05, console_timeout_s=0.05)
