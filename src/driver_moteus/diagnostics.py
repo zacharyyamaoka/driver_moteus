@@ -322,6 +322,8 @@ _ENTITY_DEFAULTS = {
     "identity": {},
     "owner": "",
     "actions": [],
+    "assembly": [],
+    "declared_by": "",
 }
 _EVENT_DEFAULTS = {
     "stamp": None,
@@ -393,6 +395,8 @@ def entity(
     identity: Mapping[str, str] | None = None,
     actions: Iterable[dict] = (),
     icon: str | None = None,
+    assembly: Iterable[dict] = (),
+    declared_by: str = "",
 ) -> dict:
     fields = {
         "path": path,
@@ -404,6 +408,9 @@ def entity(
         "identity": dict(identity or {}),
         "owner": SOURCE,
         "actions": [_action_fields(a) for a in actions],
+        # io-diagnostics record 0.2 addendum (docs/peps/0008): a joint's parts, and the file that declares an undiscovered entity
+        "assembly": list(assembly),
+        "declared_by": declared_by,
     }
     record = _record("entity", _ENTITY_DEFAULTS, fields, always=("path",))
     if icon:
@@ -2967,8 +2974,11 @@ def build_records(
                 **common,
             )
         )
-    records += motor_entities(bus_path, board_ids, joints)
+    declared_by = str(options.hardware_folder) if options.hardware_folder is not None else ""
+    records += motor_entities(bus_path, board_ids, joints, declared_by)
+    records += joint_entities(bus_path, board_ids, joints, declared_by)
     records += servo_readings(bus_path, [nodes[can_id][0] for can_id in board_ids], joints, common)
+    records += can_bus_reading(root, adapter, findings, common)
     return records
 
 
@@ -2978,6 +2988,7 @@ def build_records(
 
 PAGE_SCHEMA = "contract-page/0"
 SERVO_PAGE_KEY = "servo"  # robot_models SERVO.key: the page a board's reading names
+CAN_BUS_PAGE_KEY = "can_bus"  # robot_models CAN_BUS.key: the page the adapter's reading names
 
 
 def _snake(name: str) -> str:
@@ -3048,11 +3059,12 @@ def page_json(page: Any, contract: Any) -> dict:
 
 
 def servo_pages() -> dict[str, dict]:
-    """``{"servo": <SERVO's page as JSON>}``: what describe declares as ``pages``."""
+    """``{"servo": <SERVO's page>, "can_bus": <CAN_BUS's page>}`` as JSON: what describe declares as ``pages`` (each board is a
+    servo, the adapter a can_bus)."""
 
-    from robot_models.interfaces import SERVO  # noqa: PLC0415 - robot_models is heavy; describe alone pays for it
+    from robot_models.interfaces import CAN_BUS, SERVO  # noqa: PLC0415 - robot_models is heavy; describe alone pays for it
 
-    return {SERVO.key: page_json(SERVO.page, SERVO)}
+    return {SERVO.key: page_json(SERVO.page, SERVO), CAN_BUS.key: page_json(CAN_BUS.page, CAN_BUS)}
 
 
 def _json_number(value: Any) -> Any:
@@ -3140,7 +3152,9 @@ def hardware_joints(folder: Path | None, adapter_serial: str) -> tuple[dict[int,
     return {component.can_id: component for component in hardware.components}, ""
 
 
-def motor_entities(bus_path: str, board_ids: Iterable[int], joints: Mapping[int, Any]) -> list[dict]:
+def motor_entities(
+    bus_path: str, board_ids: Iterable[int], joints: Mapping[int, Any], declared_by: str = ""
+) -> list[dict]:
     """The motor wired to each board the folder names: ``<board>/motor``, reached via the board (its phase leads go there),
     identified by its robotparts id; no reading, no page. WHY ``via`` and not ``part_of``: the motor is its own product with
     its own identity (a JMC servo motor), wired to the board, not a piece of the board, and the record contract keeps
@@ -3155,8 +3169,72 @@ def motor_entities(bus_path: str, board_ids: Iterable[int], joints: Mapping[int,
                 continue
             board_path = f"{bus_path}/{can_id}"
             out.append(entity(path=f"{board_path}/motor", name=f"motor {part.part_id}", kind="part", via=board_path,
-                              identity={"model_id": part.part_id}))
+                              identity={"model_id": part.part_id}, declared_by=declared_by))
     return out
+
+
+# WHY these roles get a row path: a driver IS the board row, a motor is wired to it (its own row, PEP 0007). Every other role the
+# folder names (gearbox, link plate) is bolted: a line on its joint, never a row.
+ROW_OF_ROLE = {"driver": "", "motor": "/motor"}
+
+
+def joint_entities(
+    bus_path: str, board_ids: Iterable[int], joints: Mapping[int, Any], declared_by: str
+) -> list[dict]:
+    """The joint each board the folder names drives: ``<board>/<joint name>``, reached via the board (the board is how the joint
+    is read and commanded), listing the parts the folder's ``PartUse`` entries name, in the folder's order, each with its
+    robotparts id and, for the driver and the motor, its row. No reading, no page, no status: nothing reports a joint but its
+    board. The board page's Link ("→ joint can11_hinge", ServoState.name) opens it.
+
+    WHY only what the folder states (io-diagnostics docs/peps/0008): the link plate is not one of pendulum_can11's PartUse
+    entries (nor of its robot description's parts), so it is not invented here; a folder that adds it shows it with no change."""
+
+    out = []
+    for can_id in board_ids:
+        spec = joints.get(can_id)
+        if spec is None:
+            continue
+        board_path = f"{bus_path}/{can_id}"
+        assembly = []
+        for part in getattr(spec, "parts", ()):
+            item = {"role": part.role, "model_id": part.part_id}
+            if part.role in ROW_OF_ROLE:
+                item["path"] = board_path + ROW_OF_ROLE[part.role]
+            assembly.append(item)
+        out.append(entity(path=f"{board_path}/{spec.name}", name=spec.name, kind="joint", via=board_path,
+                          assembly=assembly, declared_by=declared_by))
+    return out
+
+
+# ================================================================ the adapter's own page: robot_models CAN_BUS
+
+
+def can_bus_reading(root: str, adapter: Adapter, findings: BusFindings, common: Mapping[str, Any]) -> list[dict]:
+    """One ``can_bus`` reading on the adapter's row: robot_msgs ``CanBusStatus`` from the ``can status`` line diagnose already
+    read (no new frame, no conf read, no write). The state comes from the busoff / err / warn flags through FdcanusbPart's own
+    mapping (imported, never copied); the adapter prints no counters and diagnose reads no bitrate, so those stay None. No
+    ``can status`` this run (passive, port held, no answer): no reading; the adapter's ``usb`` status says why.
+
+    WHY on the adapter's row, not on ``<root>/can``: the fdcanusb IS the can_bus part (FdcanusbPart), and RobotDx draws the
+    single bus under an adapter as a pass-through, so the adapter's row is where a person opens it."""
+
+    if findings.can_status is None:
+        return []
+    from robot_msgs.control import CanBusSettings, Usb  # noqa: PLC0415
+    from robot_msgs.std import Header  # noqa: PLC0415
+
+    from .fdcanusb_part import status_from_flags  # noqa: PLC0415 - fdcanusb_part imports this module; lazy breaks the cycle
+
+    def hex_id(key: str, default: str) -> int:
+        return int(adapter.usb.get(key) or default, 16)
+
+    address = Usb(hex_id("idVendor", FDCANUSB_USB_ID[0]), hex_id("idProduct", FDCANUSB_USB_ID[1]), serial=adapter.serial,
+                  port_path=adapter.usb_port)
+    unread = CanBusSettings(header=Header(stamp=common["stamp"]))  # WHY all None: diagnose sends no `conf get can.*`
+    state = status_from_flags(findings.can_status, unread, adapter=address, name=adapter.name, stamp=common["stamp"])
+    record = {"schema": SCHEMA, "record": "reading", "path": root, "page": CAN_BUS_PAGE_KEY, "stamp": common["stamp"],
+              "expected_period_s": common.get("expected_period_s"), "source": SOURCE, "value": _json_number(state)}
+    return [{key: item for key, item in record.items() if item is not None}]
 
 
 def _config_status(

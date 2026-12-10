@@ -126,9 +126,9 @@ def test_diagnose_adds_one_servo_reading_per_board_it_hears_in_si_units(rig, con
     bus = motion_bus(1, 14, 15)
     records = diagnostics.diagnose(SERIAL, options_for(rig), seams_for(rig, bus))
     parsed = conform(contract, records)
-    assert sum(isinstance(record, contract.Reading) for record in parsed) == 3
+    assert sum(isinstance(record, contract.Reading) and record.page == "servo" for record in parsed) == 3
 
-    readings = {record["path"]: record for record in by_kind(records, "reading")}
+    readings = {record["path"]: record for record in by_kind(records, "reading") if record["page"] == "servo"}
     assert set(readings) == {f"{BUS}/1", f"{BUS}/14", f"{BUS}/15"}
     for can_id, (position_rev, velocity_rev_s, torque_nm) in MOTION.items():
         reading = readings[f"{BUS}/{can_id}"]
@@ -148,7 +148,7 @@ def test_a_board_that_does_not_answer_gets_no_reading(rig, contract):
     bus = MotionBus([FakeBoard(1), FakeBoard(14), FakeBoard(15, answers=False)])
     records = diagnostics.diagnose(SERIAL, options_for(rig), seams_for(rig, bus))
     conform(contract, records)
-    assert {record["path"] for record in by_kind(records, "reading")} == {f"{BUS}/1", f"{BUS}/14"}
+    assert {record["path"] for record in by_kind(records, "reading") if record["page"] == "servo"} == {f"{BUS}/1", f"{BUS}/14"}
     assert f"{BUS}/15" in {record["path"] for record in by_kind(records, "entity")}  # still a row, as before
 
 
@@ -156,7 +156,7 @@ def test_a_reply_without_motion_registers_reads_as_unmeasured_not_zero(rig, cont
     bus = FakeBus([FakeBoard(1)])  # the plain fake: mode, fault, voltage, temperature only
     records = diagnostics.diagnose(SERIAL, options_for(rig), seams_for(rig, bus))
     conform(contract, records)
-    (reading,) = by_kind(records, "reading")
+    (reading,) = [record for record in by_kind(records, "reading") if record["page"] == "servo"]
     assert reading["value"]["position"] == [None] and reading["value"]["velocity"] is None
     assert reading["value"]["effort"] is None and reading["value"]["voltage"] == [36.5]
 
@@ -166,9 +166,10 @@ def test_every_record_but_the_readings_is_what_it_was(rig, monkeypatch):
 
     with_readings = diagnostics.diagnose(SERIAL, options_for(rig), seams_for(rig, motion_bus(1, 14, 15)))
     monkeypatch.setattr(diagnostics, "servo_readings", lambda *args, **kwargs: [])
+    monkeypatch.setattr(diagnostics, "can_bus_reading", lambda *args, **kwargs: [])
     without = diagnostics.diagnose(SERIAL, options_for(rig), seams_for(rig, motion_bus(1, 14, 15)))
     assert [untimed(record) for record in with_readings if record["record"] != "reading"] == [untimed(r) for r in without]
-    assert len(with_readings) == len(without) + 3
+    assert len(with_readings) == len(without) + 3 + 1  # a servo reading per board, and the adapter's can_bus reading
 
 
 def untimed(record):
@@ -198,7 +199,8 @@ def test_the_hardware_folder_adds_the_motor_wired_to_the_board_it_names(rig, con
     motors = [record for record in by_kind(records, "entity") if record["path"].endswith("/motor")]
     assert motors == [{"schema": contract.SCHEMA, "record": "entity", "path": f"{BUS}/15/motor",
                        "name": "motor jmc-60asm200-5-1024c", "kind": "part", "via": f"{BUS}/15",
-                       "identity": {"model_id": "jmc-60asm200-5-1024c"}, "owner": "moteus_servo"}]
+                       "identity": {"model_id": "jmc-60asm200-5-1024c"}, "owner": "moteus_servo",
+                       "declared_by": str(folder)}]  # PEP 0008: RobotDx says where it comes from, not a borrowed link
     # the motor has no reading (no page): its board's page is the servo's, and names the joint the folder gives it
     assert f"{BUS}/15/motor" not in {record["path"] for record in by_kind(records, "reading")}
     readings = {record["path"]: record for record in by_kind(records, "reading")}
