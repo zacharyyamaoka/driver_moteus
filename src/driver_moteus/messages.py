@@ -17,6 +17,12 @@ Where the shapes do not line up on their own (docs/explanation/robot-models.md):
 - ``stiffness`` / ``damping`` (N.m/rad, N.m.s/rad) become kp/kd *scales* of the board's gains: moteus has no absolute
   per-command gains. Back from the board they are those scales times the board's gains.
 - ``ServoState`` has no mode register: ``from_servo_state`` reads mode back as 0 (unknown); ``fault`` carries it.
+- A limp (position-mode command with a non-finite position, or a ``max_effort`` of 0: robot_msgs' JointCommandController
+  sends limp as position NaN, cap 0) is the board's stop: ``command_mode`` says ``"stop"`` for it.
+- The board's FAULT register shows limit codes 96-105 ("presented while in a control mode if some factor is limiting
+  the total output", moteus ``fw/error.h``) beside real faults. ``fault`` carries only real faults (robot_msgs: any
+  nonzero fault ends a sequence); a limit goes to ``header.meta`` as ``limit_code`` (``"102"``) and ``limit``
+  (``"kLimitMaxTorque"``), and ``from_servo_state`` puts it back in the register.
 - ``ServoSettings.max_effort`` is ``servo.max_current_A`` x Kt / ``rotor_to_output_ratio``; ``max_velocity`` is
   ``servo.max_velocity`` (rev/s) in rad/s; ``watchdog_timeout`` is ``servo.default_timeout_s``.
 """
@@ -32,9 +38,25 @@ from robot_msgs.control import ServoCommand, ServoSettings, ServoState
 from robot_msgs.std import Header
 
 from . import firmware as fw
+from .safety import LIMITER_CODES
 from .types import TAU, MoteusCommand, MoteusFeedback
 
 MOTEUS_MODES = ("position", "stop")
+# moteus ``fw/error.h`` (v1.0.0 l.59-68; mjbots/moteus main the same, 2026-12-10, plus 106
+# kLimitFetJunctionTemperature, which v1.0.0 lacks): codes a control mode shows while a limit acts, not faults.
+LIMIT_NAMES = {
+    96: "kLimitMaxVelocity",  # servo.max_velocity
+    97: "kLimitMaxPower",  # servo.max_power_W
+    98: "kLimitMaxVoltage",
+    99: "kLimitMaxCurrent",  # servo.max_current_A
+    100: "kLimitFetTemperature",  # servo.fault_temperature
+    101: "kLimitMotorTemperature",  # servo.motor_fault_temperature
+    102: "kLimitMaxTorque",  # the command's maximum_torque
+    103: "kLimitPositionBounds",  # servopos.position_min / position_max
+    104: "kLimitFluxBraking",
+    105: "kLimitFieldWeakening",
+}
+assert set(LIMIT_NAMES) == set(LIMITER_CODES)
 
 
 def _first(values: Any, default: float = math.nan) -> float:
@@ -42,11 +64,19 @@ def _first(values: Any, default: float = math.nan) -> float:
 
 
 def command_mode(command: ServoCommand) -> str:
-    """``"position"`` or ``"stop"``; ValueError for a mode this driver's command set lacks (``brake``, ...)."""
+    """``"position"`` or ``"stop"``; ValueError for a mode this driver's command set lacks (``brake``, ...).
+
+    A position command that is limp (a non-finite position, or a ``max_effort`` of 0) is ``"stop"``.
+    WHY (Milestone 2, 2026-12-10): the real commanding part already sends the board's stop for exactly these (part.py,
+    fail closed); the firmware-twin part held a NaN position at zero velocity and read a cap of 0 as "no cap", so a
+    limp release held a pendulum still at full torque. One rule here makes both backends the same.
+    """
 
     mode = command.mode[0] if command.mode is not None else "position"
     if mode not in MOTEUS_MODES:
         raise ValueError(f"mode {mode!r} is not in this driver's command set {MOTEUS_MODES}")
+    if mode == "position" and (not math.isfinite(_first(command.position)) or _first(command.max_effort) == 0.0):
+        return "stop"
     return mode
 
 
@@ -83,17 +113,30 @@ def from_moteus_command(name: str, command: MoteusCommand, board: fw.ServoConfig
 
 
 def to_servo_state(name: str, feedback: MoteusFeedback, *, seq: int = 0, stamp: float = 0.0) -> ServoState:
+    """The board's reply as a ``ServoState``: a limit code (96-105) goes to ``header.meta``, never to ``fault``."""
+
+    code = int(feedback.fault)
+    limited = code in LIMIT_NAMES
+    meta = {"limit_code": str(code), "limit": LIMIT_NAMES[code]} if limited else {}
     return ServoState(name=(name,), position=np.array([feedback.position_rad]),
                       velocity=np.array([feedback.velocity_rad_s]), effort=np.array([feedback.torque_nm]),
                       temperature=np.array([feedback.temperature_c]), voltage=np.array([feedback.voltage_v]),
-                      fault=np.array([feedback.fault]), seq=seq, header=Header(stamp=stamp))
+                      fault=np.array([0 if limited else code]), seq=seq, header=Header(stamp=stamp, meta=meta))
+
+
+def limit_code(state: ServoState) -> int:
+    """The limit the board reported active in ``state`` (96-105, ``LIMIT_NAMES``), or 0 for none."""
+
+    return int(state.header.meta.get("limit_code", "0"))
 
 
 def from_servo_state(state: ServoState) -> MoteusFeedback:
-    """The first joint of a ``ServoState`` as the board's feedback (mode 0: a ServoState carries no mode)."""
+    """The first joint of a ``ServoState`` as the board's feedback (mode 0: a ServoState carries no mode); a limit in
+    ``header.meta`` goes back into the fault register, where the board reports it."""
 
+    fault = int(_first(state.fault, 0.0)) or limit_code(state)
     return MoteusFeedback(position_rad=_first(state.position), velocity_rad_s=_first(state.velocity, 0.0),
-                          torque_nm=_first(state.effort, 0.0), mode=0, fault=int(_first(state.fault, 0.0)),
+                          torque_nm=_first(state.effort, 0.0), mode=0, fault=fault,
                           voltage_v=_first(state.voltage), temperature_c=_first(state.temperature))
 
 
@@ -136,5 +179,6 @@ def settings_writes(changes: Mapping[str, float], conf: Mapping[str, float], boa
     return writes
 
 
-__all__ = ["MOTEUS_MODES", "command_mode", "from_moteus_command", "from_servo_state", "servo_settings",
+__all__ = ["LIMIT_NAMES", "MOTEUS_MODES", "command_mode", "from_moteus_command", "from_servo_state", "limit_code",
+           "servo_settings",
            "settings_writes", "to_moteus_command", "to_servo_state", "torque_per_amp"]

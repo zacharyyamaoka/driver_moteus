@@ -13,11 +13,19 @@ It fits without contortion, with two things the suite could not derive on its ow
 | `change` | half of the first positive setting (`max_effort` 1.4639… N.m) | the board stores config as C floats, so the value reads back ~1e-8 off; the contract's read-back tolerance is 1e-9 | `max_velocity` = 250 rev/s x 2 pi (float32-exact on the board) |
 | `refused` | set an unsupported field | every `ServoSettings` field is supported, and the board refuses **no value** (mjlib parses any text) | `max_effort` = 1e6 N.m, which this outside refuses because the board could not sense the current (it would clamp silently) |
 
-Two mapping choices, both in `part.py`:
+Four mapping choices, in `messages.py` (the parts call it):
 
 - `stiffness` / `damping` become kp/kd **scales** of the board's gains: moteus takes per-command gains only as scales.
 - `mode="brake"` is refused (ValueError): this driver's command set has position and stop; the board's brake mode is
   reached only as its watchdog timeout action (`servo.timeout_mode` 15).
+- A **limp** command (position mode with a non-finite position, or `max_effort` 0: robot_msgs' JointCommandController
+  sends limp as position NaN, cap 0) is the board's stop on both backends: mode 0, no torque, and a twin joint coasts
+  under its model. The real commanding part always did this (fail closed); the twin part now does too.
+- The board's FAULT register also shows **limit codes** 96-105 (moteus `fw/error.h`: "presented while in a control
+  mode if some factor is limiting the total output", e.g. 102 `kLimitMaxTorque` at the command's cap). They are not
+  faults: `ServoState.fault` stays 0 and `header.meta` carries `limit_code` ("102") and `limit` ("kLimitMaxTorque");
+  `messages.limit_code(state)` reads it and `from_servo_state` puts it back in the register. The real part keeps
+  commanding through a limit and still stops and raises on a true fault.
 
 Only the twin is wrapped: the suite refuses to move a part that is not `simulated`, and a real board's outside belongs
 to the hardware interface (sim2real), which owns the bus.

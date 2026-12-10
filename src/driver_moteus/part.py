@@ -20,6 +20,10 @@ The mapping is ``driver_moteus.messages`` (pure functions); the two places the s
   the contract's 1e-9 read-back tolerance; ``configure`` reads back exactly only for float32-exact board values.
   **No refusals by value**: the board never refuses a value (conf_table.py), so this outside refuses what the board
   would silently clamp instead: a ``max_effort`` above the current the board can sense.
+- Limp: a position command with a non-finite position or a ``max_effort`` of 0 is the board's stop (mode 0, no
+  torque) on both backends (``messages.command_mode``), so a limp twin joint coasts under its model as the real one does.
+- Limits: a reply's limit code (96-105, e.g. 102 at the torque cap) is no fault: ``ServoState.fault`` stays 0 and
+  ``header.meta`` carries ``limit_code`` / ``limit`` (``messages.to_servo_state``).
 - Time: a ``command()`` runs the twin one ``period_s`` on its virtual clock (the contract's "a simulated servo
   advances one period_s per command(), never on read()").
 
@@ -50,7 +54,7 @@ the velocity field to +-max_velocity; the torque cap to min(max_effort, the comm
 +-that cap; stiffness/damping to kp/kd scales in [0, 1] of the board's gains. Every position frame carries
 ``ilimit_scale`` 0 (PD + feed-forward only) and ``watchdog_timeout`` (default 0.25 s), so a dead host stops the joint.
 A non-finite position or a max_effort of 0 is the board's stop (fail closed); ``brake`` is refused. A reply in fault
-or watchdog-timeout mode sends the stop and raises. ``configure`` sets the part's own limits (at most the board's
+or watchdog-timeout mode, or with a fault code that is not a limit (96-105), sends the stop and raises. ``configure`` sets the part's own limits (at most the board's
 ceilings, read once by ``conf get``) and never ``conf set``s the board. Under the part, ``CommandGuardTransport``
 refuses any frame outside those limits and every console line that is not a read. ``FirmwareTwinWire``
 (``twin_wire.py``) runs this exact path against the firmware twin.
@@ -75,6 +79,7 @@ from . import messages
 from .config import MoteusConfig
 from .firmware_twin import MoteusServoTwin, VirtualClock
 from .hardware import command_to_python_kwargs, feedback_from_result
+from .safety import LIMITER_CODES
 from .types import MoteusCommand
 
 MODE_FAULT = 1
@@ -732,9 +737,11 @@ class RealMoteusServoPart(MoteusServoPart):
         self._cycle = ("reply", reply)
         if timing is not None:
             timing.append(("c", began, time.perf_counter(), "reply"))
-        if feedback.fault or feedback.mode in (MODE_FAULT, MODE_TIMEOUT):
+        if (feedback.fault and feedback.fault not in LIMITER_CODES) or feedback.mode in (MODE_FAULT, MODE_TIMEOUT):
             # WHY stop at once: a faulted board, or one whose watchdog expired (timeout mode ignores position
             # commands until a stop), is not following this part; say so rather than keep writing targets.
+            # WHY not on a limit code (96-105, e.g. 102 at the torque cap): the board is in position mode doing what
+            # it was told, inside the cap this part sent; a homing sweep reaches the cap on purpose (Milestone 2).
             self.stop()
             raise RuntimeError(f"{self.name!r}: board answered mode {feedback.mode} fault {feedback.fault}: "
                                "sent the board's stop")
