@@ -222,10 +222,10 @@ def test_read_only_refuses_command_configure_and_identify_sending_nothing(board)
     servo.close()
 
 
-def test_read_write_mode_is_not_built_yet():
-    """Milestone 1 is read-only; a real part that moves is a later rung, refused at construction, not half-built."""
+def test_a_commanding_part_needs_its_caps_named():
+    """read_only=False (the commanding half, tests/test_part_real_command.py) is refused without its caps."""
 
-    with pytest.raises(NotImplementedError):
+    with pytest.raises(ValueError, match="max_effort_nm"):
         make_part(FakeBoardTransport(), read_only=False)
 
 

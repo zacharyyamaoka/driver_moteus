@@ -1,0 +1,156 @@
+"""``FirmwareTwinWire``: an fdcanusb-shaped transport whose one board is the firmware twin.
+
+    twin = MoteusServoTwin(config, 11, clock=VirtualClock(), model=RigidJointModel(...))
+    wire = FirmwareTwinWire(twin, period_s=0.01)
+    servo = MoteusServoPart("can11_hinge", backend="real", read_only=False, transport=wire, clock=wire.clock.monotonic,
+                            max_effort_nm=1.0, max_velocity_rad_s=0.17)
+
+WHY: the commanding real part's clamps, its ``CommandGuardTransport`` and the moteus frames it builds are the code that
+runs on the metal; this lets that exact code run end to end against the board's own position loop and a joint model,
+with no adapter. Every frame is read the way the board reads it (``frame_budget._parse_request``): a position-mode
+write becomes the ``MoteusCommand`` the board would run, a stop is the twin's stop, a query answers its registers, and
+the console answers ``conf get`` from the twin's conf table (reads only: anything else answers ``ERR``).
+
+Time: a position or stop frame runs the twin one ``period_s`` on its clock (the twin part's rule: a simulated servo
+advances one period per command, never on a read).
+"""
+
+from __future__ import annotations
+
+import math
+import struct
+from types import SimpleNamespace
+from typing import Any
+
+from .firmware_twin import MoteusServoTwin
+from .frame_budget import _parse_request
+from .types import MoteusCommand
+
+TAU = 2.0 * math.pi
+_REGISTER_NAMES = {0x020: "position", 0x021: "velocity", 0x022: "feedforward", 0x023: "kp_scale", 0x024: "kd_scale",
+                   0x025: "maximum_torque", 0x027: "watchdog_timeout", 0x02B: "ilimit_scale"}
+
+
+class FirmwareTwinWire:
+    """One firmware-twin board behind a moteus transport's ``cycle`` / ``write`` (module docstring)."""
+
+    def __init__(self, twin: MoteusServoTwin, *, period_s: float = 0.01) -> None:
+        self.twin = twin
+        self.period_s = float(period_s)
+        self.clock = twin.clock
+        self.frames: list[bytes] = []
+        self.console_lines: list[bytes] = []
+        self._console_in = b""
+        self._console_out = b""
+        self.closed = False
+
+    # ------------------------------------------------------------------ the console (reads only)
+    def _console(self, data: bytes) -> None:
+        self._console_in += data
+        while b"\n" in self._console_in:
+            line, self._console_in = self._console_in.split(b"\n", 1)
+            line = line.strip()
+            self.console_lines.append(line)
+            if line.startswith(b"conf get "):
+                key = line[len(b"conf get "):].decode()
+                try:
+                    answer = f"{float(self.twin.board.conf_get(key)):.9g}".encode()
+                except Exception:  # noqa: BLE001
+                    answer = b"ERR unknown group"
+                self._console_out += answer + b"\r\n"
+            elif line.startswith(b"tel stop"):
+                self._console_out += b"OK\r\n"
+            elif line:
+                self._console_out += b"ERR unknown command\r\n"
+
+    # ------------------------------------------------------------------ frames
+    async def _frame(self, data: bytes, moteus: Any) -> list[Any]:
+        subframes = _parse_request(data)
+        if any(subframe.kind == "diagnostic write" for subframe in subframes):
+            for subframe in subframes:
+                if subframe.kind == "diagnostic write":
+                    self._console(subframe.data)
+            return []
+        poll = next((subframe for subframe in subframes if subframe.kind == "poll"), None)
+        if poll is not None:
+            chunk, self._console_out = self._console_out[:poll.ask], self._console_out[poll.ask:]
+            return [SimpleNamespace(id=self.twin.can_id, data=chunk)]
+        if any(subframe.kind == "flow poll" for subframe in subframes):
+            return []
+        written: dict[int, float] = {}
+        for subframe in subframes:
+            if subframe.kind == "write":
+                for index, raw in enumerate(subframe.values):
+                    register = subframe.register + index
+                    written[register] = (struct.unpack("<f", raw)[0] if subframe.value_kind == 3
+                                         else int.from_bytes(raw, "little", signed=True))
+        reads = {subframe.register for subframe in subframes if subframe.kind == "read"}
+        if int(moteus.Register.UUID1) in reads:
+            values = {moteus.Register.UUID1: 0, moteus.Register.UUID2: 0, moteus.Register.UUID3: 0,
+                      moteus.Register.UUID4: 0, moteus.Register.UUID_MASK_CAPABLE: 1}
+            return [SimpleNamespace(id=self.twin.can_id, values=values)]
+        mode = written.get(0x000)
+        if mode == 10:
+            feedback = await self.twin.cycle(self._command(written))
+            self.clock.advance(self.period_s)
+        elif mode == 0:
+            await self.twin.stop()
+            feedback = await self.twin.query()
+            self.clock.advance(self.period_s)
+        elif mode is None and not written:
+            feedback = await self.twin.query()
+        else:
+            raise ValueError(f"FirmwareTwinWire: mode {mode} / registers {sorted(written)} are not modelled")
+        if not reads:
+            return []
+        register = moteus.Register
+        values = {register.MODE: feedback.mode or 0, register.POSITION: feedback.position_rad / TAU,
+                  register.VELOCITY: feedback.velocity_rad_s / TAU, register.TORQUE: feedback.torque_nm,
+                  register.VOLTAGE: feedback.voltage_v, register.TEMPERATURE: feedback.temperature_c,
+                  register.FAULT: feedback.fault or 0}
+        return [SimpleNamespace(id=self.twin.can_id, values=values)]
+
+    @staticmethod
+    def _command(written: dict[int, float]) -> MoteusCommand:
+        named = {name: written[register] for register, name in _REGISTER_NAMES.items() if register in written}
+
+        def finite(name: str, default: float | None) -> float | None:
+            value = named.get(name)
+            return default if value is None or not math.isfinite(value) else float(value)
+
+        position = finite("position", None)
+        maximum_torque = finite("maximum_torque", None)
+        watchdog = finite("watchdog_timeout", None)
+        return MoteusCommand(
+            position_rad=None if position is None else position * TAU,
+            velocity_rad_s=finite("velocity", 0.0) * TAU, feedforward_torque_nm=finite("feedforward", 0.0),
+            kp_scale=finite("kp_scale", 1.0), kd_scale=finite("kd_scale", 1.0), ilimit_scale=finite("ilimit_scale", 1.0),
+            maximum_torque_nm=maximum_torque if maximum_torque is not None and maximum_torque > 0 else None,
+            watchdog_timeout_s=watchdog if watchdog is not None and watchdog > 0 else None)
+
+    async def cycle(self, commands: Any, *args: Any, **kwargs: Any) -> list[Any]:
+        from .hardware import _load_moteus  # noqa: PLC0415
+
+        moteus = _load_moteus()
+        results: list[Any] = []
+        for command in list(commands):
+            data = bytes(command.data)
+            self.frames.append(data)
+            results += await self._frame(data, moteus)
+        return results
+
+    async def write(self, command: Any, *args: Any, **kwargs: Any) -> None:
+        await self.cycle([command])
+
+    async def read(self) -> None:
+        """Unsolicited frames: the twin sends none (moteus ``flush_transport`` waits on this with its own bound)."""
+
+        import asyncio  # noqa: PLC0415
+
+        await asyncio.Event().wait()
+
+    def close(self) -> None:
+        self.closed = True
+
+
+__all__ = ["FirmwareTwinWire"]

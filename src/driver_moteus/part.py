@@ -34,6 +34,26 @@ The mapping is ``driver_moteus.messages`` (pure functions); the two places the s
 refuses any frame that writes a register or a console line that is not a read, so no code path can move the board.
 Every await on the transport is bounded (moteus 1.0.0 never bounds a reply from a real fdcanusb). The caller owns the
 bus: the rack's bus lock and the port-holder check are the script's (bam_ws hardware/pendulum_can11/read_only_check.py).
+
+``read_only=False`` (Pendulum Milestone 1, the commanding half) is the same part that moves the board, within limits
+the caller names (required; read-only stays the default):
+
+    servo = MoteusServoPart("can11_hinge", MoteusConfig(fdcanusb="272813EF"), backend="real", can_id=11,
+                            read_only=False, max_effort_nm=4.0, max_velocity_rad_s=math.radians(10),
+                            position_window_rad=(-0.2, 0.2))
+    servo.command(ServoCommand(...))   # clamped, then one position frame; mode "stop" is the board's stop
+    servo.close()                      # sends the board's stop if it ever commanded
+
+Every ``command()`` is clamped BEFORE it reaches the wire: the target into the position window (clamped, counted in
+``clamps["window"]``), then slew-limited to ``max_velocity`` from the last target (seeded from a measured position);
+the velocity field to +-max_velocity; the torque cap to min(max_effort, the command's max_effort); feed-forward to
++-that cap; stiffness/damping to kp/kd scales in [0, 1] of the board's gains. Every position frame carries
+``ilimit_scale`` 0 (PD + feed-forward only) and ``watchdog_timeout`` (default 0.25 s), so a dead host stops the joint.
+A non-finite position or a max_effort of 0 is the board's stop (fail closed); ``brake`` is refused. A reply in fault
+or watchdog-timeout mode sends the stop and raises. ``configure`` sets the part's own limits (at most the board's
+ceilings, read once by ``conf get``) and never ``conf set``s the board. Under the part, ``CommandGuardTransport``
+refuses any frame outside those limits and every console line that is not a read. ``FirmwareTwinWire``
+(``twin_wire.py``) runs this exact path against the firmware twin.
 """
 
 from __future__ import annotations
@@ -45,6 +65,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
+import numpy as np
 from robot_models.interfaces import servo as _servo
 from robot_models.interfaces.base import ActuatorBase, wiggle
 from robot_models.joint_model import JointSnapshot, restore_joint, snapshot_joint
@@ -54,10 +75,23 @@ from . import firmware as fw
 from . import messages
 from .config import MoteusConfig
 from .firmware_twin import MoteusServoTwin, VirtualClock
+from .hardware import command_to_python_kwargs, feedback_from_result
+from .types import MoteusCommand
 
 MODE_FAULT = 1
+MODE_TIMEOUT = 11  # moteus: the watchdog expired; position commands are ignored until a stop
+TAU = 2.0 * math.pi
 BACKENDS = ("firmware_twin", "real")
 BACKEND_ALIASES = {"twin": "firmware_twin"}
+
+
+def _first(values: Any, default: float = math.nan) -> float:
+    """The first entry of an optional robot_msgs array; ``default`` when absent or NaN (robot_msgs: NaN = unset)."""
+
+    if values is None:
+        return default
+    value = float(np.asarray(values, dtype=float)[0])
+    return default if math.isnan(value) else value
 
 
 def _backend(name: str) -> str:
@@ -158,12 +192,27 @@ QUERY_REPLY_TIMEOUT_S = 0.1  # diagnostics.QUERY_REPLY_BOUND_S
 CONSOLE_TIMEOUT_S = 1.5  # diagnostics.COMMAND_TIMEOUT_S
 TELEMETRY_TIMEOUT_S = 3.0  # diagnostics.TELEMETRY_TIMEOUT_S
 FLUSH_TIMEOUT_S = 1.0  # moteus.Stream.flush_read drains for 0.2 s on its own
+# WHY 0.25 s, sent on every position frame: a host that dies mid-move stops writing, and the board leaves position
+# mode on its own within this (moteus watchdog -> servo.timeout_mode); the rack's bus box and sim2real
+# (hardware/commands.py BOARD_WATCHDOG_S) use the same 0.25 s. It must also outlast one period, or the board would time
+# out between two healthy writes.
+DEFAULT_WATCHDOG_TIMEOUT_S = 0.25
+MAX_WATCHDOG_TIMEOUT_S = 0.25
+GAIN_KEYS = ("servo.pid_position.kp", "servo.pid_position.kd", "servo.pid_position.ki")
 ID_KEY = "id.id"
 SETTINGS_KEYS = ("servo.max_current_A", "servo.max_velocity", "servo.default_timeout_s", "motor.Kv",
                  "motor_position.rotor_to_output_ratio")
 # The console lines a read-only part may send: reads of config and telemetry. WHY ``tel fmt``: it only switches a
 # telemetry channel's console format to binary (RAM, as ``moteus_tool --info`` does every run); no conf, no motion.
 READ_ONLY_CONSOLE = (b"conf get ", b"conf enumerate ", b"tel stop", b"tel schema ", b"tel fmt ", b"tel get ")
+
+
+def _check_watchdog(watchdog_timeout_s: float, period_s: float) -> None:
+    value = float(watchdog_timeout_s)
+    if not (math.isfinite(value) and period_s < value <= MAX_WATCHDOG_TIMEOUT_S):
+        raise ValueError(f"watchdog_timeout {watchdog_timeout_s!r} s must be in ({period_s:g}, "
+                         f"{MAX_WATCHDOG_TIMEOUT_S:g}]: longer than one period, and short enough that a dead host stops "
+                         "the joint")
 
 
 class ReadOnlyRefusal(RuntimeError):
@@ -197,11 +246,11 @@ class QueryOnlyTransport:
             subframes = _parse_request(bytes(data))
         except Exception as error:  # noqa: BLE001
             raise ReadOnlyRefusal(f"refused: unreadable frame {bytes(data).hex()}: {error}") from None
+        writes = [subframe for subframe in subframes if subframe.kind == "write"]
+        if writes:
+            self._judge_writes(writes, bytes(data))
         line = self._console_line
         for subframe in subframes:
-            if subframe.kind == "write":
-                raise ReadOnlyRefusal(f"refused: frame writes register 0x{subframe.register:03x} "
-                                      f"(read-only): {bytes(data).hex()}")
             if subframe.kind != "diagnostic write":
                 continue
             if subframe.channel != 1:
@@ -218,6 +267,11 @@ class QueryOnlyTransport:
                                     for allowed in READ_ONLY_CONSOLE):
                     raise ReadOnlyRefusal(f"refused: console line {head!r}... is not a read (read-only)")
         return line
+
+    def _judge_writes(self, writes: list[Any], data: bytes) -> None:
+        """Register writes in one frame: none is a read, so this wire refuses them all."""
+
+        raise ReadOnlyRefusal(f"refused: frame writes register 0x{writes[0].register:03x} (read-only): {data.hex()}")
 
     def _judge(self, commands: list[Any]) -> None:
         line = self._console_line
@@ -256,6 +310,108 @@ class QueryOnlyTransport:
         return getattr(self._transport, name)
 
 
+class CommandRefusal(ReadOnlyRefusal):
+    """A commanding part's wire refused a frame outside the part's limits; nothing was sent."""
+
+
+# The registers a commanding part may write (moteus register map): MODE, then the position-mode block.
+REGISTER_MODE = 0x000
+MODE_STOPPED, MODE_POSITION = 0, 10
+REGISTER_POSITION, REGISTER_VELOCITY, REGISTER_FEEDFORWARD_TORQUE = 0x020, 0x021, 0x022
+REGISTER_KP_SCALE, REGISTER_KD_SCALE, REGISTER_MAXIMUM_TORQUE = 0x023, 0x024, 0x025
+REGISTER_WATCHDOG_TIMEOUT, REGISTER_VELOCITY_LIMIT, REGISTER_ACCEL_LIMIT = 0x027, 0x028, 0x029
+REGISTER_ILIMIT_SCALE, REGISTER_IGNORE_POSITION_BOUNDS = 0x02B, 0x02D
+# WHY not 0x026 (stop position), 0x02a / 0x02c (fixed voltage / current override): each moves the rotor outside the
+# position loop this part's limits are written for.
+COMMAND_REGISTERS = frozenset({REGISTER_MODE, REGISTER_POSITION, REGISTER_VELOCITY, REGISTER_FEEDFORWARD_TORQUE,
+                               REGISTER_KP_SCALE, REGISTER_KD_SCALE, REGISTER_MAXIMUM_TORQUE, REGISTER_WATCHDOG_TIMEOUT,
+                               REGISTER_VELOCITY_LIMIT, REGISTER_ACCEL_LIMIT, REGISTER_ILIMIT_SCALE,
+                               REGISTER_IGNORE_POSITION_BOUNDS})
+FLOAT32_SLACK = 1e-5  # relative: a limit sent as a float32 reads back ~6e-8 off
+
+
+def _register_values(writes: list[Any]) -> dict[int, float]:
+    """register -> value of every register a frame writes (float32 values; MODE as any int width)."""
+
+    import struct  # noqa: PLC0415
+
+    values: dict[int, float] = {}
+    for subframe in writes:
+        for index, raw in enumerate(subframe.values):
+            register = subframe.register + index
+            if subframe.value_kind == 3:
+                values[register] = struct.unpack("<f", raw)[0]
+            elif register == REGISTER_MODE:
+                values[register] = int.from_bytes(raw, "little", signed=True)
+            else:
+                raise CommandRefusal(f"refused: register 0x{register:03x} written as an integer; this wire judges "
+                                     "float32 command values only")
+    return values
+
+
+class CommandGuardTransport(QueryOnlyTransport):
+    """The commanding part's wire: a position command or the board's stop, inside ``limits()``, and nothing else.
+
+    Every frame that writes a register must write MODE: stopped (0) or position (10). A position frame must carry a
+    finite ``maximum_torque`` in (0, max_effort], a ``watchdog_timeout`` in (0, watchdog_timeout], ``ilimit_scale``
+    0, kp/kd scales in [0, 1], ``|feedforward| <= max_effort``, ``|velocity| <= max_velocity`` and, when the part has
+    a position window, a finite position inside it. Console lines stay read-only (the base class): no ``conf set``,
+    no ``conf write``, no ``d`` command.
+
+    WHY a wire-level check on top of the part's clamps: the part clamps every ServoCommand, and this makes "no frame
+    exceeds the limits" true for code that reaches past the part (its ``servo``, a moteus Controller built on it).
+    WHY ``ilimit_scale`` 0 on every position frame: PD + feed-forward only on the metal (Zach 2026-11-13); a board
+    whose ``servo.pid_position.ki`` is not 0 still integrates nothing when its integrator limit is scaled to 0.
+    """
+
+    def __init__(self, transport: Any, limits: Any) -> None:
+        super().__init__(transport)
+        self._limits = limits
+
+    def _judge_writes(self, writes: list[Any], data: bytes) -> None:
+        values = _register_values(writes)
+        extra = sorted(set(values) - COMMAND_REGISTERS)
+        if extra:
+            raise CommandRefusal(f"refused: frame writes register 0x{extra[0]:03x}, not a position-mode register: "
+                                 f"{data.hex()}")
+        mode = values.get(REGISTER_MODE)
+        if mode == MODE_STOPPED:
+            if len(values) != 1:
+                raise CommandRefusal(f"refused: a stop frame that writes more than MODE: {data.hex()}")
+            return
+        if mode != MODE_POSITION:
+            raise CommandRefusal(f"refused: mode {mode} (only stopped 0 or position 10): {data.hex()}")
+        limits = self._limits()
+
+        def within(register: int, low: float, high: float, what: str) -> None:
+            value = values.get(register)
+            if value is None or not math.isfinite(value):
+                raise CommandRefusal(f"refused: a position frame without a finite {what}: {data.hex()}")
+            slack = FLOAT32_SLACK * max(1.0, abs(low), abs(high))
+            if not low - slack <= value <= high + slack:
+                raise CommandRefusal(f"refused: {what} {value:g} outside [{low:g}, {high:g}]: {data.hex()}")
+
+        cap = limits["max_effort"]
+        within(REGISTER_MAXIMUM_TORQUE, 0.0, cap, "maximum_torque (N.m)")
+        if values[REGISTER_MAXIMUM_TORQUE] <= 0.0:
+            raise CommandRefusal(f"refused: maximum_torque {values[REGISTER_MAXIMUM_TORQUE]:g} is not > 0")
+        within(REGISTER_WATCHDOG_TIMEOUT, 0.0, limits["watchdog_timeout"], "watchdog_timeout (s)")
+        if values[REGISTER_WATCHDOG_TIMEOUT] <= 0.0:
+            raise CommandRefusal("refused: watchdog_timeout <= 0 disables the board's watchdog")
+        within(REGISTER_ILIMIT_SCALE, 0.0, 0.0, "ilimit_scale")
+        for register, what in ((REGISTER_KP_SCALE, "kp_scale"), (REGISTER_KD_SCALE, "kd_scale")):
+            if register in values:
+                within(register, 0.0, 1.0, what)
+        if REGISTER_FEEDFORWARD_TORQUE in values:
+            within(REGISTER_FEEDFORWARD_TORQUE, -cap, cap, "feedforward_torque (N.m)")
+        speed = limits["max_velocity"] / TAU
+        if REGISTER_VELOCITY in values:
+            within(REGISTER_VELOCITY, -speed, speed, "velocity (rev/s)")
+        window = limits.get("position_window")
+        if window is not None:
+            within(REGISTER_POSITION, window[0] / TAU, window[1] / TAU, "position (rev)")
+
+
 async def read_firmware_git_hash(stream: Any, moteus_module: Any) -> str:
     """The board's firmware git hash (``tel get git``, as ``moteus_tool --info`` reads it), hex."""
 
@@ -289,34 +445,74 @@ class RealMoteusServoPart(MoteusServoPart):
 
     def __init__(self, name: str, config: MoteusConfig | None = None, *, can_id: int = 1, period_s: float = 0.01,
                  backend: str = "real", read_only: bool = True, transport: Any | None = None,
+                 max_effort_nm: float | None = None, max_velocity_rad_s: float | None = None,
+                 watchdog_timeout_s: float = DEFAULT_WATCHDOG_TIMEOUT_S,
+                 position_window_rad: tuple[float, float] | None = None, clock: Any = time.monotonic,
                  reply_timeout_s: float = QUERY_REPLY_TIMEOUT_S, console_timeout_s: float = CONSOLE_TIMEOUT_S,
                  telemetry_timeout_s: float = TELEMETRY_TIMEOUT_S, firmware_cache: Path | None = None) -> None:
         if _backend(backend) != "real":
             raise ValueError(f"{type(self).__name__} is the real-board part; got backend {backend!r}")
-        if not read_only:
-            # WHY refused, not half-built: Pendulum Milestone 1 is reading the board; a real part that moves is a later
-            # rung with its own sim proof and slow-first probe.
-            raise NotImplementedError("the real backend is read-only for now (read_only=True)")
         config = config or MoteusConfig()
         if transport is None and not config.fdcanusb:
             # WHY: with no adapter named, moteus autodetect takes whichever fdcanusb sorts first (skill moteus-fdcanusb)
             raise ValueError("the real backend needs its adapter named: MoteusConfig(fdcanusb=<by-id path or serial>) "
                              "or transport=")
+        self.period_s = float(period_s)
+        if not read_only:
+            # WHY the caps are required, never defaulted to the board's ceiling: a part that moves the metal says in
+            # the caller's code how hard and how fast it may (the board's own ceiling is checked at the first command).
+            for what, value in (("max_effort_nm", max_effort_nm), ("max_velocity_rad_s", max_velocity_rad_s)):
+                if value is None or not math.isfinite(float(value)) or float(value) <= 0.0:
+                    raise ValueError(f"a commanding real part (read_only=False) needs a finite {what} > 0, got {value!r}")
+            _check_watchdog(watchdog_timeout_s, self.period_s)
         ActuatorBase.__init__(self, name)
         from .driver import MoteusServo, _LazyFdcanusb, adapter_path  # noqa: PLC0415
 
-        self.period_s = float(period_s)
-        self.read_only = True
+        self.read_only = bool(read_only)
         self._config, self._can_id = config, can_id
         self.reply_timeout_s, self.console_timeout_s = float(reply_timeout_s), float(console_timeout_s)
         self.telemetry_timeout_s = float(telemetry_timeout_s)
         self.firmware_cache = firmware_cache if firmware_cache is not None else _default_firmware_cache()
         self._owns_transport = transport is None
         self._adapter = transport if transport is not None else _LazyFdcanusb(adapter_path(config.fdcanusb))
-        # WHY the query-only wire under the driver's own guard: the driver judges frame sizes, this judges intent.
-        self.servo = MoteusServo(config, can_id, transport=QueryOnlyTransport(self._adapter))
+        self._clock = clock
         self._loop = asyncio.new_event_loop()
         self._seq = 0
+        # the commanding half (unused while read-only)
+        self.max_effort = None if read_only else float(max_effort_nm)
+        self.max_velocity = None if read_only else float(max_velocity_rad_s)
+        self.watchdog_timeout = None if read_only else float(watchdog_timeout_s)
+        self.position_window: tuple[float, float] | None = None
+        if position_window_rad is not None:
+            self.set_position_window(*position_window_rad)
+        self._board: dict[str, float] | None = None  # the board's ceilings and gains, read once at the first command
+        self._last_target: float | None = None
+        self._last_sent_at: float | None = None
+        self.commanded = False  # True once a position frame went out: close() then sends the board's stop
+        self.stop_sent = 0
+        self.clamps: dict[str, int] = {"window": 0, "slew": 0, "velocity": 0, "effort": 0, "feedforward": 0}
+        self.command_errors: list[str] = []
+        self.last_sent: Any = None  # the MoteusCommand of the last position frame (what went on the wire)
+        if read_only:
+            # WHY the query-only wire under the driver's own guard: the driver judges frame sizes, this judges intent.
+            wire: Any = QueryOnlyTransport(self._adapter)
+        else:
+            wire = CommandGuardTransport(self._adapter, self._wire_limits)
+        self.servo = MoteusServo(config, can_id, transport=wire)
+
+    # ---- the commanding half's limits
+    def _wire_limits(self) -> dict[str, Any]:
+        return {"max_effort": self.max_effort, "max_velocity": self.max_velocity,
+                "watchdog_timeout": self.watchdog_timeout, "position_window": self.position_window}
+
+    def set_position_window(self, low_rad: float, high_rad: float) -> None:
+        """Targets outside [low, high] (output rad, the board's frame) are CLAMPED to the nearer edge, as the rack's
+        bus box does (like_keras examples/pendulum bus.py); ``clamps["window"]`` counts each one."""
+
+        low, high = float(low_rad), float(high_rad)
+        if not (math.isfinite(low) and math.isfinite(high) and low < high):
+            raise ValueError(f"a position window needs finite low < high, got ({low_rad!r}, {high_rad!r})")
+        self.position_window = (low, high)
 
     # ---- bounded awaits
     def _run(self, coroutine: Any, timeout_s: float | None = None) -> Any:
@@ -384,26 +580,171 @@ class RealMoteusServoPart(MoteusServoPart):
         reply = self._run(self._query(lambda controller: controller.make_query()))
         feedback = feedback_from_result(reply, can_id=self._can_id)
         self._seq += 1
-        return messages.to_servo_state(self.name, feedback, seq=self._seq, stamp=time.monotonic())
+        return messages.to_servo_state(self.name, feedback, seq=self._seq, stamp=self._clock())
+
+    def command(self, command: Any) -> None:
+        # WHY kept: a like_keras part component logs a refused command once and carries on, so a script driving the
+        # part through ports reads what went wrong here (``command_errors``), not from a raise it never sees.
+        try:
+            super().command(command)
+        except Exception as error:
+            self.command_errors.append(f"{type(error).__name__}: {error}")
+            raise
 
     def _command(self, command: ServoCommand) -> None:
-        raise ValueError(f"{self.name!r} is read-only: command refused, nothing sent")
+        if self.read_only:
+            raise ValueError(f"{self.name!r} is read-only: command refused, nothing sent")
+        try:
+            mode = messages.command_mode(command)  # "brake" and anything else outside the board's set: refused
+        except ValueError as error:
+            raise ValueError(f"{self.name!r}: {error}") from None
+        position = _first(command.position)
+        asked_effort = _first(command.max_effort)
+        # WHY fail closed (sim2real hardware/commands.py servo_mode, the JCC stop tick): a non-finite position or a
+        # max_effort of 0 is a stop, never a target clamped to some edge and driven to.
+        if mode == "stop" or not math.isfinite(position) or asked_effort == 0.0:
+            self.stop()
+            return
+        board = self._board_limits()
+        self._check_caps(board)
+        now = self._clock()
+        if self._last_target is None:
+            # WHY seed from a measurement: the first step is slew-limited from where the joint IS, not from 0
+            self._last_target = self._measured_position()
+        target = position
+        if self.position_window is not None:
+            low, high = self.position_window
+            if not low <= target <= high:
+                target = min(high, max(low, target))
+                self.clamps["window"] += 1
+        # WHY a slew limit on the target, on the host: the board's PD jumps to whatever target it is given, so a
+        # max_velocity that only clamps the velocity field would let a step command move the joint at the PD's speed.
+        elapsed = self.period_s if self._last_sent_at is None else min(max(now - self._last_sent_at, 0.0),
+                                                                     2.0 * self.period_s)
+        step = self.max_velocity * elapsed
+        if abs(target - self._last_target) > step:
+            target = self._last_target + math.copysign(step, target - self._last_target)
+            self.clamps["slew"] += 1
+        velocity = _first(command.velocity, 0.0)
+        if abs(velocity) > self.max_velocity:
+            velocity = math.copysign(self.max_velocity, velocity)
+            self.clamps["velocity"] += 1
+        cap = self.max_effort
+        if math.isfinite(asked_effort) and asked_effort > 0.0:
+            if asked_effort > cap:
+                self.clamps["effort"] += 1
+            cap = min(cap, asked_effort)
+        feedforward = _first(command.feedforward_effort, 0.0)
+        if abs(feedforward) > cap:
+            feedforward = math.copysign(cap, feedforward)
+            self.clamps["feedforward"] += 1
+        kp_scale = self._gain_scale(_first(command.stiffness), board["kp"])
+        kd_scale = self._gain_scale(_first(command.damping), board["kd"])
+        sent = MoteusCommand(position_rad=target, velocity_rad_s=velocity, feedforward_torque_nm=feedforward,
+                             kp_scale=kp_scale, kd_scale=kd_scale, ilimit_scale=0.0, maximum_torque_nm=cap,
+                             watchdog_timeout_s=self.watchdog_timeout)
+        kwargs = command_to_python_kwargs(sent)
+        reply = self._run(self._query(lambda controller: controller.make_position(**kwargs)))
+        self.commanded, self.last_sent = True, sent
+        self._last_target, self._last_sent_at = target, now
+        feedback = feedback_from_result(reply, can_id=self._can_id)
+        if feedback.fault or feedback.mode in (MODE_FAULT, MODE_TIMEOUT):
+            # WHY stop at once: a faulted board, or one whose watchdog expired (timeout mode ignores position
+            # commands until a stop), is not following this part; say so rather than keep writing targets.
+            self.stop()
+            raise RuntimeError(f"{self.name!r}: board answered mode {feedback.mode} fault {feedback.fault}: "
+                               "sent the board's stop")
+
+    def stop(self) -> None:
+        """The board's stop (moteus ``make_stop``: limp, mode 0), bounded. A read-only part refuses it: its wire
+        refuses every MODE write, and it never moved the board."""
+
+        if self.read_only:
+            raise ValueError(f"{self.name!r} is read-only: stop refused, nothing sent")
+        self._run(self._query(lambda controller: controller.make_stop(query=True)))
+        self.stop_sent += 1
+        self._last_target = self._last_sent_at = None
+
+    def _measured_position(self) -> float:
+        reply = self._run(self._query(lambda controller: controller.make_query()))
+        return feedback_from_result(reply, can_id=self._can_id).position_rad
+
+    @staticmethod
+    def _gain_scale(gain: float, board_gain_per_rev: float) -> float:
+        """A ServoCommand stiffness/damping (per rad) as a moteus kp/kd scale of the board's gain (per rev), in [0, 1].
+
+        WHY at most 1: the board's configured gains are the ceiling; a command may soften the joint, never stiffen
+        it past the gains of record (no gain changes on the board, and none by the back door)."""
+
+        if not math.isfinite(gain) or board_gain_per_rev <= 0.0:
+            return 1.0
+        return min(1.0, max(0.0, gain / (board_gain_per_rev / TAU)))
+
+    def _board_limits(self) -> dict[str, float]:
+        """The board's ceilings (max_effort, max_velocity, SI) and position gains, read once (console reads only)."""
+
+        if self._board is None:
+            conf = self._run(self._conf_read(SETTINGS_KEYS + GAIN_KEYS))
+            settings = self._board_servo_settings(conf)
+            self._board = {"max_effort": settings.max_effort, "max_velocity": settings.max_velocity,
+                           "watchdog_timeout": settings.watchdog_timeout, "kp": conf["servo.pid_position.kp"],
+                           "kd": conf["servo.pid_position.kd"], "ki": conf["servo.pid_position.ki"]}
+        return self._board
+
+    def _check_caps(self, board: dict[str, float]) -> None:
+        for what, mine in (("max_effort", self.max_effort), ("max_velocity", self.max_velocity)):
+            if mine > board[what] * (1.0 + FLOAT32_SLACK):
+                raise ValueError(f"{self.name!r}: {what} {mine:g} is above the board's own {board[what]:g}: "
+                                 "command refused, nothing sent")
 
     # ---- settings
-    def _settings(self) -> ServoSettings:
-        conf = self._run(self._conf_read(SETTINGS_KEYS))
+    def _board_servo_settings(self, conf: dict[str, float]) -> ServoSettings:
         kv = conf["motor.Kv"]
         # WHY the board's own Kt rule (board.py _update_config): Kt = TORQUE_FACTOR / Kv, the firmware default at Kv 0
         board = SimpleNamespace(torque_constant=fw.TORQUE_FACTOR / kv if kv != 0.0 else fw.DEFAULT_TORQUE_CONSTANT,
                                 rotor_to_output_ratio=conf["motor_position.rotor_to_output_ratio"])
         return messages.servo_settings(conf, board)
 
+    def board_settings(self) -> ServoSettings:
+        """The board's own settings (``conf get``): its ceilings. A read-only part's ``settings()`` is this."""
+
+        return self._board_servo_settings(self._run(self._conf_read(SETTINGS_KEYS)))
+
+    def _settings(self) -> ServoSettings:
+        if self.read_only:
+            return self.board_settings()
+        # A commanding part's settings are ITS limits, applied to every frame it sends (see configure).
+        return ServoSettings(max_effort=self.max_effort, max_velocity=self.max_velocity,
+                             watchdog_timeout=self.watchdog_timeout)
+
     def configure(self, changes: Any) -> Any:
-        # WHY before the base's read-back: a read-only part refuses without touching the bus at all.
-        raise ValueError(f"{self.name!r} is read-only: configure refused, nothing sent")
+        """Read-only: refused, nothing sent. Commanding: sets the PART's limits (max_effort, max_velocity at most the
+        board's own; watchdog_timeout per ``_check_watchdog``), applied to every frame from then on.
+
+        WHY never ``conf set`` on the metal: the board's config of record belongs to its commissioning schedule, and a
+        RAM change would outlive this part until the next power cycle, unseen by everything that reads the schedule."""
+
+        if self.read_only:
+            # WHY before the base's read-back: a read-only part refuses without touching the bus at all.
+            raise ValueError(f"{self.name!r} is read-only: configure refused, nothing sent")
+        return super().configure(changes)
 
     def _apply(self, changes: dict[str, Any]) -> None:
-        raise ValueError(f"{self.name!r} is read-only: configure refused, nothing sent")
+        if self.read_only:
+            raise ValueError(f"{self.name!r} is read-only: configure refused, nothing sent")
+        board = None
+        for name, value in changes.items():
+            value = float(value)
+            if name == "watchdog_timeout":
+                _check_watchdog(value, self.period_s)
+                continue
+            if not math.isfinite(value) or value <= 0.0:
+                raise ValueError(f"{self.name!r}: {name} must be finite and > 0, got {value!r}")
+            board = board or self._board_limits()
+            if value > board[name] * (1.0 + FLOAT32_SLACK):
+                raise ValueError(f"{self.name!r}: {name} {value:g} is above the board's own {board[name]:g}")
+        for name, value in changes.items():
+            setattr(self, name, float(value))
 
     # ---- utilities
     def utilities(self) -> tuple[Any, ...]:
@@ -435,18 +776,33 @@ class RealMoteusServoPart(MoteusServoPart):
         return {"read_ms": read_ms, **self.identity()}
 
     def _identify(self) -> dict[str, Any]:
-        raise ValueError(f"{self.name!r} is read-only: identify (a wiggle) refused, nothing sent")
+        # WHY refused on a commanding part too: identify is a fixed 5 deg x 3 wiggle that ignores the caller's window;
+        # on the metal a motion is a command the caller plans and this part clamps, not a utility.
+        what = "is read-only" if self.read_only else "offers no identify on the real board"
+        raise ValueError(f"{self.name!r} {what}: identify (a wiggle) refused, nothing sent")
 
     def _reset(self) -> None:
-        # Read-only: nothing on the board to reset. The adapter closes and reopens at the next read.
+        # Nothing on the board to reset. A commanding part stops the board first; the adapter closes and reopens at
+        # the next read, and the board's ceilings are read again at the next command.
+        if self.commanded:
+            self.stop()
         self._close_adapter()
         self._seq = 0
+        self._board, self._last_target, self._last_sent_at = None, None, None
 
     def _close_adapter(self) -> None:
         if self._owns_transport:
             self._adapter.close()
 
     def _close(self) -> None:
+        stop_error: Exception | None = None
+        if self.commanded:
+            # WHY on close: the part that moved the board leaves it stopped (limp), not holding its last target until
+            # the watchdog notices. A caller who wants it somewhere first (a pendulum's rest) commands it there first.
+            try:
+                self.stop()
+            except Exception as error:  # noqa: BLE001  WHY: still close the adapter and the loop; raised below
+                stop_error = error
         self._close_adapter()
         pending = [task for task in asyncio.all_tasks(self._loop) if not task.done()]
         for task in pending:
@@ -454,6 +810,10 @@ class RealMoteusServoPart(MoteusServoPart):
         if pending:
             self._loop.run_until_complete(asyncio.gather(*pending, return_exceptions=True))
         self._loop.close()
+        if stop_error is not None:
+            raise RuntimeError(f"{self.name!r}: the board's stop on close failed ({type(stop_error).__name__}: "
+                               f"{stop_error}); its watchdog ({self.watchdog_timeout:g} s) stops it") from stop_error
 
 
-__all__ = ["MoteusServoPart", "QueryOnlyTransport", "ReadOnlyRefusal", "RealMoteusServoPart"]
+__all__ = ["CommandGuardTransport", "CommandRefusal", "MoteusServoPart", "QueryOnlyTransport", "ReadOnlyRefusal",
+           "RealMoteusServoPart"]
