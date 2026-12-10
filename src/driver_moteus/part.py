@@ -8,8 +8,8 @@
 It is how this driver joins robot_models' conformance grid (``robot_models.interfaces.conformance``, the ``SERVO``
 contract). Needs the ``robot-models`` extra (robot_models + robot_msgs); the driver itself does not.
 
-The mapping, and the two places the shapes do not line up on their own (both handled here, written down in
-docs/explanation/robot-models.md):
+The mapping is ``driver_moteus.messages`` (pure functions); the two places the shapes do not line up on their own
+(written down in docs/explanation/robot-models.md):
 
 - ``ServoCommand`` -> ``MoteusCommand``: position, velocity, feedforward_effort and max_effort as they are (SI);
   ``stiffness`` / ``damping`` (N.m/rad, N.m.s/rad) become kp/kd *scales* of the board's gains (moteus has no absolute
@@ -31,22 +31,15 @@ import copy
 import math
 from typing import Any
 
-import numpy as np
 from robot_models.interfaces import servo as _servo
 from robot_models.interfaces.base import ActuatorBase, wiggle
 from robot_msgs.control import ServoCommand, ServoSettings, ServoState
-from robot_msgs.std import Header
 
-from . import firmware as fw
+from . import messages
 from .config import MoteusConfig
 from .firmware_twin import MoteusServoTwin, VirtualClock
-from .types import TAU, MoteusCommand
 
 MODE_FAULT = 1
-
-
-def _first(values: Any, default: float = math.nan) -> float:
-    return default if values is None else float(np.asarray(values, dtype=float)[0])
 
 
 class MoteusServoPart(ActuatorBase):
@@ -78,63 +71,30 @@ class MoteusServoPart(ActuatorBase):
     def _read(self) -> ServoState:
         feedback = self._run(self.twin.query())
         self._seq += 1
-        return ServoState(name=(self.name,), position=np.array([feedback.position_rad]),
-                          velocity=np.array([feedback.velocity_rad_s]), effort=np.array([feedback.torque_nm]),
-                          temperature=np.array([feedback.temperature_c]), voltage=np.array([feedback.voltage_v]),
-                          fault=np.array([feedback.fault]), seq=self._seq,
-                          header=Header(stamp=self.clock.monotonic()))
+        return messages.to_servo_state(self.name, feedback, seq=self._seq, stamp=self.clock.monotonic())
 
     def _command(self, command: ServoCommand) -> None:
-        mode = command.mode[0] if command.mode is not None else "position"
+        try:
+            mode = messages.command_mode(command)
+        except ValueError as error:
+            raise ValueError(f"{self.name!r}: {error}") from None
         if mode == "stop":
             self._run(self.twin.stop())
-        elif mode == "position":
-            self._run(self.twin.cycle(self._moteus_command(command)))
         else:
-            raise ValueError(f"{self.name!r}: mode {mode!r} is not in this driver's command set (position, stop)")
+            self._run(self.twin.cycle(messages.to_moteus_command(command, self.twin.board.config)))
         self.clock.advance(self.period_s)
 
-    def _moteus_command(self, command: ServoCommand) -> MoteusCommand:
-        config = self.twin.board.config
-        position = _first(command.position)
-        stiffness, damping = _first(command.stiffness), _first(command.damping)
-        max_effort = _first(command.max_effort)
-        return MoteusCommand.combined(
-            position_rad=position if math.isfinite(position) else None,
-            velocity_rad_s=_first(command.velocity, 0.0),
-            feedforward_torque_nm=_first(command.feedforward_effort, 0.0),
-            # WHY scales: moteus takes per-command gains only as kp/kd scales of servo.pid_position.kp/kd (per rev).
-            kp_scale=stiffness / (config.kp / TAU) if math.isfinite(stiffness) and config.kp else 1.0,
-            kd_scale=damping / (config.kd / TAU) if math.isfinite(damping) and config.kd else 1.0,
-            maximum_torque_nm=max_effort if math.isfinite(max_effort) and max_effort > 0 else None,
-        )
-
     # ---- settings
-    def _torque_per_amp(self) -> float:
-        config = self.twin.board.config
-        return config.torque_constant / config.rotor_to_output_ratio
-
     def _settings(self) -> ServoSettings:
-        board = self.twin.board
-        return ServoSettings(max_effort=float(board.conf["servo.max_current_A"]) * self._torque_per_amp(),
-                             max_velocity=float(board.conf["servo.max_velocity"]) * TAU,
-                             watchdog_timeout=float(board.conf["servo.default_timeout_s"]))
+        return messages.servo_settings(self.twin.board.conf, self.twin.board.config)
 
     def _apply(self, changes: dict[str, Any]) -> None:
-        board = self.twin.board
-        if "max_effort" in changes:
-            current = changes["max_effort"] / self._torque_per_amp()
-            gain = float(board.conf["drv8323_conf.csa_gain"])
-            sensable = fw.SENSABLE_CURRENT_MARGIN * (0.5 * (3.3 - 0.5) / gain) / float(board.conf["servo.current_sense_ohm"])
-            if current > sensable:
-                raise ValueError(f"{self.name!r}: max_effort {changes['max_effort']:g} N.m needs {current:g} A; the board "
-                                 f"senses at most {sensable:g} A (it would clamp it silently)")
-        writes = {"max_effort": ("servo.max_current_A", lambda v: v / self._torque_per_amp()),
-                  "max_velocity": ("servo.max_velocity", lambda v: v / TAU),
-                  "watchdog_timeout": ("servo.default_timeout_s", lambda v: v)}
-        for name, value in changes.items():
-            key, convert = writes[name]
-            self._run(self.twin.conf_set(key, convert(float(value))))
+        try:
+            writes = messages.settings_writes(changes, self.twin.board.conf, self.twin.board.config)
+        except ValueError as error:
+            raise ValueError(f"{self.name!r}: {error}") from None
+        for key, value in writes.items():
+            self._run(self.twin.conf_set(key, value))
 
     # ---- utilities
     def _reset(self) -> None:
