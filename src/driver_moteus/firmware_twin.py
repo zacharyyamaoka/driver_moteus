@@ -1,0 +1,452 @@
+"""``FirmwareTwin``: the moteus firmware twin, a pure core over data and the real driver's async API as its I/O shell.
+
+The firmware twin copies what runs ON the board (the config key table and its answers, clamp / quantize, refusals,
+the mode machine, limits, fault codes, the position loop: ``MoteusBoard`` over ``firmware.py``). The joint it pushes on
+is not the board's: it is a plant plugged in from robot_models (``robot_models.joint_plant``; any ``JointPlant`` with
+``position_rad``, ``velocity_rad_s`` and ``step(torque_nm, dt_s)``), ``RigidJointPlant`` by default.
+
+**The core is pure functions over a frozen ``FirmwareState``** (Zach, 2026-12-10: "we want to follow like functional
+programming so really the contract than is just like the data types that the driver needs to accept and produce"):
+
+    state = initial_state(MoteusConfig(), plant=RigidJointPlant())
+    state, reply = step(state, MoteusCommand.position(0.5), 0.01)    # reply: MoteusFeedback at receipt
+    state = conf_set(state, "servo.pid_position.kp", 40.0)            # ConfError as the board refuses
+    value = conf_get(state, "servo.pid_position.kp")
+
+Each returns a new state and leaves its input untouched (the board and the plant are copied before they change).
+``FirmwareTwin`` (was ``MoteusServoTwin``, still importable under that name) is a thin shell: it holds one state, maps
+its clock to ``advance_to`` and its coroutines to these functions.
+
+Lifted from bam_ws ``bam_sim.twin_hardware.MoteusTwinHardware`` (docs/provenance.md): the same time model and reply
+semantics, with its plant/controller seam (``MjcfEngine`` + ``MoteusMjcfAdapter``, which ran the lifted PID twin) replaced
+by a ``MoteusBoard`` (the firmware: config table, mode machine, limits, faults) and any plant with ``position_rad``,
+``velocity_rad_s`` and ``step(torque_nm, dt_s)`` (``RigidJointPlant`` by default).
+
+Time model (as lifted): the plant's time 0 is the clock's reading at construction. Every call first integrates the
+plant, under the command latched until then, over the whole physics steps that fit before the clock's present reading,
+never past it; between clock readings nothing moves. A physics step samples the plant once and runs the board's
+control ticks that fit in it (``ticks_per_step`` x ``1 / control rate``) on that sample; the plant gets their mean
+torque. ``cycle`` samples the feedback first (the state at receipt), then latches the command, then spends
+``reply_delay_s`` on the clock and returns the sample taken earlier.
+
+WHY the reply is the state at receipt (lifted): a moteus answers a frame's reads while processing the frame (mjlib
+``multiplex/micro_server.cc``, ``ProcessSubframeRead``), and a command write only fills ``command_``, applied at a
+later ``Poll()`` (moteus ``fw/moteus_controller.cc``).
+
+Configuration is the board's: ``conf_get`` / ``conf_set`` go to the simulated board's table and answer as the board
+does (an unknown key is refused with its ERR line and changes nothing; any value text is accepted the way mjlib parses
+it; ``pwm_rate_hz`` and ``max_current_A`` are clamped by the board's update callback). An accepted change takes effect
+on the next control tick. ``persist=True`` is refused: the twin has no flash to write (its flash is the image it was
+built from, plus the ``MoteusConfig`` it was given).
+"""
+
+from __future__ import annotations
+
+import asyncio
+import copy
+import math
+import time
+from collections.abc import Callable
+from dataclasses import dataclass, replace
+from pathlib import Path
+from typing import Protocol
+
+from .actuator_model import ActuatorModel
+from .board import MoteusBoard
+from .conf_table import ConfError, ConfTable
+from .config import PID_KEYS, MoteusConfig
+from .hardware import MoteusConfigError
+from .plant import Plant
+from .types import MoteusCommand, MoteusFeedback, MoteusPidConfig
+
+# WHY: clock readings are large floats (a monotonic clock sits at thousands of seconds), so an elapsed time that is a
+# whole number of physics steps can fall a few ulps short of it (lifted).
+CLOCK_TOLERANCE_S = 1e-9
+DEFAULT_TICKS_PER_STEP = 5
+
+
+class TwinClock(Protocol):
+    def monotonic(self) -> float: ...
+
+    async def sleep(self, seconds: float) -> None: ...
+
+
+class WallClock:
+    """The machine's monotonic clock: the twin then runs in real time, like the board."""
+
+    def monotonic(self) -> float:
+        return time.monotonic()
+
+    async def sleep(self, seconds: float) -> None:
+        await asyncio.sleep(seconds)
+
+
+class VirtualClock:
+    """A clock whose time moves only when slept on (or ``advance``d): deterministic tests and faster-than-real runs."""
+
+    def __init__(self, start_s: float = 1000.0):
+        self.now_s = float(start_s)
+        self.sleeps: list[float] = []
+
+    def monotonic(self) -> float:
+        return self.now_s
+
+    async def sleep(self, seconds: float) -> None:
+        self.sleeps.append(float(seconds))
+        self.advance(seconds)
+
+    def advance(self, seconds: float) -> None:
+        if seconds > 0.0:
+            self.now_s += float(seconds)
+
+
+# ---------------------------------------------------------------------------------------------- the pure core
+
+TorqueModel = Callable[[float, MoteusFeedback, float], float]
+
+
+@dataclass(frozen=True)
+class FirmwareState:
+    """Everything the firmware twin is at one instant: the board (config table, mode, fault, loop state, queued frames),
+    the plant it drives, the present (``time_s``, s since power-up) and how far the plant has been integrated
+    (``plant_time_s``: whole physics steps, never past the present), the board's last mean torque (output N.m), the
+    physics step's size in control ticks and the actuator's torque model (board torque -> applied torque).
+
+    Treat it as a value: the functions below never change a state they are given (they copy the board and the plant
+    first). WHY a plant must survive ``copy.copy``: that is how a state forks it; a plant whose state lives elsewhere
+    (MuJoCo data) implements ``__copy__``.
+    """
+
+    board: MoteusBoard
+    plant: Plant
+    time_s: float = 0.0
+    plant_time_s: float = 0.0
+    torque_nm: float = 0.0
+    ticks_per_step: int = DEFAULT_TICKS_PER_STEP
+    torque_model: TorqueModel | None = None
+
+    @property
+    def physics_dt_s(self) -> float:
+        return self.ticks_per_step * self.board.config.period_s
+
+
+def initial_state(config: MoteusConfig | None = None, *, plant: Plant | None = None,
+                  image: str | Path | ConfTable | None = None, bus_voltage_v: float = 24.0,
+                  temperature_c: float = 30.0, ticks_per_step: int = DEFAULT_TICKS_PER_STEP,
+                  actuator_model: ActuatorModel | None = None) -> FirmwareState:
+    """A powered-up board flashed with ``config`` (the commissioned board it describes), STOPPED, at time 0.
+
+    Raises ``ConfError`` for a config key the board's image lacks.
+    """
+
+    if not isinstance(ticks_per_step, int) or ticks_per_step < 1:
+        raise ValueError("ticks_per_step must be an integer >= 1")
+    board = MoteusBoard(image, bus_voltage_v=bus_voltage_v, temperature_c=temperature_c)
+    for key, value in (config or MoteusConfig()).conf_items().items():
+        try:
+            board.conf_set(key, value)
+        except ConfError as error:
+            error.key = key  # the shell names the key in its MoteusConfigError
+            raise
+    board.conf_write()
+    if plant is None:
+        from .plant import RigidJointPlant  # robot_models' rigid joint: the default plant
+
+        plant = RigidJointPlant()
+    return FirmwareState(board=board, plant=plant,
+                         ticks_per_step=ticks_per_step,
+                         torque_model=(actuator_model or ActuatorModel()).torque_model())
+
+
+def feedback(state: FirmwareState) -> MoteusFeedback:
+    """What a query reads now: the plant's position and velocity, the board's torque, mode, fault and sensors."""
+
+    board = state.board
+    return MoteusFeedback(position_rad=float(state.plant.position_rad), velocity_rad_s=float(state.plant.velocity_rad_s),
+                          torque_nm=float(state.torque_nm), mode=board.mode, fault=board.fault,
+                          voltage_v=board.bus_voltage_v, temperature_c=board.temperature_c)
+
+
+def _fork(state: FirmwareState) -> tuple[MoteusBoard, Plant]:
+    return state.board.copy(), copy.copy(state.plant)
+
+
+def advance_to(state: FirmwareState, time_s: float) -> FirmwareState:
+    """Move the present to ``time_s``, integrating, under the command latched so far, every whole physics step that
+    ends at or before it (never past it: the remainder waits for the next call).
+
+    A physics step samples the plant once, runs the board's ``ticks_per_step`` control ticks on that sample and pushes
+    the plant with their mean applied torque. Nothing moves between steps.
+    """
+
+    present = max(state.time_s, float(time_s))
+    if state.plant_time_s + state.physics_dt_s > present + CLOCK_TOLERANCE_S:
+        return state if present == state.time_s else replace(state, time_s=present)
+    board, plant = _fork(state)
+    torque_model = state.torque_model or ActuatorModel().torque_model()
+    now, torque = state.plant_time_s, state.torque_nm
+    while True:
+        dt = state.ticks_per_step * board.config.period_s
+        if now + dt > present + CLOCK_TOLERANCE_S:
+            break
+        position, velocity = plant.position_rad, plant.velocity_rad_s
+        sample = MoteusFeedback(position_rad=position, velocity_rad_s=velocity)
+        board_sum = applied_sum = 0.0
+        for _ in range(state.ticks_per_step):
+            tick = board.tick(position, velocity)
+            board_sum += tick.torque_nm
+            applied_sum += torque_model(tick.torque_nm, sample, dt)
+        torque = board_sum / state.ticks_per_step
+        plant.step(applied_sum / state.ticks_per_step, dt)
+        now += dt
+    return replace(state, board=board, plant=plant, time_s=present, plant_time_s=now, torque_nm=torque)
+
+
+def advance(state: FirmwareState, dt_s: float) -> FirmwareState:
+    return advance_to(state, state.time_s + dt_s)
+
+
+def receive(state: FirmwareState, command: MoteusCommand) -> tuple[FirmwareState, MoteusFeedback]:
+    """A command frame arrives: the reply is the state at receipt; the command is latched for the next tick.
+
+    WHY the reply is the state at receipt (lifted): a moteus answers a frame's reads while processing the frame (mjlib
+    ``multiplex/micro_server.cc``, ``ProcessSubframeRead``), and a command write only fills ``command_``, applied at a
+    later ``Poll()`` (moteus ``fw/moteus_controller.cc``).
+    """
+
+    reply = feedback(state)
+    board = state.board.copy()
+    board.command(command)
+    return replace(state, board=board), reply
+
+
+def step(state: FirmwareState, command: MoteusCommand, dt_s: float) -> tuple[FirmwareState, MoteusFeedback]:
+    """``receive`` the command, then ``advance`` ``dt_s``: the next state and the reply the board sent at receipt."""
+
+    state, reply = receive(state, command)
+    return advance(state, dt_s), reply
+
+
+def stop(state: FirmwareState) -> FirmwareState:
+    board = state.board.copy()
+    board.stop()
+    return replace(state, board=board)
+
+
+def conf_get(state: FirmwareState, key: str) -> float | int:
+    """``conf get``: the value the board holds; ``ConfError`` (its ERR line) for a key it lacks."""
+
+    return state.board.conf_get(key)
+
+
+def conf_set(state: FirmwareState, key: str, value: float | int | bool | str) -> FirmwareState:
+    """``conf set``: the state with the value the board would store (after its update callback's clamps). Raises
+    ``ConfError`` for a key the board lacks; any value text is accepted the way mjlib parses it."""
+
+    board = state.board.copy()
+    board.conf_set(key, value)
+    return replace(state, board=board)
+
+
+def conf_enumerate(state: FirmwareState) -> list[str]:
+    return state.board.conf_enumerate()
+
+
+def with_environment(state: FirmwareState, *, bus_voltage_v: float | None = None,
+                     temperature_c: float | None = None) -> FirmwareState:
+    """What the board measures about its surroundings (the twin's only input a real board gets from physics)."""
+
+    board = state.board.copy()
+    if bus_voltage_v is not None:
+        board.bus_voltage_v = float(bus_voltage_v)
+    if temperature_c is not None:
+        board.temperature_c = float(temperature_c)
+    return replace(state, board=board)
+
+
+# ---------------------------------------------------------------------------------------------- the I/O shell
+
+
+class FirmwareTwin:
+    """The firmware twin behind the real driver's constructor shape and async methods: one ``FirmwareState`` and a clock."""
+
+    environment = "sim"
+    edge = "twin"
+    simulated = True
+
+    def __init__(
+        self,
+        config: MoteusConfig | None = None,
+        can_id: int = 1,
+        *,
+        clock: TwinClock | None = None,
+        plant: Plant | None = None,
+        image: str | Path | ConfTable | None = None,
+        bus_voltage_v: float = 24.0,
+        temperature_c: float = 30.0,
+        reply_delay_s: float = 0.0,
+        ticks_per_step: int = DEFAULT_TICKS_PER_STEP,
+        actuator_model: ActuatorModel | None = None,
+    ):
+        if not isinstance(can_id, int) or not 1 <= can_id <= 126:
+            raise ValueError("can_id must be an integer in [1, 126]")
+        if not math.isfinite(reply_delay_s) or reply_delay_s < 0.0:
+            raise ValueError("reply_delay_s must be finite and >= 0")
+        if not isinstance(ticks_per_step, int) or ticks_per_step < 1:
+            raise ValueError("ticks_per_step must be an integer >= 1")
+        self.config = config or MoteusConfig()
+        self.can_id = can_id
+        try:
+            # WHY applied and flashed at construction: the twin's flash IS the commissioned board this config describes.
+            self.state = initial_state(self.config, plant=plant, image=image, bus_voltage_v=bus_voltage_v,
+                                       temperature_c=temperature_c, ticks_per_step=ticks_per_step,
+                                       actuator_model=actuator_model)
+        except ConfError as error:
+            raise MoteusConfigError(getattr(error, "key", "?"), str(error)) from None
+        self._clock = clock if clock is not None else WallClock()
+        self._reply_delay_s = float(reply_delay_s)
+        self._origin_s = self._clock.monotonic()
+        self._closed = False
+
+    # ------------------------------------------------------------------ views of the state
+
+    @property
+    def board(self) -> MoteusBoard:
+        return self.state.board
+
+    @property
+    def plant(self) -> Plant:
+        return self.state.plant
+
+    @property
+    def physics_dt_s(self) -> float:
+        return self.state.physics_dt_s
+
+    @property
+    def _plant_time_s(self) -> float:
+        return self.state.plant_time_s
+
+    def _advance_to_present(self) -> None:
+        self.state = advance_to(self.state, self._clock.monotonic() - self._origin_s)
+
+    def _feedback(self) -> MoteusFeedback:
+        return feedback(self.state)
+
+    # ------------------------------------------------------------------ the surface the real driver has
+
+    @property
+    def clock(self) -> TwinClock:
+        return self._clock
+
+    async def cycle(self, command: MoteusCommand) -> MoteusFeedback:
+        self._advance_to_present()
+        self.state, feedback_at_receipt = receive(self.state, command)
+        if self._reply_delay_s > 0.0:
+            await self._clock.sleep(self._reply_delay_s)
+            self._advance_to_present()
+        return feedback_at_receipt
+
+    async def query(self) -> MoteusFeedback:
+        self._advance_to_present()
+        return self._feedback()
+
+    async def stop(self, *, query: bool = False) -> MoteusFeedback | None:
+        self._advance_to_present()
+        self.state = stop(self.state)
+        return self._feedback() if query else None
+
+    async def read_pid_config(self) -> MoteusPidConfig:
+        return MoteusPidConfig(**{name: float(self.board.conf_get(key)) for name, key in PID_KEYS.items()})
+
+    async def read_control_rate_hz(self) -> float:
+        # WHY the configured rate, as the real driver reads ``servo.pwm_rate_hz`` (the board's PWM rate).
+        return float(self.board.conf_get("servo.pwm_rate_hz"))
+
+    async def read_rotor_to_output_ratio(self) -> float:
+        return float(self.board.conf_get("motor_position.rotor_to_output_ratio"))
+
+    async def configure_rotor_to_output_ratio(self, ratio: float, *, persist: bool = False,
+                                              stop_first: bool = True) -> None:
+        ratio = float(ratio)
+        if not math.isfinite(ratio) or ratio <= 0.0:
+            raise ValueError("ratio must be finite and > 0")
+        self._refuse_persist(persist)
+        if stop_first:
+            await self.stop()
+        self._board_set("motor_position.rotor_to_output_ratio", ratio)
+
+    async def configure_pid(self, config: MoteusPidConfig, *, persist: bool = False, stop_first: bool = True) -> None:
+        """As the real driver: the modeled PID keys, then ``max_desired_rate`` 0; RAM only on the twin."""
+
+        self._refuse_persist(persist)
+        if stop_first:
+            await self.stop()
+        self._advance_to_present()
+        for name, key in PID_KEYS.items():
+            self._board_set(key, float(getattr(config, name)))
+        self._board_set("servo.pid_position.max_desired_rate", 0.0)
+
+    async def configure_external_trajectory_mode(self, *, persist: bool = False, stop_first: bool = True) -> None:
+        self._refuse_persist(persist)
+        if stop_first:
+            await self.stop()
+        for key, value in (("servo.default_velocity_limit", math.nan), ("servo.default_accel_limit", math.nan),
+                           ("servo.max_position_slip", math.nan), ("servo.max_velocity_slip", math.nan),
+                           ("servo.pid_position.max_desired_rate", 0.0)):
+            self._board_set(key, value)
+
+    async def conf_get(self, key: str) -> float:
+        self._advance_to_present()
+        try:
+            return float(conf_get(self.state, key))
+        except ConfError as error:
+            raise MoteusConfigError(key, str(error)) from None
+
+    async def conf_set(self, key: str, value: float | int | bool | str, *, persist: bool = False) -> None:
+        self._refuse_persist(persist)
+        self._advance_to_present()
+        self._board_set(key, value)
+
+    async def conf_write(self) -> None:
+        self._refuse_persist(True)
+
+    async def conf_enumerate(self) -> list[str]:
+        """Every ``key value`` line, as ``conf enumerate`` (and ``moteus_tool --dump-config``) print them."""
+
+        return conf_enumerate(self.state)
+
+    async def apply_config(self, *, persist: bool = False) -> None:
+        """Write this driver's ``MoteusConfig`` to the board (RAM)."""
+
+        self._refuse_persist(persist)
+        for key, value in self.config.conf_items().items():
+            await self.conf_set(key, value)
+
+    def set_environment(self, *, bus_voltage_v: float | None = None, temperature_c: float | None = None) -> None:
+        """Change what the board measures about its surroundings (the twin's only: a real board's are physics)."""
+
+        self.state = with_environment(self.state, bus_voltage_v=bus_voltage_v, temperature_c=temperature_c)
+
+    def close(self) -> None:
+        self._closed = True
+
+    # ------------------------------------------------------------------ helpers
+
+    def _board_set(self, key: str, value: float | int | bool | str) -> None:
+        try:
+            self.state = conf_set(self.state, key, value)
+        except ConfError as error:
+            raise MoteusConfigError(key, str(error)) from None
+
+    @staticmethod
+    def _refuse_persist(persist: bool) -> None:
+        if persist:
+            raise ValueError("the twin has no flash: configuration is RAM only (persist=False)")
+
+
+# WHY kept: the name before the firmware-twin rename (2026-12-10); callers keep working.
+MoteusServoTwin = FirmwareTwin
+
+__all__ = ["FirmwareState", "FirmwareTwin", "MoteusServoTwin", "Plant", "TwinClock", "VirtualClock", "WallClock",
+           "advance", "advance_to", "conf_enumerate", "conf_get", "conf_set", "feedback", "initial_state", "receive",
+           "step", "stop", "with_environment"]

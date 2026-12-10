@@ -39,7 +39,7 @@ from robot_msgs.std import Header
 
 from . import firmware as fw
 from .config import MoteusConfig
-from .twin import MoteusServoTwin, VirtualClock
+from .firmware_twin import MoteusServoTwin, VirtualClock
 from .types import TAU, MoteusCommand
 
 MODE_FAULT = 1

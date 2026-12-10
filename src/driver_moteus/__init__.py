@@ -4,9 +4,9 @@ from .actuator_model import ActuatorModel
 from .board import BoardTick, MoteusBoard
 from .conf_table import ConfError, ConfKey, ConfTable
 from .config import MoteusConfig
-from .driver import BACKENDS, MoteusServo, Servo
-from .plant import RigidJointPlant
-from .twin import MoteusServoTwin, VirtualClock, WallClock
+from .driver import BACKEND_ALIASES, BACKENDS, MoteusServo, Servo
+from .firmware_twin import FirmwareState, FirmwareTwin, MoteusServoTwin, VirtualClock, WallClock
+from .plant import Plant
 from .frame_budget import (
     CAN_FD_MAX_DATA_BYTES,
     CONSOLE_LINE_BYTES,
@@ -47,6 +47,10 @@ from .types import (
 
 __all__ = [
     "BACKENDS",
+    "BACKEND_ALIASES",
+    "FirmwareState",
+    "FirmwareTwin",
+    "Plant",
     "BoardTick",
     "ConfError",
     "ConfKey",
@@ -92,3 +96,12 @@ __all__ = [
 ]
 
 __version__ = "0.1.0"
+
+
+def __getattr__(name: str):
+    # WHY lazy: RigidJointPlant is robot_models' (driver_moteus.plant); the package itself imports with the stdlib alone.
+    if name == "RigidJointPlant":
+        from .plant import RigidJointPlant
+
+        return RigidJointPlant
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

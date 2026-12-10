@@ -151,7 +151,7 @@ def servo_from_env(env: dict[str, str] | None = None) -> Any:
     env = os.environ if env is None else env
     can_id = int(env.get("MOTEUS_CAN_ID", "1"))
     config = MoteusConfig(fdcanusb=env.get("MOTEUS_FDCANUSB") or None)
-    return Servo(config, can_id, backend="twin" if env.get("MOTEUS_TWIN") == "1" else "real")
+    return Servo(config, can_id, backend="firmware_twin" if env.get("MOTEUS_TWIN") == "1" else "real")
 
 
 def main() -> int:

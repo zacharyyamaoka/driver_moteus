@@ -1,6 +1,6 @@
-"""The base driver: ``MoteusServo`` (a real board) and ``MoteusServoTwin`` (its twin) behind one API, and ``Servo``.
+"""The base driver: ``MoteusServo`` (a real board) and ``FirmwareTwin`` (its firmware twin) behind one API, and ``Servo``.
 
-    servo = Servo(config, can_id=11, backend="twin")      # or backend="real"
+    servo = Servo(config, can_id=11, backend="firmware_twin")   # or backend="real"
     feedback = await servo.cycle(MoteusCommand.position(0.1))
     await servo.conf_set("servo.pid_position.kp", 40.0)   # RAM; the twin's board answers as the real one
     kp = await servo.conf_get("servo.pid_position.kp")
@@ -27,9 +27,11 @@ from typing import Any
 from .config import MoteusConfig
 from .fdcanusb_path import by_id_path
 from .hardware import MoteusHardware, _load_moteus
-from .twin import MoteusServoTwin
+from .firmware_twin import FirmwareTwin, MoteusServoTwin
 
-BACKENDS = ("real", "twin")
+BACKENDS = ("real", "firmware_twin")
+# WHY "twin" still accepted: the backend's name before the firmware-twin rename (2026-12-10).
+BACKEND_ALIASES = {"twin": "firmware_twin"}
 
 
 class _LazyFdcanusb:
@@ -105,17 +107,19 @@ class MoteusServo(MoteusHardware):
 
 
 def Servo(config: MoteusConfig | None, can_id: int = 1, *, backend: str, **backend_options: Any):  # noqa: N802
-    """The driver for one board: ``backend="real"`` (``MoteusServo``) or ``"twin"`` (``MoteusServoTwin``).
+    """The driver for one board: ``backend="real"`` (``MoteusServo``) or ``"firmware_twin"`` (``FirmwareTwin``;
+    ``"twin"`` is accepted as its old name).
 
     WHY ``backend`` has no default: picking real hardware must be a word in the caller's code, and so must picking
     the twin where a real board was meant (robotparts PEP 0008 §4's example names it).
     """
 
+    backend = BACKEND_ALIASES.get(backend, backend)
     if backend == "real":
         return MoteusServo(config, can_id, **backend_options)
-    if backend == "twin":
-        return MoteusServoTwin(config, can_id, **backend_options)
+    if backend == "firmware_twin":
+        return FirmwareTwin(config, can_id, **backend_options)
     raise ValueError(f"backend must be one of {BACKENDS}, got {backend!r}")
 
 
-__all__ = ["BACKENDS", "MoteusServo", "MoteusServoTwin", "Servo", "adapter_path"]
+__all__ = ["BACKENDS", "BACKEND_ALIASES", "FirmwareTwin", "MoteusServo", "MoteusServoTwin", "Servo", "adapter_path"]

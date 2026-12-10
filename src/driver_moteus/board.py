@@ -27,6 +27,7 @@ side), an approximation: the board's brake current also depends on inductance an
 
 from __future__ import annotations
 
+import copy
 import math
 from collections import deque
 from dataclasses import dataclass
@@ -158,6 +159,19 @@ class MoteusBoard:
         self._command = None
         self._last_moteus_command = None
         self._pending.clear()
+
+    def copy(self) -> MoteusBoard:
+        """An independent board in the same state: what ``firmware_twin``'s pure functions change instead of this one.
+
+        WHY a deep copy with the read-only parts shared: the key table (frozen ``ConfKey`` rows), the flash (replaced,
+        never mutated in place) and the tick's ``ServoConfig`` snapshot (frozen) never change under a board, so sharing
+        them keeps a copy to one RAM dict, the status and the queued commands.
+        """
+
+        conf = self.conf
+        shared = {id(conf._keys): conf._keys, id(conf._groups): conf._groups, id(conf.flash): conf.flash,
+                  id(self.config): self.config}
+        return copy.deepcopy(self, shared)
 
     # ------------------------------------------------------------------ commands (the CAN registers)
 
