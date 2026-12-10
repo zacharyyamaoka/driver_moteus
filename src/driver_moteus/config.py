@@ -17,6 +17,7 @@ from __future__ import annotations
 import math
 from collections.abc import Mapping
 from dataclasses import dataclass, field
+from typing import Any
 
 from .types import MoteusPidConfig
 
@@ -66,6 +67,35 @@ class MoteusConfig:
         if self.pwm_rate_hz is not None and int(self.pwm_rate_hz) <= 0:
             raise ValueError(f"pwm_rate_hz must be > 0, got {self.pwm_rate_hz!r}")
         object.__setattr__(self, "extra", dict(self.extra))
+
+    @classmethod
+    def from_servo(cls, servo: Any, **board: Any) -> MoteusConfig:
+        """The board's limits from a composed servo (robot_models ``compose_servo(motor, gearbox, drive)``), so they
+        come from the parts' datasheets instead of being typed in. Duck-typed: robot_models is never imported.
+
+        - ``max_current_a`` = ``servo.max_phase_current`` (already the lower of the motor's and the drive's);
+        - ``max_voltage_v`` = ``servo.voltage_max`` (the lower of the motor's and the drive's);
+        - ``rotor_to_output_ratio`` = ``1 / servo.gear_ratio``.
+
+        A value the servo does not state stays None (the board keeps its own). Everything else, the adapter, the
+        timeouts and ``pid``, is passed in ``board``: gains are a tuning result, never a datasheet value.
+
+        WHY here (robotparts docs/explanation/part-to-component.md, 2026-12-10): only the driver knows its board's
+        units and keys, and robot_models never imports a driver.
+        """
+
+        def stated(name: str) -> float | None:
+            value = getattr(servo, name, None)
+            return None if value is None else float(value)
+
+        ratio = stated("gear_ratio")
+        derived = {"max_current_a": stated("max_phase_current"), "max_voltage_v": stated("voltage_max"),
+                   "rotor_to_output_ratio": None if ratio is None else 1.0 / ratio}
+        clash = sorted(set(derived) & set(board))
+        if clash:
+            raise TypeError(f"MoteusConfig.from_servo sets {', '.join(clash)} from the servo; pass the servo you mean "
+                            f"or build MoteusConfig(...) directly")
+        return cls(**derived, **board)
 
     def conf_items(self) -> dict[str, float | int]:
         """The board keys this config sets, in a stable order (named fields first, then ``extra``)."""
