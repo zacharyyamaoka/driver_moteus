@@ -127,7 +127,7 @@ def test_a_commanding_part_needs_both_caps(missing):
         commanding(board_with_gains(), **{missing: None})
 
 
-@pytest.mark.parametrize("watchdog", [0.005, 0.01, 0.5, math.inf])
+@pytest.mark.parametrize("watchdog", [0.005, 0.01, 0.6, math.inf])
 def test_the_watchdog_must_outlast_a_period_and_stop_a_dead_host_quickly(watchdog):
     with pytest.raises(ValueError, match="watchdog"):
         commanding(board_with_gains(), watchdog_timeout_s=watchdog)
@@ -264,6 +264,23 @@ def test_a_faulted_reply_stops_the_board_and_raises(monkeypatch):
     with pytest.raises(RuntimeError, match="fault 33"):
         servo.command(command(START_RAD))
     assert len(stop_frames(board)) == 1
+    servo.close()
+
+
+def test_a_late_command_stops_the_board_and_raises_with_the_gap():
+    """A host under load: past max_command_gap_s since the last position frame, stop and say how late (2026-12-10)."""
+
+    board, clock = board_with_gains(), Clock()
+    servo = commanding(board, clock=clock, watchdog_timeout_s=0.5, max_command_gap_s=0.25)
+    servo.command(command(START_RAD))
+    clock.now += 0.1
+    servo.command(command(START_RAD))
+    assert servo.worst_gap_s == pytest.approx(0.1)
+    clock.now += 0.3
+    with pytest.raises(RuntimeError, match=r"late: 0\.300 s"):
+        servo.command(command(START_RAD))
+    assert len(position_frames(board)) == 2 and len(stop_frames(board)) == 1
+    assert servo.worst_gap_s == pytest.approx(0.3)
     servo.close()
 
 

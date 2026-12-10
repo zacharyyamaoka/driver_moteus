@@ -195,9 +195,11 @@ FLUSH_TIMEOUT_S = 1.0  # moteus.Stream.flush_read drains for 0.2 s on its own
 # WHY 0.25 s, sent on every position frame: a host that dies mid-move stops writing, and the board leaves position
 # mode on its own within this (moteus watchdog -> servo.timeout_mode); the rack's bus box and sim2real
 # (hardware/commands.py BOARD_WATCHDOG_S) use the same 0.25 s. It must also outlast one period, or the board would time
-# out between two healthy writes.
+# out between two healthy writes. WHY a ceiling of 0.5 s: the rack board's own servo.default_timeout_s (CAN 11 reads 0.5
+# s, 2026-12-10); a host under heavy load (load average ~150, 2026-12-10) may use the board's own watchdog as its
+# backstop, never a longer one. A caller that may run late also sets max_command_gap_s (see _command).
 DEFAULT_WATCHDOG_TIMEOUT_S = 0.25
-MAX_WATCHDOG_TIMEOUT_S = 0.25
+MAX_WATCHDOG_TIMEOUT_S = 0.5
 GAIN_KEYS = ("servo.pid_position.kp", "servo.pid_position.kd", "servo.pid_position.ki")
 ID_KEY = "id.id"
 SETTINGS_KEYS = ("servo.max_current_A", "servo.max_velocity", "servo.default_timeout_s", "motor.Kv",
@@ -448,6 +450,7 @@ class RealMoteusServoPart(MoteusServoPart):
                  max_effort_nm: float | None = None, max_velocity_rad_s: float | None = None,
                  watchdog_timeout_s: float = DEFAULT_WATCHDOG_TIMEOUT_S,
                  position_window_rad: tuple[float, float] | None = None, clock: Any = time.monotonic,
+                 max_command_gap_s: float | None = None,
                  reply_timeout_s: float = QUERY_REPLY_TIMEOUT_S, console_timeout_s: float = CONSOLE_TIMEOUT_S,
                  telemetry_timeout_s: float = TELEMETRY_TIMEOUT_S, firmware_cache: Path | None = None) -> None:
         if _backend(backend) != "real":
@@ -488,6 +491,10 @@ class RealMoteusServoPart(MoteusServoPart):
         self._board: dict[str, float] | None = None  # the board's ceilings and gains, read once at the first command
         self._last_target: float | None = None
         self._last_sent_at: float | None = None
+        # WHY a gap limit: a host that runs late is a host the board's watchdog is about to catch; past this gap since
+        # the last position frame the part stops the board and raises, rather than send a target the board may ignore.
+        self.max_command_gap_s = None if max_command_gap_s is None else float(max_command_gap_s)
+        self.worst_gap_s = 0.0  # the longest time between two position frames this part sent (its clock)
         self.commanded = False  # True once a position frame went out: close() then sends the board's stop
         self.stop_sent = 0
         self.clamps: dict[str, int] = {"window": 0, "slew": 0, "velocity": 0, "effort": 0, "feedforward": 0}
@@ -608,6 +615,13 @@ class RealMoteusServoPart(MoteusServoPart):
         board = self._board_limits()
         self._check_caps(board)
         now = self._clock()
+        if self._last_sent_at is not None:
+            gap = now - self._last_sent_at
+            self.worst_gap_s = max(self.worst_gap_s, gap)
+            if self.max_command_gap_s is not None and gap > self.max_command_gap_s:
+                self.stop()
+                raise RuntimeError(f"{self.name!r}: late: {gap:.3f} s since the last position frame > "
+                                   f"{self.max_command_gap_s:g} s: sent the board's stop")
         if self._last_target is None:
             # WHY seed from a measurement: the first step is slew-limited from where the joint IS, not from 0
             self._last_target = self._measured_position()
