@@ -2349,3 +2349,85 @@ def test_the_plugin_opens_transports_and_streams_only_the_guarded_paced_way():
     assert sender_lint.could_name_a_sender(source)
     assert sender_lint.unguarded_senders(source, "diagnostics.py") == []
     assert stream_lint.unpaced_streams(source, "diagnostics.py") == []
+
+
+# ===================================================== driver_moteus additions (not in bam_ws)
+# "Open the vendor tool": tview is the RobotDx action open_console, behind the port-free gate.
+# The holder check and the launcher are stubs: no test opens a port or starts a window.
+
+
+def test_open_console_is_a_described_action_gated_on_port_free(rig, contract):
+    described = diagnostics.describe()
+    (open_console,) = [
+        action
+        for action in conform(contract, described["actions"])
+        if action.name == "open_console"
+    ]
+    assert "tview" in open_console.description
+    assert "port_free" in [check for check, _text in open_console.preconditions]
+
+    held = dry_run(rig, healthy_bus(), "open_console")
+    held_port = dict(
+        (row["check"], row["state"])
+        for row in diagnostics.act(
+            SERIAL,
+            "open_console",
+            dry_run=True,
+            options=options_for(rig),
+            seams=act_seams(rig, healthy_bus(), port_holders=lambda port: ["640623 tview"]),
+        )[0]["preconditions"]
+    )
+    assert {row["check"]: row["state"] for row in held["preconditions"]}["port_free"] == "free now"
+    assert held_port["port_free"] == "held by 640623 tview"
+    assert held["command"] == [
+        sys.executable, WRAPPER, rig.tview, "-t", "1,14,15", "--fdcanusb", rig.by_id
+    ]
+
+
+def test_open_console_refuses_and_never_launches_while_another_process_holds_the_port(
+    rig, contract
+):
+    launched = []
+    bus = healthy_bus()
+
+    def launcher(argv, log_path):
+        launched.append(list(argv))
+        return 4242
+
+    refused = diagnostics.act(
+        SERIAL,
+        "open_console",
+        confirm=token_for("open_console"),
+        options=options_for(rig, inventory=None),
+        seams=act_seams(
+            rig, bus, spawn=launcher, port_holders=lambda port: ["640623 moteus_tool"]
+        ),
+    )
+    (event,) = conform(contract, refused)
+    assert event.code == "ActionBlocked" and event.args["reason"] == "PortBusy"
+    assert launched == [], "a held port never launches tview"
+    assert bus.opens == [] and bus.frames == [], "a held port is never scanned"
+    assert not rig.bus_lock.exists() or lock_is_free(rig.bus_lock), "the bus lock is not left held"
+
+
+def test_open_console_with_the_port_free_launches_tview_and_returns_its_pid(rig, contract):
+    launched = []
+
+    def launcher(argv, log_path):
+        launched.append((list(argv), log_path))
+        return 4242
+
+    done = diagnostics.act(
+        SERIAL,
+        "open_console",
+        confirm=token_for("open_console"),
+        options=options_for(rig, inventory=None),
+        seams=act_seams(rig, healthy_bus(), spawn=launcher, port_holders=lambda port: []),
+    )
+    (event,) = conform(contract, done)
+    tview_argv = [sys.executable, WRAPPER, rig.tview, "-t", "1,14,15", "--fdcanusb", rig.by_id]
+    assert [argv for argv, _log in launched] == [tview_argv]
+    assert event.code == "ActionCompleted" and "pid 4242" in event.message
+    assert event.args["pid"] == 4242 and event.args["command"] == tview_argv
+    assert event.args["log"] == str(launched[0][1])
+    assert lock_is_free(rig.bus_lock)
