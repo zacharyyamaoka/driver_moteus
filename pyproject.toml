@@ -43,9 +43,14 @@ docs = [
     "pillow>=11",              # mkdocs-gallery makes the card thumbnails with it
 ]
 
+[tool.uv]
+# WHY an override: robot_models' own [tool.uv.sources] points robot-msgs at a local path, which uv follows inside the
+# git checkout and which conflicts with the git pin below. One robot_msgs for the whole graph, the same rev as below.
+override-dependencies = ["robot-msgs @ git+https://github.com/zacharyyamaoka/robot_msgs@57a8121"]
+
 [tool.uv.sources]
-robot-models-lib = { path = "/home/bam/robot_models", editable = true }
-robot-msgs = { path = "/home/bam/robot_msgs", editable = true }
+robot-models-lib = { git = "https://github.com/zacharyyamaoka/robot_models", rev = "87d7d21" }  # WHY git: as above
+robot-msgs = { git = "https://github.com/zacharyyamaoka/robot_msgs", rev = "57a8121" }  # WHY git, not the local path: CI (docs workflow) has no /home/bam; bump rev with robot_msgs
 
 [build-system]
 requires = ["hatchling"]

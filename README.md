@@ -61,7 +61,7 @@ servo.pwm_rate_hz: 15000.0
 ```
 
 The same lines drive a real board with `backend="real"` and `MoteusConfig(fdcanusb="<adapter serial>")`.
-A longer walk-through, with the fault register: [`examples/plot_01_twin_quickstart.py`](examples/plot_01_twin_quickstart.py).
+A longer walk-through, with the fault register: [`examples/plot_01_twin_quickstart.py`](https://github.com/zacharyyamaoka/driver_moteus/blob/main/examples/plot_01_twin_quickstart.py).
 <!-- --8<-- [end:quickstart] -->
 
 ## Scope
