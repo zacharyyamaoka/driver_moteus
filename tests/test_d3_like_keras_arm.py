@@ -74,10 +74,14 @@ def test_the_world_stepped_once_per_arm_tick_with_no_tick_error(run):
 def test_the_arm_stays_in_lockstep_on_a_realtime_deployment_too(example):
     """On wall-clock time each group runs on its own thread; the arm's one group still stages both joints once per
     tick. (A loaded machine overruns ticks; that changes how many there are, never the one-step-per-tick count.)"""
-    realtime = example.run(0.2, realtime=True)
+    realtime = example.run(0.3, realtime=True)
     ticks = len(realtime.shoulder)
-    assert ticks >= 10
-    assert realtime.world.time_s == pytest.approx((ticks - 1) * realtime.world.timestep_s, rel=1e-9)
+    # WHY only 3: at load average ~135 a tick took >20 ms of wall time (9 ticks in 0.2 s); lockstep is the claim.
+    assert ticks >= 3
+    # WHY a window of one: on wall-clock time the stop can land after a tick stepped the world but before the recorder
+    # kept that tick's reads (seen once in seven runs: 8 steps, 8 recorded ticks). A broken lockstep is a TickError.
+    steps = round(realtime.world.time_s / realtime.world.timestep_s)
+    assert ticks - 1 <= steps <= ticks, (steps, ticks)
     assert not [text for text in realtime.logs if "TickError" in text], realtime.logs[:3]
 
 
