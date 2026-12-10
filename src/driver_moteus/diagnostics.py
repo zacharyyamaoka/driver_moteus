@@ -1254,6 +1254,10 @@ class DiagnoseOptions:
     loaded_ids: tuple[int, ...] = ()  # boards whose joint has a hard stop or a gravity load
     # a deployment's hardware folder (robot_msgs hwc/1): the motor wired to each board it names, and its joint's name
     hardware_folder: Path | None = None
+    # the robot description's parts list, "MODULE:ATTRIBUTE" (each entry has .part_id and .role), and the directory that module
+    # is imported from: the joint's bolted parts and the adapter, which the hardware folder does not name (io-diagnostics PEP 0009)
+    description_parts: str = ""
+    description_path: Path | None = None
 
 
 def moteus_tool_of(options: DiagnoseOptions) -> str:
@@ -2975,8 +2979,25 @@ def build_records(
             )
         )
     declared_by = str(options.hardware_folder) if options.hardware_folder is not None else ""
+    # WHY only when this adapter has a joint: another adapter's run never imports the description (no cost, no warning)
+    described, description_problem = (
+        description_parts(options.description_parts, options.description_path)
+        if joints and options.description_parts else ((), "")
+    )
     records += motor_entities(bus_path, board_ids, joints, declared_by)
-    records += joint_entities(bus_path, board_ids, joints, declared_by)
+    joint_records = joint_entities(bus_path, board_ids, joints, declared_by, described, adapter_path=root)
+    records += joint_records
+    for joint in joint_records if description_problem else ():
+        records.append(
+            status(
+                level="warn",
+                name=f"{joint['name']}: robot description",
+                path=joint["path"],
+                code="DescriptionPartsUnreadable",
+                message=description_problem,
+                **common,
+            )
+        )
     records += servo_readings(bus_path, [nodes[can_id][0] for can_id in board_ids], joints, common)
     records += can_bus_reading(root, adapter, findings, common)
     return records
@@ -3179,15 +3200,26 @@ ROW_OF_ROLE = {"driver": "", "motor": "/motor"}
 
 
 def joint_entities(
-    bus_path: str, board_ids: Iterable[int], joints: Mapping[int, Any], declared_by: str
+    bus_path: str,
+    board_ids: Iterable[int],
+    joints: Mapping[int, Any],
+    declared_by: str,
+    described: tuple[tuple[str, str, str], ...] = (),
+    adapter_path: str = "",
 ) -> list[dict]:
     """The joint each board the folder names drives: ``<board>/<joint name>``, reached via the board (the board is how the joint
     is read and commanded), listing the parts the folder's ``PartUse`` entries name, in the folder's order, each with its
     robotparts id and, for the driver and the motor, its row. No reading, no page, no status: nothing reports a joint but its
     board. The board page's Link ("→ joint can11_hinge", ServoState.name) opens it.
 
-    WHY only what the folder states (io-diagnostics docs/peps/0008): the link plate is not one of pendulum_can11's PartUse
-    entries (nor of its robot description's parts), so it is not invented here; a folder that adds it shows it with no change."""
+    WHY the folder's lines only name what the folder states (io-diagnostics docs/peps/0008): the arm plate is not one of
+    pendulum_can11's PartUse entries, so the folder alone never lists it; the robot description does (below).
+
+    ``described`` (io-diagnostics PEP 0009): the robot description's ``(part_id, role, source)`` lines. Each one the folder has not
+    already listed (by robotparts id) follows the folder's, in the description's order, with its own ``declared_by`` (the
+    description it was read from). It links to a row only when a row of this run carries its robotparts id (the adapter's
+    ``mjbots-fdcanusb``, the board, the motor); every other one is bolted to the joint: a line, no row. WHY match by id and not by
+    role: the description's roles are prose ("CAN-FD adapter", "weight shaft (fastener)"), its ids are robotparts' own."""
 
     out = []
     for can_id in board_ids:
@@ -3196,14 +3228,65 @@ def joint_entities(
             continue
         board_path = f"{bus_path}/{can_id}"
         assembly = []
+        row_of_part = {FDCANUSB_MODEL_ID: adapter_path} if adapter_path else {}
         for part in getattr(spec, "parts", ()):
             item = {"role": part.role, "model_id": part.part_id}
             if part.role in ROW_OF_ROLE:
                 item["path"] = board_path + ROW_OF_ROLE[part.role]
+                row_of_part[part.part_id] = item["path"]
+            assembly.append(item)
+        listed = {item["model_id"] for item in assembly}
+        for part_id, role, source in described:
+            if part_id in listed:
+                continue
+            listed.add(part_id)
+            item = {"role": role, "model_id": part_id}
+            if row_of_part.get(part_id):
+                item["path"] = row_of_part[part_id]
+            item["declared_by"] = source
             assembly.append(item)
         out.append(entity(path=f"{board_path}/{spec.name}", name=spec.name, kind="joint", via=board_path,
                           assembly=assembly, declared_by=declared_by))
     return out
+
+
+def description_parts(spec: str, path: Path | None = None) -> tuple[tuple[tuple[str, str, str], ...], str]:
+    """``(((part_id, role, source), ...), problem)``: the robot description's parts list named ``MODULE:ATTRIBUTE``, imported
+    lazily from ``path`` (first on sys.path) when given. Each entry needs only ``.part_id`` and ``.role`` (robot_msgs
+    ``PartRef``); ``source`` is ``"MODULE:ATTRIBUTE (<file>)"``, the line's ``declared_by``. Anything that cannot be read (the
+    module does not import, the attribute is missing, not a list, an entry without a robotparts id or a role) is ``((), "<what>")``:
+    one warning on the joint, never a crash, and the folder's lines stand alone.
+
+    WHY a generic MODULE:ATTRIBUTE and not an import of bam_robot_descriptions (io-diagnostics PEP 0009): the driver names no
+    deployment; the live config says which description's parts are this joint's. WHY read nothing else of it: the description's
+    build() needs a heavy extra (robot_models + robotparts), its PARTS import only robot_msgs + numpy."""
+
+    module_name, _, attribute = spec.partition(":")
+    if not module_name or not attribute:
+        return (), f"the robot description parts {spec!r} are not MODULE:ATTRIBUTE (e.g. bam_robot_descriptions.pendulum:PARTS)"
+    where = f" from {path}" if path is not None else ""
+    try:
+        import importlib  # noqa: PLC0415
+
+        if path is not None and str(path) not in sys.path:
+            sys.path.insert(0, str(path))
+        module = importlib.import_module(module_name)
+    except Exception as error:  # noqa: BLE001 - any failure to import is this one warning, never the run's crash
+        return (), f"the robot description {module_name}{where} did not import: {type(error).__name__}: {error}"
+    if not hasattr(module, attribute):
+        return (), f"the robot description {module_name}{where} has no {attribute}"
+    parts = getattr(module, attribute)
+    if isinstance(parts, (str, bytes, Mapping)) or not isinstance(parts, Iterable):
+        return (), f"the robot description's {module_name}:{attribute} is a {type(parts).__name__}, not a list of parts"
+    source = f"{module_name}:{attribute} ({getattr(module, '__file__', '') or module_name})"
+    lines = []
+    for index, part in enumerate(parts):
+        part_id, role = getattr(part, "part_id", None), getattr(part, "role", None)
+        if not (isinstance(part_id, str) and part_id and isinstance(role, str) and role):
+            return (), (f"the robot description's {module_name}:{attribute}[{index}] is not a part with a robotparts id and a role "
+                        f"(part_id={part_id!r}, role={role!r})")
+        lines.append((part_id, role, source))
+    return tuple(lines), ""
 
 
 # ================================================================ the adapter's own page: robot_models CAN_BUS
@@ -3349,6 +3432,8 @@ def describe(inventory: Path | None = None) -> dict:
             "--config-dir DIR",
             "--loaded-ids LIST",
             "--hardware-folder DIR",
+            "--description-parts MODULE:ATTRIBUTE",
+            "--description-path DIR",
         ],
         "act_options": [
             "--node ID",
@@ -4414,6 +4499,17 @@ def build_parser() -> argparse.ArgumentParser:
         "--hardware-folder",
         type=Path,
         help="a deployment's hardware folder (robot_msgs hwc/1): the motor wired to each board it names on this adapter",
+    )
+    parser.add_argument(
+        "--description-parts",
+        metavar="MODULE:ATTRIBUTE",
+        help="the robot description's parts list (entries with .part_id and .role), e.g. bam_robot_descriptions.pendulum:PARTS: "
+        "every part the hardware folder does not name is listed on its joint too",
+    )
+    parser.add_argument(
+        "--description-path",
+        type=Path,
+        help="the directory --description-parts' module is imported from (put first on sys.path, only when it is read)",
     )
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("describe", help="what this plugin matches and the actions it registers")
