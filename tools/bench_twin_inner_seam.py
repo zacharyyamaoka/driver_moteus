@@ -14,6 +14,11 @@ And what the seam itself adds, on the rigid joint, isolated from the board's tic
 - ``seam: push``: ``joint.step(torque, period)`` through the part vs ``model.step(torque, period)`` on the bare model;
 - ``seam: fork``: ``copy.copy(joint)`` (the part copies its model) vs ``copy.copy(model)``, once per ``advance``.
 
+The current seam (robot_models PEP 0015; ``servo_model=``): ``advance 1 s`` on the torque path (the rigid joint) vs the
+current path into ``servo_model_from_parts`` at the same physics, by its float fast path and by a ``JointCommand``
+message per physics step; and the push alone (``model.step(torque)`` vs ``servo.step_current(current)`` vs
+``servo(JointCommand.current(...))``).
+
 Prints CPU time (``time.thread_time``) and wall time (``time.perf_counter``), each the median of REPEATS runs, and the
 1-minute load average before and after. WHY both (driver_obsbot, 2026-12-10): at load 50-150 wall time measures the
 other agents as much as this code; CPU time is what a speed claim stands on.
@@ -111,6 +116,63 @@ def seam_cost() -> list[tuple[str, float, float]]:
     return rows
 
 
+def _servo(kt: float, *, message_only: bool = False):
+    from robot_msgs.control import JointPhysics
+
+    from robot_models.actuators.servo.bldc.models import IdealMotor
+    from robot_models.actuators.servo.servo_model import servo_model_from_parts
+
+    model = servo_model_from_parts(IdealMotor(kt=kt, rotor_inertia=0.0), None,
+                                   JointPhysics(inertia_kg_m2=0.01, damping_nm_s_rad=0.05))
+    if not message_only:
+        return model
+
+    def by_message(current, /, *, dt_s):
+        return model(current, dt_s=dt_s)
+
+    return by_message
+
+
+def current_seam() -> list[tuple[str, str, float, float]]:
+    """The current path vs the torque path: us per physics step of ``advance`` over 1 s, and us per push alone."""
+    from robot_msgs.control import JointCommand
+
+    from robot_models.joint_model import RigidJointModel
+
+    config = MoteusConfig(pid=PID)
+    kt = core.initial_state(config, model=RigidJointModel()).board.config.torque_constant
+    rows = []
+    for label, kwargs in (("torque: rigid", lambda: {"model": RigidJointModel(inertia_kg_m2=0.01,
+                                                                                damping_nm_s_rad=0.05)}),
+                          ("current: servo fast path", lambda: {"servo_model": _servo(kt)}),
+                          ("current: servo by message", lambda: {"servo_model": _servo(kt, message_only=True)})):
+        def once():
+            state = core.initial_state(config, ticks_per_step=TICKS_PER_STEP, **kwargs())
+            state, _ = core.receive(state, MoteusCommand.position(0.5))
+            steps = round(1.0 / state.physics_dt_s)
+            cpu, wall = timed(lambda: core.advance(state, steps * state.physics_dt_s))
+            return cpu / steps * 1e6, wall / steps * 1e6
+
+        runs = [once() for _ in range(REPEATS)]
+        rows.append((label, "advance 1 s/step", statistics.median(r[0] for r in runs),
+                     statistics.median(r[1] for r in runs)))
+    period_s, count = 1.0 / 6000.0, 20000
+    rigid, fast, message = RigidJointModel(inertia_kg_m2=0.01, damping_nm_s_rad=0.05), _servo(kt), _servo(kt)
+    for label, push in (("torque: model.step", lambda tick: rigid.step(0.2 if tick % 200 < 100 else -0.2, period_s)),
+                        ("current: step_current", lambda tick: fast.step_current(2.0 if tick % 200 < 100 else -2.0,
+                                                                                 period_s)),
+                        ("current: JointCommand", lambda tick: message(JointCommand.current(
+                            "joint", 2.0 if tick % 200 < 100 else -2.0), dt_s=period_s))):
+        def run(push=push):
+            for tick in range(count):
+                push(tick)
+
+        runs = [timed(run) for _ in range(REPEATS)]
+        rows.append((label, "push", statistics.median(r[0] for r in runs) / count * 1e6,
+                     statistics.median(r[1] for r in runs) / count * 1e6))
+    return rows
+
+
 def main() -> None:
     print(f"load average before: {os.getloadavg()[0]:.1f}")
     print(f"{'model':<26} {'way':<30} {'CPU us':>10} {'wall us':>10}")
@@ -123,6 +185,8 @@ def main() -> None:
             print(f"{name:<26} {way + unit:<30} {cpu:>10.2f} {wall:>10.2f}")
     for way, cpu, wall in seam_cost():
         print(f"{'rigid':<26} {way:<30} {cpu:>10.3f} {wall:>10.3f}")
+    for label, way, cpu, wall in current_seam():
+        print(f"{label:<26} {way:<30} {cpu:>10.3f} {wall:>10.3f}")
     print(f"load average after: {os.getloadavg()[0]:.1f}")
 
 

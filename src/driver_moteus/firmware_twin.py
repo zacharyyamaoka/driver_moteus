@@ -16,6 +16,13 @@ A model given as robot_models' ``joint_model`` signature (PEP 0013) plugs in the
 (``SteppedRigidJoint``, a plain function) is called once per physics step, a ``FreeRunning`` one is written to and read
 (``joint_model.SignatureJoint``).
 
+**A servo model takes current, not torque** (robot_models PEP 0015, opt-in: ``servo_model=`` instead of ``model=``):
+the twin then pushes the q-axis current the board drove (its ``status.q_a``; the firmware's own belief of Kt is inside
+the board) into a robot_models ``ServoModel`` (``servo_model_from_parts(motor, gearbox, load)``), whose motor model owns
+current -> torque. A board config whose Kv/Kt is wrong then shows as a tracking gap, as on a real rig; at a matching Kt
+the numbers are the torque path's (tests/test_current_seam.py). The hot loop uses the model's float fast path
+(``step_current``) when it has one (``joint_model.ServoJoint``).
+
 **The core is pure functions over a frozen ``FirmwareState``** (Zach, 2026-12-10: "we want to follow like functional
 programming so really the contract than is just like the data types that the driver needs to accept and produce"):
 
@@ -63,12 +70,13 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import TYPE_CHECKING, Protocol
 
+from . import firmware as fw
 from .actuator_model import ActuatorModel
 from .board import MoteusBoard
 from .conf_table import ConfError, ConfTable
 from .config import PID_KEYS, MoteusConfig
 from .hardware import MoteusConfigError
-from .joint_model import JointModel, SignatureJoint, inner_joint
+from .joint_model import JointModel, ServoJoint, SignatureJoint, inner_joint
 from .types import MoteusCommand, MoteusFeedback, MoteusPidConfig
 
 if TYPE_CHECKING:  # WHY: ``import driver_moteus`` stays stdlib-only; robot_models is imported when a state is built
@@ -141,7 +149,7 @@ class FirmwareState:
     """
 
     board: MoteusBoard
-    joint: JointModelBehindContract | SignatureJoint
+    joint: JointModelBehindContract | SignatureJoint | ServoJoint
     time_s: float = 0.0
     model_time_s: float = 0.0
     torque_nm: float = 0.0
@@ -162,13 +170,21 @@ class FirmwareState:
 def initial_state(config: MoteusConfig | None = None, *, model: JointModel | None = None,
                   image: str | Path | ConfTable | None = None, bus_voltage_v: float = 24.0,
                   temperature_c: float = 30.0, ticks_per_step: int = DEFAULT_TICKS_PER_STEP,
-                  actuator_model: ActuatorModel | None = None, joint_name: str | None = None) -> FirmwareState:
+                  actuator_model: ActuatorModel | None = None, joint_name: str | None = None,
+                  servo_model=None) -> FirmwareState:
     """A powered-up board flashed with ``config`` (the commissioned board it describes), STOPPED, at time 0.
 
     ``model``: a float ``JointModel``, a ``joint_model_part`` already built on the physics step's clock, a model given as
     the ``joint_model`` signature (a stepped callable or a ``FreeRunning``), or None (the default ``RigidJointModel``);
     either way the state pushes it through ``JOINT_MODEL`` (``joint_model.inner_joint``,
     named ``joint_name``). Raises ``ConfError`` for a config key the board's image lacks.
+
+    ``servo_model`` (opt-in, instead of ``model``): a robot_models ``ServoModel`` (``servo_model_from_parts(...)``, or
+    any callable of the ``servo_model`` signature). The twin then pushes the board's q-axis CURRENT into it, and the
+    motor model owns current -> torque (robot_models PEP 0015); see ``joint_model.ServoJoint``. An
+    ``actuator_model`` with a ``torque_scale`` is refused on that path: a drivetrain's departure from the firmware is
+    the motor's (or gearbox's) model now, so it goes in its Kt (or efficiency). WHY a keyword of its own, not detected
+    from ``model=``: a stepped ``joint_model`` callable and a ``servo_model`` callable look the same at run time.
     """
 
     if not isinstance(ticks_per_step, int) or ticks_per_step < 1:
@@ -181,7 +197,17 @@ def initial_state(config: MoteusConfig | None = None, *, model: JointModel | Non
             error.key = key  # the shell names the key in its MoteusConfigError
             raise
     board.conf_write()
-    joint = inner_joint(model, ticks_per_step * board.config.period_s, name=joint_name)
+    period_s = ticks_per_step * board.config.period_s
+    if servo_model is not None:
+        if model is not None:
+            raise ValueError("give model= (a joint pushed with torque) or servo_model= (a servo pushed with current), "
+                             "not both")
+        if actuator_model is not None and actuator_model.torque_scale is not None:
+            raise ValueError("actuator_model.torque_scale is the drivetrain, which the servo model owns on the current "
+                             "path (robot_models PEP 0015): fold it into the motor's kt, not the twin")
+        joint = ServoJoint(servo_model, period_s, name=joint_name or getattr(servo_model, "name", None) or "joint")
+    else:
+        joint = inner_joint(model, period_s, name=joint_name)
     return FirmwareState(board=board, joint=joint, ticks_per_step=ticks_per_step,
                          torque_model=(actuator_model or ActuatorModel()).torque_model())
 
@@ -196,7 +222,7 @@ def feedback(state: FirmwareState) -> MoteusFeedback:
                           voltage_v=board.bus_voltage_v, temperature_c=board.temperature_c)
 
 
-def _fork(state: FirmwareState) -> tuple[MoteusBoard, JointModelBehindContract | SignatureJoint]:
+def _fork(state: FirmwareState) -> tuple[MoteusBoard, JointModelBehindContract | SignatureJoint | ServoJoint]:
     return state.board.copy(), copy.copy(state.joint)
 
 
@@ -213,6 +239,8 @@ def advance_to(state: FirmwareState, time_s: float) -> FirmwareState:
     if state.model_time_s + state.physics_dt_s > present + CLOCK_TOLERANCE_S:
         return state if present == state.time_s else replace(state, time_s=present)
     board, joint = _fork(state)
+    if isinstance(joint, ServoJoint):
+        return _advance_current(state, board, joint, present)
     torque_model = state.torque_model or ActuatorModel().torque_model()
     now, torque = state.model_time_s, state.torque_nm
     while True:
@@ -237,6 +265,48 @@ def advance_to(state: FirmwareState, time_s: float) -> FirmwareState:
         # WHY the fast path, not a JointCommand message (robot_models PEP 0011 measured ~8.5 us per message pair; a
         # physics step here is 167 us of simulated time at the board's 30 kHz): the same tick, effort read back the same.
         joint.step(sign * applied_sum / state.ticks_per_step, dt)
+        now += dt
+    return replace(state, board=board, joint=joint, time_s=present, model_time_s=now, torque_nm=torque)
+
+
+def _tick_current(board: MoteusBoard, torque_nm: float) -> float:
+    """The q-axis current (rotor A) the board drove this tick: the firmware's own ``status.q_a`` when the tick's torque
+    came from it (``position_common`` sets ``torque = current_to_torque(q_a) / ratio``, so that is an exact check), else
+    the board's ``torque_to_current`` of the tick's torque (brake, a stopped timeout, a board that keeps no ``q_a``:
+    the release core). WHY q_a first: it is the number the firmware decided; converting the torque back would round."""
+    config = board.config
+    if torque_nm == 0.0:
+        return 0.0
+    q_a = board.status.q_a
+    if fw.current_to_torque(config, q_a) / config.rotor_to_output_ratio == torque_nm:
+        return q_a
+    return fw.torque_to_current(config, torque_nm * config.rotor_to_output_ratio)
+
+
+def _advance_current(state: FirmwareState, board: MoteusBoard, joint: ServoJoint, present: float) -> FirmwareState:
+    """``advance_to``'s loop on the current path: the same physics steps and board ticks, the model pushed with the mean
+    q-axis current of each step's ticks (``joint.step_current``, a float, no message) instead of their mean torque.
+
+    WHY no torque_model here: the firmware's belief (its config Kt) is in ``board.tick``; the physics (the motor's Kt)
+    is the servo model's. — see robot_models docs/peps/0015-the-servo-s-inner-seam-is-current-and.md"""
+    now, torque = state.model_time_s, state.torque_nm
+    ticks = state.ticks_per_step
+    while True:
+        dt = ticks * board.config.period_s
+        if now + dt > present + CLOCK_TOLERANCE_S:
+            break
+        if dt != joint.period_s:
+            joint.period_s = dt
+        # WHY the sign (as the torque path): the board drives output-signed current; the model integrates the shaft.
+        sign = board.output_sign
+        position, velocity = sign * joint.position_rad, sign * joint.velocity_rad_s
+        board_sum = current_sum = 0.0
+        for _ in range(ticks):
+            tick = board.tick(position, velocity)
+            board_sum += tick.torque_nm
+            current_sum += _tick_current(board, tick.torque_nm)
+        torque = board_sum / ticks
+        joint.step_current(sign * current_sum / ticks, dt)
         now += dt
     return replace(state, board=board, joint=joint, time_s=present, model_time_s=now, torque_nm=torque)
 
@@ -327,6 +397,7 @@ class FirmwareTwin:
         ticks_per_step: int = DEFAULT_TICKS_PER_STEP,
         actuator_model: ActuatorModel | None = None,
         joint_name: str | None = None,
+        servo_model=None,
     ):
         if not isinstance(can_id, int) or not 1 <= can_id <= 126:
             raise ValueError("can_id must be an integer in [1, 126]")
@@ -346,7 +417,8 @@ class FirmwareTwin:
             # WHY applied and flashed at construction: the twin's flash IS the commissioned board this config describes.
             self.state = initial_state(self.config, model=model, image=image, bus_voltage_v=bus_voltage_v,
                                        temperature_c=temperature_c, ticks_per_step=ticks_per_step,
-                                       actuator_model=actuator_model, joint_name=joint_name)
+                                       actuator_model=actuator_model, joint_name=joint_name,
+                                       servo_model=servo_model)
         except ConfError as error:
             raise MoteusConfigError(getattr(error, "key", "?"), str(error)) from None
         self._clock = clock if clock is not None else WallClock()

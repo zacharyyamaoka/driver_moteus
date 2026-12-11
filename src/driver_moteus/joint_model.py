@@ -206,6 +206,108 @@ def inner_joint(model, period_s: float, *, name: str | None = None):
     return joint
 
 
+class ServoJoint:
+    """A servo model (robot_models' ``servo_model`` signature, PEP 0015) with the surface the firmware twin pushes on:
+    q-axis CURRENT in, not torque. ``position_rad``, ``velocity_rad_s``, ``step_current(q_axis_current_a, dt_s)``,
+    ``read()``, ``command(JointCommand(mode="current"))``, ``run("reset")``, ``period_s``.
+
+    WHY current (robot_models docs/peps/0015-the-servo-s-inner-seam-is-current-and.md): the q-axis current is the last
+    number the firmware decides; the motor model owns current -> torque. The board keeps its belief (its config Kt,
+    ``torque_to_current``) and the model its physics (the motor's Kt), so a wrong ``motor.Kv`` in a board config shows
+    as a tracking gap in the twin, as it would on a real rig.
+
+    The hot loop takes the model's float fast path when it has one (``step_current`` + ``position_rad`` /
+    ``velocity_rad_s``, robot_models' ``ServoModelFromParts``): no message per physics step (PEP 0011 measured ~8.5 us
+    a message pair). Any other ``ServoModel`` (a plain callable) is called with a ``JointCommand.current`` once per
+    physics step and read from the ``JointState`` it returns. A fork (``copy.copy``) copies the model (``copy.copy``
+    for a fast-path model, whose motion is an immutable value; ``copy.deepcopy`` otherwise, as ``SignatureJoint``)."""
+
+    def __init__(self, model, period_s: float, *, name: str = "joint"):
+        if not callable(model):
+            raise TypeError(f"a servo model is callable as model(JointCommand, dt_s=...), got {type(model).__name__}")
+        self.servo_model, self.period_s, self.name = model, float(period_s), name
+        self._fast = callable(getattr(model, "step_current", None)) and hasattr(model, "position_rad")
+        self._state = None  # the last JointState of a message-only model
+        self._current = 0.0
+        self._closed = False
+
+    @property
+    def model(self):
+        """The servo model as it was handed in."""
+        return self.servo_model
+
+    def __copy__(self) -> ServoJoint:
+        import copy
+
+        fork = object.__new__(type(self))
+        fork.__dict__.update(self.__dict__)
+        fork.servo_model = copy.copy(self.servo_model) if self._fast else copy.deepcopy(self.servo_model)
+        return fork
+
+    @property
+    def position_rad(self) -> float:
+        if self._fast:
+            return self.servo_model.position_rad
+        return 0.0 if self._state is None else float(self._state.position[0])
+
+    @property
+    def velocity_rad_s(self) -> float:
+        if self._fast:
+            return self.servo_model.velocity_rad_s
+        return 0.0 if self._state is None else float(self._state.velocity[0])
+
+    def step_current(self, q_axis_current_a: float, dt_s: float) -> None:
+        """One physics step under a held q-axis current (A): the model's fast path, or one ``JointCommand.current``."""
+        if self._closed:
+            raise RuntimeError(f"{self.name!r} is closed")
+        self._current = q_axis_current_a
+        if self._fast:
+            self.servo_model.step_current(q_axis_current_a, dt_s)
+            return
+        from robot_msgs.control import JointCommand
+
+        self._state = self.servo_model(JointCommand.current(self.name, q_axis_current_a), dt_s=dt_s)
+
+    def step(self, torque_nm: float, dt_s: float) -> None:
+        raise ValueError(f"{self.name!r} is a servo model: it takes a q-axis current (step_current / mode 'current'), "
+                         "not a torque; the motor model owns current -> torque (robot_models PEP 0015)")
+
+    def read(self):
+        """The model's latest robot_msgs ``JointState`` (a message-only model's own reply); for a fast-path model, its
+        position and velocity with effort 0 (WHY: the fast path computes no torque; the twin reports the board's)."""
+        if self._state is not None and not self._fast:
+            return self._state
+        from robot_msgs.sensor import JointState
+
+        return JointState(name=(self.name,), position=[self.position_rad], velocity=[self.velocity_rad_s],
+                          effort=[0.0])
+
+    def command(self, command) -> None:
+        if command.mode != "current":
+            raise ValueError(f"{self.name!r} is a servo model: it takes mode 'current' (q_axis_current, A), not "
+                             f"{command.mode!r} (robot_models PEP 0015)")
+        self._current = command.q_axis_current
+        reply = self.servo_model(command, dt_s=self.period_s)
+        self._state = None if self._fast else reply  # WHY: a fast-path model holds its own motion
+
+    def settings(self):
+        return None
+
+    def run(self, utility: str):
+        """``"reset"``: the model's own reset (back where it was built)."""
+        if utility != "reset":
+            raise ValueError(f"{self.name!r} runs 'reset' only, got {utility!r}")
+        reset = getattr(self.servo_model, "reset", None)
+        if not callable(reset):
+            raise ValueError(f"{type(self.servo_model).__name__} has no reset (not a ResettableServoModel)")
+        reset()
+        self._state, self._current = None, 0.0
+        return None
+
+    def close(self) -> None:
+        self._closed = True
+
+
 # WHY lazy (PEP 562): ``import driver_moteus`` stays stdlib-only (tests/lifted test_package_imports_with_the_standard_
 # library_alone); robot_models is imported when a default model is first needed.
 _FROM_ROBOT_MODELS = ("JointMotion", "RigidJoint", "RigidJointModel", "step_rigid_joint")
@@ -219,5 +321,5 @@ def __getattr__(name: str):
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
-__all__ = ["JointModel", "JointMotion", "RigidJoint", "RigidJointModel", "SignatureJoint", "default_model",
-           "inner_joint", "step_rigid_joint"]
+__all__ = ["JointModel", "JointMotion", "RigidJoint", "RigidJointModel", "ServoJoint", "SignatureJoint",
+           "default_model", "inner_joint", "step_rigid_joint"]

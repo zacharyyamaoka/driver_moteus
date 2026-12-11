@@ -25,17 +25,19 @@ requires-python = ">=3.12"
 # part OUTSIDES (SERVO, CAN_BUS, CONVEYOR, conformance, driver rulers, pages) to robot_drivers; robot_models keeps the
 # inside (JOINT_MODEL, the families, `with_drive`). The old `robot_models.interfaces.servo` path raised ImportError on
 # robot_models main without robot_drivers. robot-drivers pulls robot-components (private): see the docs.yml note.
-dependencies = ["moteus==1.0.0", "robot-msgs>=0.35.0", "robot-models-lib>=0.11.0", "robot-drivers>=0.1.0"]
+# WHY robot-msgs >= 0.36.0 + robot-models-lib >= 0.12.0 (2026-12-11, robot_models PEP 0015 step 3): the twin can push
+# q-axis current (JointCommand mode "current") into a servo_model_from_parts model (firmware_twin servo_model=).
+dependencies = ["moteus==1.0.0", "robot-msgs>=0.36.0", "robot-models-lib>=0.12.0", "robot-drivers>=0.1.0"]
 
 [project.optional-dependencies]
 # Kept so `driver-moteus[robot-models]` still resolves; both are now required dependencies.
-robot-models = ["robot-models-lib>=0.11.0", "robot-msgs>=0.35.0"]
+robot-models = ["robot-models-lib>=0.12.0", "robot-msgs>=0.36.0"]
 # A shared MuJoCo world under several firmware twins (robot_models.mujoco_world; tests/test_shared_mujoco_world.py).
 # WHY an extra, never a dependency: the twin needs only a JointModel; mujoco is one backend of the model.
 # WHY no mujoco pin of its own (2026-12-10): the pin to 3.11.0 worked around robot_models 0.6.0 refusing every hinge on
 # mujoco >= 3.17; robot_models 0.7.0 fixed it (ONE_DOF_JOINT_TYPES), so mujoco comes from robot_models' extra at its
 # floor (mujoco>=3.11) and the lock takes the newest.
-sim = ["robot-models-lib[mujoco]>=0.11.0"]
+sim = ["robot-models-lib[mujoco]>=0.12.0"]
 # The dora wrapper's loop (driver_moteus.dora_node.main). The Service it wraps needs neither.
 dora = ["dora-rs==0.5.0", "pyarrow"]
 
@@ -53,7 +55,7 @@ moteus-net = "driver_moteus.cli:main"
 # like_keras' `robot` extra).
 # WHY two groups: robot-components is private, so CI without the DEPS_READ_TOKEN secret installs dev-public alone
 # (docs.yml); dev is dev-public plus robot-components, what `uv run --group dev` and every local run use.
-dev-public = ["pytest>=8", "robot-models-lib[mujoco]>=0.11.0", "robot-msgs>=0.35.0", "like-keras[wire]"]
+dev-public = ["pytest>=8", "robot-models-lib[mujoco]>=0.12.0", "robot-msgs>=0.36.0", "like-keras[wire]"]
 dev = [{include-group = "dev-public"}, "robot-components"]
 # WHY pinned majors: every package's site must look the same; bump them here in the template, then `copier update`.
 docs = [
@@ -72,18 +74,18 @@ docs = [
 # WHY the like-keras, robot-diagnostics and robot-state-machine overrides too: robot_components' own sources are local
 # paths (/home/bam/...) that CI does not have; one git rev each for the whole graph, like-keras the same rev as below.
 # robot-drivers is only in robot_components' dev group, which a dependency never installs.
-override-dependencies = ["robot-msgs @ git+https://github.com/zacharyyamaoka/robot_msgs@6c295f4",
+override-dependencies = ["robot-msgs @ git+https://github.com/zacharyyamaoka/robot_msgs@7d4cbed",
                          "like-keras @ git+https://github.com/zacharyyamaoka/like_keras@7f7c62a",
                          "robot-diagnostics @ git+https://github.com/zacharyyamaoka/robot_diagnostics@ab262db",
                          "robot-state-machine @ git+https://github.com/zacharyyamaoka/robot_state_machine@499fcad",
                          # WHY these two too (2026-12-11): robot_drivers' own sources are local paths; one rev each.
-                         "robot-models-lib @ git+https://github.com/zacharyyamaoka/robot_models@f647a36",
+                         "robot-models-lib @ git+https://github.com/zacharyyamaoka/robot_models@3395a08",
                          "robot-components @ git+https://github.com/zacharyyamaoka/robot_components@c422bf4"]
 
 [tool.uv.sources]
-robot-models-lib = { git = "https://github.com/zacharyyamaoka/robot_models", rev = "f647a36" }  # WHY git: as above (0.11.0 + with_drive + drivetrain: examples/plot_06)
+robot-models-lib = { git = "https://github.com/zacharyyamaoka/robot_models", rev = "3395a08" }  # WHY git: as above (0.12.0: with_drive + drivetrain for examples/plot_06 + servo_model_from_parts for the current seam)
 robot-drivers = { git = "https://github.com/zacharyyamaoka/robot_drivers", rev = "ea6d321" }  # private, as robot-components
-robot-msgs = { git = "https://github.com/zacharyyamaoka/robot_msgs", rev = "6c295f4" }  # WHY git, not the local path: CI (docs workflow) has no /home/bam; bump rev with robot_msgs
+robot-msgs = { git = "https://github.com/zacharyyamaoka/robot_msgs", rev = "7d4cbed" }  # WHY git, not the local path: CI (docs workflow) has no /home/bam; bump rev with robot_msgs
 like-keras = { git = "https://github.com/zacharyyamaoka/like_keras", rev = "7f7c62a" }  # dev only (D3); same WHY git
 robot-components = { git = "https://github.com/zacharyyamaoka/robot_components", rev = "c422bf4" }  # dev only (D3); private: CI needs a read token to fetch it
 
