@@ -774,8 +774,9 @@ class RackTwinAcceptance:
         """S1 on the GENUINE release images (rack_release_image.py): every installed board on the adapter boots its
         measured release ELF with its measured UUID in OTP (simulation input) from the config page the image itself
         wrote, all on one simulated bus. Same questions as the twin's S1; the firmware of record is JUDGED here."""
-        from .hardware import MoteusCommunicationError
-        from .rack_release_image import RUNS, ReleaseMember, ReleaseUnavailable, measured_board, release_bus, release_elf
+        from .rack_release_image import (
+            RUNS, ReleaseMember, ReleaseUnavailable, measured_board, read_release_identity, release_bus, release_elf,
+        )
 
         members = []
         for member in self._bus_boards(board):
@@ -801,29 +802,28 @@ class RackTwinAcceptance:
             return {"status": "not_run", "evidence": {**self._evidence(board), "backend": BACKENDS["release"],
                                                       "reason": f"release backend unavailable: {error}"}}
         try:
-            servo = self.servo(bus, board)
-            try:
-                id_seen = servo._run(servo._conf_read(()))
-                state = servo.read()
-            except (MoteusCommunicationError, TimeoutError, asyncio.TimeoutError) as error:
-                # nothing answered on the board's id within the part's bounds: the image is not at that id
-                servo.close()
-                return {"status": "fail", "measurements": [measurement("answered_on_can_id", None, outcome="fail")],
-                        "evidence": {**self._evidence(board, error=f"{type(error).__name__}: {error}"),
-                                     "backend": BACKENDS["release"], "boards": booted,
-                                     "answering_ids_on_free_probe": _replies_to(bus, self._free_can_id(board))}}
-            try:
-                identity = servo.identity()
-            except Exception as error:  # noqa: BLE001
-                identity = {"error": f"{type(error).__name__}: {error}"}
-            # The board the IMAGE detected from its straps (stock `tel get firmware`: family, hwrev), independent of
-            # the OTP / config inputs. WHY (driver-moteus-d8, 2026-12-10): a c1 platform given the shoulder's OTP still
-            # reads family 2 hwrev 0, so this row catches a wrong board model in the slot that uuid and git cannot.
-            detected = _detected_board(servo)
-            answering = _replies_to(bus, board.can_id)
+            responses = _uuid_answers(bus, board.can_id)
+            answering = [address for address, _ in responses]
             free = self._free_can_id(board)
             stray = _replies_to(bus, free)
-            servo.close()
+            if len(responses) != 1:
+                return {"status": "fail", "measurements": [measurement("answered_on_can_id", None, outcome="fail")],
+                        "evidence": {**self._evidence(board), "backend": BACKENDS["release"], "boards": booted,
+                                     "answering_ids": answering, "answering_ids_on_free_probe": stray}}
+            servo = self.servo(bus, board)
+            try:
+                state = servo.read()
+            finally:
+                servo.close()
+            # Emulation advances on CAN exchanges. A host wall-clock timeout during a telemetry
+            # read cannot establish that the addressed board is absent: it already answered above.
+            try:
+                identity = asyncio.run(asyncio.wait_for(read_release_identity(bus, board.can_id), 180))
+            except Exception as error:
+                identity = {"error": f"{type(error).__name__}: {error}"}
+            identity["uuid"] = responses[0][1]
+            id_seen = identity.get("id_bracket")
+            detected = {k: identity.get(k) for k in ("model_id", "hw_version", "firmware_version")}
             self._clock_s = bus.clock.monotonic()
         finally:
             bus.close()

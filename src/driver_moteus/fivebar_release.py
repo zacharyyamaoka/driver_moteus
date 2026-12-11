@@ -6,21 +6,9 @@ from pathlib import Path
 
 from . import rack_release_image as release
 from .acceptance import measurement
-from .diagnostics import board_model_id, firmware_releases
+from .diagnostics import firmware_releases
 from .fivebar_acceptance import FiveBarTwinAcceptance, RecordMissing, _status
-from .hardware import _load_moteus
 from .rack_acceptance import _elf_git_hash, _uuid_answers
-
-
-async def _firmware(bus, address):
-    # The stock host protocol reads the schema and the binary value from this address.
-    moteus = _load_moteus()
-    stream = moteus.Stream(moteus.Controller(id=address, transport=bus))
-    await stream.write_message(b"tel stop")
-    await stream.flush_read()
-    git = await stream.read_data("git")
-    firmware = await stream.read_data("firmware")
-    return bytes(git.hash).hex(), board_model_id(firmware.family, firmware.hwrev)
 
 
 def identity_gate(driver: FiveBarTwinAcceptance) -> dict:
@@ -67,7 +55,9 @@ def identity_gate(driver: FiveBarTwinAcceptance) -> dict:
             seen = evidence["seen"][slot] = {"answers": answers}
             if len(answers) == 1:
                 try:
-                    git, model = asyncio.run(asyncio.wait_for(_firmware(bus, board.can_id), 180))
+                    reported = asyncio.run(asyncio.wait_for(release.read_release_identity(bus, board.can_id), 180))
+                    git, model = reported["git_hash"], reported["model_id"]
+                    seen["id_bracket"] = reported["id_bracket"]
                 except Exception as error:
                     seen["error"] = f"{type(error).__name__}: {error}"
             expected = _elf_git_hash(release.release_elf(board.firmware))
