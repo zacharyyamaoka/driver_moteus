@@ -13,7 +13,7 @@ The rulers (written before the backend existed, red until it did):
   console line other than a read (``conf get``, ``conf enumerate``, ``tel stop/schema/fmt/get``);
 - every await on the transport is bounded: a board that never answers is an error within the bound, never a hang;
 - ``check_comms`` reads the board's identity (uuid, firmware git hash -> release);
-- ``like_keras.part.part_component`` serves it on its ports.
+- ``robot_components.hardware.part_component`` serves it on its ports.
 """
 
 from __future__ import annotations
@@ -323,7 +323,7 @@ def test_check_comms_reads_the_boards_identity(board, monkeypatch, tmp_path):
 def test_like_keras_part_component_serves_the_real_part(board, monkeypatch, tmp_path):
     lk = pytest.importorskip("like_keras")
     from like_keras.data_recorder import DataRecorder
-    from like_keras.part import part_component, utility_result
+    from robot_components.hardware import part_component, utility_result
     from robot_msgs.interaction import CommandRequest
     from robot_msgs.std import Header
 

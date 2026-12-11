@@ -45,8 +45,12 @@ moteus-net = "driver_moteus.cli:main"
 [dependency-groups]
 # WHY like_keras here and never in dependencies (Zach, 2026-12-10, the burger): like_keras sits ABOVE the driver; the
 # D3 rung (examples/plot_03_like_keras_component.py, tests/test_d3_like_keras.py) proves the driver under it, the driver
-# never imports it.
-dev = ["pytest>=8", "robot-models-lib[mujoco]>=0.9.0", "robot-msgs>=0.34.0", "like-keras[robot,wire]"]
+# never imports it. robot-components wraps the part (robot_components.hardware since like_keras A75, which also dropped
+# like_keras' `robot` extra).
+# WHY two groups: robot-components is private, so CI without the DEPS_READ_TOKEN secret installs dev-public alone
+# (docs.yml); dev is dev-public plus robot-components, what `uv run --group dev` and every local run use.
+dev-public = ["pytest>=8", "robot-models-lib[mujoco]>=0.9.0", "robot-msgs>=0.34.0", "like-keras[wire]"]
+dev = [{include-group = "dev-public"}, "robot-components"]
 # WHY pinned majors: every package's site must look the same; bump them here in the template, then `copier update`.
 docs = [
     "mkdocs>=1.6,<2",          # 2.0 drops plugins; stay on 1.x until Zensical
@@ -61,12 +65,19 @@ docs = [
 [tool.uv]
 # WHY an override: robot_models' own [tool.uv.sources] points robot-msgs at a local path, which uv follows inside the
 # git checkout and which conflicts with the git pin below. One robot_msgs for the whole graph, the same rev as below.
-override-dependencies = ["robot-msgs @ git+https://github.com/zacharyyamaoka/robot_msgs@c55e861"]
+# WHY the like-keras, robot-diagnostics and robot-state-machine overrides too: robot_components' own sources are local
+# paths (/home/bam/...) that CI does not have; one git rev each for the whole graph, like-keras the same rev as below.
+# robot-drivers is only in robot_components' dev group, which a dependency never installs.
+override-dependencies = ["robot-msgs @ git+https://github.com/zacharyyamaoka/robot_msgs@c55e861",
+                         "like-keras @ git+https://github.com/zacharyyamaoka/like_keras@7f7c62a",
+                         "robot-diagnostics @ git+https://github.com/zacharyyamaoka/robot_diagnostics@ab262db",
+                         "robot-state-machine @ git+https://github.com/zacharyyamaoka/robot_state_machine@499fcad"]
 
 [tool.uv.sources]
 robot-models-lib = { git = "https://github.com/zacharyyamaoka/robot_models", rev = "241e248" }  # WHY git: as above
 robot-msgs = { git = "https://github.com/zacharyyamaoka/robot_msgs", rev = "c55e861" }  # WHY git, not the local path: CI (docs workflow) has no /home/bam; bump rev with robot_msgs
-like-keras = { git = "https://github.com/zacharyyamaoka/like_keras", rev = "c0a75ad" }  # dev only (D3); same WHY git
+like-keras = { git = "https://github.com/zacharyyamaoka/like_keras", rev = "7f7c62a" }  # dev only (D3); same WHY git
+robot-components = { git = "https://github.com/zacharyyamaoka/robot_components", rev = "d0d32c2" }  # dev only (D3); private: CI needs a read token to fetch it
 
 [build-system]
 requires = ["hatchling"]

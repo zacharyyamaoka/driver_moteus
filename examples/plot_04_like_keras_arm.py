@@ -4,7 +4,7 @@
 
 Success ladder D3 for an arm. Two ``MoteusServoPart`` s (the driver's robot_models outside, each over its own firmware
 twin) drive the shoulder and the elbow of ONE robot_models ``MujocoWorld``, and like_keras wraps them as the two
-components of ONE part tree (``like_keras.part.hardware``: ``hw.shoulder``, ``hw.elbow``). A planner commands both
+components of ONE part tree (``robot_components.hardware.hardware``: ``hw.shoulder``, ``hw.elbow``). A planner commands both
 joints only through the components' ``command`` ports:
 
 - for the first 0.3 s the shoulder goes to 0.5 rad and the elbow gets ``stop`` (its board puts out zero torque), yet the
@@ -24,7 +24,7 @@ import math
 
 import numpy as np
 import like_keras as lk
-from like_keras import part as lkp
+from robot_components import hardware as lkp
 from like_keras.data_recorder import DataRecorder
 from robot_models.mujoco_world import MujocoWorld
 from robot_msgs.control import ServoCommand, ServoState
@@ -63,7 +63,7 @@ ARM_XML = """
 
 @dataclasses.dataclass(frozen=True)
 class Component:
-    """The fields of a description component that like_keras.part.hardware reads."""
+    """The fields of a description component that robot_components.hardware.hardware reads."""
 
     id: str
     type: str
@@ -173,7 +173,7 @@ def run(seconds: float = 1.0, *, realtime: bool = False) -> Run:
         hw.elbow(command=planner.elbow_command)
     deployment = lk.Deployment(cell, realtime=realtime, recorder=DataRecorder(rows))
     deployment.place(planner, hz=100.0)
-    # WHY one group for the whole arm, not like_keras.part.place_parts (a group per part): the world steps when both
+    # WHY one group for the whole arm, not robot_components.hardware.place_parts (a group per part): the world steps when both
     # joints have staged once and refuses a second stage in the same tick. One group steps the two parts back to back
     # on one thread; with a group per part on a realtime deployment, each on its own thread, the shoulder staged twice
     # in one world tick 10 times in 0.5 s (TickError in its log; 2026-12-10, load average ~50).

@@ -40,7 +40,7 @@ roller revolution. ``direction`` +1 means the part's +m is hyper_rgb's +mm: belt
 arm-base -y (measured 4x on 2026-11-16; memory ``belt-sign-and-items-in-view``).
 
 NOTE for whoever wires robot_components after A75 ("Component abstraction strategy"): a ``ConveyorComponent`` there is
-``like_keras.part.part_component(ConveyorPart(...))``, exactly as tests/test_conveyor_part.py's D3 test builds it; nothing
+``robot_components.hardware.part_component(ConveyorPart(...))``, exactly as tests/test_conveyor_part.py's D3 test builds it; nothing
 in this module imports robot_components or like_keras.
 """
 

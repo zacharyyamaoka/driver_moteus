@@ -5,7 +5,7 @@ Two benches:
 - ``FakeBoardTransport`` (tests/test_part_real_backend.py): the real ``moteus.Controller`` builds every frame, and
   these tests decode what went on the wire (``frame_budget._parse_request``), so a clamp is proved on the bytes.
 - ``FirmwareTwinWire``: the same part's frames answered by the firmware twin's position loop on a gravity pendulum
-  model, served by ``like_keras.part.part_component`` in a deployment.
+  model, served by ``robot_components.hardware.part_component`` in a deployment.
 
 The rulers (written before the commanding half existed, red until it did):
 
@@ -417,7 +417,7 @@ def twin_bench(start_rad: float = 0.0):
 def test_the_firmware_twin_follows_a_slow_small_move_through_part_component():
     lk = pytest.importorskip("like_keras")
     from like_keras.data_recorder import DataRecorder
-    from like_keras.part import part_component
+    from robot_components.hardware import part_component
 
     angle = math.radians(5.0)
     wire, servo = twin_bench()

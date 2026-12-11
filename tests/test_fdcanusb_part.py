@@ -157,7 +157,7 @@ def test_a_real_part_opens_nothing_until_asked_and_is_never_acted_on_by_the_suit
 def test_like_keras_reads_a_bus_status_through_the_generated_component() -> None:
     lk = pytest.importorskip("like_keras")
     from like_keras.data_recorder import DataRecorder
-    from like_keras.part import part_component
+    from robot_components.hardware import part_component
 
     class Rows:
         def __init__(self):

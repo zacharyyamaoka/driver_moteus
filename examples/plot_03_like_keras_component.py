@@ -16,7 +16,7 @@ robot_models 0.6.0's names (``RigidJointModel``, ``model=``).
 import numpy as np
 import like_keras as lk
 from like_keras.data_recorder import DataRecorder
-from like_keras.part import part_component
+from robot_components.hardware import part_component
 from robot_models.joint_model import RigidJointModel
 from robot_msgs.control import ServoCommand
 

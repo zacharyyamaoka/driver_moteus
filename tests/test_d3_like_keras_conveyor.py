@@ -23,7 +23,7 @@ lk = pytest.importorskip("like_keras")
 pytest.importorskip("robot_models")
 
 from like_keras.data_recorder import DataRecorder  # noqa: E402
-from like_keras.part import part_class, part_component  # noqa: E402
+from robot_components.hardware import part_class, part_component  # noqa: E402
 from robot_models.interfaces import CONVEYOR  # noqa: E402
 from robot_msgs.control import ServoCommand  # noqa: E402
 
