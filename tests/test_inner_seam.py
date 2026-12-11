@@ -149,8 +149,17 @@ def test_a_part_built_by_the_caller_is_pushed_as_it_is_and_its_clock_must_be_the
     joint = joint_model_part(rigid(), name="hinge", period_s=probe.physics_dt_s)
     twin = FirmwareTwin(MoteusConfig(pid=PID), 11, clock=clock, model=joint)
     assert twin.joint is joint and twin.joint.name == "hinge"
-    with pytest.raises(ValueError, match="period"):
+    # WHY changed 2026-12-11 (robot_drivers docs/peps/0004, the FOC driver's one model slot): a part's own tick sets the
+    # physics step in whole board ticks, as GenericFOCDriver's loop runs once per model tick; only a tick that is no
+    # whole number of board ticks is refused. An explicit ticks_per_step must still match the part's clock.
+    doubled = FirmwareTwin(MoteusConfig(pid=PID), 11, clock=VirtualClock(),
+                           model=joint_model_part(rigid(), period_s=probe.physics_dt_s * 2.0))
+    assert doubled.physics_dt_s == pytest.approx(probe.physics_dt_s * 2.0)
+    with pytest.raises(ValueError, match="control ticks"):
         FirmwareTwin(MoteusConfig(pid=PID), 11, clock=VirtualClock(),
+                     model=joint_model_part(rigid(), period_s=probe.physics_dt_s * 1.1))
+    with pytest.raises(ValueError, match="period"):
+        FirmwareTwin(MoteusConfig(pid=PID), 11, clock=VirtualClock(), ticks_per_step=5,
                      model=joint_model_part(rigid(), period_s=probe.physics_dt_s * 2.0))
 
 

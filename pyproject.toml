@@ -86,7 +86,7 @@ override-dependencies = ["robot-msgs @ git+https://github.com/zacharyyamaoka/rob
 
 [tool.uv.sources]
 robot-models-lib = { git = "https://github.com/zacharyyamaoka/robot_models", rev = "3395a08" }  # WHY git: as above (0.12.0: with_drive + drivetrain for examples/plot_06 + servo_model_from_parts for the current seam)
-robot-drivers = { git = "https://github.com/zacharyyamaoka/robot_drivers", rev = "e6033e2" }  # same WHY git
+robot-drivers = { git = "https://github.com/zacharyyamaoka/robot_drivers", rev = "75eb070" }  # same WHY git; 75eb070: robot_drivers.foc (the FOC driver slot + ruler, its PEP 0004)
 robot-msgs = { git = "https://github.com/zacharyyamaoka/robot_msgs", rev = "7d4cbed" }  # WHY git, not the local path: CI (docs workflow) has no /home/bam; bump rev with robot_msgs
 like-keras = { git = "https://github.com/zacharyyamaoka/like_keras", rev = "7f7c62a" }  # dev only (D3); same WHY git
 robot-components = { git = "https://github.com/zacharyyamaoka/robot_components", rev = "b9ce31e" }  # dev only (D3); same WHY git

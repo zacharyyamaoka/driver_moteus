@@ -363,7 +363,7 @@ requires-dist = [
     { name = "moteus", specifier = "==1.0.0" },
     { name = "mujoco", marker = "extra == 'sim'", specifier = ">=3.11" },
     { name = "pyarrow", marker = "extra == 'dora'" },
-    { name = "robot-drivers", git = "https://github.com/zacharyyamaoka/robot_drivers?rev=e6033e2" },
+    { name = "robot-drivers", git = "https://github.com/zacharyyamaoka/robot_drivers?rev=75eb070" },
     { name = "robot-models-lib", git = "https://github.com/zacharyyamaoka/robot_models?rev=3395a08" },
     { name = "robot-models-lib", marker = "extra == 'robot-models'", git = "https://github.com/zacharyyamaoka/robot_models?rev=3395a08" },
     { name = "robot-models-lib", extras = ["mujoco"], marker = "extra == 'sim'", git = "https://github.com/zacharyyamaoka/robot_models?rev=3395a08" },
@@ -1597,7 +1597,7 @@ dependencies = [
 [[package]]
 name = "robot-drivers"
 version = "0.1.0"
-source = { git = "https://github.com/zacharyyamaoka/robot_drivers?rev=e6033e2#e6033e24ec6b074f29fc8a5899188afb17c21d64" }
+source = { git = "https://github.com/zacharyyamaoka/robot_drivers?rev=75eb070#75eb070b6fe05037a98af15ccf046b6de30a3cac" }
 dependencies = [
     { name = "numpy" },
     { name = "robot-models-lib" },

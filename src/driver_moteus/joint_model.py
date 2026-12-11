@@ -175,35 +175,35 @@ class SignatureJoint:
 def inner_joint(model, period_s: float, *, name: str | None = None):
     """``model`` behind robot_models' ``JOINT_MODEL`` contract, ticking every ``period_s`` (one physics step).
 
-    ``model``: a float ``JointModel`` (wrapped with ``joint_model_part``; named ``name``, else the model's own name, a
-    MuJoCo joint's, else "joint"), None (the default ``RigidJointModel``), a part already built
-    (``joint_model_part(...)``: pushed as it is; its ``period_s`` must be the twin's physics step), or a model given as
-    the ``joint_model`` signature, stepped or free-running (``SignatureJoint``; named ``name``, else its own name, a
-    function's name, else "joint")."""
+    The slot is the FOC driver's one slot, ``robot_drivers.foc.model_slot`` (robot_drivers docs/peps/0004, Zach,
+    2026-12-11: "the driver moteus one needs to be updated to use the same model slot"), so this twin takes exactly what
+    ``GenericFOCDriver`` takes: a float ``JointModel`` (put behind JOINT_MODEL, named ``name``, else the model's own name,
+    a MuJoCo joint's, else "joint"), None (the default ``RigidJointModel``), a part already built (``joint_model_part(...)``:
+    pushed as it is through its fast path; its ``period_s`` must be the twin's physics step, see
+    ``firmware_twin.physics_ticks``), or a model given as the ``joint_model`` signature, stepped or free-running, or any
+    other part (``SignatureJoint`` over the slot; named ``name``, else its own name, a function's name, else "joint")."""
 
     import math
 
-    from robot_models.interfaces.joint_model import JointModelBehindContract, joint_model_part
+    from robot_drivers.foc import model_slot
+    from robot_models.interfaces.joint_model import JointModelBehindContract
 
-    if isinstance(model, JointModelBehindContract):
-        if not math.isclose(model.period_s, period_s, rel_tol=1e-12):
-            raise ValueError(f"the joint part ticks every period_s {model.period_s} s, the twin's physics step is "
-                             f"{period_s} s: build it with period_s=ticks_per_step / control rate")
-        return model
     if isinstance(model, SignatureJoint):
         model.period_s = float(period_s)  # WHY: the twin hands it back on a rebuild; the seam ticks per physics step
         return model
     if model is None:
         model = default_model()
     own_name = getattr(model, "name", None) or getattr(model, "__name__", None)
-    if isinstance(model, JointModel):
-        return joint_model_part(model, name=name or getattr(model, "name", None) or "joint", period_s=period_s)
-    joint = SignatureJoint(model, period_s, name=name or own_name or "joint")
-    part_period_s = joint.inner.period_s
+    slot = model_slot(model, name=name or own_name or "joint", period_s=period_s)
+    part_period_s = slot.period_s
     if part_period_s is not None and not math.isclose(part_period_s, period_s, rel_tol=1e-12):
         raise ValueError(f"the joint part ticks every period_s {part_period_s} s, the twin's physics step is "
                          f"{period_s} s: build it with period_s=ticks_per_step / control rate")
-    return joint
+    if isinstance(slot.model, JointModelBehindContract):
+        # WHY the part itself, not the slot's push: its float fast path (``joint.step``) is the same tick without the
+        # message (robot_models PEP 0011 measured ~8.5 us a pair; this twin runs a physics step every 167 us)
+        return slot.model
+    return SignatureJoint(slot, period_s, name=name or own_name or "joint")
 
 
 class ServoJoint:

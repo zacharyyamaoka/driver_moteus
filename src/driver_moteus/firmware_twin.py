@@ -14,7 +14,9 @@ the hot loop pushes it through the contract's fast path, ``joint.step(torque, jo
 the message. Swapping rigid, a servo rung or a shared MuJoCo joint is the ``model=`` argument; the twin does not change.
 A model given as robot_models' ``joint_model`` signature (PEP 0013) plugs in the same way: a stepped callable
 (``SteppedRigidJoint``, a plain function) is called once per physics step, a ``FreeRunning`` one is written to and read
-(``joint_model.SignatureJoint``).
+(``joint_model.SignatureJoint``). The slot is the FOC driver's one slot, ``robot_drivers.foc.model_slot`` (robot_drivers
+docs/peps/0004): this twin takes exactly the model objects ``GenericFOCDriver`` takes, and a model with its own tick
+(a part's ``period_s``) sets the physics step in whole board ticks (``physics_ticks``); the board's loop stays its own.
 
 **A servo model takes current, not torque** (robot_models PEP 0015, opt-in: ``servo_model=`` instead of ``model=``):
 the twin then pushes the q-axis current the board drove (its ``status.q_a``; the firmware's own belief of Kt is inside
@@ -169,7 +171,7 @@ class FirmwareState:
 
 def initial_state(config: MoteusConfig | None = None, *, model: JointModel | None = None,
                   image: str | Path | ConfTable | None = None, bus_voltage_v: float = 24.0,
-                  temperature_c: float = 30.0, ticks_per_step: int = DEFAULT_TICKS_PER_STEP,
+                  temperature_c: float = 30.0, ticks_per_step: int | None = None,
                   actuator_model: ActuatorModel | None = None, joint_name: str | None = None,
                   servo_model=None) -> FirmwareState:
     """A powered-up board flashed with ``config`` (the commissioned board it describes), STOPPED, at time 0.
@@ -185,9 +187,12 @@ def initial_state(config: MoteusConfig | None = None, *, model: JointModel | Non
     ``actuator_model`` with a ``torque_scale`` is refused on that path: a drivetrain's departure from the firmware is
     the motor's (or gearbox's) model now, so it goes in its Kt (or efficiency). WHY a keyword of its own, not detected
     from ``model=``: a stepped ``joint_model`` callable and a ``servo_model`` callable look the same at run time.
+
+    ``ticks_per_step`` (board control ticks per physics step): None takes the model's own tick when it has one (a
+    part's ``period_s``, ``physics_ticks``), else ``DEFAULT_TICKS_PER_STEP``.
     """
 
-    if not isinstance(ticks_per_step, int) or ticks_per_step < 1:
+    if ticks_per_step is not None and (not isinstance(ticks_per_step, int) or ticks_per_step < 1):
         raise ValueError("ticks_per_step must be an integer >= 1")
     board = MoteusBoard(image, bus_voltage_v=bus_voltage_v, temperature_c=temperature_c)
     for key, value in (config or MoteusConfig()).conf_items().items():
@@ -197,6 +202,8 @@ def initial_state(config: MoteusConfig | None = None, *, model: JointModel | Non
             error.key = key  # the shell names the key in its MoteusConfigError
             raise
     board.conf_write()
+    if ticks_per_step is None:
+        ticks_per_step = physics_ticks(model if servo_model is None else None, board.config.period_s)
     period_s = ticks_per_step * board.config.period_s
     if servo_model is not None:
         if model is not None:
@@ -210,6 +217,29 @@ def initial_state(config: MoteusConfig | None = None, *, model: JointModel | Non
         joint = inner_joint(model, period_s, name=joint_name)
     return FirmwareState(board=board, joint=joint, ticks_per_step=ticks_per_step,
                          torque_model=(actuator_model or ActuatorModel()).torque_model())
+
+
+def physics_ticks(model, control_period_s: float) -> int:
+    """Board control ticks per physics step for ``model``: its own tick in whole control ticks when it has one (a part's
+    ``period_s``: rigid or a ladder rung at 1 ms is 30 ticks of a 30 kHz board, a MuJoCo joint its world timestep),
+    else ``DEFAULT_TICKS_PER_STEP``. A tick that is no whole number of control ticks is refused (ValueError).
+
+    WHY the model's tick sets the step (robot_drivers docs/peps/0004): every FOC driver takes the same model objects;
+    ``GenericFOCDriver`` runs its loop once per model tick, this twin runs the board's own ticks inside one. The board's
+    rate never changes for the model (it is the firmware's)."""
+
+    if model is None:
+        return DEFAULT_TICKS_PER_STEP
+    from robot_drivers.foc import own_tick_s
+
+    tick_s = own_tick_s(model)
+    if tick_s is None:
+        return DEFAULT_TICKS_PER_STEP
+    ticks = round(tick_s / control_period_s)
+    if ticks < 1 or not math.isclose(ticks * control_period_s, tick_s, rel_tol=1e-9):
+        raise ValueError(f"the model ticks every {tick_s} s, not a whole number of the board's {control_period_s} s "
+                         "control ticks: build it with period_s = n / control rate")
+    return ticks
 
 
 def feedback(state: FirmwareState) -> MoteusFeedback:
@@ -394,7 +424,7 @@ class FirmwareTwin:
         bus_voltage_v: float = 24.0,
         temperature_c: float = 30.0,
         reply_delay_s: float = 0.0,
-        ticks_per_step: int = DEFAULT_TICKS_PER_STEP,
+        ticks_per_step: int | None = None,
         actuator_model: ActuatorModel | None = None,
         joint_name: str | None = None,
         servo_model=None,
@@ -403,7 +433,7 @@ class FirmwareTwin:
             raise ValueError("can_id must be an integer in [1, 126]")
         if not math.isfinite(reply_delay_s) or reply_delay_s < 0.0:
             raise ValueError("reply_delay_s must be finite and >= 0")
-        if not isinstance(ticks_per_step, int) or ticks_per_step < 1:
+        if ticks_per_step is not None and (not isinstance(ticks_per_step, int) or ticks_per_step < 1):
             raise ValueError("ticks_per_step must be an integer >= 1")
         self.config = config or MoteusConfig()
         self.can_id = can_id
@@ -573,5 +603,6 @@ class FirmwareTwin:
 MoteusServoTwin = FirmwareTwin
 
 __all__ = ["FirmwareState", "FirmwareTwin", "JointModel", "MoteusServoTwin", "TwinClock", "VirtualClock", "WallClock",
-           "advance", "advance_to", "conf_enumerate", "conf_get", "conf_set", "feedback", "initial_state", "receive",
+           "advance", "advance_to", "conf_enumerate", "conf_get", "conf_set", "feedback", "initial_state", "physics_ticks",
+           "receive",
            "step", "stop", "with_environment"]

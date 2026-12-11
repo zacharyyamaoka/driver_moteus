@@ -124,6 +124,7 @@ class MoteusServoPart(ActuatorBase):
         super().__init__(name)
         self.period_s = float(period_s)
         self._config, self._can_id, self._twin_options = config, can_id, dict(twin_options)
+        self._model = twin_options.get("model")  # as handed in: the FOC driver's model slot (robot_drivers PEP 0004)
         self._loop = asyncio.new_event_loop()
         self._joint: Any = None
         self._build()
@@ -145,6 +146,30 @@ class MoteusServoPart(ActuatorBase):
 
     def _run(self, coroutine: Any) -> Any:
         return self._loop.run_until_complete(coroutine)
+
+    # ---- the inside: the FOC driver's model slot (robot_drivers.foc, docs/peps/0004)
+    @property
+    def model(self) -> Any:
+        """The model this part pushes on, as it was handed in (the twin's default ``RigidJointModel`` when none was)."""
+        self._no_slot_on_metal()
+        return self._model if self._model is not None else self.twin.model
+
+    @property
+    def inner(self) -> Any:
+        """The slot: robot_models' ``InnerModel`` over the joint the firmware twin pushes (``robot_drivers.foc.model_slot``)."""
+        from robot_models.interfaces.signatures import InnerModel
+
+        from .joint_model import SignatureJoint
+
+        self._no_slot_on_metal()
+        joint = self.twin.joint
+        return joint.inner if isinstance(joint, SignatureJoint) else InnerModel.of(joint)
+
+    def _no_slot_on_metal(self) -> None:
+        # WHY AttributeError: a real board's inside is the metal, so it is a Servo, not a FocDriver (PEP 0004), and
+        # ``isinstance(part, FocDriver)`` must say so (a Protocol's data members are checked with hasattr).
+        if "twin" not in self.__dict__:
+            raise AttributeError(f"{type(self).__name__} has no model slot: its inside is the real board")
 
     # ---- the stream
     def _read(self) -> ServoState:
