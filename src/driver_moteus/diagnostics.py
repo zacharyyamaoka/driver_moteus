@@ -1246,7 +1246,7 @@ class DiagnoseOptions:
     bus_lock: Path = DEFAULT_BUS_LOCK
     passive: bool = False
     expected_period_s: float | None = None
-    # boards that drive a conveyor belt, "ID" or "ID=M_PER_REV" (belt metres per output revolution; negative flips the
+    # boards that drive a conveyor belt, "[ADAPTER:]ID[=M_PER_REV]" (conveyor_specs; belt metres per output revolution; negative flips the
     # sign; default CONVEYOR_M_PER_REV): each gets a conveyor entity and reading beside its servo one (conveyor_readings)
     conveyors: tuple[str, ...] = ()
     timeout_s: float = DEFAULT_TIMEOUT_S
@@ -3142,25 +3142,48 @@ def conveyor_pages() -> dict[str, dict]:
     return {CONVEYOR.key: page_json(conveyor_page(), CONVEYOR)}
 
 
-def conveyor_ids(specs: Iterable[str]) -> dict[int, float]:
-    """``{CAN id: belt metres per output revolution}`` from ``--conveyor ID[=M_PER_REV]`` values."""
+def conveyor_specs(specs: Iterable[str]) -> list[tuple[str, int, float]]:
+    """``[(adapter serial or "", CAN id, belt metres per output revolution)]`` from ``--conveyor [ADAPTER:]ID[=M_PER_REV]``.
 
-    out: dict[int, float] = {}
+    WHY an adapter (Milestone 1, 2026-12-10): the belt's board is CAN 51, outside the periodic scan (CAN 1-32), so diagnose
+    must ask 51 by name, and only on the adapter the belt hangs on: on any other bus an expected 51 would read as a missing
+    board. ``12038DC8:51`` = CAN 51 on the fdcanusb with serial 12038DC8."""
+
+    out: list[tuple[str, int, float]] = []
     for spec in specs or ():
-        can_id, _, scale = str(spec).partition("=")
+        head, _, scale = str(spec).partition("=")
+        adapter, _, can_id = head.rpartition(":")
+        if not can_id.strip().isdigit():
+            raise ValueError(f"--conveyor {spec!r}: expected [ADAPTER:]ID[=M_PER_REV], ID a CAN id")
         value = float(scale) if scale else CONVEYOR_M_PER_REV
         if not math.isfinite(value) or value == 0.0:
             raise ValueError(f"--conveyor {spec!r}: metres per revolution must be finite and not 0")
-        out[int(can_id)] = value
+        out.append((adapter.strip(), int(can_id), value))
     return out
 
 
-def conveyor_readings(records: list[dict], options: DiagnoseOptions) -> list[dict]:
+def conveyor_ids(specs: Iterable[str], adapter_serial: str | None = None) -> dict[int, float]:
+    """``{CAN id: belt metres per output revolution}`` from ``--conveyor`` values: every one, or with ``adapter_serial``
+    the ones on that adapter (named by its serial, or bare)."""
+
+    return {can_id: scale for adapter, can_id, scale in conveyor_specs(specs)
+            if adapter_serial is None or not adapter or adapter.lower() == adapter_serial.lower()}
+
+
+def conveyor_probe_ids(specs: Iterable[str], adapter_serial: str, adapters_present: int) -> set[int]:
+    """The conveyor boards diagnose asks by name on this adapter (beside the scan): each ``ADAPTER:ID`` naming it, and a
+    bare ``ID`` only when this is the machine's only adapter (with several, a bare id is ambiguous: no probe, as before)."""
+
+    return {can_id for adapter, can_id, _ in conveyor_specs(specs)
+            if (adapter and adapter.lower() == adapter_serial.lower()) or (not adapter and adapters_present == 1)}
+
+
+def conveyor_readings(records: list[dict], options: DiagnoseOptions, adapter_serial: str | None = None) -> list[dict]:
     """For each board ``options.conveyors`` names that has a servo reading this run: the conveyor entity reached via the
     board (``<board>/conveyor``) and its reading, a robot_msgs JointState in belt units derived from the servo reading's
     values (no extra frame, no write). Output rev -> m: x m_per_rev; N.m -> N: / (m_per_rev / 2 pi)."""
 
-    belts = conveyor_ids(options.conveyors)
+    belts = conveyor_ids(options.conveyors, adapter_serial)
     out: list[dict] = []
     for record in records:
         if record.get("record") != "reading" or record.get("page") != SERVO_PAGE_KEY:
@@ -3549,7 +3572,7 @@ def describe(inventory: Path | None = None) -> dict:
             "--hardware-folder DIR",
             "--description-parts MODULE:ATTRIBUTE",
             "--description-path DIR",
-            "--conveyor ID[=M_PER_REV]",
+            "--conveyor [ADAPTER:]ID[=M_PER_REV]",
         ],
         "act_options": [
             "--node ID",
@@ -3577,6 +3600,10 @@ def diagnose(
     adapter = resolve(device, seams)
     last_known, last_known_stamp = last_known_boards(options.inventory, adapter.serial)
     expected, expected_by = expected_boards(options, last_known)
+    belts = conveyor_probe_ids(options.conveyors, adapter.serial, len(glob.glob(seams.by_id_glob))) - set(expected)
+    if belts:
+        expected = sorted(set(expected) | belts)
+        expected_by = f"{expected_by} + --conveyor" if expected_by else "--conveyor"
     releases = firmware_releases(options.firmware_cache)
     if adapter.by_id is None:
         findings = BusFindings(stamp=seams.clock())
@@ -3607,7 +3634,7 @@ def diagnose(
     )
     # WHY a pass after build_records: the conveyor's reading is derived from the board's servo reading, adds lines only,
     # and leaves every other record as it was
-    return records + conveyor_readings(records, options)
+    return records + conveyor_readings(records, options, adapter.serial)
 
 
 def confirm_token(
@@ -4595,9 +4622,11 @@ def build_parser() -> argparse.ArgumentParser:
         "--conveyor",
         dest="conveyors",
         action="append",
-        metavar="ID[=M_PER_REV]",
+        metavar="[ADAPTER:]ID[=M_PER_REV]",
         help="a board that drives a conveyor belt (belt metres per output revolution, default the cell belt's "
-        "0.15708): adds a conveyor entity and reading beside its servo reading; repeat for several",
+        "0.15708): adds a conveyor entity and reading beside its servo reading; repeat for several. ADAPTER (an "
+        "fdcanusb serial, 12038DC8:51) asks that id on that adapter even outside the scan's CAN 1-32; a bare ID is "
+        "asked by name only when this machine has one adapter",
     )
     parser.add_argument(
         "--moteus-tool",

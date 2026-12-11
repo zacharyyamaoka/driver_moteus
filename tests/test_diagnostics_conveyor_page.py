@@ -55,7 +55,7 @@ def test_describe_declares_the_conveyor_page_beside_the_servo_page():
     assert command["kind"] == "command_form" and command["side_effect"] == "moves" and command["generated"] is True
     settings = {row["path"] for row in page["sections"][2]["panels"][0]["fields"]}
     assert settings == {"max_speed", "acceleration"}
-    assert "--conveyor ID[=M_PER_REV]" in described["global_options"]
+    assert "--conveyor [ADAPTER:]ID[=M_PER_REV]" in described["global_options"]
     json.dumps(described, allow_nan=False)
 
 
@@ -104,3 +104,62 @@ def test_the_cli_takes_conveyor_before_the_verb():
     args = diagnostics.build_parser().parse_args(["--conveyor", "51", "--conveyor", "52=0.1", "diagnose", "--device", SERIAL])
     options = diagnostics._options(args, {})
     assert diagnostics.conveyor_ids(options.conveyors) == {51: pytest.approx(M_PER_REV), 52: 0.1}
+
+
+# ---- the belt's board 51 is outside the periodic scan (CAN 1-32): --conveyor names the adapter it hangs on
+# WHY (Milestone 1, 2026-12-10, io-diagnostics e0e3b72's gap): `--conveyor 51` alone never found the belt's board, because
+# diagnose scans only CAN 1-32 and 51 showed only when an inventory or the expected setup named it.
+
+OTHER_SERIAL = "12038DC8"
+
+
+def second_adapter(rig):
+    """A second fdcanusb on this machine (a by-id link only: it is never opened, this run diagnoses SERIAL)."""
+
+    by_id = rig.tmp / "dev" / "serial" / "by-id"
+    (rig.tmp / "dev" / "ttyACM1").write_text("")
+    (by_id / f"usb-mjbots_fdcanusb_{OTHER_SERIAL}-if00").symlink_to(rig.tmp / "dev" / "ttyACM1")
+
+
+def conveyor_paths(records):
+    return [record["path"] for record in by_kind(records, "reading") if record["page"] == "conveyor"]
+
+
+def test_adapter_qualified_conveyor_probes_an_id_outside_the_scan(rig, contract):
+    second_adapter(rig)
+    records = diagnostics.diagnose(SERIAL, options_for(rig, conveyors=(f"{SERIAL}:51",)), seams_for(rig, motion_bus(1, 51)))
+    conform(contract, records)
+    assert conveyor_paths(records) == [f"{BUS}/51/conveyor"]
+    assert f"{BUS}/51" in {record["path"] for record in by_kind(records, "reading") if record["page"] == "servo"}
+
+
+def test_a_conveyor_on_another_adapter_is_neither_probed_nor_shown_here(rig, contract):
+    second_adapter(rig)
+    bus = motion_bus(1, 51)
+    records = diagnostics.diagnose(SERIAL, options_for(rig, conveyors=(f"{OTHER_SERIAL}:51",)), seams_for(rig, bus))
+    conform(contract, records)
+    assert conveyor_paths(records) == []
+    assert f"{BUS}/51" not in {record["path"] for record in by_kind(records, "entity")}, "51 was probed on the wrong adapter"
+
+
+def test_a_bare_conveyor_id_is_probed_when_this_is_the_only_adapter(rig, contract):
+    records = diagnostics.diagnose(SERIAL, options_for(rig, conveyors=("51",)), seams_for(rig, motion_bus(1, 51)))
+    conform(contract, records)
+    assert conveyor_paths(records) == [f"{BUS}/51/conveyor"]
+
+
+def test_a_bare_conveyor_id_is_not_probed_when_several_adapters_are_present(rig, contract):
+    second_adapter(rig)
+    records = diagnostics.diagnose(SERIAL, options_for(rig, conveyors=("51",)), seams_for(rig, motion_bus(1, 51)))
+    conform(contract, records)
+    assert conveyor_paths(records) == [], "ambiguous: name the adapter, ADAPTER:ID"
+
+
+def test_the_cli_takes_an_adapter_qualified_conveyor():
+    args = diagnostics.build_parser().parse_args(
+        ["--conveyor", f"{OTHER_SERIAL}:51", "--conveyor", f"{SERIAL}:52=0.1", "diagnose", "--device", SERIAL])
+    options = diagnostics._options(args, {})
+    assert diagnostics.conveyor_ids(options.conveyors, SERIAL) == {52: 0.1}
+    assert diagnostics.conveyor_ids(options.conveyors, OTHER_SERIAL.lower()) == {51: pytest.approx(M_PER_REV)}
+    with pytest.raises(ValueError):
+        diagnostics.conveyor_ids([f"{SERIAL}:"], SERIAL)
