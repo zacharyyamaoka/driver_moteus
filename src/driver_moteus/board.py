@@ -81,6 +81,11 @@ class MoteusBoard:
         pwm = int(self.conf["servo.pwm_rate_hz"])
         pwm = (max(15000, min(60000, pwm)) // 2) * 2
         self.conf.store("servo.pwm_rate_hz", pwm)
+        # MotorPosition::UpdateConfig normalizes the stored sign, including zero, before the encoder uses it.
+        self.output_sign = 1
+        if "motor_position.output.sign" in self.conf:
+            self.output_sign = 1 if self._f("motor_position.output.sign") >= 0 else -1
+            self.conf.store("motor_position.output.sign", self.output_sign)
         int_rate_hz = pwm // 2 if pwm > 30000 else pwm
         # WHY the sense limit (UpdateConfig): the drv8323 reads +-0.5 x 2.8 V / gain across the shunt.
         csa_gain = self._csa_gain if self._csa_gain is not None else (
@@ -142,7 +147,7 @@ class MoteusBoard:
             # when the epoch moves under an active control mode.
             self.status.mode, self.status.fault = fw.MODE_FAULT, fw.CONFIG_CHANGED
         self._update_config()
-        return self.conf[key] if key in ("servo.pwm_rate_hz", "servo.max_current_A") else stored
+        return self.conf[key] if key in ("servo.pwm_rate_hz", "servo.max_current_A", "motor_position.output.sign") else stored
 
     def conf_enumerate(self) -> list[str]:
         return self.conf.enumerate()

@@ -190,7 +190,8 @@ def feedback(state: FirmwareState) -> MoteusFeedback:
     """What a query reads now: the model's position and velocity, the board's torque, mode, fault and sensors."""
 
     board = state.board
-    return MoteusFeedback(position_rad=state.joint.position_rad, velocity_rad_s=state.joint.velocity_rad_s,
+    return MoteusFeedback(position_rad=board.output_sign * state.joint.position_rad,
+                          velocity_rad_s=board.output_sign * state.joint.velocity_rad_s,
                           torque_nm=float(state.torque_nm), mode=board.mode, fault=board.fault,
                           voltage_v=board.bus_voltage_v, temperature_c=board.temperature_c)
 
@@ -222,7 +223,10 @@ def advance_to(state: FirmwareState, time_s: float) -> FirmwareState:
             # WHY: a ``conf set servo.pwm_rate_hz`` changes the board's control period, so one physics step; the seam
             # ticks once per physics step, so its clock follows (on this fork only).
             joint.period_s = dt
-        position, velocity = joint.position_rad, joint.velocity_rad_s
+        # WHY: motor_position.h signs the output encoder and bldc_servo_control.h signs the drive current.
+        # The board operates in output coordinates while the joint model integrates physical shaft torque.
+        sign = board.output_sign
+        position, velocity = sign * joint.position_rad, sign * joint.velocity_rad_s
         sample = MoteusFeedback(position_rad=position, velocity_rad_s=velocity)
         board_sum = applied_sum = 0.0
         for _ in range(state.ticks_per_step):
@@ -232,7 +236,7 @@ def advance_to(state: FirmwareState, time_s: float) -> FirmwareState:
         torque = board_sum / state.ticks_per_step
         # WHY the fast path, not a JointCommand message (robot_models PEP 0011 measured ~8.5 us per message pair; a
         # physics step here is 167 us of simulated time at the board's 30 kHz): the same tick, effort read back the same.
-        joint.step(applied_sum / state.ticks_per_step, dt)
+        joint.step(sign * applied_sum / state.ticks_per_step, dt)
         now += dt
     return replace(state, board=board, joint=joint, time_s=present, model_time_s=now, torque_nm=torque)
 
