@@ -29,6 +29,10 @@ jobs:
       - name: Tests
         run: uv run --project . --group dev pytest -q tests || echo "pytest exited $?"
       - name: Docs
+        env:
+          # WHY: plot_05 and plot_06 read the GIM4305-10 / moteus-c1 datasheets from robotparts, which is private and a
+          # local checkout (/home/bam/bam_ws/src/core/robotparts); CI cannot run them until robotparts is fetchable.
+          GALLERY_IGNORE: '(__init__|00_vendor_only|plot_05_c1_gim4305|plot_06_pendulum_end_to_end)\.py'
         run: uv run --project . --group dev --group docs mkdocs build --strict
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
