@@ -15,18 +15,28 @@ backend = "twin"
 
 [[driver.match]]
 key = "can:pi3hat:1"
+contract = "can_bus"
+children = ["servo", "conveyor"]  # what the owner finds behind it by a scan (RobotDx shows it before attach)
 
 [[driver.match]]
 key = "can:pi3hat:2"
+contract = "can_bus"
+children = ["servo", "conveyor"]  # what the owner finds behind it by a scan (RobotDx shows it before attach)
 
 [[driver.match]]
 key = "can:pi3hat:3"
+contract = "can_bus"
+children = ["servo", "conveyor"]  # what the owner finds behind it by a scan (RobotDx shows it before attach)
 
 [[driver.match]]
 key = "can:pi3hat:4"
+contract = "can_bus"
+children = ["servo", "conveyor"]  # what the owner finds behind it by a scan (RobotDx shows it before attach)
 
 [[driver.match]]
 key = "can:pi3hat:5"
+contract = "can_bus"
+children = ["servo", "conveyor"]  # what the owner finds behind it by a scan (RobotDx shows it before attach)
 
 # The fdcanusb under both of its USB ids (discovery.FDCANUSB_IDS). Written by `robot-drivers add --from-device 1-3` and
 # `1-7` on bam-GPU, 2026-12-11; the strings are the ones mjbots' own udev rule matches (ATTRS{product}=="fdcanusb").
@@ -35,10 +45,71 @@ key = "can:pi3hat:5"
 key = "usb:1209:2323"
 manufacturer = "mjbots"
 product = "fdcanusb"
+contract = "can_bus"
+children = ["servo", "conveyor"]  # what the owner finds behind it by a scan (RobotDx shows it before attach)
 owner = "driver_moteus_owner.launch:deployment"  # robot_drivers PEP 0006: the adapter has children (boards)
 
 [[driver.match]]
 key = "usb:0483:5740"
 manufacturer = "mjbots"
 product = "fdcanusb"
+contract = "can_bus"
+children = ["servo", "conveyor"]  # what the owner finds behind it by a scan (RobotDx shows it before attach)
 owner = "driver_moteus_owner.launch:deployment"  # robot_drivers PEP 0006: the adapter has children (boards)
+
+# Owner-free utilities (robot_drivers PEP 0007, RobotDx device pages): RobotDx runs each as
+# `<driver>/.venv/bin/python -I -m driver_moteus.ownerless --device <name> --utility <u> [--node can/<id>] [--dry-run]`
+# with NO owner attached. Seeded from diagnostics.ACTIONS (same name, title and danger; tests/test_ownerless.py keeps them
+# equal), each behind its port_free preflight. WHY exclusive: they open the adapter themselves (moteus_tool, the firmware
+# updater), so the owner must be stopped first. WHY not open_console: tview is interactive and cannot print one JSON line.
+# The standard utilities (check_comms, reset, identify) come from the contract and are never repeated here.
+
+[[driver.utility]]
+name = "update_firmware"
+title = "Update firmware…"
+summary = "flash the latest stable moteus firmware (config backed up and restored)"
+side_effect = "changes"
+needs_owner = false
+exclusive = true
+contract = "servo"
+module = "driver_moteus.ownerless"
+
+[[driver.utility]]
+name = "check_firmware"
+title = "Check firmware"
+summary = "fetch the latest official release and compare each board's firmware with it"
+side_effect = "query"
+needs_owner = false
+exclusive = true
+contract = "servo"
+module = "driver_moteus.ownerless"
+
+[[driver.utility]]
+name = "set_id"
+title = "Change CAN id…"
+summary = "give one board a new CAN id and save it on the board (connect a new board alone)"
+side_effect = "changes"
+needs_owner = false
+exclusive = true
+contract = "servo"
+module = "driver_moteus.ownerless"
+
+[[driver.utility]]
+name = "calibrate"
+title = "Run calibration…"
+summary = "moteus motor and encoder calibration: the rotor spins for about 30 s"
+side_effect = "moves"
+needs_owner = false
+exclusive = true
+contract = "servo"
+module = "driver_moteus.ownerless"
+
+[[driver.utility]]
+name = "reboot"
+title = "Reboot…"
+summary = "restart one board: it drops off the bus for about a second"
+side_effect = "interrupts"
+needs_owner = false
+exclusive = true
+contract = "servo"
+module = "driver_moteus.ownerless"
