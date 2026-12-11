@@ -1,0 +1,365 @@
+{
+ "schema": "driver_moteus/release-core-differential/1",
+ "library": {
+  "path": "/archive/datasets/bam_rig/pendulum_m1_sim/release-core-657b5c5/release/librelease_core.so",
+  "sha256": "512bbcfb9c60ce5dec25d97357e7515e7bc3ea762c3bae6bc19d5ce4e23ddfba"
+ },
+ "period_s": 0.01,
+ "tape_s": 1.5,
+ "boards": {
+  "shoulder_pendulum": {
+   "can_id": 11,
+   "image": "r4.11",
+   "tapes": {
+    "step_5deg_hold": {
+     "replies": 150,
+     "max_position_delta_deg": 1.8394239494365177,
+     "max_velocity_delta_dps": 173.84477770935027,
+     "max_torque_delta_nm": 8.658125947452195,
+     "settled_from_s": 0.3,
+     "settled_max_position_delta_deg": 0.0042712470532046964,
+     "settled_max_torque_delta_nm": 0.0008130589460447757,
+     "first_position_reply_t": {
+      "port": 0.01,
+      "release": 0.01
+     },
+     "mode_or_fault_mismatches": 0,
+     "first_mismatch": null,
+     "final_position_deg": {
+      "port": 5.000000000000018,
+      "release": 5.004060340238565
+     },
+     "final_mode_fault": {
+      "port": [
+       10,
+       0
+      ],
+      "release": [
+       10,
+       0
+      ]
+     }
+    },
+    "step_5deg_velocity_and_accel_limited": {
+     "replies": 150,
+     "max_position_delta_deg": 0.2009262820692288,
+     "max_velocity_delta_dps": 1.3741721967229807,
+     "max_torque_delta_nm": 0.02093722724091618,
+     "settled_from_s": 0.3,
+     "settled_max_position_delta_deg": 0.11663670142544902,
+     "settled_max_torque_delta_nm": 0.013906027982601099,
+     "first_position_reply_t": {
+      "port": 0.02,
+      "release": 0.03
+     },
+     "mode_or_fault_mismatches": 0,
+     "first_mismatch": null,
+     "final_position_deg": {
+      "port": 4.999999895269316,
+      "release": 4.999033698213201
+     },
+     "final_mode_fault": {
+      "port": [
+       10,
+       0
+      ],
+      "release": [
+       10,
+       0
+      ]
+     }
+    },
+    "sine_3deg_0p5hz": {
+     "replies": 150,
+     "max_position_delta_deg": 0.09370221542484249,
+     "max_velocity_delta_dps": 8.459926695560277,
+     "max_torque_delta_nm": 0.1647140977250932,
+     "settled_from_s": 0.3,
+     "settled_max_position_delta_deg": 0.008088779775876187,
+     "settled_max_torque_delta_nm": 0.00994530182690681,
+     "first_position_reply_t": {
+      "port": 0.01,
+      "release": 0.02
+     },
+     "mode_or_fault_mismatches": 0,
+     "first_mismatch": null,
+     "final_position_deg": {
+      "port": -2.9962324652065178,
+      "release": -2.9914805963517943
+     },
+     "final_mode_fault": {
+      "port": [
+       10,
+       0
+      ],
+      "release": [
+       10,
+       0
+      ]
+     }
+    },
+    "torque_capped_0p05nm": {
+     "replies": 150,
+     "max_position_delta_deg": 0.10354016969677626,
+     "max_velocity_delta_dps": 1.8596620336328937,
+     "max_torque_delta_nm": 4.470348355378739e-09,
+     "settled_from_s": 0.3,
+     "settled_max_position_delta_deg": 0.10354016969677626,
+     "settled_max_torque_delta_nm": 4.470348355378739e-09,
+     "first_position_reply_t": {
+      "port": 0.01,
+      "release": 0.02
+     },
+     "mode_or_fault_mismatches": 0,
+     "first_mismatch": null,
+     "final_position_deg": {
+      "port": 0.717140121109353,
+      "release": 0.6135999514125767
+     },
+     "final_mode_fault": {
+      "port": [
+       10,
+       102
+      ],
+      "release": [
+       10,
+       102
+      ]
+     }
+    },
+    "watchdog_lapse": {
+     "replies": 150,
+     "max_position_delta_deg": 1.4873371769526031,
+     "max_velocity_delta_dps": 138.89843987725024,
+     "max_torque_delta_nm": 6.727836163573595,
+     "settled_from_s": 0.3,
+     "settled_max_position_delta_deg": 0.004514797709460616,
+     "settled_max_torque_delta_nm": 0.05884102189585705,
+     "first_position_reply_t": {
+      "port": 0.01,
+      "release": 0.01
+     },
+     "mode_or_fault_mismatches": 1,
+     "first_mismatch": {
+      "t": 0.84,
+      "port": [
+       10,
+       0
+      ],
+      "release": [
+       11,
+       0
+      ]
+     },
+     "final_position_deg": {
+      "port": 0.9398869474806585,
+      "release": 0.9408498503540192
+     },
+     "final_mode_fault": {
+      "port": [
+       11,
+       0
+      ],
+      "release": [
+       11,
+       0
+      ]
+     }
+    }
+   },
+   "output_sign_minus_1": {
+    "python-port-e158ce7": {
+     "encoder_end_deg": 5.000000000000018,
+     "plant_joint_end_deg": -5.000000000000018,
+     "release_conf_output_sign": null
+    },
+    "release-657b5c5": {
+     "encoder_end_deg": 5.004060340238565,
+     "plant_joint_end_deg": -5.004060340238565,
+     "release_conf_output_sign": -1.0
+    }
+   }
+  },
+  "wrist_pendulum": {
+   "can_id": 15,
+   "image": "c1",
+   "tapes": {
+    "step_5deg_hold": {
+     "replies": 150,
+     "max_position_delta_deg": 2.261802197406168,
+     "max_velocity_delta_dps": 111.9837390957929,
+     "max_torque_delta_nm": 1.356814401671788,
+     "settled_from_s": 0.3,
+     "settled_max_position_delta_deg": 0.0005550282399999773,
+     "settled_max_torque_delta_nm": 0.0017762105559356,
+     "first_position_reply_t": {
+      "port": 0.01,
+      "release": 0.01
+     },
+     "mode_or_fault_mismatches": 0,
+     "first_mismatch": null,
+     "final_position_deg": {
+      "port": 4.9762670894610785,
+      "release": 4.9768108139137315
+     },
+     "final_mode_fault": {
+      "port": [
+       10,
+       0
+      ],
+      "release": [
+       10,
+       0
+      ]
+     }
+    },
+    "step_5deg_velocity_and_accel_limited": {
+     "replies": 150,
+     "max_position_delta_deg": 0.19804225824972033,
+     "max_velocity_delta_dps": 1.0896152765578204,
+     "max_torque_delta_nm": 0.002286333142959649,
+     "settled_from_s": 0.3,
+     "settled_max_position_delta_deg": 0.11605229442435228,
+     "settled_max_torque_delta_nm": 0.002286333142959649,
+     "first_position_reply_t": {
+      "port": 0.02,
+      "release": 0.03
+     },
+     "mode_or_fault_mismatches": 0,
+     "first_mismatch": null,
+     "final_position_deg": {
+      "port": 4.976266985226322,
+      "release": 4.976727036825467
+     },
+     "final_mode_fault": {
+      "port": [
+       10,
+       0
+      ],
+      "release": [
+       10,
+       0
+      ]
+     }
+    },
+    "sine_3deg_0p5hz": {
+     "replies": 150,
+     "max_position_delta_deg": 0.08685723520987702,
+     "max_velocity_delta_dps": 9.063315348367713,
+     "max_torque_delta_nm": 0.010294713193414674,
+     "settled_from_s": 0.3,
+     "settled_max_position_delta_deg": 0.007586513549311613,
+     "settled_max_torque_delta_nm": 0.0013757783511966892,
+     "first_position_reply_t": {
+      "port": 0.01,
+      "release": 0.02
+     },
+     "mode_or_fault_mismatches": 0,
+     "first_mismatch": null,
+     "final_position_deg": {
+      "port": -2.987778559356827,
+      "release": -2.9832080118868873
+     },
+     "final_mode_fault": {
+      "port": [
+       10,
+       0
+      ],
+      "release": [
+       10,
+       0
+      ]
+     }
+    },
+    "torque_capped_0p05nm": {
+     "replies": 150,
+     "max_position_delta_deg": 1.710650998005094,
+     "max_velocity_delta_dps": 47.17175821750596,
+     "max_torque_delta_nm": 0.10000000447034836,
+     "settled_from_s": 0.3,
+     "settled_max_position_delta_deg": 0.0009088599914299778,
+     "settled_max_torque_delta_nm": 0.0016147229841208428,
+     "first_position_reply_t": {
+      "port": 0.01,
+      "release": 0.02
+     },
+     "mode_or_fault_mismatches": 0,
+     "first_mismatch": null,
+     "final_position_deg": {
+      "port": 9.952712253625148,
+      "release": 9.953605628019316
+     },
+     "final_mode_fault": {
+      "port": [
+       10,
+       0
+      ],
+      "release": [
+       10,
+       0
+      ]
+     }
+    },
+    "watchdog_lapse": {
+     "replies": 150,
+     "max_position_delta_deg": 1.8094162118379606,
+     "max_velocity_delta_dps": 89.5497012123305,
+     "max_torque_delta_nm": 1.08620743124427,
+     "settled_from_s": 0.3,
+     "settled_max_position_delta_deg": 0.0015449078023901386,
+     "settled_max_torque_delta_nm": 0.0023375511437107085,
+     "first_position_reply_t": {
+      "port": 0.01,
+      "release": 0.01
+     },
+     "mode_or_fault_mismatches": 1,
+     "first_mismatch": {
+      "t": 0.84,
+      "port": [
+       10,
+       0
+      ],
+      "release": [
+       11,
+       0
+      ]
+     },
+     "final_position_deg": {
+      "port": 3.1565913314078267,
+      "release": 3.157729405395767
+     },
+     "final_mode_fault": {
+      "port": [
+       11,
+       0
+      ],
+      "release": [
+       11,
+       0
+      ]
+     }
+    }
+   },
+   "output_sign_minus_1": {
+    "python-port-e158ce7": {
+     "encoder_end_deg": 4.9762670894610785,
+     "plant_joint_end_deg": -4.9762670894610785,
+     "release_conf_output_sign": null
+    },
+    "release-657b5c5": {
+     "encoder_end_deg": 4.9768108139137315,
+     "plant_joint_end_deg": -4.9768108139137315,
+     "release_conf_output_sign": -1.0
+    }
+   }
+  }
+ },
+ "max": {
+  "max_position_delta_deg": 2.261802197406168,
+  "max_velocity_delta_dps": 173.84477770935027,
+  "max_torque_delta_nm": 8.658125947452195,
+  "settled_max_position_delta_deg": 0.11663670142544902,
+  "settled_max_torque_delta_nm": 0.05884102189585705,
+  "mode_or_fault_mismatches": 1
+ }
+}

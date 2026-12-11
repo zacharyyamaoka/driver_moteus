@@ -1,0 +1,73 @@
+{
+ "checked": "2026-12-10, this host (Ubuntu 24.04, no sudo used, nothing installed)",
+ "on_path": {
+  "arm-none-eabi-gcc": null,
+  "bazel": null,
+  "bazelisk": null,
+  "renode": null,
+  "qemu-system-arm": null,
+  "g++": "present (used for the control core)"
+ },
+ "user_space_downloads_reachable": {
+  "arm_gnu_toolchain": {
+   "url": "https://developer.arm.com/-/media/Files/downloads/gnu/13.3.rel1/binrel/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi.tar.xz",
+   "http": 200,
+   "bytes": 147343268,
+   "cost": "free",
+   "sudo": false
+  },
+  "bazelisk": {
+   "url": "https://github.com/bazelbuild/bazelisk/releases/latest",
+   "http": 302,
+   "cost": "free",
+   "sudo": false
+  },
+  "renode_portable": {
+   "url": "https://builds.renode.io/renode-latest.linux-portable.tar.gz",
+   "http": 200,
+   "bytes": 72914508,
+   "cost": "free",
+   "sudo": false,
+   "downloaded_to": "/archive/datasets/bam_rig/pendulum_m1_sim/renode-check/renode.tar.gz (listed, never executed)"
+  }
+ },
+ "renode_1_17_1": {
+  "stm32_platforms": [
+   "stm32c5a3.repl",
+   "stm32f042.repl",
+   "stm32f072.repl",
+   "stm32f0.repl",
+   "stm32f103.repl",
+   "stm32f412.repl",
+   "stm32f429.repl",
+   "stm32f4.repl",
+   "stm32f746.repl",
+   "stm32f777.repl",
+   "stm32g0.repl",
+   "stm32h743.repl",
+   "stm32h747.repl",
+   "stm32h753.repl",
+   "stm32h7.repl",
+   "stm32l071.repl",
+   "stm32l072.repl",
+   "stm32l151.repl",
+   "stm32l552.repl",
+   "stm32w108.repl",
+   "stm32wba52.repl"
+  ],
+  "stm32g4_platform": false,
+  "can_models_seen": [
+   "MCAN (tests/peripherals/MCAN.robot)",
+   "NXP FlexCAN",
+   "IMX8MP FlexCAN",
+   "UT32 CAN"
+  ],
+  "drv8323_or_as5047_model": false
+ },
+ "qemu": "upstream QEMU has no STM32G4 machine (not verified against a local build: none installed)",
+ "missing_for_full_image": [
+  "arm-none-eabi GCC toolchain: not installed (no sudo); the ARM GNU Toolchain tarball is a free user-space download",
+  "bazel + rules_mbed (moteus's firmware build): not installed; bazelisk is a free single user-space binary",
+  "an STM32G474 emulator that runs the image: none exists off the shelf. Renode 1.17.1 (free, user-space) has no STM32G4 platform, only an M_CAN model (the G4 FDCAN is an M_CAN variant with its own message RAM layout), and no DRV8323 or AS5047 SPI model; upstream QEMU has no STM32G4 machine. Missing: a G474 platform description with FDCAN, TIM1 + ADC1-5 injected current/voltage sampling, the DRV8323 gate driver, the encoder, and a bridge from the PWM duty to the plant's phase currents"
+ ]
+}
