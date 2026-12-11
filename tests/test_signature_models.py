@@ -155,3 +155,45 @@ def test_the_physics_settings_are_robot_msgs_joint_physics():
     twin = FirmwareTwin(MoteusConfig(pid=PID), 11, clock=VirtualClock(), model=stepped_model())
     assert twin.joint.settings() == PHYSICS
     assert math.isfinite(copy.copy(twin.joint).position_rad)
+
+
+def test_a_command_above_max_effort_reaches_the_model_clamped():
+    """JOINT_MODEL: ``max_effort`` caps the torque the model is pushed with, both signs."""
+    from driver_moteus.joint_model import SignatureJoint
+
+    received = []
+
+    def recorder(command: JointCommand, /, *, dt_s: float) -> JointState:
+        received.append(command)
+        return JointState(name=("joint",), position=[0.0], velocity=[0.0], effort=[command.feedforward_effort])
+
+    joint = SignatureJoint(recorder, PERIOD_S)
+    joint.command(JointCommand(joint="joint", mode="effort", feedforward_effort=5.0, max_effort=2.0))
+    joint.command(JointCommand(joint="joint", mode="effort", feedforward_effort=-5.0, max_effort=2.0))
+    joint.command(JointCommand(joint="joint", mode="effort", feedforward_effort=1.5, max_effort=2.0))
+    assert [command.feedforward_effort for command in received] == [2.0, -2.0, 1.5]
+
+
+def test_resetting_a_free_running_model_puts_the_shared_model_back_at_its_start():
+    """A free-running model is shared, never deep-copied on a fork, so ``run("reset")`` must reach the model itself:
+    afterwards both the adapter and the model read the start state, and a zero torque leaves it there."""
+    from driver_moteus.joint_model import SignatureJoint
+
+    clock = VirtualClock()
+    dt_s = 0.001
+    stepped = SteppedRigidJoint(physics=PHYSICS)
+    free = FreeRunning(stepped, dt_s=dt_s, clock=clock.monotonic)
+    joint = SignatureJoint(free, dt_s)
+    assert joint.mode == "free_running" and joint.model is free
+
+    async def hold(torque_nm: float, seconds: float) -> None:
+        joint.step(torque_nm, dt_s)
+        await clock.sleep(seconds)
+
+    asyncio.run(hold(1.0, 0.05))
+    assert joint.position_rad > 1e-3 and free.read() is not None, "it moved"
+    assert joint.run("reset").ok
+    assert free.read() is None, "the shared model forgot its latest state"
+    assert joint.position_rad == 0.0 and joint.velocity_rad_s == 0.0
+    asyncio.run(hold(0.0, 0.01))
+    assert joint.position_rad == 0.0 and joint.velocity_rad_s == 0.0, "the model's own joint is back at its start"
