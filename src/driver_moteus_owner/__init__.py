@@ -72,8 +72,6 @@ BOARD_HZ = 100.0
 ADAPTER_HZ = 2.0
 OPEN_TIMEOUT_S = 3.0
 LINE_DEADLINE_S = 1.0
-LINE_QUIET_S = 0.005  # after an answer line with no OK / ERR behind it (``conf get``, ``can status``), this much silence
-# ends it. WHY 5 ms: one answer arrives in one USB packet burst; 30 ms here held the wire 31 ms per adapter read (measured)
 
 
 class PortRefused(RuntimeError):
@@ -99,7 +97,7 @@ class SharedAdapter:
         self._transport: Any = None
         self._device: Any = None
         self._line: list[bytes] | None = None  # the text answer being collected, None between exchanges
-        self._line_at = 0.0  # when its last line came (the owner loop's clock)
+        self._answered: asyncio.Future | None = None  # set by the exchange's first answer line
         self._shut = False  # shutdown() ran: never open again
 
     # ---- opening
@@ -184,7 +182,8 @@ class SharedAdapter:
     async def _other_line(self, line: bytes) -> None:
         if self._line is not None:
             self._line.append(bytes(line))
-            self._line_at = asyncio.get_running_loop().time()
+            if self._answered is not None and not self._answered.done():
+                self._answered.set_result(None)
         # else: a late answer with no exchange waiting; dropped, never fatal to the reader
 
     async def _exchange(self, data: bytes, deadline_s: float) -> list[bytes]:
@@ -192,23 +191,23 @@ class SharedAdapter:
         async with device._command_lock:  # WHY: no frame transaction interleaves with the line
             loop = asyncio.get_running_loop()
             ended = loop.create_future()  # the adapter's OK / ERR, as moteus hands them to its waiters
-            self._line = []
+            # WHY the first answer ends it (measured on 272813EF, 2026-12-11): ``can status`` and ``conf get`` answer
+            # ONE line ~0.4 ms after the write and never an OK behind it (none in 150 ms); an unknown key answers ERR
+            # alone. Waiting for silence after it held the command lock 5.7 ms twice a second, which pushed the
+            # boards' 10 ms tick over: "2 ticks skipped" on every board. Woken by the line itself, never polled.
+            self._line, self._answered = [], loop.create_future()
             device._ok_waiters.append(ended)
             try:
                 device._serial.write(data if data.endswith(b"\n") else data + b"\n")
                 await device._serial.drain()
-                give_up = loop.time() + deadline_s
-                while not ended.done() and loop.time() < give_up:
-                    if self._line and loop.time() - self._line_at > LINE_QUIET_S:
-                        break  # an answer and then quiet: a ``conf get`` value with nothing behind it
-                    await asyncio.sleep(0.005)
+                await asyncio.wait({ended, self._answered}, timeout=deadline_s, return_when=asyncio.FIRST_COMPLETED)
                 lines = list(self._line)
                 if ended.done():
                     error = ended.exception()
                     lines.append(str(error).removeprefix("Error: ").encode() if error is not None else b"OK")
                 return lines
             finally:
-                self._line = None
+                self._line, self._answered = None, None
                 device._ok_waiters = [waiter for waiter in device._ok_waiters if waiter is not ended]
 
     def open_line(self, port: str) -> _Line:
@@ -340,10 +339,10 @@ def adapter_deployment(serial: str, *, hz: float = BOARD_HZ, adapter_hz: float =
     (``self``) at ``adapter_hz``. Its ``stop()`` also shuts the adapter.
 
     WHY two threads (measured on 272813EF, 2026-12-11): a board's read is one query, ~0.9 ms through the shared
-    adapter, but the adapter's ``can status`` is a console line that ends on silence (~31 ms with a 30 ms quiet
-    window). On one thread every tick paid both, so six boards ran at ~23 Hz with hz=50, under ServoDiagnostics' rate
-    floor (warn 45 Hz, error 25 Hz). Apart, and with a 5 ms quiet window, the line holds the wire a few ms
-    ``adapter_hz`` times a second and the boards keep their rate."""
+    adapter, but the adapter's ``can status`` line, which then ended on 30 ms of silence, took ~31 ms. On one thread
+    every tick paid both, so six boards ran at ~23 Hz with hz=50, under ServoDiagnostics' rate floor (warn 45 Hz,
+    error 25 Hz). Apart, and ending at its one answer line (~0.4 ms), the line barely holds the wire and the boards
+    keep their rate."""
 
     import like_keras as lk
 

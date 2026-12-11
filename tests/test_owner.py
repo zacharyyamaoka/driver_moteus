@@ -60,11 +60,15 @@ class FakeDevice:
         raise RuntimeError(f"moteus's reader dies on {line!r}")  # what moteus 1.0.0 does; the owner replaces it
 
     async def answer(self, command: str) -> None:
+        answered = False
         for line in self.twin.answer(command):
-            await asyncio.sleep(0.001)
+            await asyncio.sleep(0.0004)  # the real adapter's answer latency (272813EF, 2026-12-11)
             waiter = next((w for w in self._ok_waiters if not w.done()), None)
             if line.startswith("rcv"):
                 continue
+            if line.startswith("OK") and answered:
+                continue  # WHY: the real adapter sends no OK behind an answer line (measured: none in 150 ms)
+            answered = True
             if line.startswith("OK"):
                 if waiter is not None:
                     waiter.set_result(None)
@@ -400,3 +404,28 @@ def test_lk_call_dry_run_reset_on_twin_board_answers_done(tmp_path, monkeypatch,
     assert reply["status"] == "done", reply
     meta = reply["header"]["meta"]
     assert meta["utility"] == "reset" and json.loads(meta["dry_run"]) is True and json.loads(meta["ok"]) is True
+
+
+def test_a_console_line_holds_the_wire_only_until_its_one_answer(tmp_path, no_tty):
+    """Measured on 272813EF (2026-12-11): ``can status`` and ``conf get`` answer ONE line ~0.4 ms after the write and
+    never an OK behind it; an unknown key answers ``ERR`` alone. A line exchange that then waited for silence held the
+    command lock 5.7 ms twice a second, and six board reads (~5.4 ms) plus that wait overran the 10 ms board tick:
+    "2 ticks skipped" on every board. So the exchange ends at its first answer line, OK or ERR."""
+    fake = FakeMoteus(ids=(11,))
+    system = adapter_system(SERIAL, layout_result=_scanned(tmp_path, ids=(11,)), seams=_seams(tmp_path, fake))
+    shared = system.__dict__["adapter"]
+    try:
+        line = shared.open_line(shared.port)
+        line.write(b"can status\n")  # warm up: the owner loop and the fake's first answer
+        held = []
+        for _ in range(20):
+            started = time.perf_counter()
+            line.write(b"can status\n")
+            held.append(time.perf_counter() - started)
+        assert line.readline().startswith(b"lec=")
+        assert sorted(held)[len(held) // 2] < 0.004, f"median {sorted(held)[len(held) // 2] * 1000:.1f} ms"
+        line.reset_input_buffer()
+        line.write(b"conf get no.such.key\n")
+        assert line.readline().startswith(b"ERR")
+    finally:
+        shared.shutdown()
