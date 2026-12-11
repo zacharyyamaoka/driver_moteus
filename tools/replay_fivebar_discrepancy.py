@@ -17,7 +17,14 @@ bam_dev_pkgs record says 2. This injects EXACTLY those changes, alone and togeth
 
 The control is the archived answer with those five values set to the record's; ``swapped`` must equal the archived answer on
 every field (asserted), so the replay injects nothing the arm did not show. Receipts go under $ROBOT_ACCEPTANCE only, and the
-script refuses the real roots. Never opens a bus, never boots Renode (the release images need it: --release-identity is not run).
+script refuses the real roots. Never opens a bus. The default run never boots Renode.
+
+``--release-identity``: servo.S1 only, on the release-image backend (driver_moteus.fivebar_release.identity_gate: each board
+cold-boots its GENUINE release ELF in Renode on one emulated bus, the firmware of record judged against the git the image
+reports). Control = every board on the record's image; swapped = J2 on 1.1.2 (657b5c5) and C1 on 1.0.0 (6f063a9), the arm's
+16:52Z reading, injected through the backend's own ``S1.image`` fault (it swaps exactly 1.0.0 <-> 1.1.2 on that slot; the
+boot evidence's ELF names are asserted). Renode's run dirs and config-page cache go under $ROBOT_ACCEPTANCE (the backend's
+/archive defaults are only read, to seed the page cache).
 """
 
 from __future__ import annotations
@@ -148,13 +155,55 @@ def per_board(answer: dict) -> dict[str, dict]:
     return out
 
 
+SWAP_IMAGE = {"j2": "657b5c5", "c1": "6f063a9"}  # the arm's reading; the record says the reverse
+
+
+def release_identity(rev: str, out: Path) -> int:
+    """servo.S1 on the release-image backend, control vs swapped; receipts under ``out``."""
+    import shutil
+
+    from driver_moteus import rack_release_image as release
+
+    seed, pages = release.PAGES, out / "config-pages"
+    pages.mkdir(parents=True, exist_ok=True)
+    for cached in list(seed.glob("*.bin")) + list(seed.glob("*.json")) if seed.is_dir() else ():
+        shutil.copy2(cached, pages / cached.name)  # read-only seed: identical inputs -> identical page (keyed by sha)
+    release.PAGES, release.RUNS = pages, out / "runs"
+    result = {"schema": "driver_moteus/fivebar-discrepancy-replay-release/1", "rev": rev, "runs": {}}
+    for variant, faults in (("control", ()), ("swapped", tuple(f"{j}.S1.image" for j in SWAP_IMAGE))):
+        began = time.time()
+        driver = fa.FiveBarTwinAcceptance("bam-fb-arm", faults=faults, rev=rev, backend="release")
+        answer = driver.run_gate("servo.S1")
+        (out / f"release_{variant}_servo.S1.json").write_text(json.dumps(answer, indent=1, default=str))
+        boots = answer.get("evidence", {}).get("boots", {})
+        images = {slot: Path(boot["elf"]).name for slot, boot in boots.items()}
+        if variant == "swapped" and boots:
+            for joint, git in SWAP_IMAGE.items():
+                assert f"+g{git}" in images[joint], f"{joint} booted {images[joint]}, not {git}"
+        result["bam_dev_pkgs"] = driver.commit
+        result["runs"][variant] = {"status": answer["status"], "seconds": round(time.time() - began, 1), "images": images,
+                                   "reason": answer.get("evidence", {}).get("reason"),
+                                   "error": answer.get("evidence", {}).get("error"), "boards": per_board(answer),
+                                   "rows": [{k: m.get(k) for k in ("name", "value", "outcome")}
+                                            for m in answer.get("measurements", [])]}
+        print(f"release  {variant:<8} servo.S1  {answer['status']}  ({result['runs'][variant]['seconds']} s)", flush=True)
+    (out / "summary_release.json").write_text(json.dumps(result, indent=1, default=str))
+    runs = result["runs"]
+    print(json.dumps({v: {j: b["failed"] for j, b in r["boards"].items()} for v, r in runs.items()}, indent=1))
+    print(f"receipts: {out}")
+    ok = runs["control"]["status"] != "fail" and runs["swapped"]["status"] == "fail"
+    print(f"release control no fail: {runs['control']['status'] != 'fail'}; swapped red: {runs['swapped']['status'] == 'fail'}")
+    return 0 if ok else 1
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--session-log", type=Path, required=True)
-    parser.add_argument("--joints", type=Path, required=True)
-    parser.add_argument("--board-facts", type=Path, required=True)
+    parser.add_argument("--session-log", type=Path)
+    parser.add_argument("--joints", type=Path)
+    parser.add_argument("--board-facts", type=Path)
     parser.add_argument("--rev", default=fa.REV, help="bam_dev_pkgs revision of the folder + records (pin a sha)")
     parser.add_argument("--gate", action="append", choices=GATES)
+    parser.add_argument("--release-identity", action="store_true", help="servo.S1 on the Renode release images only")
     args = parser.parse_args()
     root = os.environ.get("ROBOT_ACCEPTANCE", "")
     if not root or any(root.rstrip("/").endswith(real) for real in REAL_ROOTS) or "/.local/share/" in root:
@@ -163,6 +212,10 @@ def main() -> int:
     stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
     out = Path(root) / "fivebar-discrepancy-replay" / stamp
     out.mkdir(parents=True, exist_ok=True)
+    if args.release_identity:
+        return release_identity(args.rev, out)
+    if not (args.session_log and args.joints and args.board_facts):
+        sys.exit("--session-log, --joints and --board-facts are needed (all but --release-identity)")
 
     probe = FiveBarServiceAcceptance("bam-fb-arm", fetch=lambda _u: {}, rev=args.rev)
     boards, record_git, commit = probe.boards, probe.firmware_of_record, probe.commit
