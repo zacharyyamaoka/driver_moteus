@@ -102,3 +102,24 @@ SPEC = DriverSpec(
 class TestMoteusDriverRulers(DriverRulers):
     spec = SPEC
 
+
+# ---- the same rulers on the moteus-c1's own board image (the GIM4305 stations: pendulum rack CAN 1 / 14, the wrist)
+def c1_twin_part() -> MoteusServoPart:
+    return MoteusServoPart("hinge", MoteusConfig(pid=PID), image="c1",
+                           model=RigidJointModel(inertia_kg_m2=0.01, damping_nm_s_rad=0.05))
+
+
+def c1_inner_joint():
+    twin = FirmwareTwin(MoteusConfig(pid=PID), 1, clock=VirtualClock(), image="c1",
+                        model=RigidJointModel(inertia_kg_m2=0.01, damping_nm_s_rad=0.05))
+    return twin.joint
+
+
+# WHY no replay here: the recorded sessions are the r4.11 CAN 11 board's (SPEC above replays them); no c1 session is
+# recorded yet, so D2 skips for this spec, saying so, rather than replay another board's wire.
+SPEC_C1 = replace(SPEC, name="moteus firmware twin (c1 image)", parts={"twin": c1_twin_part}, replay_bundle=None,
+                  replay=None, doctored_replay=None, inner=c1_inner_joint)
+
+
+class TestMoteusC1DriverRulers(DriverRulers):
+    spec = SPEC_C1
