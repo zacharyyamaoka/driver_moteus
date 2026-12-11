@@ -1,0 +1,78 @@
+"""Servo M1 on the firmware twin (driver_moteus.acceptance): every gate measured, and every gate's own physical fault
+turns it red (the negative controls). A gate the twin cannot measure is partial, never pass.
+"""
+
+from __future__ import annotations
+
+import pytest
+
+pytest.importorskip("robot_models")
+
+from driver_moteus.acceptance import (  # noqa: E402
+    CAN16_BENCH_ROTOR, FAULTS, GATES, ServoTwinAcceptance, sign_of_observed_run, twin_firmware_profile,
+)
+
+
+@pytest.mark.parametrize("gate", GATES)
+def test_a_measured_gate_passes_on_the_nominal_twin(gate):
+    answer = ServoTwinAcceptance().run_gate(gate)
+    assert answer["status"] == "pass", answer
+    assert answer["measurements"] and all(m["outcome"] == "pass" for m in answer["measurements"])
+    assert answer["evidence"]["twin_only"], "twin-only reference values are named in every answer"
+
+
+@pytest.mark.parametrize("gate", sorted(FAULTS))
+def test_each_gates_own_physical_fault_turns_it_red(gate):
+    answer = ServoTwinAcceptance(faults=(gate,)).run_gate(gate.split(".")[0])
+    assert answer["status"] == "fail", answer
+    assert answer["evidence"]["injected"] == [FAULTS[gate]]
+
+
+def test_s1_judges_the_reported_hash_against_the_twin_profile_and_invents_no_release():
+    answer = ServoTwinAcceptance().run_gate("S1")
+    names = {m["name"]: m for m in answer["measurements"]}
+    assert answer["status"] == "pass", answer
+    assert names["answered_on_can_id"]["value"] == 16 and names["replies_to_can_17"]["value"] == 0
+    reported = answer["evidence"]["identity_reported"]
+    assert reported["git_hash"] == twin_firmware_profile()["ported_commit"]
+    assert reported["release"] is None, "a ported source revision is not a release"
+    assert CAN16_BENCH_ROTOR.firmware is None, "the unit's flashed release is not on record; never invent one"
+
+
+def test_s1_fails_when_the_board_runs_another_image():
+    answer = ServoTwinAcceptance(faults=("S1.image",)).run_gate("S1")
+    assert answer["status"] == "fail"
+    assert answer["measurements"][-1]["name"] == "twin_git_hash_vs_profile"
+
+
+def test_s1_against_a_profile_naming_another_commit_fails():
+    wrong = {**twin_firmware_profile(), "ported_commit": "0" * 40}
+    assert ServoTwinAcceptance(profile=wrong).run_gate("S1")["status"] == "fail"
+
+
+def test_s1_with_no_hash_answered_is_partial_never_pass(monkeypatch):
+    from driver_moteus.part import RealMoteusServoPart
+
+    def no_git(self):
+        raise TimeoutError("tel get git")
+
+    monkeypatch.setattr(RealMoteusServoPart, "identity", no_git)
+    assert ServoTwinAcceptance().run_gate("S1")["status"] == "partial"
+
+
+def test_s3_zero_motion_is_a_fail(monkeypatch):
+    bench = ServoTwinAcceptance()
+    monkeypatch.setattr(bench, "_move", lambda *args, **kwargs: [])
+    answer = bench.run_gate("S3")
+    assert answer["status"] == "fail"
+    assert answer["measurements"][0]["outcome"] == "fail"
+
+
+def test_a_missing_observed_run_has_no_slope(tmp_path):
+    assert sign_of_observed_run(tmp_path / "missing.npz")["slope"] is None
+
+
+def test_an_unknown_gate_is_not_run_and_an_unknown_fault_is_refused():
+    assert ServoTwinAcceptance().run_gate("S9")["status"] == "not_run"
+    with pytest.raises(ValueError):
+        ServoTwinAcceptance(faults=("S9",))

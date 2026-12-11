@@ -1,0 +1,29 @@
+{
+  "schema": "driver_moteus/twin-firmware-profile/1",
+  "what": "What the firmware twin IS, as identity: the moteus commit its firmware port copies, and what it can and cannot report about itself. S1 compares what the twin actually answers against this; a build the twin cannot report is never a firmware-of-record pass.",
+  "ported_commit": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e",
+  "ported_commit_source": "src/driver_moteus/firmware.py module docstring; docs/provenance.md",
+  "ported_files_same_as": {
+    "release": "1.0.0",
+    "git_hash": "6f063a90a97012dc9f6ccc420390c5a6cc55fac7",
+    "identical": [
+      "fw/bldc_servo_position.h",
+      "fw/pid.h",
+      "fw/bldc_servo_structs.h",
+      "fw/bldc_servo_control.h",
+      "fw/error.h"
+    ],
+    "differs": {
+      "fw/bldc_servo.cc": "3 changed lines"
+    },
+    "measured": "2026-12-10, diff of ~/.cache/robotparts/moteus-src/<commit>/fw/"
+  },
+  "reports": {
+    "tel_get_git": "modelled (6834aef): FirmwareTwinWire's git telemetry reports the port's source revision (firmware_git_hash, default the ported_commit). A source revision, NOT a flashed build: never read as a release",
+    "uuid": "not modelled (FirmwareTwinWire answers the UUID registers with 0)",
+    "conf_get_id.id": "modelled: the twin's CAN id (firmware_twin.py flashes id.id = can_id)",
+    "routing": "modelled (1108d3b): a frame addressed to another CAN id gets no reply"
+  },
+  "release": null,
+  "release_note": "The twin has no release. The unit's own flashed release is not on record for can16-bench-rotor."
+}

@@ -332,6 +332,12 @@ class FirmwareTwin:
             raise ValueError("ticks_per_step must be an integer >= 1")
         self.config = config or MoteusConfig()
         self.can_id = can_id
+        # WHY id.id = can_id (2026-12-10, Servo M1 CAN16 sim rung): a board's CAN id IS its id.id; the image's default
+        # (11, the CAN 11 dump) made a twin on any other id answer the real part's id.id bracket with the wrong board.
+        named = self.config.conf_items().get("id.id")
+        if named is not None and int(named) != can_id:
+            raise ValueError(f"config sets id.id {named} but the twin is CAN {can_id}")
+        self.config = replace(self.config, extra={**dict(self.config.extra), "id.id": can_id})
         try:
             # WHY applied and flashed at construction: the twin's flash IS the commissioned board this config describes.
             self.state = initial_state(self.config, model=model, image=image, bus_voltage_v=bus_voltage_v,
