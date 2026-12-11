@@ -35,8 +35,10 @@ key = "can:pi3hat:5"
 key = "usb:1209:2323"
 manufacturer = "mjbots"
 product = "fdcanusb"
+owner = "driver_moteus_owner.launch:deployment"  # robot_drivers PEP 0006: the adapter has children (boards)
 
 [[driver.match]]
 key = "usb:0483:5740"
 manufacturer = "mjbots"
 product = "fdcanusb"
+owner = "driver_moteus_owner.launch:deployment"  # robot_drivers PEP 0006: the adapter has children (boards)
