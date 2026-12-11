@@ -52,7 +52,10 @@ FAULTS = {
     "S1.image": "the twin board runs another image (its git telemetry reports a different 20-byte revision)",
 }
 WRONG_IMAGE = "657b5c5d1fdca6ceddd066752c2ba26f3d0b3629"  # moteus firmware 1.1.2's revision: a real, different build
-HARD_FAULT_MODES = (1, 11)  # moteus kFault, kPositionTimeout
+HARD_FAULT_MODES = (1, 11)
+# WHY 44 V: the board's rating (moteus r4.11 "Voltage Input: 10-44V"; deployment.json driver "moteus r4.11"), the
+# ceiling sim2real's pendulum driver uses for CheckBusHealth. The twin's bus is a constant (twin_only bus_voltage_v).
+BOARD_MAX_BUS_V = 44.0  # moteus kFault, kPositionTimeout
 LIMIT_CODES = range(96, 106)  # safety.LIMITER_CODES: a limit is not a fault (messages.to_servo_state)
 JUL28 = Path("/home/bam/bam_ws/src/core/mdp/agent/actor/trajectory_generation/traj_integration_tests/out/"
              "baseline_2026-07-28")
@@ -108,7 +111,8 @@ CAN16_BENCH_ROTOR = BenchRotorRecord(
         "servo.max_current_A": "twin image default 4.0 A (no bench record)",
         "motor.Kv": "twin image default (no bench record)",
         "servo.max_voltage": "twin image default 46 V (no bench record)",
-        "bus_voltage_v": "24 V (twin default; the Jul 28 bus is not on record)",
+        "bus_voltage_v": ("24 V, constant (twin default; the Jul 28 bus is not on record; the twin models no regen, so "
+                          "CheckBusHealth's peak is the twin's, not a measured spike)"),
         "friction": "0 (nominal: the Jul 28 Coulomb 53 mN.m is a fit, M2)",
     },
 )
@@ -272,6 +276,54 @@ class ServoTwinAcceptance:
     def calibrate(self) -> bool:
         return True
 
+    def execute_joint_trajectory(self, name: str, time_factor: float) -> dict:
+        """robot_bt's warm-up (PreflightCheck asks ``warmup_pick_place``): a REAL twin move, out +5 deg and back on a
+        raised cosine at ``time_factor`` of a 1 s leg, through the commanding real part. ``ok`` only when it completes
+        with clean health (S5's rule) and the rotor, read from the plant, ends within MOVED_DEG of where it began.
+
+        WHY one move for any name (2026-12-10): a bare rotor has no pick-and-place; its warm-up is a small out-and-back
+        of the joint. The name is recorded in the trace so a reader sees what was asked and what ran."""
+
+        if not (isinstance(time_factor, (int, float)) and 0.0 < float(time_factor) <= 1.0):
+            return {"ok": False, "reason": f"time_factor {time_factor!r} not in (0, 1]"}
+        twin, wire, servo, _ = self.bench(commanding=True)
+        leg_s = 1.0 / float(time_factor)
+        ticks = int(round(leg_s / self.period_s))
+        rows, error = [], None
+        try:
+            q0, rotor0 = float(servo.read().position[0]), rotor_position_rad(twin)
+            for out in (True, False):
+                for tick in range(ticks):
+                    phase = 0.5 - 0.5 * math.cos(math.pi * (tick + 1) / ticks)
+                    target = q0 + 5 * DEG * (phase if out else 1.0 - phase)
+                    row = self._move(servo, wire, target, self.period_s)[0]
+                    rows.append({**row, "target": target, "rotor": rotor_position_rad(twin)})
+            for _ in range(int(round(1.0 / self.period_s))):  # settle at the start pose
+                row = self._move(servo, wire, q0, self.period_s)[0]
+                rows.append({**row, "target": q0, "rotor": rotor_position_rad(twin)})
+        except Exception as caught:  # noqa: BLE001 - a fault reply raises after the stop: a failed warm-up
+            error = f"{type(caught).__name__}: {caught}"
+        lost, refused = int(servo.lost_replies), list(servo.command_errors)
+        fault_end = twin.board.fault
+        servo.close()
+        self._clock_s = wire.clock.monotonic()
+        peak_deg = max((abs(r["target"] - r["q"]) / DEG for r in rows), default=float("nan"))
+        hard = [r for r in rows if (r["fault"] and r["fault"] not in LIMIT_CODES) or r["mode"] in HARD_FAULT_MODES]
+        returned_deg = abs(rows[-1]["rotor"] - rotor0) / DEG if rows and error is None else float("nan")
+        health = {"replies": len(rows), "hard_fault_replies": len(hard), "lost_replies": lost,
+                  "refused_commands": len(refused), "board_fault_at_end": fault_end, "error": error}
+        ok = (error is None and not hard and lost == 0 and not refused and rows
+              and (fault_end in (0, None) or fault_end in LIMIT_CODES) and returned_deg <= MOVED_DEG)
+        volts = [r["v"] for r in rows if math.isfinite(r["v"])]
+        peak_v = max(volts) if len(volts) == len(rows) and rows else None  # WHY: one unmeasured reply -> unmeasured
+        self.last_warmup = {"name": name, "time_factor": float(time_factor), "ran": "raised cosine 0 -> +5 deg -> 0",
+                            "leg_s": leg_s, "health": health, "returned_deg": returned_deg,
+                            "peak_bus_voltage_v": peak_v, "max_bus_voltage_v": BOARD_MAX_BUS_V,
+                            "trace": [{k: r[k] for k in ("t", "target", "q", "rotor", "v", "fault", "mode")} for r in rows]}
+        return {"ok": bool(ok), "peak_tracking_error_deg": round(peak_deg, 4), "returned_deg": round(returned_deg, 4),
+                "peak_bus_voltage_v": peak_v, "max_bus_voltage_v": BOARD_MAX_BUS_V,
+                "health": health, "reason": "" if ok else (error or "unclean health or the rotor did not return")}
+
     # ------------------------------------------------------------------ the gates
     def _gate_S1(self) -> dict:
         """Answers on its CAN id with the firmware of record: the conf bracket's id.id, a query reply, the identity."""
@@ -364,6 +416,7 @@ class ServoTwinAcceptance:
             state = servo.read()
             meta = getattr(state.header, "meta", None) or {}
             rows.append({"t": wire.clock.monotonic(), "q": float(state.position[0]),
+                         "v": float(np.asarray(state.voltage).ravel()[0]) if state.voltage is not None else math.nan,
                          "fault": int(np.asarray(state.fault).ravel()[0]) if state.fault is not None else 0,
                          "mode": meta.get("mode"), "limit_code": meta.get("limit_code")})
         return rows
@@ -458,12 +511,24 @@ def controls(record: BenchRotorRecord = CAN16_BENCH_ROTOR) -> dict:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m driver_moteus.acceptance", description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="verb", required=True)
+    warm = sub.add_parser("warmup", help="the warm-up trajectory on the twin, print one JSON line")
+    warm.add_argument("name")
+    warm.add_argument("--time-factor", type=float, default=0.1)
+    warm.add_argument("--trace", type=Path, help="write the warm-up's trace and terminal health here")
     one = sub.add_parser("gate", help="run one gate, print one JSON line")
     one.add_argument("gate", choices=GATES)
     one.add_argument("--fault", action="append", default=[], choices=sorted(FAULTS))
     both = sub.add_parser("controls", help="every gate nominal + under its own fault (exit 1 if a control stays green)")
     both.add_argument("--out", type=Path, help="also write the JSON here")
     args = parser.parse_args(argv)
+    if args.verb == "warmup":
+        bench = ServoTwinAcceptance()
+        answer = bench.execute_joint_trajectory(args.name, args.time_factor)
+        if args.trace:
+            args.trace.parent.mkdir(parents=True, exist_ok=True)
+            args.trace.write_text(json.dumps({**bench.last_warmup, "answer": answer}, default=str) + "\n")
+        print(json.dumps(answer, default=str))
+        return 0
     if args.verb == "gate":
         print(json.dumps(ServoTwinAcceptance(faults=args.fault).run_gate(args.gate), default=str))
         return 0

@@ -1,0 +1,418 @@
+[
+ {
+  "schema": "robot_acceptance/1",
+  "deployment": "can16-bench-rotor",
+  "rung": "servo",
+  "model": "servo",
+  "stamp": "2026-12-11T03-47-11.302277Z",
+  "mode": "twin",
+  "verdict": "amber",
+  "duration_s": 23.963,
+  "budget_s": 75.0,
+  "counts": {
+   "pass": 4,
+   "fail": 0,
+   "partial": 0,
+   "not_run": 5
+  },
+  "gates": [
+   {
+    "id": "S1",
+    "subject": "can16-bench-rotor",
+    "title": "Answers on its CAN id with the firmware of record",
+    "stage": "identity",
+    "status": "pass",
+    "evidence": {
+     "backend": "driver_moteus FirmwareTwinWire under MoteusServoPart(backend='real')",
+     "record": "can16-bench-rotor",
+     "faults": [],
+     "injected": [],
+     "twin_only": {
+      "firmware": "the twin reports its port's source revision (data/twin_firmware_profile.json ported_commit e158ce7), not a flashed build; the unit's own firmware is not on record",
+      "uuid": "the twin answers UUID 0 (FirmwareTwinWire); no controller_uuid on record",
+      "servo.max_current_A": "twin image default 4.0 A (no bench record)",
+      "motor.Kv": "twin image default (no bench record)",
+      "servo.max_voltage": "twin image default 46 V (no bench record)",
+      "bus_voltage_v": "24 V, constant (twin default; the Jul 28 bus is not on record; the twin models no regen, so CheckBusHealth's peak is the twin's, not a measured spike)",
+      "friction": "0 (nominal: the Jul 28 Coulomb 53 mN.m is a fit, M2)"
+     },
+     "id_bracket": {},
+     "identity_reported": {
+      "uuid": "00000000-0000-0000-0000-000000000000",
+      "git_hash": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e",
+      "release": null,
+      "error": null
+     },
+     "expected_ported_commit": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e",
+     "firmware_record": null,
+     "scope": "twin identity only: the twin's reported git hash against its profile (data/twin_firmware_profile.json); the unit's flashed release is unknown and not judged"
+    },
+    "duration_s": 1.0851,
+    "budget_s": 10.0,
+    "measurements": [
+     {
+      "name": "answered_on_can_id",
+      "value": 16,
+      "unit": "",
+      "low": 16,
+      "high": 16,
+      "outcome": "pass"
+     },
+     {
+      "name": "query_reply_position_rad",
+      "value": 0.0,
+      "unit": "rad",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "replies_to_can_17",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "twin_git_hash_vs_profile",
+      "value": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     }
+    ]
+   },
+   {
+    "id": "S2",
+    "subject": "can16-bench-rotor",
+    "title": "Board config equals the config of record",
+    "stage": "identity",
+    "status": "pass",
+    "evidence": {
+     "backend": "driver_moteus FirmwareTwinWire under MoteusServoPart(backend='real')",
+     "record": "can16-bench-rotor",
+     "faults": [],
+     "injected": [],
+     "twin_only": {
+      "firmware": "the twin reports its port's source revision (data/twin_firmware_profile.json ported_commit e158ce7), not a flashed build; the unit's own firmware is not on record",
+      "uuid": "the twin answers UUID 0 (FirmwareTwinWire); no controller_uuid on record",
+      "servo.max_current_A": "twin image default 4.0 A (no bench record)",
+      "motor.Kv": "twin image default (no bench record)",
+      "servo.max_voltage": "twin image default 46 V (no bench record)",
+      "bus_voltage_v": "24 V, constant (twin default; the Jul 28 bus is not on record; the twin models no regen, so CheckBusHealth's peak is the twin's, not a measured spike)",
+      "friction": "0 (nominal: the Jul 28 Coulomb 53 mN.m is a fit, M2)"
+     },
+     "diff": {},
+     "config_source": "/home/bam/bam_ws/src/core/mdp/agent/actor/trajectory_generation/traj_integration_tests/out/baseline_2026-07-28/manifest.json hardware.hardware_pid (read off CAN 16, 2026-07-28T17:02); rotor_to_output_ratio 0.1 from deployment.json gearbox '10:1'",
+     "keys_on_record": 6,
+     "scope": "only the keys the bench record states; the rest of the board (max current, Kv, voltage) has no record and is twin_only"
+    },
+    "duration_s": 0.3931,
+    "budget_s": 15.0,
+    "measurements": [
+     {
+      "name": "servo.pid_position.kp",
+      "value": 2.0,
+      "unit": "",
+      "low": 2.0,
+      "high": 2.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "servo.pid_position.kd",
+      "value": 0.00999999978,
+      "unit": "",
+      "low": 0.01,
+      "high": 0.01,
+      "outcome": "pass"
+     },
+     {
+      "name": "servo.pid_position.ki",
+      "value": 0.0,
+      "unit": "",
+      "low": 0.0,
+      "high": 0.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "servo.pid_position.ilimit",
+      "value": 0.0,
+      "unit": "",
+      "low": 0.0,
+      "high": 0.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "servo.pid_position.iratelimit",
+      "value": -1.0,
+      "unit": "",
+      "low": -1.0,
+      "high": -1.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "motor_position.rotor_to_output_ratio",
+      "value": 0.100000001,
+      "unit": "",
+      "low": 0.1,
+      "high": 0.1,
+      "outcome": "pass"
+     }
+    ]
+   },
+   {
+    "id": "S3",
+    "subject": "can16-bench-rotor",
+    "title": "Encoder reads and the direction sign matches the description",
+    "stage": "bringup",
+    "status": "pass",
+    "evidence": {
+     "backend": "driver_moteus FirmwareTwinWire under MoteusServoPart(backend='real')",
+     "record": "can16-bench-rotor",
+     "faults": [],
+     "injected": [],
+     "twin_only": {
+      "firmware": "the twin reports its port's source revision (data/twin_firmware_profile.json ported_commit e158ce7), not a flashed build; the unit's own firmware is not on record",
+      "uuid": "the twin answers UUID 0 (FirmwareTwinWire); no controller_uuid on record",
+      "servo.max_current_A": "twin image default 4.0 A (no bench record)",
+      "motor.Kv": "twin image default (no bench record)",
+      "servo.max_voltage": "twin image default 46 V (no bench record)",
+      "bus_voltage_v": "24 V, constant (twin default; the Jul 28 bus is not on record; the twin models no regen, so CheckBusHealth's peak is the twin's, not a measured spike)",
+      "friction": "0 (nominal: the Jul 28 Coulomb 53 mN.m is a fit, M2)"
+     },
+     "commanded_deg": 5.0,
+     "encoder_deg": 2.5137,
+     "rotor_deg": 2.5137,
+     "rotor_state": "the plant's own position (the twin's RigidJointModel, read live), never through the board",
+     "description_sign": 1,
+     "description_sign_source": "nominal +1: deployment.json names no axis direction; cross-checked against the Jul 28 real runs (measured position follows the target with a positive slope)",
+     "observed_real_runs": [
+      {
+       "run": "/home/bam/bam_ws/src/core/mdp/agent/actor/trajectory_generation/traj_integration_tests/out/baseline_2026-07-28/gentle_step__real__ff_fb.npz",
+       "slope": 0.9567,
+       "target_span_deg": 34.38
+      },
+      {
+       "run": "/home/bam/bam_ws/src/core/mdp/agent/actor/trajectory_generation/traj_integration_tests/out/baseline_2026-07-28/fast_step__real__ff_fb.npz",
+       "slope": 0.9978,
+       "target_span_deg": 114.59
+      },
+      {
+       "run": "/home/bam/bam_ws/src/core/mdp/agent/actor/trajectory_generation/traj_integration_tests/out/baseline_2026-07-28/chirp__real__ff_fb.npz",
+       "slope": 0.9915,
+       "target_span_deg": 80.21
+      }
+     ],
+     "clamps": {
+      "window": 0,
+      "slew": 17,
+      "velocity": 0,
+      "effort": 0,
+      "feedforward": 0
+     },
+     "limits": {
+      "max_effort_nm": 0.25,
+      "max_velocity_rad_s": 0.5,
+      "window_deg": [
+       -10,
+       10
+      ]
+     }
+    },
+    "duration_s": 1.1791,
+    "budget_s": 30.0,
+    "measurements": [
+     {
+      "name": "encoder_delta_deg",
+      "value": 2.5137,
+      "unit": "deg",
+      "low": 1.0,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "rotor_delta_deg",
+      "value": 2.5137,
+      "unit": "deg",
+      "low": 1.0,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "sign_rotor_over_encoder",
+      "value": 1,
+      "unit": "",
+      "low": 1,
+      "high": 1,
+      "outcome": "pass"
+     }
+    ]
+   },
+   {
+    "id": "S4",
+    "subject": "can16-bench-rotor",
+    "title": "Homes repeatably: spread of 5 homes within its stop allocation",
+    "stage": "bringup",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: S1, S2, S3, S5)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 150.0
+   },
+   {
+    "id": "S5",
+    "subject": "can16-bench-rotor",
+    "title": "Diagnostics stay clean over the run",
+    "stage": "health",
+    "status": "pass",
+    "evidence": {
+     "backend": "driver_moteus FirmwareTwinWire under MoteusServoPart(backend='real')",
+     "record": "can16-bench-rotor",
+     "faults": [],
+     "injected": [],
+     "twin_only": {
+      "firmware": "the twin reports its port's source revision (data/twin_firmware_profile.json ported_commit e158ce7), not a flashed build; the unit's own firmware is not on record",
+      "uuid": "the twin answers UUID 0 (FirmwareTwinWire); no controller_uuid on record",
+      "servo.max_current_A": "twin image default 4.0 A (no bench record)",
+      "motor.Kv": "twin image default (no bench record)",
+      "servo.max_voltage": "twin image default 46 V (no bench record)",
+      "bus_voltage_v": "24 V, constant (twin default; the Jul 28 bus is not on record; the twin models no regen, so CheckBusHealth's peak is the twin's, not a measured spike)",
+      "friction": "0 (nominal: the Jul 28 Coulomb 53 mN.m is a fit, M2)"
+     },
+     "error": null,
+     "board_mode_at_end": 10,
+     "board_fault_at_end": 0,
+     "refused": [],
+     "limit_replies": 0,
+     "rule": "a fault code outside 96-105 or mode 1/11 in any reply, a lost reply or a refused command fails"
+    },
+    "duration_s": 1.5564,
+    "budget_s": 20.0,
+    "measurements": [
+     {
+      "name": "replies",
+      "value": 400,
+      "unit": "",
+      "low": 400,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "hard_fault_replies",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "fault_mode_replies",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "board_fault_code_at_end",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "lost_replies",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "refused_commands",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "driver_error",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     }
+    ]
+   },
+   {
+    "id": "S7",
+    "subject": "can16-bench-rotor",
+    "title": "Unloaded thermal burst stays under the winding cap; thermistor plausible",
+    "stage": "performance",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: S1, S2, S3, S5)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 900.0
+   },
+   {
+    "id": "S6",
+    "subject": "can16-bench-rotor",
+    "title": "Unit twin gates T1 T2 T5 T6 pass",
+    "stage": "performance",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: S1, S2, S3, S5)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 1800.0
+   },
+   {
+    "id": "S8",
+    "subject": "can16-bench-rotor",
+    "title": "Power cycle: reboot detected, re-homed to READY",
+    "stage": "lifecycle",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: S1, S2, S3, S5)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 120.0
+   },
+   {
+    "id": "S9",
+    "subject": "can16-bench-rotor",
+    "title": "30 min sweep: no faults, under the cap, homing drift within S4",
+    "stage": "wear_in",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: S1, S2, S3, S5)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 1800.0
+   }
+  ],
+  "children": [],
+  "injected": [],
+  "unit": {
+   "firmware": null,
+   "config_hash": null,
+   "station": "bench:can16-bench-rotor (twin)",
+   "serial": null
+  },
+  "verdict_reason": "5 not run",
+  "only": [
+   "S1",
+   "S2",
+   "S3",
+   "S5"
+  ]
+ }
+]

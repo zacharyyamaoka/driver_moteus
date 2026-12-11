@@ -1,0 +1,90 @@
+{
+ "what": "PreflightCheck's WarmUpSpeedRamp (warmup_pick_place x5) flown on the firmware twin for the 2026-12-11T03-47-11.302277Z receipt",
+ "rungs": [
+  {
+   "time_factor": 0.1,
+   "ok": true,
+   "peak_tracking_error_deg": 0.0094,
+   "returned_deg": 0.0022,
+   "peak_bus_voltage_v": 24.0,
+   "max_bus_voltage_v": 44.0,
+   "health": {
+    "replies": 2100,
+    "hard_fault_replies": 0,
+    "lost_replies": 0,
+    "refused_commands": 0,
+    "board_fault_at_end": 0,
+    "error": null
+   },
+   "trace": "/archive/datasets/bam_rig/servo_m1_sim/can16-bench-rotor/2026-12-11T03-47-11Z/warmup-1-warmup_pick_place.json"
+  },
+  {
+   "time_factor": 0.25,
+   "ok": true,
+   "peak_tracking_error_deg": 0.0393,
+   "returned_deg": 0.0128,
+   "peak_bus_voltage_v": 24.0,
+   "max_bus_voltage_v": 44.0,
+   "health": {
+    "replies": 900,
+    "hard_fault_replies": 0,
+    "lost_replies": 0,
+    "refused_commands": 0,
+    "board_fault_at_end": 0,
+    "error": null
+   },
+   "trace": "/archive/datasets/bam_rig/servo_m1_sim/can16-bench-rotor/2026-12-11T03-47-11Z/warmup-2-warmup_pick_place.json"
+  },
+  {
+   "time_factor": 0.5,
+   "ok": true,
+   "peak_tracking_error_deg": 0.1437,
+   "returned_deg": 0.0372,
+   "peak_bus_voltage_v": 24.0,
+   "max_bus_voltage_v": 44.0,
+   "health": {
+    "replies": 500,
+    "hard_fault_replies": 0,
+    "lost_replies": 0,
+    "refused_commands": 0,
+    "board_fault_at_end": 0,
+    "error": null
+   },
+   "trace": "/archive/datasets/bam_rig/servo_m1_sim/can16-bench-rotor/2026-12-11T03-47-11Z/warmup-3-warmup_pick_place.json"
+  },
+  {
+   "time_factor": 0.75,
+   "ok": true,
+   "peak_tracking_error_deg": 0.3091,
+   "returned_deg": 0.0634,
+   "peak_bus_voltage_v": 24.0,
+   "max_bus_voltage_v": 44.0,
+   "health": {
+    "replies": 366,
+    "hard_fault_replies": 0,
+    "lost_replies": 0,
+    "refused_commands": 0,
+    "board_fault_at_end": 0,
+    "error": null
+   },
+   "trace": "/archive/datasets/bam_rig/servo_m1_sim/can16-bench-rotor/2026-12-11T03-47-11Z/warmup-4-warmup_pick_place.json"
+  },
+  {
+   "time_factor": 1.0,
+   "ok": true,
+   "peak_tracking_error_deg": 0.5134,
+   "returned_deg": 0.0962,
+   "peak_bus_voltage_v": 24.0,
+   "max_bus_voltage_v": 44.0,
+   "health": {
+    "replies": 300,
+    "hard_fault_replies": 0,
+    "lost_replies": 0,
+    "refused_commands": 0,
+    "board_fault_at_end": 0,
+    "error": null
+   },
+   "trace": "/archive/datasets/bam_rig/servo_m1_sim/can16-bench-rotor/2026-12-11T03-47-11Z/warmup-5-warmup_pick_place.json"
+  }
+ ]
+}

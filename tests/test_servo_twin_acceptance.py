@@ -76,3 +76,24 @@ def test_an_unknown_gate_is_not_run_and_an_unknown_fault_is_refused():
     assert ServoTwinAcceptance().run_gate("S9")["status"] == "not_run"
     with pytest.raises(ValueError):
         ServoTwinAcceptance(faults=("S9",))
+
+
+def test_the_warm_up_is_a_real_twin_move_that_comes_back_with_its_bus_measured():
+    bench = ServoTwinAcceptance()
+    answer = bench.execute_joint_trajectory("warmup_pick_place", 0.5)
+    assert answer["ok"] is True, answer
+    assert answer["returned_deg"] <= 1.0 and 0.0 < answer["peak_tracking_error_deg"] < 5.0
+    assert answer["peak_bus_voltage_v"] is not None and answer["peak_bus_voltage_v"] <= answer["max_bus_voltage_v"]
+    assert len(bench.last_warmup["trace"]) == answer["health"]["replies"] > 0
+
+
+def test_a_warm_up_that_faults_or_is_asked_nonsense_is_not_ok(monkeypatch):
+    assert ServoTwinAcceptance().execute_joint_trajectory("warmup_pick_place", 0.0)["ok"] is False
+    bench = ServoTwinAcceptance()
+
+    def faulted(*args, **kwargs):
+        raise RuntimeError("board answered mode 1 fault 34")
+
+    monkeypatch.setattr(bench, "_move", faulted)
+    answer = bench.execute_joint_trajectory("warmup_pick_place", 0.5)
+    assert answer["ok"] is False and answer["peak_bus_voltage_v"] is None
