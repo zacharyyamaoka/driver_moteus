@@ -1,0 +1,26 @@
+// Stage 6 (c1): stage 4 (c1 straps + ADC) + FDCAN1-3 for the initialization handshake + their message RAM.
+// RM0440 2.2.2: FDCAN1 @ 0x40006400, FDCAN2 @ 0x40006800, FDCAN3 @ 0x40006C00, FDCAN_CONFIG @ 0x40006500 (CKDIV),
+// message RAM @ 0x4000A400 (3 x 0x350 bytes, 44.3.3). models/stm32g4_fdcan.py: init handshake only, no frames.
+using "stm32g474_stage4_c1_adc_ideal.repl"
+
+fdcan1: Python.PythonPeripheral @ sysbus 0x40006400
+    size: 0x100
+    initable: true
+    filename: "models/stm32g4_fdcan.py"
+
+fdcan2: Python.PythonPeripheral @ sysbus 0x40006800
+    size: 0x400
+    initable: true
+    filename: "models/stm32g4_fdcan.py"
+
+fdcan3: Python.PythonPeripheral @ sysbus 0x40006C00
+    size: 0x400
+    initable: true
+    filename: "models/stm32g4_fdcan.py"
+
+// RM0440 44.8.36: FDCAN_CKDIV (PDIV) at FDCAN_CONFIG + 0x00, reset 0; a plain register.
+fdcan_config: Memory.ArrayMemory @ sysbus 0x40006500
+    size: 0x100
+
+fdcan_ram: Memory.ArrayMemory @ sysbus 0x4000A400
+    size: 0xA00

@@ -44,35 +44,13 @@
    "trace_accesses": 148953
   },
   "1": {
-   "board_straps": "none",
+   "platform": "+RCC/PWR/flash, TIM15",
    "repl": "stm32g474_stage1.repl",
    "repl_sha256": "5bbd520477f370e81f0ce25214c5777a02a3f9ce89974c7036d64b3c3611d205",
    "models_sha256": {
-    "stm32g4_flash.py": "ac878f32434a3077015d72b806ea7d55ca4fb13b3bf5cf0e4c9174ccaa4b2f10",
-    "stm32g4_pwr.py": "389102ac05241a434c9bc1e023a7501b19d59ef150ec050c93a122bd051cfb00",
-    "stm32g4_rcc.py": "b8e38ac834b6ef76bd3948f6f7df34cbcc38f4eea1719540d665b2902d01ae12"
-   },
-   "executed_instructions": 176292,
-   "wall_time_s": 3.47,
-   "milestones_reached": [
-    "reset_handler",
-    "system_init",
-    "set_sys_clock",
-    "hal_rcc_clock_config",
-    "main"
-   ],
-   "final_function": "mbed_die",
-   "final_source": "fw/moteus_assert.cc:45",
-   "first_block": null,
-   "trace": "/archive/datasets/bam_rig/pendulum_m1_sim/emulator-657b5c5/stage1/trace.jsonl",
-   "trace_sha256": "8466eae0f575b54629bd9d9ee4b9527ff1759876a652fc23db82a8821412ecfc",
-   "trace_accesses": 446
-  },
-  "2": {
-   "board_straps": "r4_11 straps (CAN 11's board)",
-   "repl": "stm32g474_stage2_r4_11.repl",
-   "repl_sha256": "6e196acd022131027e369a7682320b1d29d884fbecde4ca5964d51483d8397c7",
-   "models_sha256": {
+    "stm32g4_adc12_ideal.py": "eb075566e8b0a81e44c69b5122bb8730bea0ec984b49ab959567a6b27953ef59",
+    "stm32g4_adc12_no_eoc.py": "d92906937666686e1423430115e15febb014b72c3a516b4d89b2765062cc90de",
+    "stm32g4_fdcan.py": "98b0b570921cf9e5b75a3f3a7fb9cacc56d1fba49ebab14818401f616f0ae6d4",
     "stm32g4_flash.py": "ac878f32434a3077015d72b806ea7d55ca4fb13b3bf5cf0e4c9174ccaa4b2f10",
     "stm32g4_gpioa.py": "2fa28fafcabd54042dd697e07b8a98345288fc0cccc628cb04bfcd45517e96de",
     "stm32g4_gpiob_c1.py": "13bf4afbe1530e140645a745e648feb04d810e04199201cdc40efd8c5f0d6e20",
@@ -82,11 +60,49 @@
     "stm32g4_gpioe.py": "9109dee001db4e72cfe9053a577f38b1721d0eecf8359240a8cfdb074779aaa1",
     "stm32g4_gpiof.py": "d24658e9422f5b26d1260038520f2a253fbed796a5ade95ab2f5c9c17c84c50f",
     "stm32g4_gpiog.py": "aea6eef2c80589f99afdfe016d6c7b2e3e2cac3d7dabb627d4fe7cc524c0335e",
+    "stm32g4_lptim.py": "3494564e5760925f331d064c506da78e5c9b4108f21c22b68fcffe478f540c28",
+    "stm32g4_pwr.py": "389102ac05241a434c9bc1e023a7501b19d59ef150ec050c93a122bd051cfb00",
+    "stm32g4_rcc.py": "b8e38ac834b6ef76bd3948f6f7df34cbcc38f4eea1719540d665b2902d01ae12"
+   },
+   "executed_instructions": 176292,
+   "milestones_reached": [
+    "reset_handler",
+    "system_init",
+    "set_sys_clock",
+    "hal_rcc_clock_config",
+    "main",
+    "detect_moteus_family",
+    "mbed_die"
+   ],
+   "final_function": "mbed_die",
+   "final_source": "fw/moteus_assert.cc:45",
+   "first_block": null,
+   "trace": "/archive/datasets/bam_rig/pendulum_m1_sim/emulator-657b5c5/stage1/trace.jsonl",
+   "trace_sha256": "f3e80f4a995778c404606a8b8a9a58f9b6f95a74abb5da939278ff4f6bce6f69",
+   "trace_accesses": 448
+  },
+  "2": {
+   "platform": "+GPIO, r4.x straps",
+   "repl": "stm32g474_stage2_r4_11.repl",
+   "repl_sha256": "6e196acd022131027e369a7682320b1d29d884fbecde4ca5964d51483d8397c7",
+   "models_sha256": {
+    "stm32g4_adc12_ideal.py": "eb075566e8b0a81e44c69b5122bb8730bea0ec984b49ab959567a6b27953ef59",
+    "stm32g4_adc12_no_eoc.py": "d92906937666686e1423430115e15febb014b72c3a516b4d89b2765062cc90de",
+    "stm32g4_fdcan.py": "98b0b570921cf9e5b75a3f3a7fb9cacc56d1fba49ebab14818401f616f0ae6d4",
+    "stm32g4_flash.py": "ac878f32434a3077015d72b806ea7d55ca4fb13b3bf5cf0e4c9174ccaa4b2f10",
+    "stm32g4_gpioa.py": "2fa28fafcabd54042dd697e07b8a98345288fc0cccc628cb04bfcd45517e96de",
+    "stm32g4_gpiob_c1.py": "13bf4afbe1530e140645a745e648feb04d810e04199201cdc40efd8c5f0d6e20",
+    "stm32g4_gpiob_r4_11.py": "3c99fbd0aeb0ff6d0435a30cfe6c6c956776865882e18ebf099295e78dc77654",
+    "stm32g4_gpioc.py": "bf63276b7c343060a5621b8bd7d2cbd81d66ec0a4a1b8ed6cefd699b28026728",
+    "stm32g4_gpiod.py": "690054e8b48807ee64693f59c1699f68fe55df6fcf6f42fb16aede39596b805b",
+    "stm32g4_gpioe.py": "9109dee001db4e72cfe9053a577f38b1721d0eecf8359240a8cfdb074779aaa1",
+    "stm32g4_gpiof.py": "d24658e9422f5b26d1260038520f2a253fbed796a5ade95ab2f5c9c17c84c50f",
+    "stm32g4_gpiog.py": "aea6eef2c80589f99afdfe016d6c7b2e3e2cac3d7dabb627d4fe7cc524c0335e",
+    "stm32g4_lptim.py": "3494564e5760925f331d064c506da78e5c9b4108f21c22b68fcffe478f540c28",
     "stm32g4_pwr.py": "389102ac05241a434c9bc1e023a7501b19d59ef150ec050c93a122bd051cfb00",
     "stm32g4_rcc.py": "b8e38ac834b6ef76bd3948f6f7df34cbcc38f4eea1719540d665b2902d01ae12"
    },
    "executed_instructions": 5000000,
-   "wall_time_s": 7.13,
    "milestones_reached": [
     "reset_handler",
     "system_init",
@@ -110,10 +126,13 @@
    "trace_accesses": 110280
   },
   "3": {
-   "board_straps": "c1 straps (CAN 15's board)",
+   "platform": "+GPIO, c1 straps",
    "repl": "stm32g474_stage2_c1.repl",
    "repl_sha256": "25a2b4509465bc6f6f0f12072d7cf91bb2798d63ca20555c94cec203d9699d90",
    "models_sha256": {
+    "stm32g4_adc12_ideal.py": "eb075566e8b0a81e44c69b5122bb8730bea0ec984b49ab959567a6b27953ef59",
+    "stm32g4_adc12_no_eoc.py": "d92906937666686e1423430115e15febb014b72c3a516b4d89b2765062cc90de",
+    "stm32g4_fdcan.py": "98b0b570921cf9e5b75a3f3a7fb9cacc56d1fba49ebab14818401f616f0ae6d4",
     "stm32g4_flash.py": "ac878f32434a3077015d72b806ea7d55ca4fb13b3bf5cf0e4c9174ccaa4b2f10",
     "stm32g4_gpioa.py": "2fa28fafcabd54042dd697e07b8a98345288fc0cccc628cb04bfcd45517e96de",
     "stm32g4_gpiob_c1.py": "13bf4afbe1530e140645a745e648feb04d810e04199201cdc40efd8c5f0d6e20",
@@ -123,18 +142,19 @@
     "stm32g4_gpioe.py": "9109dee001db4e72cfe9053a577f38b1721d0eecf8359240a8cfdb074779aaa1",
     "stm32g4_gpiof.py": "d24658e9422f5b26d1260038520f2a253fbed796a5ade95ab2f5c9c17c84c50f",
     "stm32g4_gpiog.py": "aea6eef2c80589f99afdfe016d6c7b2e3e2cac3d7dabb627d4fe7cc524c0335e",
+    "stm32g4_lptim.py": "3494564e5760925f331d064c506da78e5c9b4108f21c22b68fcffe478f540c28",
     "stm32g4_pwr.py": "389102ac05241a434c9bc1e023a7501b19d59ef150ec050c93a122bd051cfb00",
     "stm32g4_rcc.py": "b8e38ac834b6ef76bd3948f6f7df34cbcc38f4eea1719540d665b2902d01ae12"
    },
    "executed_instructions": 5000000,
-   "wall_time_s": 7.19,
    "milestones_reached": [
     "reset_handler",
     "system_init",
     "set_sys_clock",
     "hal_rcc_clock_config",
     "main",
-    "detect_moteus_family"
+    "detect_moteus_family",
+    "enable_adc"
    ],
    "final_function": "_ZN6moteus9EnableAdcEPNS_16MillisecondTimerEP11ADC_TypeDefiiNS_14AdcTriggerModeE",
    "final_source": "fw/stm32g4_adc.cc:133",
@@ -147,18 +167,266 @@
     "source": "fw/stm32g4_adc.cc:133"
    },
    "trace": "/archive/datasets/bam_rig/pendulum_m1_sim/emulator-657b5c5/stage3/trace.jsonl",
-   "trace_sha256": "bb55a1052c03fbd614dfeff532678a81abfca2b42e3de5b9f35d94e666c23741",
-   "trace_accesses": 844
+   "trace_sha256": "7b92ad585edfb6e707bcfdcf3d3d8dd8413e74449645caf0be68ed04b6bc5d1a",
+   "trace_accesses": 845
+  },
+  "4": {
+   "platform": "c1 +ADC1/2 (RM0440 21)",
+   "repl": "stm32g474_stage4_c1_adc_ideal.repl",
+   "repl_sha256": "e7016d6b027ea2551d5ec461042c423f231c0e5174b091c953da1dbc7871b45d",
+   "models_sha256": {
+    "stm32g4_adc12_ideal.py": "eb075566e8b0a81e44c69b5122bb8730bea0ec984b49ab959567a6b27953ef59",
+    "stm32g4_adc12_no_eoc.py": "d92906937666686e1423430115e15febb014b72c3a516b4d89b2765062cc90de",
+    "stm32g4_fdcan.py": "98b0b570921cf9e5b75a3f3a7fb9cacc56d1fba49ebab14818401f616f0ae6d4",
+    "stm32g4_flash.py": "ac878f32434a3077015d72b806ea7d55ca4fb13b3bf5cf0e4c9174ccaa4b2f10",
+    "stm32g4_gpioa.py": "2fa28fafcabd54042dd697e07b8a98345288fc0cccc628cb04bfcd45517e96de",
+    "stm32g4_gpiob_c1.py": "13bf4afbe1530e140645a745e648feb04d810e04199201cdc40efd8c5f0d6e20",
+    "stm32g4_gpiob_r4_11.py": "3c99fbd0aeb0ff6d0435a30cfe6c6c956776865882e18ebf099295e78dc77654",
+    "stm32g4_gpioc.py": "bf63276b7c343060a5621b8bd7d2cbd81d66ec0a4a1b8ed6cefd699b28026728",
+    "stm32g4_gpiod.py": "690054e8b48807ee64693f59c1699f68fe55df6fcf6f42fb16aede39596b805b",
+    "stm32g4_gpioe.py": "9109dee001db4e72cfe9053a577f38b1721d0eecf8359240a8cfdb074779aaa1",
+    "stm32g4_gpiof.py": "d24658e9422f5b26d1260038520f2a253fbed796a5ade95ab2f5c9c17c84c50f",
+    "stm32g4_gpiog.py": "aea6eef2c80589f99afdfe016d6c7b2e3e2cac3d7dabb627d4fe7cc524c0335e",
+    "stm32g4_lptim.py": "3494564e5760925f331d064c506da78e5c9b4108f21c22b68fcffe478f540c28",
+    "stm32g4_pwr.py": "389102ac05241a434c9bc1e023a7501b19d59ef150ec050c93a122bd051cfb00",
+    "stm32g4_rcc.py": "b8e38ac834b6ef76bd3948f6f7df34cbcc38f4eea1719540d665b2902d01ae12"
+   },
+   "executed_instructions": null,
+   "milestones_reached": [
+    "reset_handler",
+    "system_init",
+    "set_sys_clock",
+    "hal_rcc_clock_config",
+    "main",
+    "detect_moteus_family",
+    "enable_adc",
+    "find_hardware_pins",
+    "fdcan_ctor",
+    "hal_fdcan_init",
+    "mbed_die"
+   ],
+   "final_function": null,
+   "final_source": null,
+   "first_block": {
+    "addr": "0x4000280C",
+    "reg": "RTC+0x00C",
+    "value": "0x0 (unmapped)",
+    "pc": "0x0805AFFA",
+    "function": "RTC_EnterInitMode",
+    "source": "external/com_github_ARMmbed_mbed-g4/targets/TARGET_STM/TARGET_STM32G4/device/stm32g4xx_hal_rtc.c:1874"
+   },
+   "trace": "/archive/datasets/bam_rig/pendulum_m1_sim/emulator-657b5c5/stage4/trace.jsonl",
+   "trace_sha256": "de6d00322da8fe4f073a69cb0f93c36b3a100132feab451fb3a848c89fe66988",
+   "trace_accesses": 89026
+  },
+  "5": {
+   "platform": "c1 +ADC1/2 NEGATIVE CONTROL (EOC never sets)",
+   "repl": "stm32g474_stage4_c1_adc_no_eoc.repl",
+   "repl_sha256": "84c2b3cc7c5ad2b97b36d2e48fa722794a5318f194b908c93d603b3c3a413e85",
+   "models_sha256": {
+    "stm32g4_adc12_ideal.py": "eb075566e8b0a81e44c69b5122bb8730bea0ec984b49ab959567a6b27953ef59",
+    "stm32g4_adc12_no_eoc.py": "d92906937666686e1423430115e15febb014b72c3a516b4d89b2765062cc90de",
+    "stm32g4_fdcan.py": "98b0b570921cf9e5b75a3f3a7fb9cacc56d1fba49ebab14818401f616f0ae6d4",
+    "stm32g4_flash.py": "ac878f32434a3077015d72b806ea7d55ca4fb13b3bf5cf0e4c9174ccaa4b2f10",
+    "stm32g4_gpioa.py": "2fa28fafcabd54042dd697e07b8a98345288fc0cccc628cb04bfcd45517e96de",
+    "stm32g4_gpiob_c1.py": "13bf4afbe1530e140645a745e648feb04d810e04199201cdc40efd8c5f0d6e20",
+    "stm32g4_gpiob_r4_11.py": "3c99fbd0aeb0ff6d0435a30cfe6c6c956776865882e18ebf099295e78dc77654",
+    "stm32g4_gpioc.py": "bf63276b7c343060a5621b8bd7d2cbd81d66ec0a4a1b8ed6cefd699b28026728",
+    "stm32g4_gpiod.py": "690054e8b48807ee64693f59c1699f68fe55df6fcf6f42fb16aede39596b805b",
+    "stm32g4_gpioe.py": "9109dee001db4e72cfe9053a577f38b1721d0eecf8359240a8cfdb074779aaa1",
+    "stm32g4_gpiof.py": "d24658e9422f5b26d1260038520f2a253fbed796a5ade95ab2f5c9c17c84c50f",
+    "stm32g4_gpiog.py": "aea6eef2c80589f99afdfe016d6c7b2e3e2cac3d7dabb627d4fe7cc524c0335e",
+    "stm32g4_lptim.py": "3494564e5760925f331d064c506da78e5c9b4108f21c22b68fcffe478f540c28",
+    "stm32g4_pwr.py": "389102ac05241a434c9bc1e023a7501b19d59ef150ec050c93a122bd051cfb00",
+    "stm32g4_rcc.py": "b8e38ac834b6ef76bd3948f6f7df34cbcc38f4eea1719540d665b2902d01ae12"
+   },
+   "executed_instructions": 5000000,
+   "milestones_reached": [
+    "reset_handler",
+    "system_init",
+    "set_sys_clock",
+    "hal_rcc_clock_config",
+    "main",
+    "detect_moteus_family",
+    "enable_adc"
+   ],
+   "final_function": "_ZN6moteus18DetectMoteusFamilyEPNS_16MillisecondTimerE",
+   "final_source": "fw/moteus_hw.cc:232",
+   "first_block": {
+    "addr": "0x50000100",
+    "reg": "ADC12+0x100",
+    "value": "0x0",
+    "pc": "0x0804AEC8",
+    "function": "_ZN6moteus18DetectMoteusFamilyEPNS_16MillisecondTimerE",
+    "source": "fw/moteus_hw.cc:232"
+   },
+   "trace": "/archive/datasets/bam_rig/pendulum_m1_sim/emulator-657b5c5/stage5/trace.jsonl",
+   "trace_sha256": "c344a7b7f2fc710fc7eb50ecca6c299e7b8a53567144648fa6ddc0bab53722b9",
+   "trace_accesses": 852
+  },
+  "6": {
+   "platform": "c1 +FDCAN1-3 init handshake (RM0440 44) + message RAM",
+   "repl": "stm32g474_stage6_c1_fdcan.repl",
+   "repl_sha256": "a05aba5aaff97bdf3471b696cef9e3c98759520fba4141576bf9d761d87594a9",
+   "models_sha256": {
+    "stm32g4_adc12_ideal.py": "eb075566e8b0a81e44c69b5122bb8730bea0ec984b49ab959567a6b27953ef59",
+    "stm32g4_adc12_no_eoc.py": "d92906937666686e1423430115e15febb014b72c3a516b4d89b2765062cc90de",
+    "stm32g4_fdcan.py": "98b0b570921cf9e5b75a3f3a7fb9cacc56d1fba49ebab14818401f616f0ae6d4",
+    "stm32g4_flash.py": "ac878f32434a3077015d72b806ea7d55ca4fb13b3bf5cf0e4c9174ccaa4b2f10",
+    "stm32g4_gpioa.py": "2fa28fafcabd54042dd697e07b8a98345288fc0cccc628cb04bfcd45517e96de",
+    "stm32g4_gpiob_c1.py": "13bf4afbe1530e140645a745e648feb04d810e04199201cdc40efd8c5f0d6e20",
+    "stm32g4_gpiob_r4_11.py": "3c99fbd0aeb0ff6d0435a30cfe6c6c956776865882e18ebf099295e78dc77654",
+    "stm32g4_gpioc.py": "bf63276b7c343060a5621b8bd7d2cbd81d66ec0a4a1b8ed6cefd699b28026728",
+    "stm32g4_gpiod.py": "690054e8b48807ee64693f59c1699f68fe55df6fcf6f42fb16aede39596b805b",
+    "stm32g4_gpioe.py": "9109dee001db4e72cfe9053a577f38b1721d0eecf8359240a8cfdb074779aaa1",
+    "stm32g4_gpiof.py": "d24658e9422f5b26d1260038520f2a253fbed796a5ade95ab2f5c9c17c84c50f",
+    "stm32g4_gpiog.py": "aea6eef2c80589f99afdfe016d6c7b2e3e2cac3d7dabb627d4fe7cc524c0335e",
+    "stm32g4_lptim.py": "3494564e5760925f331d064c506da78e5c9b4108f21c22b68fcffe478f540c28",
+    "stm32g4_pwr.py": "389102ac05241a434c9bc1e023a7501b19d59ef150ec050c93a122bd051cfb00",
+    "stm32g4_rcc.py": "b8e38ac834b6ef76bd3948f6f7df34cbcc38f4eea1719540d665b2902d01ae12"
+   },
+   "executed_instructions": null,
+   "milestones_reached": [
+    "reset_handler",
+    "system_init",
+    "set_sys_clock",
+    "hal_rcc_clock_config",
+    "main",
+    "detect_moteus_family",
+    "enable_adc",
+    "find_hardware_pins",
+    "fdcan_ctor",
+    "hal_fdcan_init",
+    "hal_fdcan_start",
+    "mbed_die"
+   ],
+   "final_function": null,
+   "final_source": null,
+   "first_block": {
+    "addr": "0x4000280C",
+    "reg": "RTC+0x00C",
+    "value": "0x0 (unmapped)",
+    "pc": "0x0805AFFA",
+    "function": "RTC_EnterInitMode",
+    "source": "external/com_github_ARMmbed_mbed-g4/targets/TARGET_STM/TARGET_STM32G4/device/stm32g4xx_hal_rtc.c:1874"
+   },
+   "trace": "/archive/datasets/bam_rig/pendulum_m1_sim/emulator-657b5c5/stage6/trace.jsonl",
+   "trace_sha256": "145c7a2b15b3d315224fc6ea9434a3a5bb1153bdf4476d57951188eb45397e4e",
+   "trace_accesses": 91987
+  },
+  "7": {
+   "platform": "c1 +ADC3/4/5",
+   "repl": "stm32g474_stage7_c1_adc345.repl",
+   "repl_sha256": "fb7e5c4ba03071a413387d24767a334ec1c45dfac373ab281b2269af7fa9af8d",
+   "models_sha256": {
+    "stm32g4_adc12_ideal.py": "eb075566e8b0a81e44c69b5122bb8730bea0ec984b49ab959567a6b27953ef59",
+    "stm32g4_adc12_no_eoc.py": "d92906937666686e1423430115e15febb014b72c3a516b4d89b2765062cc90de",
+    "stm32g4_fdcan.py": "98b0b570921cf9e5b75a3f3a7fb9cacc56d1fba49ebab14818401f616f0ae6d4",
+    "stm32g4_flash.py": "ac878f32434a3077015d72b806ea7d55ca4fb13b3bf5cf0e4c9174ccaa4b2f10",
+    "stm32g4_gpioa.py": "2fa28fafcabd54042dd697e07b8a98345288fc0cccc628cb04bfcd45517e96de",
+    "stm32g4_gpiob_c1.py": "13bf4afbe1530e140645a745e648feb04d810e04199201cdc40efd8c5f0d6e20",
+    "stm32g4_gpiob_r4_11.py": "3c99fbd0aeb0ff6d0435a30cfe6c6c956776865882e18ebf099295e78dc77654",
+    "stm32g4_gpioc.py": "bf63276b7c343060a5621b8bd7d2cbd81d66ec0a4a1b8ed6cefd699b28026728",
+    "stm32g4_gpiod.py": "690054e8b48807ee64693f59c1699f68fe55df6fcf6f42fb16aede39596b805b",
+    "stm32g4_gpioe.py": "9109dee001db4e72cfe9053a577f38b1721d0eecf8359240a8cfdb074779aaa1",
+    "stm32g4_gpiof.py": "d24658e9422f5b26d1260038520f2a253fbed796a5ade95ab2f5c9c17c84c50f",
+    "stm32g4_gpiog.py": "aea6eef2c80589f99afdfe016d6c7b2e3e2cac3d7dabb627d4fe7cc524c0335e",
+    "stm32g4_lptim.py": "3494564e5760925f331d064c506da78e5c9b4108f21c22b68fcffe478f540c28",
+    "stm32g4_pwr.py": "389102ac05241a434c9bc1e023a7501b19d59ef150ec050c93a122bd051cfb00",
+    "stm32g4_rcc.py": "b8e38ac834b6ef76bd3948f6f7df34cbcc38f4eea1719540d665b2902d01ae12"
+   },
+   "executed_instructions": 5000000,
+   "milestones_reached": [
+    "reset_handler",
+    "system_init",
+    "set_sys_clock",
+    "hal_rcc_clock_config",
+    "main",
+    "detect_moteus_family",
+    "enable_adc",
+    "find_hardware_pins",
+    "fdcan_ctor",
+    "hal_fdcan_init",
+    "hal_fdcan_start"
+   ],
+   "final_function": "_ZN6moteus9BldcServo5StartEv",
+   "final_source": "fw/bldc_servo.cc:703",
+   "first_block": {
+    "addr": "0x40007C00",
+    "reg": "LPTIM1+0x000",
+    "value": "0x0 (unmapped)",
+    "pc": "0x08013274",
+    "function": "_ZN6moteus9BldcServo5StartEv",
+    "source": "fw/bldc_servo.cc:703"
+   },
+   "trace": "/archive/datasets/bam_rig/pendulum_m1_sim/emulator-657b5c5/stage7/trace.jsonl",
+   "trace_sha256": "5dccdda137862f282eea7797c22248a19452f9af4997ffa1483c7b5e1e70585e",
+   "trace_accesses": 8307
+  },
+  "8": {
+   "platform": "c1 +LPTIM1 (RM0440 31)",
+   "repl": "stm32g474_stage8_c1_lptim1.repl",
+   "repl_sha256": "0fa2dd8226d70731b3468b0602ecb8ef03583903a0b9a6d12d2aa39264680c97",
+   "models_sha256": {
+    "stm32g4_adc12_ideal.py": "eb075566e8b0a81e44c69b5122bb8730bea0ec984b49ab959567a6b27953ef59",
+    "stm32g4_adc12_no_eoc.py": "d92906937666686e1423430115e15febb014b72c3a516b4d89b2765062cc90de",
+    "stm32g4_fdcan.py": "98b0b570921cf9e5b75a3f3a7fb9cacc56d1fba49ebab14818401f616f0ae6d4",
+    "stm32g4_flash.py": "ac878f32434a3077015d72b806ea7d55ca4fb13b3bf5cf0e4c9174ccaa4b2f10",
+    "stm32g4_gpioa.py": "2fa28fafcabd54042dd697e07b8a98345288fc0cccc628cb04bfcd45517e96de",
+    "stm32g4_gpiob_c1.py": "13bf4afbe1530e140645a745e648feb04d810e04199201cdc40efd8c5f0d6e20",
+    "stm32g4_gpiob_r4_11.py": "3c99fbd0aeb0ff6d0435a30cfe6c6c956776865882e18ebf099295e78dc77654",
+    "stm32g4_gpioc.py": "bf63276b7c343060a5621b8bd7d2cbd81d66ec0a4a1b8ed6cefd699b28026728",
+    "stm32g4_gpiod.py": "690054e8b48807ee64693f59c1699f68fe55df6fcf6f42fb16aede39596b805b",
+    "stm32g4_gpioe.py": "9109dee001db4e72cfe9053a577f38b1721d0eecf8359240a8cfdb074779aaa1",
+    "stm32g4_gpiof.py": "d24658e9422f5b26d1260038520f2a253fbed796a5ade95ab2f5c9c17c84c50f",
+    "stm32g4_gpiog.py": "aea6eef2c80589f99afdfe016d6c7b2e3e2cac3d7dabb627d4fe7cc524c0335e",
+    "stm32g4_lptim.py": "3494564e5760925f331d064c506da78e5c9b4108f21c22b68fcffe478f540c28",
+    "stm32g4_pwr.py": "389102ac05241a434c9bc1e023a7501b19d59ef150ec050c93a122bd051cfb00",
+    "stm32g4_rcc.py": "b8e38ac834b6ef76bd3948f6f7df34cbcc38f4eea1719540d665b2902d01ae12"
+   },
+   "executed_instructions": null,
+   "milestones_reached": [
+    "reset_handler",
+    "system_init",
+    "set_sys_clock",
+    "hal_rcc_clock_config",
+    "main",
+    "detect_moteus_family",
+    "enable_adc",
+    "find_hardware_pins",
+    "fdcan_ctor",
+    "hal_fdcan_init",
+    "hal_fdcan_start",
+    "main_loop_poll_millisecond"
+   ],
+   "final_function": null,
+   "final_source": null,
+   "first_block": {
+    "addr": "0x40013808",
+    "reg": "USART1+0x008",
+    "value": "0x0 (unmapped)",
+    "pc": "0x08050794",
+    "function": "main",
+    "source": "./fw/stm32g4_dma_uart.h:146"
+   },
+   "trace": "/archive/datasets/bam_rig/pendulum_m1_sim/emulator-657b5c5/stage8/trace.jsonl",
+   "trace_sha256": "39e8d0fba64bcede130bab245fb9e50bfb585a2157eefb00fd66d78d73aef9db",
+   "trace_accesses": 35067
   }
  },
  "progression": [
   "stage 0 (core + memories only): reset -> SystemInit -> SetSysClock, then HAL_RCC_OscConfig polls RCC_CR (stm32g4xx_hal_rcc.c:428) forever: the FIRST measured block",
   "stage 1 (+ RCC/PWR/flash-interface ready semantics, RM0440 6.4/7.4/3.7, + stock STM32_Timer as TIM15): clocks configured, reaches main; DetectMoteusFamily (fw/moteus_hw.cc:105-118) reads PB10/PB11 on unmapped GPIOB = 0 -> family code 0 -> MJ_ASSERT -> MoteusEnsureOff -> mbed_die",
   "stage 2 (+ GPIO A-G, RM0440 9.4, r4.x straps = PB10/PB11 floating): firmware decides family 0/1 itself and loops in DetectGateDriver (no DRV8323 answers over SPI)",
-  "stage 3 (+ GPIO A-G, c1 straps = PB10 external pull-down): firmware decides family 2 itself and polls ADC2_ISR ADRDY in EnableAdc (fw/stm32g4_adc.cc:133)"
+  "stage 3 (+ GPIO A-G, c1 straps = PB10 external pull-down): firmware decides family 2 itself and polls ADC2_ISR ADRDY in EnableAdc (fw/stm32g4_adc.cc:133)",
+  "stage 4 (c1 + ADC1/2, RM0440 21): the hardware-revision read completes; FindHardwarePins, the FDCan ctor and HAL_FDCAN_Init run; HAL_FDCAN_Init polls CCCR.INIT on unmapped FDCAN2 (stm32g4xx_hal_fdcan.c:385), times out -> mbed_die",
+  "stage 5 (negative control for 4: EOC never sets): hangs at fw/moteus_hw.cc:232, FindHardwarePins never reached",
+  "stage 6 (+ FDCAN1-3 init handshake, RM0440 44): HAL_FDCAN_Start runs with the firmware's own 1 / 5 Mbit/s timing; then HAL_ADC_Init on unmapped ADC3/4/5 fails -> mbed_die",
+  "stage 7 (+ ADC3/4/5): reaches BldcServo::Start, which spins on LPTIM1 ISR.ARROK (fw/bldc_servo.cc:703)",
+  "stage 8 (+ LPTIM1, RM0440 31): MoteusController::PollMillisecond runs -- the moteus MAIN LOOP -- and polls FDCAN2 RXF0S (HAL_FDCAN_GetRxMessage) on every pass; the remaining unmapped traffic is the debug UART (USART1/DMA2)"
  ],
- "milestone_reached": "(1) reset -> main and (2) clocks configured; the board family is detected by the firmware from modelled straps; (3) main loop / FDCAN init NOT reached",
- "s1": "unchanged: partial. The emulated image has not answered on any bus; nothing here feeds the scored acceptance roots",
+ "milestone_reached": "c1 (CAN 15's board): reset -> main -> family 2 detected by the firmware -> FDCAN2 configured and started -> moteus main loop polling the CAN RX FIFO. r4.11: blocked at DetectGateDriver (DRV8323 SPI model).",
+ "s1": "unchanged: partial. The emulated image listens on CAN but has answered no frame; nothing writes the scored roots",
  "full_image_estimate": [
   {
    "piece": "DRV8323 gate driver over SPI (r4.11; bit-banged by DetectGateDriver, then SPI1/SPI on the family pins)",
@@ -196,5 +464,24 @@
    "size": "medium"
   }
  ],
- "timebox": "stopped at the first blocks that need non-trivial new models (DRV8323 SPI; G4 ADC), as agreed with the M1 owner"
+ "timebox": "stopped at the first blocks that need non-trivial new models (DRV8323 SPI; G4 ADC), as agreed with the M1 owner",
+ "fdcan2_config_written_by_the_image": {
+  "FDCAN2+0x018": "0x5302",
+  "FDCAN2+0x010": "0x0",
+  "FDCAN2+0x01C": "0x1E00371B",
+  "FDCAN2+0x00C": "0x800A44",
+  "FDCAN2+0x0C0": "0x0",
+  "FDCAN2+0x080": "0x0",
+  "FDCAN2+0x048": "0xD02",
+  "FDCAN2+0x05C": "0x1",
+  "FDCAN2+0x054": "0x1"
+ },
+ "fdcan2_config_decoded": {
+  "NBTP 0x1E00371B": "NBRP 1, NTSEG1 56, NTSEG2 28, NSJW 16 -> 85 tq @ 85 MHz = 1 Mbit/s (fw/moteus.cc slow_bitrate 1000000)",
+  "DBTP 0x800A44": "DBRP 1, DTSEG1 11, DTSEG2 5 -> 17 tq = 5 Mbit/s (fast_bitrate 5000000); TDC bit 23 set (delay_compensation: family != 0)",
+  "TDCR 0xD02": "TDCO 13, TDCF 2 (tdc_offset 13, tdc_filter 2)",
+  "CCCR 0x5303 -> 0x5302": "FDOE BRSE TXP set (fdcan_frame, bitrate_switch); INIT cleared by HAL_FDCAN_Start"
+ },
+ "next_for_identity": "a frame bridge on the FDCAN model: write a received frame into FDCAN2's RX FIFO 0 elements in the message RAM (RM0440 44.3.3/44.4.x element layout) with RXF0S fill level/get index, and read TX buffer elements on TXBAR; then send the moteus multiplex query for the firmware version / git registers from the shared twin bus and read the image's own reply. No motor model is needed for that query.",
+ "chose_c1_over_r4_11": "c1's next block was one ADC handshake whose value family 2 ignores (fw/moteus_hw.cc:246-248); r4.11 needs a DRV8323 that answers SPI register reads before anything else"
 }

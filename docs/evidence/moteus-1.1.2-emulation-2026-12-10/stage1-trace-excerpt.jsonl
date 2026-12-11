@@ -18,7 +18,6 @@
 {"seq": 15, "op": "Write", "reg": "RCC+0x040", "value": "0x0", "pc": "0x08059CFA", "function": "init_16bit_timer", "source": "external/com_github_ARMmbed_mbed-g4/targets/TARGET_STM/us_ticker.c:79"}
 {"seq": 16, "op": "Read", "reg": "RCC+0x008", "value": "0x5", "pc": "0x08058D86", "function": "SystemCoreClockUpdate", "source": "external/com_github_ARMmbed_mbed-g4/targets/TARGET_STM/TARGET_STM32G4/device/system_stm32g4xx.c:218"}
 {"seq": 17, "op": "Read", "reg": "RCC+0x008", "value": "0x5", "pc": "0x08058DA0", "function": "SystemCoreClockUpdate", "source": "external/com_github_ARMmbed_mbed-g4/targets/TARGET_STM/TARGET_STM32G4/device/system_stm32g4xx.c:252"}
-{"seq": 410, "op": "Read", "reg": "TIM15+0x024", "value": "0x15", "pc": "0x0804AD50", "function": "_ZN6moteus18DetectMoteusFamilyEPNS_16MillisecondTimerE", "source": "./fw/millisecond_timer.h:90"}
 {"seq": 411, "op": "Read", "reg": "TIM15+0x024", "value": "0x15", "pc": "0x0804AD50", "function": "_ZN6moteus18DetectMoteusFamilyEPNS_16MillisecondTimerE", "source": "./fw/millisecond_timer.h:90"}
 {"seq": 412, "op": "Read", "reg": "TIM15+0x024", "value": "0x16", "pc": "0x0804AD50", "function": "_ZN6moteus18DetectMoteusFamilyEPNS_16MillisecondTimerE", "source": "./fw/millisecond_timer.h:90"}
 {"seq": 413, "op": "Read", "reg": "TIM15+0x024", "value": "0x16", "pc": "0x0804AD50", "function": "_ZN6moteus18DetectMoteusFamilyEPNS_16MillisecondTimerE", "source": "./fw/millisecond_timer.h:90"}
@@ -43,6 +42,7 @@
 {"seq": 432, "op": "Read", "reg": "TIM15+0x024", "value": "0x20", "pc": "0x0804AD50", "function": "_ZN6moteus18DetectMoteusFamilyEPNS_16MillisecondTimerE", "source": "./fw/millisecond_timer.h:90"}
 {"seq": 433, "op": "Read", "reg": "GPIOB+0x010", "value": "0x0 (unmapped)", "pc": "0x0804AD62", "function": "_ZN6moteus18DetectMoteusFamilyEPNS_16MillisecondTimerE", "source": "external/com_github_ARMmbed_mbed-g4/targets/TARGET_STM/gpio_object.h:73"}
 {"seq": 434, "op": "Read", "reg": "GPIOB+0x010", "value": "0x0 (unmapped)", "pc": "0x0804AD66", "function": "_ZN6moteus18DetectMoteusFamilyEPNS_16MillisecondTimerE", "source": "external/com_github_ARMmbed_mbed-g4/targets/TARGET_STM/gpio_object.h:73"}
+{"seq": 435, "milestone": "mbed_die"}
 {"seq": 435, "op": "Write", "reg": "SCS+0x180", "value": "0x2000000", "pc": "0x0804B186", "function": "_ZN6moteus15MoteusEnsureOffEv", "source": "fw/moteus_hw.cc:411"}
 {"seq": 436, "op": "Write", "reg": "SCS+0x180", "value": "0x10000000", "pc": "0x0804B196", "function": "_ZN6moteus15MoteusEnsureOffEv", "source": "fw/moteus_hw.cc:412"}
 {"seq": 437, "op": "Write", "reg": "SCS+0x180", "value": "0x20000000", "pc": "0x0804B1A6", "function": "_ZN6moteus15MoteusEnsureOffEv", "source": "fw/moteus_hw.cc:413"}

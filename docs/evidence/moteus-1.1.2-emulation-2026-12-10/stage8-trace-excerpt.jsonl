@@ -1,0 +1,50 @@
+{"seq": 0, "milestone": "reset_handler"}
+{"seq": 0, "milestone": "system_init"}
+{"seq": 0, "op": "Read", "reg": "?", "value": "0x0", "pc": "0x08058D6A", "function": "SystemInit", "source": "external/com_github_ARMmbed_mbed-g4/targets/TARGET_STM/TARGET_STM32G4/device/system_stm32g4xx.c:166"}
+{"seq": 1, "op": "Write", "reg": "?", "value": "0xF00000", "pc": "0x08058D72", "function": "SystemInit", "source": "external/com_github_ARMmbed_mbed-g4/targets/TARGET_STM/TARGET_STM32G4/device/system_stm32g4xx.c:166"}
+{"seq": 2, "op": "Write", "reg": "?", "value": "0x8000000", "pc": "0x08058D7A", "function": "SystemInit", "source": "external/com_github_ARMmbed_mbed-g4/targets/TARGET_STM/TARGET_STM32G4/device/system_stm32g4xx.c:173"}
+{"seq": 3, "op": "Read", "reg": "?", "value": "0x8000000", "pc": "0x0805619C", "function": "mbed_copy_nvic", "source": "external/com_github_ARMmbed_mbed-g4/platform/mbed_sdk_boot.c:60"}
+{"seq": 4, "op": "Write", "reg": "?", "value": "0x20000000", "pc": "0x080561B8", "function": "mbed_copy_nvic", "source": "external/com_github_ARMmbed_mbed-g4/platform/mbed_sdk_boot.c:65"}
+{"seq": 5, "op": "Read", "reg": "RCC+0x008", "value": "0x5", "pc": "0x08058D86", "function": "SystemCoreClockUpdate", "source": "external/com_github_ARMmbed_mbed-g4/targets/TARGET_STM/TARGET_STM32G4/device/system_stm32g4xx.c:218"}
+{"seq": 6, "op": "Read", "reg": "RCC+0x008", "value": "0x5", "pc": "0x08058DA0", "function": "SystemCoreClockUpdate", "source": "external/com_github_ARMmbed_mbed-g4/targets/TARGET_STM/TARGET_STM32G4/device/system_stm32g4xx.c:252"}
+{"seq": 7, "op": "Read", "reg": "?", "value": "0xFA052000", "pc": "0x0805682E", "function": "HAL_NVIC_SetPriorityGrouping", "source": "external/com_github_ARMmbed_mbed-g4/targets/TARGET_STM/TARGET_STM32G4/device/stm32g4xx_hal_cortex.c:170"}
+{"seq": 8, "op": "Write", "reg": "?", "value": "0x5FA2300", "pc": "0x08056848", "function": "HAL_NVIC_SetPriorityGrouping", "source": "external/com_github_ARMmbed_mbed-g4/cmsis/TARGET_CORTEX_M/core_cm4.h:1658"}
+{"seq": 9, "op": "Read", "reg": "RCC+0x060", "value": "0x0", "pc": "0x08059CD8", "function": "init_16bit_timer", "source": "external/com_github_ARMmbed_mbed-g4/targets/TARGET_STM/us_ticker.c:75"}
+{"seq": 10, "op": "Write", "reg": "RCC+0x060", "value": "0x10000", "pc": "0x08059CE0", "function": "init_16bit_timer", "source": "external/com_github_ARMmbed_mbed-g4/targets/TARGET_STM/us_ticker.c:75"}
+{"seq": 11, "op": "Read", "reg": "RCC+0x060", "value": "0x10000", "pc": "0x08059CE2", "function": "init_16bit_timer", "source": "external/com_github_ARMmbed_mbed-g4/targets/TARGET_STM/us_ticker.c:75"}
+{"seq": 12, "op": "Read", "reg": "RCC+0x040", "value": "0x0", "pc": "0x08059CEC", "function": "init_16bit_timer", "source": "external/com_github_ARMmbed_mbed-g4/targets/TARGET_STM/us_ticker.c:78"}
+{"seq": 13, "op": "Write", "reg": "RCC+0x040", "value": "0x10000", "pc": "0x08059CF2", "function": "init_16bit_timer", "source": "external/com_github_ARMmbed_mbed-g4/targets/TARGET_STM/us_ticker.c:78"}
+{"seq": 14, "op": "Read", "reg": "RCC+0x040", "value": "0x10000", "pc": "0x08059CF4", "function": "init_16bit_timer", "source": "external/com_github_ARMmbed_mbed-g4/targets/TARGET_STM/us_ticker.c:79"}
+{"seq": 15, "op": "Write", "reg": "RCC+0x040", "value": "0x0", "pc": "0x08059CFA", "function": "init_16bit_timer", "source": "external/com_github_ARMmbed_mbed-g4/targets/TARGET_STM/us_ticker.c:79"}
+{"seq": 16, "op": "Read", "reg": "RCC+0x008", "value": "0x5", "pc": "0x08058D86", "function": "SystemCoreClockUpdate", "source": "external/com_github_ARMmbed_mbed-g4/targets/TARGET_STM/TARGET_STM32G4/device/system_stm32g4xx.c:218"}
+{"seq": 17, "op": "Read", "reg": "RCC+0x008", "value": "0x5", "pc": "0x08058DA0", "function": "SystemCoreClockUpdate", "source": "external/com_github_ARMmbed_mbed-g4/targets/TARGET_STM/TARGET_STM32G4/device/system_stm32g4xx.c:252"}
+{"seq": 34981, "op": "Read", "reg": "TIM15+0x024", "value": "0xA2FB", "pc": "0x080506AE", "function": "main", "source": "./fw/millisecond_timer.h:67"}
+{"seq": 34982, "op": "Read", "reg": "FDCAN2+0x044", "value": "0x70F", "pc": "0x08056FF6", "function": "HAL_FDCAN_GetProtocolStatus", "source": "external/com_github_ARMmbed_mbed-g4/targets/TARGET_STM/TARGET_STM32G4/device/stm32g4xx_hal_fdcan.c:2429"}
+{"seq": 34983, "op": "Read", "reg": "FDCAN2+0x090", "value": "0x0", "pc": "0x08056F2C", "function": "HAL_FDCAN_GetRxMessage", "source": "external/com_github_ARMmbed_mbed-g4/targets/TARGET_STM/TARGET_STM32G4/device/stm32g4xx_hal_fdcan.c:2211"}
+{"seq": 34984, "op": "Read", "reg": "DMA2+0x020", "value": "0x0 (unmapped)", "pc": "0x080505CC", "function": "main", "source": "./fw/stm32g4_dma_uart.h:154"}
+{"seq": 34985, "op": "Read", "reg": "USART1+0x008", "value": "0x0 (unmapped)", "pc": "0x0805073A", "function": "main", "source": "./fw/stm32g4_dma_uart.h:159"}
+{"seq": 34986, "op": "Write", "reg": "USART1+0x008", "value": "0x0", "pc": "0x08050740", "function": "main", "source": "./fw/stm32g4_dma_uart.h:159"}
+{"seq": 34987, "op": "Read", "reg": "DMA2+0x01C", "value": "0x0 (unmapped)", "pc": "0x08050742", "function": "main", "source": "./fw/stm32g4_dma_uart.h:160"}
+{"seq": 34988, "op": "Write", "reg": "DMA2+0x01C", "value": "0x0", "pc": "0x08050748", "function": "main", "source": "./fw/stm32g4_dma_uart.h:160"}
+{"seq": 34989, "op": "Write", "reg": "USART1+0x020", "value": "0xF", "pc": "0x08050752", "function": "main", "source": "./fw/uart_fdcanusb_micro_server.h:179"}
+{"seq": 34990, "op": "Read", "reg": "USART1+0x01C", "value": "0x0 (unmapped)", "pc": "0x08050754", "function": "main", "source": "./fw/uart_fdcanusb_micro_server.h:139"}
+{"seq": 34991, "op": "Write", "reg": "DMA2+0x020", "value": "0x100", "pc": "0x08050788", "function": "main", "source": "external/com_github_mjbots_mjlib/mjlib/base/string_span.h:39"}
+{"seq": 34992, "op": "Write", "reg": "DMA2+0x028", "value": "0x200158F5", "pc": "0x0805078A", "function": "main", "source": "./fw/stm32g4_dma_uart.h:263"}
+{"seq": 34993, "op": "Read", "reg": "DMA2+0x01C", "value": "0x0 (unmapped)", "pc": "0x0805078C", "function": "main", "source": "./fw/stm32g4_dma_uart.h:145"}
+{"seq": 34994, "op": "Write", "reg": "DMA2+0x01C", "value": "0x1", "pc": "0x08050792", "function": "main", "source": "./fw/stm32g4_dma_uart.h:145"}
+{"seq": 34995, "op": "Read", "reg": "USART1+0x008", "value": "0x0 (unmapped)", "pc": "0x08050794", "function": "main", "source": "./fw/stm32g4_dma_uart.h:146"}
+{"seq": 34996, "op": "Write", "reg": "USART1+0x008", "value": "0x40", "pc": "0x0805079A", "function": "main", "source": "./fw/stm32g4_dma_uart.h:146"}
+{"seq": 34997, "op": "Read", "reg": "TIM15+0x024", "value": "0xA311", "pc": "0x080506AE", "function": "main", "source": "./fw/millisecond_timer.h:67"}
+{"seq": 34998, "op": "Read", "reg": "FDCAN2+0x044", "value": "0x70F", "pc": "0x08056FF6", "function": "HAL_FDCAN_GetProtocolStatus", "source": "external/com_github_ARMmbed_mbed-g4/targets/TARGET_STM/TARGET_STM32G4/device/stm32g4xx_hal_fdcan.c:2429"}
+{"seq": 34999, "op": "Read", "reg": "FDCAN2+0x090", "value": "0x0", "pc": "0x08056F2C", "function": "HAL_FDCAN_GetRxMessage", "source": "external/com_github_ARMmbed_mbed-g4/targets/TARGET_STM/TARGET_STM32G4/device/stm32g4xx_hal_fdcan.c:2211"}
+{"seq": 35000, "op": "Read", "reg": "DMA2+0x020", "value": "0x0 (unmapped)", "pc": "0x080505CC", "function": "main", "source": "./fw/stm32g4_dma_uart.h:154"}
+{"seq": 35001, "op": "Read", "reg": "USART1+0x008", "value": "0x0 (unmapped)", "pc": "0x0805073A", "function": "main", "source": "./fw/stm32g4_dma_uart.h:159"}
+{"seq": 35002, "op": "Write", "reg": "USART1+0x008", "value": "0x0", "pc": "0x08050740", "function": "main", "source": "./fw/stm32g4_dma_uart.h:159"}
+{"seq": 35003, "op": "Read", "reg": "DMA2+0x01C", "value": "0x0 (unmapped)", "pc": "0x08050742", "function": "main", "source": "./fw/stm32g4_dma_uart.h:160"}
+{"seq": 35004, "op": "Write", "reg": "DMA2+0x01C", "value": "0x0", "pc": "0x08050748", "function": "main", "source": "./fw/stm32g4_dma_uart.h:160"}
+{"seq": 35005, "op": "Write", "reg": "USART1+0x020", "value": "0xF", "pc": "0x08050752", "function": "main", "source": "./fw/uart_fdcanusb_micro_server.h:179"}
+{"seq": 35006, "op": "Read", "reg": "USART1+0x01C", "value": "0x0 (unmapped)", "pc": "0x08050754", "function": "main", "source": "./fw/uart_fdcanusb_micro_server.h:139"}
+{"seq": 35007, "op": "Write", "reg": "DMA2+0x020", "value": "0x100", "pc": "0x08050788", "function": "main", "source": "external/com_github_mjbots_mjlib/mjlib/base/string_span.h:39"}
+{"seq": 35008, "op": "Write", "reg": "DMA2+0x028", "value": "0x200158F5", "pc": "0x0805078A", "function": "main", "source": "./fw/stm32g4_dma_uart.h:263"}
+{"seq": 35009, "op": "Read", "reg": "DMA2+0x01C", "value": "0x0 (unmapped)", "pc": "0x0805078C", "function": "main", "source": "./fw/stm32g4_dma_uart.h:145"}
+{"seq": 35010, "op": "Write", "reg": "DMA2+0x01C", "value": "0x1", "pc": "0x08050792", "function": "main", "source": "./fw/stm32g4_dma_uart.h:145"}

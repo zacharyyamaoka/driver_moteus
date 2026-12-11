@@ -45,6 +45,11 @@ STAGES = {
     1: HERE / "stm32g474_stage1.repl",
     2: HERE / "stm32g474_stage2_r4_11.repl",  # + GPIO A-G, moteus r4.11 straps (CAN 11's board)
     3: HERE / "stm32g474_stage2_c1.repl",     # + GPIO A-G, moteus c1 straps (CAN 15's board)
+    4: HERE / "stm32g474_stage4_c1_adc_ideal.repl",   # + ADC1/2 (RM0440 21): c1 hardware-revision read
+    5: HERE / "stm32g474_stage4_c1_adc_no_eoc.repl",  # negative control: the conversion never completes
+    6: HERE / "stm32g474_stage6_c1_fdcan.repl",       # + FDCAN1-3 init handshake (RM0440 44); stage 4 is its control
+    7: HERE / "stm32g474_stage7_c1_adc345.repl",      # + ADC3/4/5; stage 6 is its control
+    8: HERE / "stm32g474_stage8_c1_lptim1.repl",      # + LPTIM1 (RM0440 31); stage 7 is its control
 }
 
 # Observation-only hooks (log when the CPU fetches these addresses); they never change state.
@@ -57,6 +62,7 @@ MILESTONES = [
     ("detect_moteus_family", "_ZN6moteus18DetectMoteusFamilyEPNS_16MillisecondTimerE"),
     ("find_hardware_pins", "_ZN6moteus16FindHardwarePinsENS_16FamilyAndVersionE"),
     ("mbed_die", "mbed_die"),
+    ("enable_adc", "_ZN6moteus9EnableAdcEPNS_16MillisecondTimerEP11ADC_TypeDefiiNS_14AdcTriggerModeE"),
     ("fdcan_ctor", "_ZN6moteus5FDCanC2ERKNS0_7OptionsE"),
     ("hal_fdcan_init", "HAL_FDCAN_Init"),
     ("hal_fdcan_start", "HAL_FDCAN_Start"),
@@ -71,7 +77,7 @@ PERIPH_NAMES = [
     (0x40003C00, "SPI3"), (0x40004400, "USART2"), (0x40004800, "USART3"), (0x40004C00, "UART4"),
     (0x40005000, "UART5"), (0x40005400, "I2C1"), (0x40005800, "I2C2"), (0x40006400, "FDCAN1"),
     (0x40006800, "FDCAN2"), (0x40006C00, "FDCAN3"), (0x40007000, "PWR"), (0x40007800, "I2C3"),
-    (0x40008000, "LPTIM1"), (0x40008000, "LPUART1"), (0x40008400, "LPUART1"), (0x40008800, "I2C4"),
+    (0x40007C00, "LPTIM1"), (0x40008000, "LPUART1"), (0x40008400, "I2C4"),
     (0x4000A400, "FDCAN_SRAM"), (0x40010000, "SYSCFG"), (0x40010200, "VREFBUF"), (0x40010400, "EXTI"),
     (0x40012C00, "TIM1"), (0x40013000, "SPI1"), (0x40013400, "TIM8"), (0x40013800, "USART1"),
     (0x40014000, "TIM15"), (0x40014400, "TIM16"), (0x40014800, "TIM17"), (0x40015000, "TIM20"),
@@ -283,7 +289,21 @@ def main() -> int:
 
     text = console.read_text(errors="replace")
     def after(tag: str) -> str | None:
-        m = re.search(tag + r"\s*\n(?:.*\n)*?\s*(0x[0-9A-Fa-f]+|\d+)\s*$", text, re.M)
+        # WHY: Renode's log lines are written asynchronously and can split a monitor answer into fragments
+        # ("0x000" / "00" / ... / "B4" / "0" between WARNING lines, stage 8). Strip the log lines, then rejoin the
+        # non-empty residue that follows the tag up to the next echoed tag or the end. When Renode's stdout loses the
+        # answer altogether (stages 4/6, exit 0, console ends mid-log), this returns None: unknown, never guessed.
+        stripped = re.sub(r"\[\d{2}:\d{2}:\d{2}\.\d+\] \[[A-Z]+\][^\n]*", "", text)
+        head, found, rest = stripped.partition(tag)
+        if not found:
+            return None
+        parts = []
+        for line in rest.split("\n")[1:]:
+            if line.strip() in ("FINAL_PC", "EXECUTED_INSTRUCTIONS"):  # not any all-caps line: "C" is a hex fragment
+                break
+            if line.strip() and not line.strip().startswith("("):  # skip "(moteus)" monitor prompts
+                parts.append(line.strip())
+        m = re.match(r"(0x[0-9A-Fa-f]+|\d+)", "".join(parts))  # the residue can end in "Renode is quitting"
         return m.group(1) if m else None
     final_pc = after("FINAL_PC")
     executed = after("EXECUTED_INSTRUCTIONS")

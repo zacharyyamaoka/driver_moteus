@@ -1,0 +1,8 @@
+// Stage 7 (c1): stage 6 (c1 straps + ADC12 + FDCAN init) + ADC3/4/5 (RM0440 2.2.2: ADC345 @ 0x50000400, the same
+// per-ADC register map as ADC1/2, 21.7). Stage 6 is its control (ADC345 unmapped: HAL_ADC_Init fails -> mbed_die).
+using "stm32g474_stage6_c1_fdcan.repl"
+
+adc345: Python.PythonPeripheral @ sysbus 0x50000400
+    size: 0x400
+    initable: true
+    filename: "models/stm32g4_adc12_ideal.py"

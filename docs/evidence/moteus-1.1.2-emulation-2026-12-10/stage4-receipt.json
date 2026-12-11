@@ -1,0 +1,112 @@
+{
+ "date": "2026-12-10",
+ "elf": {
+  "path": "/home/bam/.cache/moteus-firmware/releases/firmware_v1.1.2/moteus-fw-1.1.2+g657b5c5d1f.elf",
+  "sha256": "86445c7246020aa9884159b70ce561b4811055a543812d0f99102fdf0c104baa",
+  "embedded_git_hash": "657b5c5d1fdca6ceddd066752c2ba26f3d0b3629",
+  "release_tag": "firmware/v1.1.2"
+ },
+ "renode": {
+  "binary": "/archive/datasets/bam_rig/pendulum_m1_sim/renode/renode_1.17.1+20261211gitfcb1318b3-portable/renode",
+  "tarball": "/archive/datasets/bam_rig/pendulum_m1_sim/renode-check/renode.tar.gz",
+  "tarball_sha256": "2f6fb9ea1982153773ecec19c8f702bba5a30aa4ddc12bfe45971087303e3c20",
+  "version": "renode_1.17.1+20261211gitfcb1318b3-portable"
+ },
+ "platform": {
+  "stage": 4,
+  "repl": "/home/bam/driver_moteus/emulator/stm32g474_stage4_c1_adc_ideal.repl",
+  "repl_sha256": "e7016d6b027ea2551d5ec461042c423f231c0e5174b091c953da1dbc7871b45d",
+  "included": {
+   "stm32g474_bare.repl": "643291799775e071a7602a0b5e7488e0f7d039827db0d96ef19f61c15acb6565",
+   "stm32g474_stage1.repl": "5bbd520477f370e81f0ce25214c5777a02a3f9ce89974c7036d64b3c3611d205",
+   "stm32g474_stage2_c1.repl": "25a2b4509465bc6f6f0f12072d7cf91bb2798d63ca20555c94cec203d9699d90",
+   "stm32g474_stage2_r4_11.repl": "6e196acd022131027e369a7682320b1d29d884fbecde4ca5964d51483d8397c7",
+   "stm32g474_stage4_c1_adc_ideal.repl": "e7016d6b027ea2551d5ec461042c423f231c0e5174b091c953da1dbc7871b45d",
+   "stm32g474_stage4_c1_adc_no_eoc.repl": "84c2b3cc7c5ad2b97b36d2e48fa722794a5318f194b908c93d603b3c3a413e85",
+   "stm32g474_stage6_c1_fdcan.repl": "a05aba5aaff97bdf3471b696cef9e3c98759520fba4141576bf9d761d87594a9",
+   "stm32g474_stage7_c1_adc345.repl": "fb7e5c4ba03071a413387d24767a334ec1c45dfac373ab281b2269af7fa9af8d",
+   "stm32g474_stage8_c1_lptim1.repl": "0fa2dd8226d70731b3468b0602ecb8ef03583903a0b9a6d12d2aa39264680c97"
+  },
+  "models": {
+   "stm32g4_adc12_ideal.py": "eb075566e8b0a81e44c69b5122bb8730bea0ec984b49ab959567a6b27953ef59",
+   "stm32g4_adc12_no_eoc.py": "d92906937666686e1423430115e15febb014b72c3a516b4d89b2765062cc90de",
+   "stm32g4_fdcan.py": "98b0b570921cf9e5b75a3f3a7fb9cacc56d1fba49ebab14818401f616f0ae6d4",
+   "stm32g4_flash.py": "ac878f32434a3077015d72b806ea7d55ca4fb13b3bf5cf0e4c9174ccaa4b2f10",
+   "stm32g4_gpioa.py": "2fa28fafcabd54042dd697e07b8a98345288fc0cccc628cb04bfcd45517e96de",
+   "stm32g4_gpiob_c1.py": "13bf4afbe1530e140645a745e648feb04d810e04199201cdc40efd8c5f0d6e20",
+   "stm32g4_gpiob_r4_11.py": "3c99fbd0aeb0ff6d0435a30cfe6c6c956776865882e18ebf099295e78dc77654",
+   "stm32g4_gpioc.py": "bf63276b7c343060a5621b8bd7d2cbd81d66ec0a4a1b8ed6cefd699b28026728",
+   "stm32g4_gpiod.py": "690054e8b48807ee64693f59c1699f68fe55df6fcf6f42fb16aede39596b805b",
+   "stm32g4_gpioe.py": "9109dee001db4e72cfe9053a577f38b1721d0eecf8359240a8cfdb074779aaa1",
+   "stm32g4_gpiof.py": "d24658e9422f5b26d1260038520f2a253fbed796a5ade95ab2f5c9c17c84c50f",
+   "stm32g4_gpiog.py": "aea6eef2c80589f99afdfe016d6c7b2e3e2cac3d7dabb627d4fe7cc524c0335e",
+   "stm32g4_lptim.py": "3494564e5760925f331d064c506da78e5c9b4108f21c22b68fcffe478f540c28",
+   "stm32g4_pwr.py": "389102ac05241a434c9bc1e023a7501b19d59ef150ec050c93a122bd051cfb00",
+   "stm32g4_rcc.py": "b8e38ac834b6ef76bd3948f6f7df34cbcc38f4eea1719540d665b2902d01ae12"
+  }
+ },
+ "run_for_virtual_s": 0.05,
+ "wall_time_s": 4.72,
+ "renode_exit_code": 0,
+ "executed_instructions": null,
+ "final_pc": null,
+ "final_function": null,
+ "final_source": null,
+ "milestones_reached": [
+  "reset_handler",
+  "system_init",
+  "set_sys_clock",
+  "hal_rcc_clock_config",
+  "main",
+  "detect_moteus_family",
+  "enable_adc",
+  "find_hardware_pins",
+  "fdcan_ctor",
+  "hal_fdcan_init",
+  "mbed_die"
+ ],
+ "mmio_accesses": 89014,
+ "distinct_peripheral_regs_touched": 59,
+ "unmapped_by_block": {
+  "RTC": 34957,
+  "FDCAN2": 9204,
+  "?": 6
+ },
+ "stall": {
+  "period_accesses": 2,
+  "repetitions_seen": 2048,
+  "first_loop_seq": 84918,
+  "polled_register": {
+   "addr": "0x4000280C",
+   "reg": "RTC+0x00C",
+   "value": "0x0 (unmapped)",
+   "pc": "0x0805AFFA",
+   "function": "RTC_EnterInitMode",
+   "source": "external/com_github_ARMmbed_mbed-g4/targets/TARGET_STM/TARGET_STM32G4/device/stm32g4xx_hal_rtc.c:1874"
+  },
+  "cycle": [
+   {
+    "op": "Read",
+    "addr": "0x4000280C",
+    "reg": "RTC+0x00C",
+    "value": "0x0 (unmapped)",
+    "pc": "0x0805AFFA",
+    "function": "RTC_EnterInitMode",
+    "source": "external/com_github_ARMmbed_mbed-g4/targets/TARGET_STM/TARGET_STM32G4/device/stm32g4xx_hal_rtc.c:1874"
+   },
+   {
+    "op": "Read",
+    "addr": "0x40014024",
+    "reg": "TIM15+0x024",
+    "value": "0xB38B",
+    "pc": "0x08059DA2",
+    "function": "us_ticker_read",
+    "source": "external/com_github_ARMmbed_mbed-g4/targets/TARGET_STM/us_ticker.c:219"
+   }
+  ]
+ },
+ "trace": {
+  "path": "/archive/datasets/bam_rig/pendulum_m1_sim/emulator-657b5c5/stage4/trace.jsonl",
+  "sha256": "de6d00322da8fe4f073a69cb0f93c36b3a100132feab451fb3a848c89fe66988"
+ }
+}
