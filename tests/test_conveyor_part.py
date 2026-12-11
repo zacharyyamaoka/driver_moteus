@@ -259,7 +259,7 @@ def _frame(controller, **fields):
 
 
 @pytest.mark.parametrize("fields", [
-    {"position": 0.1, "velocity": 0.0},  # a position target
+    {"position": 0.1, "velocity": 0.0, "accel_limit": 1.0, "velocity_limit": 0.3},  # a position target, else in caps
     {"position": math.nan, "velocity": 0.1},  # no accel / velocity limit
     {"position": math.nan, "velocity": 0.1, "accel_limit": 100.0, "velocity_limit": 0.3},  # accel above the cap
     {"position": math.nan, "velocity": 1.0, "accel_limit": 1.0, "velocity_limit": 0.3},  # speed above the cap
