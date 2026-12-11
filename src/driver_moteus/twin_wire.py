@@ -23,7 +23,7 @@ from types import SimpleNamespace
 from typing import Any
 
 from .firmware_twin import MoteusServoTwin
-from .frame_budget import _parse_request
+from .frame_budget import _BROADCAST_CAN_ID, _address_of, _parse_request
 from .types import MoteusCommand
 
 TAU = 2.0 * math.pi
@@ -136,7 +136,10 @@ class FirmwareTwinWire:
         for command in list(commands):
             data = bytes(command.data)
             self.frames.append(data)
-            results += await self._frame(data, moteus)
+            # The trace sees every frame on the bus. Only addressed frames reach this board.
+            prefix, can_id = _address_of(command)
+            if prefix == 0 and can_id in (self.twin.can_id, _BROADCAST_CAN_ID):
+                results += await self._frame(data, moteus)
         return results
 
     async def write(self, command: Any, *args: Any, **kwargs: Any) -> None:
