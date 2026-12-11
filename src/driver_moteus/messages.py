@@ -137,7 +137,14 @@ def from_servo_state(state: ServoState) -> MoteusFeedback:
     fault = int(_first(state.fault, 0.0)) or limit_code(state)
     return MoteusFeedback(position_rad=_first(state.position), velocity_rad_s=_first(state.velocity, 0.0),
                           torque_nm=_first(state.effort, 0.0), mode=0, fault=fault,
-                          voltage_v=_first(state.voltage), temperature_c=_first(state.temperature))
+                          voltage_v=_reading(state.voltage), temperature_c=_reading(state.temperature))
+
+
+def _reading(values: Any) -> float | None:
+    """An optional register: None when the state carries no reading. WHY: MoteusFeedback's None means "not queried"
+    and it refuses NaN, so a ServoState without voltage/temperature must not become NaN (D1 codec lane, 2026-12-10)."""
+
+    return None if values is None else _first(values)
 
 
 def torque_per_amp(board: fw.ServoConfig) -> float:
