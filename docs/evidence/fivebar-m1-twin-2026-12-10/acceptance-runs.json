@@ -1,0 +1,5667 @@
+[
+ {
+  "schema": "robot_acceptance/1",
+  "deployment": "bam-fb-arm",
+  "rung": "arm",
+  "model": "arm",
+  "stamp": "2026-12-11T04-48-31.444507Z",
+  "mode": "twin",
+  "verdict": "amber",
+  "duration_s": 9.683,
+  "budget_s": 55.0,
+  "counts": {
+   "pass": 0,
+   "fail": 0,
+   "partial": 3,
+   "not_run": 18
+  },
+  "gates": [
+   {
+    "id": "servo.S1",
+    "subject": "bam-fb-arm/servo",
+    "title": "Answers on its CAN id with the firmware of record",
+    "stage": "identity",
+    "status": "partial",
+    "evidence": {
+     "backend": "driver_moteus SharedTwinBus of FirmwareTwinWire boards under MoteusServoPart(backend='real')",
+     "deployment": "bam-fb-arm",
+     "facts": "bam_dev_pkgs 20202ff9408554400752aabbf8b9253c66fc91c6 (origin/main): src/core/bam_robot_descriptions/hardware/bam_fb_v2 + src/dev/bam_rack_twin/records/fivebar-bench/deployment.json, src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json",
+     "faults": [],
+     "injected": [],
+     "boards": {
+      "j1": {
+       "can_id": 11,
+       "uuid": "e00da862-a481-4d73-afb2-483e908ea415",
+       "driver": "mjbots-moteus-r4-11",
+       "twin_image": "r4.11",
+       "firmware_of_record": "1.1.2",
+       "folder": "bam_dev_pkgs 20202ff94:src/core/bam_robot_descriptions/hardware/bam_fb_v2/j1",
+       "record": "bam_dev_pkgs 20202ff94:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can11] (conf get, read-only, 2026-11-21T03:44:21Z (python -m bam_rack_twin.hardware config-record))"
+      },
+      "j2": {
+       "can_id": 12,
+       "uuid": "d9ec7ed3-6e95-4adc-ae04-ac5b50c8e1a0",
+       "driver": "mjbots-moteus-r4-11",
+       "twin_image": "r4.11",
+       "firmware_of_record": "1.0.0",
+       "folder": "bam_dev_pkgs 20202ff94:src/core/bam_robot_descriptions/hardware/bam_fb_v2/j2",
+       "record": "bam_dev_pkgs 20202ff94:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can12] (conf get, read-only, 2026-11-22T17:04:48Z (python -m bam_rack_twin.hardware config-record))"
+      },
+      "c1": {
+       "can_id": 13,
+       "uuid": "192551cb-327c-4b75-a8e0-f105ac71ff0d",
+       "driver": "mjbots-moteus-r4-11",
+       "twin_image": "r4.11",
+       "firmware_of_record": "1.1.2",
+       "folder": "bam_dev_pkgs 20202ff94:src/core/bam_robot_descriptions/hardware/bam_fb_v2/c1",
+       "record": "bam_dev_pkgs 20202ff94:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can13] (conf get, read-only, 2026-11-22T17:04:50Z (python -m bam_rack_twin.hardware config-record))"
+      },
+      "w1": {
+       "can_id": 14,
+       "uuid": "9cd166fc-b908-40ac-af45-57c7a719619e",
+       "driver": "mjbots-moteus-c1",
+       "twin_image": "c1",
+       "firmware_of_record": "1.0.0",
+       "folder": "bam_dev_pkgs 20202ff94:src/core/bam_robot_descriptions/hardware/bam_fb_v2/w1",
+       "record": "bam_dev_pkgs 20202ff94:src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json components[can14] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
+      },
+      "w2": {
+       "can_id": 15,
+       "uuid": "d28a8925-3400-494f-a931-5627e12d9ee4",
+       "driver": "mjbots-moteus-c1",
+       "twin_image": "c1",
+       "firmware_of_record": "1.0.0",
+       "folder": "bam_dev_pkgs 20202ff94:src/core/bam_robot_descriptions/hardware/bam_fb_v2/w2",
+       "record": "bam_dev_pkgs 20202ff94:src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json components[can15] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
+      },
+      "w3": {
+       "can_id": 16,
+       "uuid": "023d17cd-504a-4dd9-adff-b6ee1b0dd32c",
+       "driver": "mjbots-moteus-c1",
+       "twin_image": "c1",
+       "firmware_of_record": "1.0.0",
+       "folder": "bam_dev_pkgs 20202ff94:src/core/bam_robot_descriptions/hardware/bam_fb_v2/w3",
+       "record": "bam_dev_pkgs 20202ff94:src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json components[can16] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
+      },
+      "claw": {
+       "can_id": 17,
+       "uuid": "77379398-2f19-4b13-9c7f-229d95999e74",
+       "driver": "mjbots-moteus-c1",
+       "twin_image": "c1",
+       "firmware_of_record": "1.0.0",
+       "folder": "bam_dev_pkgs 20202ff94:src/core/bam_robot_descriptions/hardware/bam_fb_v2/claw",
+       "record": "bam_dev_pkgs 20202ff94:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can17] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
+      }
+     },
+     "twin_only": {
+      "firmware": "a port of moteus e158ce7 (data/twin_firmware_profile.json), not the folder's firmware",
+      "uuid": "provisioned from the record onto each twin board (as a real board's is burned in)",
+      "plant": "per joint RigidJointModel {'inertia_kg_m2': 0.2, 'damping_nm_s_rad': 0.05, 'gravity_nm': 3.0} (JMC joints) / {'inertia_kg_m2': 0.005, 'damping_nm_s_rad': 0.005, 'gravity_nm': 0.1} (GIM joints): bam_fb_v2_command_check.TWIN's rehearsal numbers, at rest at zero, never a fit",
+      "chain": "J2 and C1 are independent joints; the five-bar's closed chain is not modelled",
+      "bus_voltage_v": "36.0 V constant (the arm's supply), no regen",
+      "adapter": "the boards' frames travel on SharedTwinBus; the fdcanusb itself is not twinned here"
+     },
+     "seen": {
+      "j1": {
+       "answering_ids": [
+        11
+       ],
+       "stray_ids": [],
+       "uuid": "e00da862-a481-4d73-afb2-483e908ea415",
+       "git_hash": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e"
+      },
+      "j2": {
+       "answering_ids": [
+        12
+       ],
+       "stray_ids": [],
+       "uuid": "d9ec7ed3-6e95-4adc-ae04-ac5b50c8e1a0",
+       "git_hash": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e"
+      },
+      "c1": {
+       "answering_ids": [
+        13
+       ],
+       "stray_ids": [],
+       "uuid": "192551cb-327c-4b75-a8e0-f105ac71ff0d",
+       "git_hash": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e"
+      },
+      "w1": {
+       "answering_ids": [
+        14
+       ],
+       "stray_ids": [],
+       "uuid": "9cd166fc-b908-40ac-af45-57c7a719619e",
+       "git_hash": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e"
+      },
+      "w2": {
+       "answering_ids": [
+        15
+       ],
+       "stray_ids": [],
+       "uuid": "d28a8925-3400-494f-a931-5627e12d9ee4",
+       "git_hash": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e"
+      },
+      "w3": {
+       "answering_ids": [
+        16
+       ],
+       "stray_ids": [],
+       "uuid": "023d17cd-504a-4dd9-adff-b6ee1b0dd32c",
+       "git_hash": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e"
+      },
+      "claw": {
+       "answering_ids": [
+        17
+       ],
+       "stray_ids": [],
+       "uuid": "77379398-2f19-4b13-9c7f-229d95999e74",
+       "git_hash": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e"
+      }
+     },
+     "expected_ported_commit": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e",
+     "reason": "CAN id, routing and uuid measured on the shared bus for every board, the twin's image matches its profile; the firmware of record (folder identity.firmware) is NOT shown: the twin runs a port of e158ce7. Partial until a twin of the record's image exists."
+    },
+    "duration_s": 4.8347,
+    "budget_s": 10.0,
+    "measurements": [
+     {
+      "name": "j1: replies to CAN 11",
+      "value": 1,
+      "unit": "",
+      "low": 1,
+      "high": 1,
+      "outcome": "pass"
+     },
+     {
+      "name": "j1: replies to a free CAN id",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "j1: uuid vs record e00da862",
+      "value": "e00da862-a481-4d73-afb2-483e908ea415",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "j1: twin git hash vs profile",
+      "value": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "j1: firmware of record 1.1.2",
+      "value": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "not_run"
+     },
+     {
+      "name": "j2: replies to CAN 12",
+      "value": 1,
+      "unit": "",
+      "low": 1,
+      "high": 1,
+      "outcome": "pass"
+     },
+     {
+      "name": "j2: replies to a free CAN id",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "j2: uuid vs record d9ec7ed3",
+      "value": "d9ec7ed3-6e95-4adc-ae04-ac5b50c8e1a0",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "j2: twin git hash vs profile",
+      "value": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "j2: firmware of record 1.0.0",
+      "value": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "not_run"
+     },
+     {
+      "name": "c1: replies to CAN 13",
+      "value": 1,
+      "unit": "",
+      "low": 1,
+      "high": 1,
+      "outcome": "pass"
+     },
+     {
+      "name": "c1: replies to a free CAN id",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "c1: uuid vs record 192551cb",
+      "value": "192551cb-327c-4b75-a8e0-f105ac71ff0d",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "c1: twin git hash vs profile",
+      "value": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "c1: firmware of record 1.1.2",
+      "value": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "not_run"
+     },
+     {
+      "name": "w1: replies to CAN 14",
+      "value": 1,
+      "unit": "",
+      "low": 1,
+      "high": 1,
+      "outcome": "pass"
+     },
+     {
+      "name": "w1: replies to a free CAN id",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "w1: uuid vs record 9cd166fc",
+      "value": "9cd166fc-b908-40ac-af45-57c7a719619e",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "w1: twin git hash vs profile",
+      "value": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "w1: firmware of record 1.0.0",
+      "value": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "not_run"
+     },
+     {
+      "name": "w2: replies to CAN 15",
+      "value": 1,
+      "unit": "",
+      "low": 1,
+      "high": 1,
+      "outcome": "pass"
+     },
+     {
+      "name": "w2: replies to a free CAN id",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "w2: uuid vs record d28a8925",
+      "value": "d28a8925-3400-494f-a931-5627e12d9ee4",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "w2: twin git hash vs profile",
+      "value": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "w2: firmware of record 1.0.0",
+      "value": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "not_run"
+     },
+     {
+      "name": "w3: replies to CAN 16",
+      "value": 1,
+      "unit": "",
+      "low": 1,
+      "high": 1,
+      "outcome": "pass"
+     },
+     {
+      "name": "w3: replies to a free CAN id",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "w3: uuid vs record 023d17cd",
+      "value": "023d17cd-504a-4dd9-adff-b6ee1b0dd32c",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "w3: twin git hash vs profile",
+      "value": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "w3: firmware of record 1.0.0",
+      "value": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "not_run"
+     },
+     {
+      "name": "claw: replies to CAN 17",
+      "value": 1,
+      "unit": "",
+      "low": 1,
+      "high": 1,
+      "outcome": "pass"
+     },
+     {
+      "name": "claw: replies to a free CAN id",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "claw: uuid vs record 77379398",
+      "value": "77379398-2f19-4b13-9c7f-229d95999e74",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "claw: twin git hash vs profile",
+      "value": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "claw: firmware of record 1.0.0",
+      "value": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "not_run"
+     }
+    ]
+   },
+   {
+    "id": "servo.S2",
+    "subject": "bam-fb-arm/servo",
+    "title": "Board config equals the config of record",
+    "stage": "identity",
+    "status": "partial",
+    "evidence": {
+     "backend": "driver_moteus SharedTwinBus of FirmwareTwinWire boards under MoteusServoPart(backend='real')",
+     "deployment": "bam-fb-arm",
+     "facts": "bam_dev_pkgs 20202ff9408554400752aabbf8b9253c66fc91c6 (origin/main): src/core/bam_robot_descriptions/hardware/bam_fb_v2 + src/dev/bam_rack_twin/records/fivebar-bench/deployment.json, src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json",
+     "faults": [],
+     "injected": [],
+     "boards": {
+      "j1": {
+       "can_id": 11,
+       "uuid": "e00da862-a481-4d73-afb2-483e908ea415",
+       "driver": "mjbots-moteus-r4-11",
+       "twin_image": "r4.11",
+       "firmware_of_record": "1.1.2",
+       "folder": "bam_dev_pkgs 20202ff94:src/core/bam_robot_descriptions/hardware/bam_fb_v2/j1",
+       "record": "bam_dev_pkgs 20202ff94:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can11] (conf get, read-only, 2026-11-21T03:44:21Z (python -m bam_rack_twin.hardware config-record))"
+      },
+      "j2": {
+       "can_id": 12,
+       "uuid": "d9ec7ed3-6e95-4adc-ae04-ac5b50c8e1a0",
+       "driver": "mjbots-moteus-r4-11",
+       "twin_image": "r4.11",
+       "firmware_of_record": "1.0.0",
+       "folder": "bam_dev_pkgs 20202ff94:src/core/bam_robot_descriptions/hardware/bam_fb_v2/j2",
+       "record": "bam_dev_pkgs 20202ff94:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can12] (conf get, read-only, 2026-11-22T17:04:48Z (python -m bam_rack_twin.hardware config-record))"
+      },
+      "c1": {
+       "can_id": 13,
+       "uuid": "192551cb-327c-4b75-a8e0-f105ac71ff0d",
+       "driver": "mjbots-moteus-r4-11",
+       "twin_image": "r4.11",
+       "firmware_of_record": "1.1.2",
+       "folder": "bam_dev_pkgs 20202ff94:src/core/bam_robot_descriptions/hardware/bam_fb_v2/c1",
+       "record": "bam_dev_pkgs 20202ff94:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can13] (conf get, read-only, 2026-11-22T17:04:50Z (python -m bam_rack_twin.hardware config-record))"
+      },
+      "w1": {
+       "can_id": 14,
+       "uuid": "9cd166fc-b908-40ac-af45-57c7a719619e",
+       "driver": "mjbots-moteus-c1",
+       "twin_image": "c1",
+       "firmware_of_record": "1.0.0",
+       "folder": "bam_dev_pkgs 20202ff94:src/core/bam_robot_descriptions/hardware/bam_fb_v2/w1",
+       "record": "bam_dev_pkgs 20202ff94:src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json components[can14] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
+      },
+      "w2": {
+       "can_id": 15,
+       "uuid": "d28a8925-3400-494f-a931-5627e12d9ee4",
+       "driver": "mjbots-moteus-c1",
+       "twin_image": "c1",
+       "firmware_of_record": "1.0.0",
+       "folder": "bam_dev_pkgs 20202ff94:src/core/bam_robot_descriptions/hardware/bam_fb_v2/w2",
+       "record": "bam_dev_pkgs 20202ff94:src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json components[can15] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
+      },
+      "w3": {
+       "can_id": 16,
+       "uuid": "023d17cd-504a-4dd9-adff-b6ee1b0dd32c",
+       "driver": "mjbots-moteus-c1",
+       "twin_image": "c1",
+       "firmware_of_record": "1.0.0",
+       "folder": "bam_dev_pkgs 20202ff94:src/core/bam_robot_descriptions/hardware/bam_fb_v2/w3",
+       "record": "bam_dev_pkgs 20202ff94:src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json components[can16] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
+      },
+      "claw": {
+       "can_id": 17,
+       "uuid": "77379398-2f19-4b13-9c7f-229d95999e74",
+       "driver": "mjbots-moteus-c1",
+       "twin_image": "c1",
+       "firmware_of_record": "1.0.0",
+       "folder": "bam_dev_pkgs 20202ff94:src/core/bam_robot_descriptions/hardware/bam_fb_v2/claw",
+       "record": "bam_dev_pkgs 20202ff94:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can17] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
+      }
+     },
+     "twin_only": {
+      "firmware": "a port of moteus e158ce7 (data/twin_firmware_profile.json), not the folder's firmware",
+      "uuid": "provisioned from the record onto each twin board (as a real board's is burned in)",
+      "plant": "per joint RigidJointModel {'inertia_kg_m2': 0.2, 'damping_nm_s_rad': 0.05, 'gravity_nm': 3.0} (JMC joints) / {'inertia_kg_m2': 0.005, 'damping_nm_s_rad': 0.005, 'gravity_nm': 0.1} (GIM joints): bam_fb_v2_command_check.TWIN's rehearsal numbers, at rest at zero, never a fit",
+      "chain": "J2 and C1 are independent joints; the five-bar's closed chain is not modelled",
+      "bus_voltage_v": "36.0 V constant (the arm's supply), no regen",
+      "adapter": "the boards' frames travel on SharedTwinBus; the fdcanusb itself is not twinned here"
+     },
+     "diff": {},
+     "keys_not_declared": {
+      "w1": [
+       "position_max",
+       "position_min"
+      ],
+      "w2": [
+       "position_max",
+       "position_min"
+      ],
+      "w3": [
+       "position_max",
+       "position_min"
+      ],
+      "claw": [
+       "position_max",
+       "position_min"
+      ]
+     },
+     "scope": "config-check's 16 keys per board; firmware is S1's",
+     "reason": "the records do not declare: {'w1': ['position_max', 'position_min'], 'w2': ['position_max', 'position_min'], 'w3': ['position_max', 'position_min'], 'claw': ['position_max', 'position_min']}"
+    },
+    "duration_s": 1.8413,
+    "budget_s": 15.0,
+    "measurements": [
+     {
+      "name": "j1: servo.pid_position.kp",
+      "value": 200.0,
+      "unit": "",
+      "low": 200.0,
+      "high": 200.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "j1: servo.pid_position.ki",
+      "value": 0.0,
+      "unit": "",
+      "low": 0.0,
+      "high": 0.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "j1: servo.pid_position.kd",
+      "value": 4.0,
+      "unit": "",
+      "low": 4.0,
+      "high": 4.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "j1: motor_position.rotor_to_output_ratio",
+      "value": 0.100000001,
+      "unit": "",
+      "low": 0.1,
+      "high": 0.1,
+      "outcome": "pass"
+     },
+     {
+      "name": "j1: servo.max_current_A",
+      "value": 24.7759991,
+      "unit": "",
+      "low": 24.776,
+      "high": 24.776,
+      "outcome": "pass"
+     },
+     {
+      "name": "j1: servo.default_timeout_s",
+      "value": 0.200000003,
+      "unit": "",
+      "low": 0.2,
+      "high": 0.2,
+      "outcome": "pass"
+     },
+     {
+      "name": "j1: servo.timeout_mode",
+      "value": 10.0,
+      "unit": "",
+      "low": 10.0,
+      "high": 10.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "j1: motor_position.output.sign",
+      "value": -1.0,
+      "unit": "",
+      "low": -1.0,
+      "high": -1.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "j1: servopos.position_min",
+      "value": -1.0,
+      "unit": "",
+      "low": -1.0,
+      "high": -1.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "j1: servopos.position_max",
+      "value": 1.0,
+      "unit": "",
+      "low": 1.0,
+      "high": 1.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "j1: motor.Kv",
+      "value": 113.834,
+      "unit": "",
+      "low": 113.834,
+      "high": 113.834,
+      "outcome": "pass"
+     },
+     {
+      "name": "j1: motor.resistance_ohm",
+      "value": 0.0871016011,
+      "unit": "",
+      "low": 0.0871016,
+      "high": 0.0871016,
+      "outcome": "pass"
+     },
+     {
+      "name": "j1: motor.poles",
+      "value": 10.0,
+      "unit": "",
+      "low": 10.0,
+      "high": 10.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "j1: servo.max_voltage",
+      "value": 44.0,
+      "unit": "",
+      "low": 44.0,
+      "high": 44.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "j1: servo.voltage_mode_control",
+      "value": 0.0,
+      "unit": "",
+      "low": 0.0,
+      "high": 0.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "j1: servo.pid_position.ilimit",
+      "value": 0.0,
+      "unit": "",
+      "low": 0.0,
+      "high": 0.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "j2: servo.pid_position.kp",
+      "value": 144.0,
+      "unit": "",
+      "low": 144.0,
+      "high": 144.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "j2: servo.pid_position.ki",
+      "value": 0.0,
+      "unit": "",
+      "low": 0.0,
+      "high": 0.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "j2: servo.pid_position.kd",
+      "value": 8.0,
+      "unit": "",
+      "low": 8.0,
+      "high": 8.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "j2: motor_position.rotor_to_output_ratio",
+      "value": 0.100000001,
+      "unit": "",
+      "low": 0.1,
+      "high": 0.1,
+      "outcome": "pass"
+     },
+     {
+      "name": "j2: servo.max_current_A",
+      "value": 22.7679996,
+      "unit": "",
+      "low": 22.768,
+      "high": 22.768,
+      "outcome": "pass"
+     },
+     {
+      "name": "j2: servo.default_timeout_s",
+      "value": 0.200000003,
+      "unit": "",
+      "low": 0.2,
+      "high": 0.2,
+      "outcome": "pass"
+     },
+     {
+      "name": "j2: servo.timeout_mode",
+      "value": 10.0,
+      "unit": "",
+      "low": 10.0,
+      "high": 10.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "j2: motor_position.output.sign",
+      "value": 1.0,
+      "unit": "",
+      "low": 1.0,
+      "high": 1.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "j2: servopos.position_min",
+      "value": -1.0,
+      "unit": "",
+      "low": -1.0,
+      "high": -1.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "j2: servopos.position_max",
+      "value": 1.0,
+      "unit": "",
+      "low": 1.0,
+      "high": 1.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "j2: motor.Kv",
+      "value": 104.607002,
+      "unit": "",
+      "low": 104.607,
+      "high": 104.607,
+      "outcome": "pass"
+     },
+     {
+      "name": "j2: motor.resistance_ohm",
+      "value": 0.0868510008,
+      "unit": "",
+      "low": 0.086851,
+      "high": 0.086851,
+      "outcome": "pass"
+     },
+     {
+      "name": "j2: motor.poles",
+      "value": 10.0,
+      "unit": "",
+      "low": 10.0,
+      "high": 10.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "j2: servo.max_voltage",
+      "value": 44.0,
+      "unit": "",
+      "low": 44.0,
+      "high": 44.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "j2: servo.voltage_mode_control",
+      "value": 0.0,
+      "unit": "",
+      "low": 0.0,
+      "high": 0.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "j2: servo.pid_position.ilimit",
+      "value": 0.0,
+      "unit": "",
+      "low": 0.0,
+      "high": 0.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "c1: servo.pid_position.kp",
+      "value": 200.0,
+      "unit": "",
+      "low": 200.0,
+      "high": 200.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "c1: servo.pid_position.ki",
+      "value": 0.0,
+      "unit": "",
+      "low": 0.0,
+      "high": 0.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "c1: servo.pid_position.kd",
+      "value": 4.0,
+      "unit": "",
+      "low": 4.0,
+      "high": 4.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "c1: motor_position.rotor_to_output_ratio",
+      "value": 0.100000001,
+      "unit": "",
+      "low": 0.1,
+      "high": 0.1,
+      "outcome": "pass"
+     },
+     {
+      "name": "c1: servo.max_current_A",
+      "value": 24.3379993,
+      "unit": "",
+      "low": 24.338,
+      "high": 24.338,
+      "outcome": "pass"
+     },
+     {
+      "name": "c1: servo.default_timeout_s",
+      "value": 0.200000003,
+      "unit": "",
+      "low": 0.2,
+      "high": 0.2,
+      "outcome": "pass"
+     },
+     {
+      "name": "c1: servo.timeout_mode",
+      "value": 10.0,
+      "unit": "",
+      "low": 10.0,
+      "high": 10.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "c1: motor_position.output.sign",
+      "value": -1.0,
+      "unit": "",
+      "low": -1.0,
+      "high": -1.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "c1: servopos.position_min",
+      "value": -1.0,
+      "unit": "",
+      "low": -1.0,
+      "high": -1.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "c1: servopos.position_max",
+      "value": 1.0,
+      "unit": "",
+      "low": 1.0,
+      "high": 1.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "c1: motor.Kv",
+      "value": 111.823997,
+      "unit": "",
+      "low": 111.824,
+      "high": 111.824,
+      "outcome": "pass"
+     },
+     {
+      "name": "c1: motor.resistance_ohm",
+      "value": 0.0802939981,
+      "unit": "",
+      "low": 0.080294,
+      "high": 0.080294,
+      "outcome": "pass"
+     },
+     {
+      "name": "c1: motor.poles",
+      "value": 10.0,
+      "unit": "",
+      "low": 10.0,
+      "high": 10.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "c1: servo.max_voltage",
+      "value": 44.0,
+      "unit": "",
+      "low": 44.0,
+      "high": 44.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "c1: servo.voltage_mode_control",
+      "value": 0.0,
+      "unit": "",
+      "low": 0.0,
+      "high": 0.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "c1: servo.pid_position.ilimit",
+      "value": 0.0,
+      "unit": "",
+      "low": 0.0,
+      "high": 0.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "w1: servo.pid_position.kp",
+      "value": 75.0,
+      "unit": "",
+      "low": 75.0,
+      "high": 75.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "w1: servo.pid_position.ki",
+      "value": 0.0,
+      "unit": "",
+      "low": 0.0,
+      "high": 0.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "w1: servo.pid_position.kd",
+      "value": 0.75,
+      "unit": "",
+      "low": 0.75,
+      "high": 0.75,
+      "outcome": "pass"
+     },
+     {
+      "name": "w1: motor_position.rotor_to_output_ratio",
+      "value": 0.100000001,
+      "unit": "",
+      "low": 0.1,
+      "high": 0.1,
+      "outcome": "pass"
+     },
+     {
+      "name": "w1: servo.max_current_A",
+      "value": 2.0,
+      "unit": "",
+      "low": 2.0,
+      "high": 2.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "w1: servo.default_timeout_s",
+      "value": 0.200000003,
+      "unit": "",
+      "low": 0.2,
+      "high": 0.2,
+      "outcome": "pass"
+     },
+     {
+      "name": "w1: servo.timeout_mode",
+      "value": 10.0,
+      "unit": "",
+      "low": 10.0,
+      "high": 10.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "w1: motor_position.output.sign",
+      "value": -1.0,
+      "unit": "",
+      "low": -1.0,
+      "high": -1.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "w1: servopos.position_min",
+      "value": NaN,
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "not_run"
+     },
+     {
+      "name": "w1: servopos.position_max",
+      "value": NaN,
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "not_run"
+     },
+     {
+      "name": "w1: motor.Kv",
+      "value": 157.473999,
+      "unit": "",
+      "low": 157.474,
+      "high": 157.474,
+      "outcome": "pass"
+     },
+     {
+      "name": "w1: motor.resistance_ohm",
+      "value": 0.630496979,
+      "unit": "",
+      "low": 0.630497,
+      "high": 0.630497,
+      "outcome": "pass"
+     },
+     {
+      "name": "w1: motor.poles",
+      "value": 28.0,
+      "unit": "",
+      "low": 28.0,
+      "high": 28.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "w1: servo.max_voltage",
+      "value": 44.0,
+      "unit": "",
+      "low": 44.0,
+      "high": 44.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "w1: servo.voltage_mode_control",
+      "value": 0.0,
+      "unit": "",
+      "low": 0.0,
+      "high": 0.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "w1: servo.pid_position.ilimit",
+      "value": 0.0,
+      "unit": "",
+      "low": 0.0,
+      "high": 0.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "w2: servo.pid_position.kp",
+      "value": 75.0,
+      "unit": "",
+      "low": 75.0,
+      "high": 75.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "w2: servo.pid_position.ki",
+      "value": 0.0,
+      "unit": "",
+      "low": 0.0,
+      "high": 0.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "w2: servo.pid_position.kd",
+      "value": 0.75,
+      "unit": "",
+      "low": 0.75,
+      "high": 0.75,
+      "outcome": "pass"
+     },
+     {
+      "name": "w2: motor_position.rotor_to_output_ratio",
+      "value": 0.100000001,
+      "unit": "",
+      "low": 0.1,
+      "high": 0.1,
+      "outcome": "pass"
+     },
+     {
+      "name": "w2: servo.max_current_A",
+      "value": 2.0,
+      "unit": "",
+      "low": 2.0,
+      "high": 2.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "w2: servo.default_timeout_s",
+      "value": 0.200000003,
+      "unit": "",
+      "low": 0.2,
+      "high": 0.2,
+      "outcome": "pass"
+     },
+     {
+      "name": "w2: servo.timeout_mode",
+      "value": 10.0,
+      "unit": "",
+      "low": 10.0,
+      "high": 10.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "w2: motor_position.output.sign",
+      "value": -1.0,
+      "unit": "",
+      "low": -1.0,
+      "high": -1.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "w2: servopos.position_min",
+      "value": NaN,
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "not_run"
+     },
+     {
+      "name": "w2: servopos.position_max",
+      "value": NaN,
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "not_run"
+     },
+     {
+      "name": "w2: motor.Kv",
+      "value": 163.384995,
+      "unit": "",
+      "low": 163.385,
+      "high": 163.385,
+      "outcome": "pass"
+     },
+     {
+      "name": "w2: motor.resistance_ohm",
+      "value": 0.625413001,
+      "unit": "",
+      "low": 0.625413,
+      "high": 0.625413,
+      "outcome": "pass"
+     },
+     {
+      "name": "w2: motor.poles",
+      "value": 28.0,
+      "unit": "",
+      "low": 28.0,
+      "high": 28.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "w2: servo.max_voltage",
+      "value": 44.0,
+      "unit": "",
+      "low": 44.0,
+      "high": 44.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "w2: servo.voltage_mode_control",
+      "value": 0.0,
+      "unit": "",
+      "low": 0.0,
+      "high": 0.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "w2: servo.pid_position.ilimit",
+      "value": 0.0,
+      "unit": "",
+      "low": 0.0,
+      "high": 0.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "w3: servo.pid_position.kp",
+      "value": 75.0,
+      "unit": "",
+      "low": 75.0,
+      "high": 75.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "w3: servo.pid_position.ki",
+      "value": 0.0,
+      "unit": "",
+      "low": 0.0,
+      "high": 0.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "w3: servo.pid_position.kd",
+      "value": 0.75,
+      "unit": "",
+      "low": 0.75,
+      "high": 0.75,
+      "outcome": "pass"
+     },
+     {
+      "name": "w3: motor_position.rotor_to_output_ratio",
+      "value": 0.100000001,
+      "unit": "",
+      "low": 0.1,
+      "high": 0.1,
+      "outcome": "pass"
+     },
+     {
+      "name": "w3: servo.max_current_A",
+      "value": 2.0,
+      "unit": "",
+      "low": 2.0,
+      "high": 2.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "w3: servo.default_timeout_s",
+      "value": 0.200000003,
+      "unit": "",
+      "low": 0.2,
+      "high": 0.2,
+      "outcome": "pass"
+     },
+     {
+      "name": "w3: servo.timeout_mode",
+      "value": 10.0,
+      "unit": "",
+      "low": 10.0,
+      "high": 10.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "w3: motor_position.output.sign",
+      "value": -1.0,
+      "unit": "",
+      "low": -1.0,
+      "high": -1.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "w3: servopos.position_min",
+      "value": NaN,
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "not_run"
+     },
+     {
+      "name": "w3: servopos.position_max",
+      "value": NaN,
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "not_run"
+     },
+     {
+      "name": "w3: motor.Kv",
+      "value": 160.054993,
+      "unit": "",
+      "low": 160.055,
+      "high": 160.055,
+      "outcome": "pass"
+     },
+     {
+      "name": "w3: motor.resistance_ohm",
+      "value": 0.641740978,
+      "unit": "",
+      "low": 0.641741,
+      "high": 0.641741,
+      "outcome": "pass"
+     },
+     {
+      "name": "w3: motor.poles",
+      "value": 28.0,
+      "unit": "",
+      "low": 28.0,
+      "high": 28.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "w3: servo.max_voltage",
+      "value": 44.0,
+      "unit": "",
+      "low": 44.0,
+      "high": 44.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "w3: servo.voltage_mode_control",
+      "value": 0.0,
+      "unit": "",
+      "low": 0.0,
+      "high": 0.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "w3: servo.pid_position.ilimit",
+      "value": 0.0,
+      "unit": "",
+      "low": 0.0,
+      "high": 0.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "claw: servo.pid_position.kp",
+      "value": 75.0,
+      "unit": "",
+      "low": 75.0,
+      "high": 75.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "claw: servo.pid_position.ki",
+      "value": 0.0,
+      "unit": "",
+      "low": 0.0,
+      "high": 0.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "claw: servo.pid_position.kd",
+      "value": 0.75,
+      "unit": "",
+      "low": 0.75,
+      "high": 0.75,
+      "outcome": "pass"
+     },
+     {
+      "name": "claw: motor_position.rotor_to_output_ratio",
+      "value": 0.100000001,
+      "unit": "",
+      "low": 0.1,
+      "high": 0.1,
+      "outcome": "pass"
+     },
+     {
+      "name": "claw: servo.max_current_A",
+      "value": 3.5,
+      "unit": "",
+      "low": 3.5,
+      "high": 3.5,
+      "outcome": "pass"
+     },
+     {
+      "name": "claw: servo.default_timeout_s",
+      "value": 0.200000003,
+      "unit": "",
+      "low": 0.2,
+      "high": 0.2,
+      "outcome": "pass"
+     },
+     {
+      "name": "claw: servo.timeout_mode",
+      "value": 10.0,
+      "unit": "",
+      "low": 10.0,
+      "high": 10.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "claw: motor_position.output.sign",
+      "value": -1.0,
+      "unit": "",
+      "low": -1.0,
+      "high": -1.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "claw: servopos.position_min",
+      "value": NaN,
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "not_run"
+     },
+     {
+      "name": "claw: servopos.position_max",
+      "value": NaN,
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "not_run"
+     },
+     {
+      "name": "claw: motor.Kv",
+      "value": 160.251007,
+      "unit": "",
+      "low": 160.251,
+      "high": 160.251,
+      "outcome": "pass"
+     },
+     {
+      "name": "claw: motor.resistance_ohm",
+      "value": 0.669335008,
+      "unit": "",
+      "low": 0.669335,
+      "high": 0.669335,
+      "outcome": "pass"
+     },
+     {
+      "name": "claw: motor.poles",
+      "value": 28.0,
+      "unit": "",
+      "low": 28.0,
+      "high": 28.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "claw: servo.max_voltage",
+      "value": 44.0,
+      "unit": "",
+      "low": 44.0,
+      "high": 44.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "claw: servo.voltage_mode_control",
+      "value": 0.0,
+      "unit": "",
+      "low": 0.0,
+      "high": 0.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "claw: servo.pid_position.ilimit",
+      "value": 0.0,
+      "unit": "",
+      "low": 0.0,
+      "high": 0.0,
+      "outcome": "pass"
+     }
+    ]
+   },
+   {
+    "id": "A1",
+    "subject": "bam-fb-arm",
+    "title": "Every board on its bus id with the config of record",
+    "stage": "identity",
+    "status": "partial",
+    "evidence": {
+     "backend": "driver_moteus SharedTwinBus of FirmwareTwinWire boards under MoteusServoPart(backend='real')",
+     "deployment": "bam-fb-arm",
+     "facts": "bam_dev_pkgs 20202ff9408554400752aabbf8b9253c66fc91c6 (origin/main): src/core/bam_robot_descriptions/hardware/bam_fb_v2 + src/dev/bam_rack_twin/records/fivebar-bench/deployment.json, src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json",
+     "faults": [],
+     "injected": [],
+     "boards": {
+      "j1": {
+       "can_id": 11,
+       "uuid": "e00da862-a481-4d73-afb2-483e908ea415",
+       "driver": "mjbots-moteus-r4-11",
+       "twin_image": "r4.11",
+       "firmware_of_record": "1.1.2",
+       "folder": "bam_dev_pkgs 20202ff94:src/core/bam_robot_descriptions/hardware/bam_fb_v2/j1",
+       "record": "bam_dev_pkgs 20202ff94:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can11] (conf get, read-only, 2026-11-21T03:44:21Z (python -m bam_rack_twin.hardware config-record))"
+      },
+      "j2": {
+       "can_id": 12,
+       "uuid": "d9ec7ed3-6e95-4adc-ae04-ac5b50c8e1a0",
+       "driver": "mjbots-moteus-r4-11",
+       "twin_image": "r4.11",
+       "firmware_of_record": "1.0.0",
+       "folder": "bam_dev_pkgs 20202ff94:src/core/bam_robot_descriptions/hardware/bam_fb_v2/j2",
+       "record": "bam_dev_pkgs 20202ff94:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can12] (conf get, read-only, 2026-11-22T17:04:48Z (python -m bam_rack_twin.hardware config-record))"
+      },
+      "c1": {
+       "can_id": 13,
+       "uuid": "192551cb-327c-4b75-a8e0-f105ac71ff0d",
+       "driver": "mjbots-moteus-r4-11",
+       "twin_image": "r4.11",
+       "firmware_of_record": "1.1.2",
+       "folder": "bam_dev_pkgs 20202ff94:src/core/bam_robot_descriptions/hardware/bam_fb_v2/c1",
+       "record": "bam_dev_pkgs 20202ff94:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can13] (conf get, read-only, 2026-11-22T17:04:50Z (python -m bam_rack_twin.hardware config-record))"
+      },
+      "w1": {
+       "can_id": 14,
+       "uuid": "9cd166fc-b908-40ac-af45-57c7a719619e",
+       "driver": "mjbots-moteus-c1",
+       "twin_image": "c1",
+       "firmware_of_record": "1.0.0",
+       "folder": "bam_dev_pkgs 20202ff94:src/core/bam_robot_descriptions/hardware/bam_fb_v2/w1",
+       "record": "bam_dev_pkgs 20202ff94:src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json components[can14] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
+      },
+      "w2": {
+       "can_id": 15,
+       "uuid": "d28a8925-3400-494f-a931-5627e12d9ee4",
+       "driver": "mjbots-moteus-c1",
+       "twin_image": "c1",
+       "firmware_of_record": "1.0.0",
+       "folder": "bam_dev_pkgs 20202ff94:src/core/bam_robot_descriptions/hardware/bam_fb_v2/w2",
+       "record": "bam_dev_pkgs 20202ff94:src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json components[can15] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
+      },
+      "w3": {
+       "can_id": 16,
+       "uuid": "023d17cd-504a-4dd9-adff-b6ee1b0dd32c",
+       "driver": "mjbots-moteus-c1",
+       "twin_image": "c1",
+       "firmware_of_record": "1.0.0",
+       "folder": "bam_dev_pkgs 20202ff94:src/core/bam_robot_descriptions/hardware/bam_fb_v2/w3",
+       "record": "bam_dev_pkgs 20202ff94:src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json components[can16] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
+      },
+      "claw": {
+       "can_id": 17,
+       "uuid": "77379398-2f19-4b13-9c7f-229d95999e74",
+       "driver": "mjbots-moteus-c1",
+       "twin_image": "c1",
+       "firmware_of_record": "1.0.0",
+       "folder": "bam_dev_pkgs 20202ff94:src/core/bam_robot_descriptions/hardware/bam_fb_v2/claw",
+       "record": "bam_dev_pkgs 20202ff94:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can17] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
+      }
+     },
+     "twin_only": {
+      "firmware": "a port of moteus e158ce7 (data/twin_firmware_profile.json), not the folder's firmware",
+      "uuid": "provisioned from the record onto each twin board (as a real board's is burned in)",
+      "plant": "per joint RigidJointModel {'inertia_kg_m2': 0.2, 'damping_nm_s_rad': 0.05, 'gravity_nm': 3.0} (JMC joints) / {'inertia_kg_m2': 0.005, 'damping_nm_s_rad': 0.005, 'gravity_nm': 0.1} (GIM joints): bam_fb_v2_command_check.TWIN's rehearsal numbers, at rest at zero, never a fit",
+      "chain": "J2 and C1 are independent joints; the five-bar's closed chain is not modelled",
+      "bus_voltage_v": "36.0 V constant (the arm's supply), no regen",
+      "adapter": "the boards' frames travel on SharedTwinBus; the fdcanusb itself is not twinned here"
+     },
+     "uuid_answers": {
+      "j1": [
+       {
+        "id": 11,
+        "uuid": "e00da862-a481-4d73-afb2-483e908ea415"
+       }
+      ],
+      "j2": [
+       {
+        "id": 12,
+        "uuid": "d9ec7ed3-6e95-4adc-ae04-ac5b50c8e1a0"
+       }
+      ],
+      "c1": [
+       {
+        "id": 13,
+        "uuid": "192551cb-327c-4b75-a8e0-f105ac71ff0d"
+       }
+      ],
+      "w1": [
+       {
+        "id": 14,
+        "uuid": "9cd166fc-b908-40ac-af45-57c7a719619e"
+       }
+      ],
+      "w2": [
+       {
+        "id": 15,
+        "uuid": "d28a8925-3400-494f-a931-5627e12d9ee4"
+       }
+      ],
+      "w3": [
+       {
+        "id": 16,
+        "uuid": "023d17cd-504a-4dd9-adff-b6ee1b0dd32c"
+       }
+      ],
+      "claw": [
+       {
+        "id": 17,
+        "uuid": "77379398-2f19-4b13-9c7f-229d95999e74"
+       }
+      ]
+     },
+     "diff": {},
+     "reason": "every board answers its CAN id alone with its uuid of record; no config diff, but the records do not declare: {'w1': ['position_max', 'position_min'], 'w2': ['position_max', 'position_min'], 'w3': ['position_max', 'position_min'], 'claw': ['position_max', 'position_min']}"
+    },
+    "duration_s": 1.8139,
+    "budget_s": 30.0,
+    "measurements": [
+     {
+      "name": "j1: CAN 11 answers uuid e00da862",
+      "value": "e00da862-a481-4d73-afb2-483e908ea415",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "j2: CAN 12 answers uuid d9ec7ed3",
+      "value": "d9ec7ed3-6e95-4adc-ae04-ac5b50c8e1a0",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "c1: CAN 13 answers uuid 192551cb",
+      "value": "192551cb-327c-4b75-a8e0-f105ac71ff0d",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "w1: CAN 14 answers uuid 9cd166fc",
+      "value": "9cd166fc-b908-40ac-af45-57c7a719619e",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "w2: CAN 15 answers uuid d28a8925",
+      "value": "d28a8925-3400-494f-a931-5627e12d9ee4",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "w3: CAN 16 answers uuid 023d17cd",
+      "value": "023d17cd-504a-4dd9-adff-b6ee1b0dd32c",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "claw: CAN 17 answers uuid 77379398",
+      "value": "77379398-2f19-4b13-9c7f-229d95999e74",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "j1: config diff empty",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "j2: config diff empty",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "c1: config diff empty",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "w1: config diff empty",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "not_run"
+     },
+     {
+      "name": "w2: config diff empty",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "not_run"
+     },
+     {
+      "name": "w3: config diff empty",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "not_run"
+     },
+     {
+      "name": "claw: config diff empty",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "not_run"
+     }
+    ]
+   },
+   {
+    "id": "servo.S3",
+    "subject": "bam-fb-arm/servo",
+    "title": "Encoder reads and the direction sign matches the description",
+    "stage": "bringup",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S1, servo.S2, A1)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 30.0
+   },
+   {
+    "id": "servo.S4",
+    "subject": "bam-fb-arm/servo",
+    "title": "Homes repeatably: spread of 5 homes within its stop allocation",
+    "stage": "bringup",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S1, servo.S2, A1)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 150.0
+   },
+   {
+    "id": "A2",
+    "subject": "bam-fb-arm",
+    "title": "Comes up from cold, collision scene verified",
+    "stage": "bringup",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S1, servo.S2, A1)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 300.0
+   },
+   {
+    "id": "servo.S5",
+    "subject": "bam-fb-arm/servo",
+    "title": "Diagnostics stay clean over the run",
+    "stage": "health",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S1, servo.S2, A1)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 20.0
+   },
+   {
+    "id": "A5",
+    "subject": "bam-fb-arm",
+    "title": "Full speed ladder with tracking + bus health",
+    "stage": "performance",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S1, servo.S2, A1)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 600.0
+   },
+   {
+    "id": "A6",
+    "subject": "bam-fb-arm",
+    "title": "Claw cycles N times, bus stops found",
+    "stage": "performance",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S1, servo.S2, A1)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 600.0
+   },
+   {
+    "id": "servo.S7",
+    "subject": "bam-fb-arm/servo",
+    "title": "Unloaded thermal burst stays under the winding cap; thermistor plausible",
+    "stage": "performance",
+    "status": "not_run",
+    "evidence": {
+     "reason": "isolated: no stored result for bam-fb-arm/servo",
+     "from": "bam-fb-arm/servo"
+    },
+    "duration_s": 0.0,
+    "budget_s": 900.0
+   },
+   {
+    "id": "A3",
+    "subject": "bam-fb-arm",
+    "title": "Kinematic calibration residual within target",
+    "stage": "performance",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S1, servo.S2, A1)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 1200.0
+   },
+   {
+    "id": "servo.S6",
+    "subject": "bam-fb-arm/servo",
+    "title": "Unit twin gates T1 T2 T5 T6 pass",
+    "stage": "performance",
+    "status": "not_run",
+    "evidence": {
+     "reason": "isolated: no stored result for bam-fb-arm/servo",
+     "from": "bam-fb-arm/servo"
+    },
+    "duration_s": 0.0,
+    "budget_s": 1800.0
+   },
+   {
+    "id": "A4",
+    "subject": "bam-fb-arm",
+    "title": "ISO 9283 pose repeatability RP and accuracy AP within the tool gate",
+    "stage": "performance",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S1, servo.S2, A1)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 3600.0
+   },
+   {
+    "id": "servo.S8",
+    "subject": "bam-fb-arm/servo",
+    "title": "Power cycle: reboot detected, re-homed to READY",
+    "stage": "lifecycle",
+    "status": "not_run",
+    "evidence": {
+     "reason": "isolated: no stored result for bam-fb-arm/servo",
+     "from": "bam-fb-arm/servo"
+    },
+    "duration_s": 0.0,
+    "budget_s": 120.0
+   },
+   {
+    "id": "A7",
+    "subject": "bam-fb-arm",
+    "title": "Power cycle -> READY unattended",
+    "stage": "lifecycle",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S1, servo.S2, A1)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 600.0
+   },
+   {
+    "id": "A8",
+    "subject": "bam-fb-arm",
+    "title": "Recover to READY from N injected bad states (near fold, fault)",
+    "stage": "lifecycle",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S1, servo.S2, A1)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 900.0
+   },
+   {
+    "id": "A9",
+    "subject": "bam-fb-arm",
+    "title": "Software update + rollback",
+    "stage": "lifecycle",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S1, servo.S2, A1)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 900.0
+   },
+   {
+    "id": "A12",
+    "subject": "bam-fb-arm",
+    "title": "Protective stop halts the arm (risk assessment, ISO 10218-2)",
+    "stage": "safety",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S1, servo.S2, A1)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 600.0
+   },
+   {
+    "id": "servo.S9",
+    "subject": "bam-fb-arm/servo",
+    "title": "30 min sweep: no faults, under the cap, homing drift within S4",
+    "stage": "wear_in",
+    "status": "not_run",
+    "evidence": {
+     "reason": "isolated: no stored result for bam-fb-arm/servo",
+     "from": "bam-fb-arm/servo"
+    },
+    "duration_s": 0.0,
+    "budget_s": 1800.0
+   },
+   {
+    "id": "A10",
+    "subject": "bam-fb-arm",
+    "title": "4 h pick/place duty cycle: zero faults, thermal under caps, RP drift <= 20 %",
+    "stage": "wear_in",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S1, servo.S2, A1)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 14400.0
+   },
+   {
+    "id": "A11",
+    "subject": "bam-fb-arm",
+    "title": "Own computer, fleet viewer, remote",
+    "stage": "operations",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S1, servo.S2, A1)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 300.0
+   }
+  ],
+  "children": [
+   {
+    "deployment": "bam-fb-arm/servo",
+    "rung": "servo",
+    "verdict": "amber"
+   }
+  ],
+  "injected": [],
+  "unit": {
+   "firmware": null,
+   "config_hash": null,
+   "station": "bam-fb-arm (twin)",
+   "serial": null
+  },
+  "verdict_reason": "3 partial; 18 not run",
+  "only": [
+   "servo.S1",
+   "servo.S2",
+   "A1"
+  ]
+ },
+ {
+  "schema": "robot_acceptance/1",
+  "deployment": "bam-fb-arm",
+  "rung": "arm",
+  "model": "arm",
+  "stamp": "2026-12-11T04-50-39.356120Z",
+  "mode": "twin",
+  "verdict": "amber",
+  "duration_s": 127.865,
+  "budget_s": 30.0,
+  "counts": {
+   "pass": 1,
+   "fail": 0,
+   "partial": 0,
+   "not_run": 20
+  },
+  "gates": [
+   {
+    "id": "servo.S1",
+    "subject": "bam-fb-arm/servo",
+    "title": "Answers on its CAN id with the firmware of record",
+    "stage": "identity",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S3)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 10.0
+   },
+   {
+    "id": "servo.S2",
+    "subject": "bam-fb-arm/servo",
+    "title": "Board config equals the config of record",
+    "stage": "identity",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S3)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 15.0
+   },
+   {
+    "id": "A1",
+    "subject": "bam-fb-arm",
+    "title": "Every board on its bus id with the config of record",
+    "stage": "identity",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S3)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 30.0
+   },
+   {
+    "id": "servo.S3",
+    "subject": "bam-fb-arm/servo",
+    "title": "Encoder reads and the direction sign matches the description",
+    "stage": "bringup",
+    "status": "pass",
+    "evidence": {
+     "backend": "driver_moteus SharedTwinBus of FirmwareTwinWire boards under MoteusServoPart(backend='real')",
+     "deployment": "bam-fb-arm",
+     "facts": "bam_dev_pkgs 5919280782d174506cc869ee53f95d10f7b6e906 (origin/main): src/core/bam_robot_descriptions/hardware/bam_fb_v2 + src/dev/bam_rack_twin/records/fivebar-bench/deployment.json, src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json",
+     "faults": [],
+     "injected": [],
+     "boards": {
+      "j1": {
+       "can_id": 11,
+       "uuid": "e00da862-a481-4d73-afb2-483e908ea415",
+       "driver": "mjbots-moteus-r4-11",
+       "twin_image": "r4.11",
+       "firmware_of_record": "1.1.2",
+       "folder": "bam_dev_pkgs 591928078:src/core/bam_robot_descriptions/hardware/bam_fb_v2/j1",
+       "record": "bam_dev_pkgs 591928078:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can11] (conf get, read-only, 2026-11-21T03:44:21Z (python -m bam_rack_twin.hardware config-record))"
+      },
+      "j2": {
+       "can_id": 12,
+       "uuid": "d9ec7ed3-6e95-4adc-ae04-ac5b50c8e1a0",
+       "driver": "mjbots-moteus-r4-11",
+       "twin_image": "r4.11",
+       "firmware_of_record": "1.0.0",
+       "folder": "bam_dev_pkgs 591928078:src/core/bam_robot_descriptions/hardware/bam_fb_v2/j2",
+       "record": "bam_dev_pkgs 591928078:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can12] (conf get, read-only, 2026-11-22T17:04:48Z (python -m bam_rack_twin.hardware config-record))"
+      },
+      "c1": {
+       "can_id": 13,
+       "uuid": "192551cb-327c-4b75-a8e0-f105ac71ff0d",
+       "driver": "mjbots-moteus-r4-11",
+       "twin_image": "r4.11",
+       "firmware_of_record": "1.1.2",
+       "folder": "bam_dev_pkgs 591928078:src/core/bam_robot_descriptions/hardware/bam_fb_v2/c1",
+       "record": "bam_dev_pkgs 591928078:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can13] (conf get, read-only, 2026-11-22T17:04:50Z (python -m bam_rack_twin.hardware config-record))"
+      },
+      "w1": {
+       "can_id": 14,
+       "uuid": "9cd166fc-b908-40ac-af45-57c7a719619e",
+       "driver": "mjbots-moteus-c1",
+       "twin_image": "c1",
+       "firmware_of_record": "1.0.0",
+       "folder": "bam_dev_pkgs 591928078:src/core/bam_robot_descriptions/hardware/bam_fb_v2/w1",
+       "record": "bam_dev_pkgs 591928078:src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json components[can14] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
+      },
+      "w2": {
+       "can_id": 15,
+       "uuid": "d28a8925-3400-494f-a931-5627e12d9ee4",
+       "driver": "mjbots-moteus-c1",
+       "twin_image": "c1",
+       "firmware_of_record": "1.0.0",
+       "folder": "bam_dev_pkgs 591928078:src/core/bam_robot_descriptions/hardware/bam_fb_v2/w2",
+       "record": "bam_dev_pkgs 591928078:src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json components[can15] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
+      },
+      "w3": {
+       "can_id": 16,
+       "uuid": "023d17cd-504a-4dd9-adff-b6ee1b0dd32c",
+       "driver": "mjbots-moteus-c1",
+       "twin_image": "c1",
+       "firmware_of_record": "1.0.0",
+       "folder": "bam_dev_pkgs 591928078:src/core/bam_robot_descriptions/hardware/bam_fb_v2/w3",
+       "record": "bam_dev_pkgs 591928078:src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json components[can16] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
+      },
+      "claw": {
+       "can_id": 17,
+       "uuid": "77379398-2f19-4b13-9c7f-229d95999e74",
+       "driver": "mjbots-moteus-c1",
+       "twin_image": "c1",
+       "firmware_of_record": "1.0.0",
+       "folder": "bam_dev_pkgs 591928078:src/core/bam_robot_descriptions/hardware/bam_fb_v2/claw",
+       "record": "bam_dev_pkgs 591928078:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can17] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
+      }
+     },
+     "twin_only": {
+      "firmware": "a port of moteus e158ce7 (data/twin_firmware_profile.json), not the folder's firmware",
+      "uuid": "provisioned from the record onto each twin board (as a real board's is burned in)",
+      "plant": "per joint RigidJointModel {'inertia_kg_m2': 0.2, 'damping_nm_s_rad': 0.05, 'gravity_nm': 3.0} (JMC joints) / {'inertia_kg_m2': 0.005, 'damping_nm_s_rad': 0.005, 'gravity_nm': 0.1} (GIM joints): bam_fb_v2_command_check.TWIN's rehearsal numbers, at rest at zero, never a fit",
+      "chain": "J2 and C1 are independent joints; the five-bar's closed chain is not modelled",
+      "bus_voltage_v": "36.0 V constant (the arm's supply), no regen",
+      "adapter": "the boards' frames travel on SharedTwinBus; the fdcanusb itself is not twinned here"
+     },
+     "per_joint": {
+      "j1": {
+       "encoder_deg": 4.4359,
+       "joint_deg": -4.4359,
+       "output_sign_of_record": -1,
+       "description_sign": 1
+      },
+      "j2": {
+       "encoder_deg": 4.4227,
+       "joint_deg": 4.4227,
+       "output_sign_of_record": 1,
+       "description_sign": -1
+      },
+      "c1": {
+       "encoder_deg": 4.4359,
+       "joint_deg": -4.4359,
+       "output_sign_of_record": -1,
+       "description_sign": 1
+      },
+      "w1": {
+       "encoder_deg": 4.9585,
+       "joint_deg": -4.9585,
+       "output_sign_of_record": -1,
+       "description_sign": 1
+      },
+      "w2": {
+       "encoder_deg": 4.9585,
+       "joint_deg": -4.9585,
+       "output_sign_of_record": -1,
+       "description_sign": 1
+      },
+      "w3": {
+       "encoder_deg": 4.9585,
+       "joint_deg": -4.9585,
+       "output_sign_of_record": -1,
+       "description_sign": 1
+      },
+      "claw": {
+       "encoder_deg": 4.9585,
+       "joint_deg": -4.9585,
+       "output_sign_of_record": -1,
+       "description_sign": 1
+      }
+     },
+     "scope": "each board's encoder against its own plant, expected the record's output_sign (+1 and -1 boards both present); the description's board-to-joint sign is the host's map and is reported, not judged, on a one-joint plant"
+    },
+    "duration_s": 9.4698,
+    "budget_s": 30.0,
+    "measurements": [
+     {
+      "name": "j1: encoder delta",
+      "value": 4.4359,
+      "unit": "deg",
+      "low": 1.0,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "j1: joint delta",
+      "value": 4.4359,
+      "unit": "deg",
+      "low": 1.0,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "j1: sign joint/encoder vs record output_sign",
+      "value": -1,
+      "unit": "",
+      "low": -1,
+      "high": -1,
+      "outcome": "pass"
+     },
+     {
+      "name": "j2: encoder delta",
+      "value": 4.4227,
+      "unit": "deg",
+      "low": 1.0,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "j2: joint delta",
+      "value": 4.4227,
+      "unit": "deg",
+      "low": 1.0,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "j2: sign joint/encoder vs record output_sign",
+      "value": 1,
+      "unit": "",
+      "low": 1,
+      "high": 1,
+      "outcome": "pass"
+     },
+     {
+      "name": "c1: encoder delta",
+      "value": 4.4359,
+      "unit": "deg",
+      "low": 1.0,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "c1: joint delta",
+      "value": 4.4359,
+      "unit": "deg",
+      "low": 1.0,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "c1: sign joint/encoder vs record output_sign",
+      "value": -1,
+      "unit": "",
+      "low": -1,
+      "high": -1,
+      "outcome": "pass"
+     },
+     {
+      "name": "w1: encoder delta",
+      "value": 4.9585,
+      "unit": "deg",
+      "low": 1.0,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "w1: joint delta",
+      "value": 4.9585,
+      "unit": "deg",
+      "low": 1.0,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "w1: sign joint/encoder vs record output_sign",
+      "value": -1,
+      "unit": "",
+      "low": -1,
+      "high": -1,
+      "outcome": "pass"
+     },
+     {
+      "name": "w2: encoder delta",
+      "value": 4.9585,
+      "unit": "deg",
+      "low": 1.0,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "w2: joint delta",
+      "value": 4.9585,
+      "unit": "deg",
+      "low": 1.0,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "w2: sign joint/encoder vs record output_sign",
+      "value": -1,
+      "unit": "",
+      "low": -1,
+      "high": -1,
+      "outcome": "pass"
+     },
+     {
+      "name": "w3: encoder delta",
+      "value": 4.9585,
+      "unit": "deg",
+      "low": 1.0,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "w3: joint delta",
+      "value": 4.9585,
+      "unit": "deg",
+      "low": 1.0,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "w3: sign joint/encoder vs record output_sign",
+      "value": -1,
+      "unit": "",
+      "low": -1,
+      "high": -1,
+      "outcome": "pass"
+     },
+     {
+      "name": "claw: encoder delta",
+      "value": 4.9585,
+      "unit": "deg",
+      "low": 1.0,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "claw: joint delta",
+      "value": 4.9585,
+      "unit": "deg",
+      "low": 1.0,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "claw: sign joint/encoder vs record output_sign",
+      "value": -1,
+      "unit": "",
+      "low": -1,
+      "high": -1,
+      "outcome": "pass"
+     }
+    ]
+   },
+   {
+    "id": "servo.S4",
+    "subject": "bam-fb-arm/servo",
+    "title": "Homes repeatably: spread of 5 homes within its stop allocation",
+    "stage": "bringup",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S3)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 150.0
+   },
+   {
+    "id": "A2",
+    "subject": "bam-fb-arm",
+    "title": "Comes up from cold, collision scene verified",
+    "stage": "bringup",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S3)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 300.0
+   },
+   {
+    "id": "servo.S5",
+    "subject": "bam-fb-arm/servo",
+    "title": "Diagnostics stay clean over the run",
+    "stage": "health",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S3)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 20.0
+   },
+   {
+    "id": "A5",
+    "subject": "bam-fb-arm",
+    "title": "Full speed ladder with tracking + bus health",
+    "stage": "performance",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S3)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 600.0
+   },
+   {
+    "id": "A6",
+    "subject": "bam-fb-arm",
+    "title": "Claw cycles N times, bus stops found",
+    "stage": "performance",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S3)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 600.0
+   },
+   {
+    "id": "servo.S7",
+    "subject": "bam-fb-arm/servo",
+    "title": "Unloaded thermal burst stays under the winding cap; thermistor plausible",
+    "stage": "performance",
+    "status": "not_run",
+    "evidence": {
+     "reason": "isolated: no stored result for bam-fb-arm/servo",
+     "from": "bam-fb-arm/servo"
+    },
+    "duration_s": 0.0,
+    "budget_s": 900.0
+   },
+   {
+    "id": "A3",
+    "subject": "bam-fb-arm",
+    "title": "Kinematic calibration residual within target",
+    "stage": "performance",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S3)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 1200.0
+   },
+   {
+    "id": "servo.S6",
+    "subject": "bam-fb-arm/servo",
+    "title": "Unit twin gates T1 T2 T5 T6 pass",
+    "stage": "performance",
+    "status": "not_run",
+    "evidence": {
+     "reason": "isolated: no stored result for bam-fb-arm/servo",
+     "from": "bam-fb-arm/servo"
+    },
+    "duration_s": 0.0,
+    "budget_s": 1800.0
+   },
+   {
+    "id": "A4",
+    "subject": "bam-fb-arm",
+    "title": "ISO 9283 pose repeatability RP and accuracy AP within the tool gate",
+    "stage": "performance",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S3)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 3600.0
+   },
+   {
+    "id": "servo.S8",
+    "subject": "bam-fb-arm/servo",
+    "title": "Power cycle: reboot detected, re-homed to READY",
+    "stage": "lifecycle",
+    "status": "not_run",
+    "evidence": {
+     "reason": "isolated: no stored result for bam-fb-arm/servo",
+     "from": "bam-fb-arm/servo"
+    },
+    "duration_s": 0.0,
+    "budget_s": 120.0
+   },
+   {
+    "id": "A7",
+    "subject": "bam-fb-arm",
+    "title": "Power cycle -> READY unattended",
+    "stage": "lifecycle",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S3)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 600.0
+   },
+   {
+    "id": "A8",
+    "subject": "bam-fb-arm",
+    "title": "Recover to READY from N injected bad states (near fold, fault)",
+    "stage": "lifecycle",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S3)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 900.0
+   },
+   {
+    "id": "A9",
+    "subject": "bam-fb-arm",
+    "title": "Software update + rollback",
+    "stage": "lifecycle",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S3)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 900.0
+   },
+   {
+    "id": "A12",
+    "subject": "bam-fb-arm",
+    "title": "Protective stop halts the arm (risk assessment, ISO 10218-2)",
+    "stage": "safety",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S3)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 600.0
+   },
+   {
+    "id": "servo.S9",
+    "subject": "bam-fb-arm/servo",
+    "title": "30 min sweep: no faults, under the cap, homing drift within S4",
+    "stage": "wear_in",
+    "status": "not_run",
+    "evidence": {
+     "reason": "isolated: no stored result for bam-fb-arm/servo",
+     "from": "bam-fb-arm/servo"
+    },
+    "duration_s": 0.0,
+    "budget_s": 1800.0
+   },
+   {
+    "id": "A10",
+    "subject": "bam-fb-arm",
+    "title": "4 h pick/place duty cycle: zero faults, thermal under caps, RP drift <= 20 %",
+    "stage": "wear_in",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S3)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 14400.0
+   },
+   {
+    "id": "A11",
+    "subject": "bam-fb-arm",
+    "title": "Own computer, fleet viewer, remote",
+    "stage": "operations",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S3)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 300.0
+   }
+  ],
+  "children": [
+   {
+    "deployment": "bam-fb-arm/servo",
+    "rung": "servo",
+    "verdict": "amber"
+   }
+  ],
+  "injected": [],
+  "unit": {
+   "firmware": null,
+   "config_hash": null,
+   "station": "bam-fb-arm (twin)",
+   "serial": null
+  },
+  "verdict_reason": "20 not run",
+  "only": [
+   "servo.S3"
+  ]
+ },
+ {
+  "schema": "robot_acceptance/1",
+  "deployment": "bam-fb-arm",
+  "rung": "arm",
+  "model": "arm",
+  "stamp": "2026-12-11T04-50-57.325191Z",
+  "mode": "twin",
+  "verdict": "amber",
+  "duration_s": 17.922,
+  "budget_s": 20.0,
+  "counts": {
+   "pass": 1,
+   "fail": 0,
+   "partial": 0,
+   "not_run": 20
+  },
+  "gates": [
+   {
+    "id": "servo.S1",
+    "subject": "bam-fb-arm/servo",
+    "title": "Answers on its CAN id with the firmware of record",
+    "stage": "identity",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S5)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 10.0
+   },
+   {
+    "id": "servo.S2",
+    "subject": "bam-fb-arm/servo",
+    "title": "Board config equals the config of record",
+    "stage": "identity",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S5)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 15.0
+   },
+   {
+    "id": "A1",
+    "subject": "bam-fb-arm",
+    "title": "Every board on its bus id with the config of record",
+    "stage": "identity",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S5)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 30.0
+   },
+   {
+    "id": "servo.S3",
+    "subject": "bam-fb-arm/servo",
+    "title": "Encoder reads and the direction sign matches the description",
+    "stage": "bringup",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S5)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 30.0
+   },
+   {
+    "id": "servo.S4",
+    "subject": "bam-fb-arm/servo",
+    "title": "Homes repeatably: spread of 5 homes within its stop allocation",
+    "stage": "bringup",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S5)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 150.0
+   },
+   {
+    "id": "A2",
+    "subject": "bam-fb-arm",
+    "title": "Comes up from cold, collision scene verified",
+    "stage": "bringup",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S5)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 300.0
+   },
+   {
+    "id": "servo.S5",
+    "subject": "bam-fb-arm/servo",
+    "title": "Diagnostics stay clean over the run",
+    "stage": "health",
+    "status": "pass",
+    "evidence": {
+     "backend": "driver_moteus SharedTwinBus of FirmwareTwinWire boards under MoteusServoPart(backend='real')",
+     "deployment": "bam-fb-arm",
+     "facts": "bam_dev_pkgs 5919280782d174506cc869ee53f95d10f7b6e906 (origin/main): src/core/bam_robot_descriptions/hardware/bam_fb_v2 + src/dev/bam_rack_twin/records/fivebar-bench/deployment.json, src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json",
+     "faults": [],
+     "injected": [],
+     "boards": {
+      "j1": {
+       "can_id": 11,
+       "uuid": "e00da862-a481-4d73-afb2-483e908ea415",
+       "driver": "mjbots-moteus-r4-11",
+       "twin_image": "r4.11",
+       "firmware_of_record": "1.1.2",
+       "folder": "bam_dev_pkgs 591928078:src/core/bam_robot_descriptions/hardware/bam_fb_v2/j1",
+       "record": "bam_dev_pkgs 591928078:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can11] (conf get, read-only, 2026-11-21T03:44:21Z (python -m bam_rack_twin.hardware config-record))"
+      },
+      "j2": {
+       "can_id": 12,
+       "uuid": "d9ec7ed3-6e95-4adc-ae04-ac5b50c8e1a0",
+       "driver": "mjbots-moteus-r4-11",
+       "twin_image": "r4.11",
+       "firmware_of_record": "1.0.0",
+       "folder": "bam_dev_pkgs 591928078:src/core/bam_robot_descriptions/hardware/bam_fb_v2/j2",
+       "record": "bam_dev_pkgs 591928078:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can12] (conf get, read-only, 2026-11-22T17:04:48Z (python -m bam_rack_twin.hardware config-record))"
+      },
+      "c1": {
+       "can_id": 13,
+       "uuid": "192551cb-327c-4b75-a8e0-f105ac71ff0d",
+       "driver": "mjbots-moteus-r4-11",
+       "twin_image": "r4.11",
+       "firmware_of_record": "1.1.2",
+       "folder": "bam_dev_pkgs 591928078:src/core/bam_robot_descriptions/hardware/bam_fb_v2/c1",
+       "record": "bam_dev_pkgs 591928078:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can13] (conf get, read-only, 2026-11-22T17:04:50Z (python -m bam_rack_twin.hardware config-record))"
+      },
+      "w1": {
+       "can_id": 14,
+       "uuid": "9cd166fc-b908-40ac-af45-57c7a719619e",
+       "driver": "mjbots-moteus-c1",
+       "twin_image": "c1",
+       "firmware_of_record": "1.0.0",
+       "folder": "bam_dev_pkgs 591928078:src/core/bam_robot_descriptions/hardware/bam_fb_v2/w1",
+       "record": "bam_dev_pkgs 591928078:src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json components[can14] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
+      },
+      "w2": {
+       "can_id": 15,
+       "uuid": "d28a8925-3400-494f-a931-5627e12d9ee4",
+       "driver": "mjbots-moteus-c1",
+       "twin_image": "c1",
+       "firmware_of_record": "1.0.0",
+       "folder": "bam_dev_pkgs 591928078:src/core/bam_robot_descriptions/hardware/bam_fb_v2/w2",
+       "record": "bam_dev_pkgs 591928078:src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json components[can15] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
+      },
+      "w3": {
+       "can_id": 16,
+       "uuid": "023d17cd-504a-4dd9-adff-b6ee1b0dd32c",
+       "driver": "mjbots-moteus-c1",
+       "twin_image": "c1",
+       "firmware_of_record": "1.0.0",
+       "folder": "bam_dev_pkgs 591928078:src/core/bam_robot_descriptions/hardware/bam_fb_v2/w3",
+       "record": "bam_dev_pkgs 591928078:src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json components[can16] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
+      },
+      "claw": {
+       "can_id": 17,
+       "uuid": "77379398-2f19-4b13-9c7f-229d95999e74",
+       "driver": "mjbots-moteus-c1",
+       "twin_image": "c1",
+       "firmware_of_record": "1.0.0",
+       "folder": "bam_dev_pkgs 591928078:src/core/bam_robot_descriptions/hardware/bam_fb_v2/claw",
+       "record": "bam_dev_pkgs 591928078:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can17] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
+      }
+     },
+     "twin_only": {
+      "firmware": "a port of moteus e158ce7 (data/twin_firmware_profile.json), not the folder's firmware",
+      "uuid": "provisioned from the record onto each twin board (as a real board's is burned in)",
+      "plant": "per joint RigidJointModel {'inertia_kg_m2': 0.2, 'damping_nm_s_rad': 0.05, 'gravity_nm': 3.0} (JMC joints) / {'inertia_kg_m2': 0.005, 'damping_nm_s_rad': 0.005, 'gravity_nm': 0.1} (GIM joints): bam_fb_v2_command_check.TWIN's rehearsal numbers, at rest at zero, never a fit",
+      "chain": "J2 and C1 are independent joints; the five-bar's closed chain is not modelled",
+      "bus_voltage_v": "36.0 V constant (the arm's supply), no regen",
+      "adapter": "the boards' frames travel on SharedTwinBus; the fdcanusb itself is not twinned here"
+     },
+     "per_joint": {
+      "j1": {
+       "error": null,
+       "peak_bus_voltage_v": 36.0,
+       "board_fault_at_end": 0,
+       "refused": []
+      },
+      "j2": {
+       "error": null,
+       "peak_bus_voltage_v": 36.0,
+       "board_fault_at_end": 0,
+       "refused": []
+      },
+      "c1": {
+       "error": null,
+       "peak_bus_voltage_v": 36.0,
+       "board_fault_at_end": 0,
+       "refused": []
+      },
+      "w1": {
+       "error": null,
+       "peak_bus_voltage_v": 36.0,
+       "board_fault_at_end": 0,
+       "refused": []
+      },
+      "w2": {
+       "error": null,
+       "peak_bus_voltage_v": 36.0,
+       "board_fault_at_end": 0,
+       "refused": []
+      },
+      "w3": {
+       "error": null,
+       "peak_bus_voltage_v": 36.0,
+       "board_fault_at_end": 0,
+       "refused": []
+      },
+      "claw": {
+       "error": null,
+       "peak_bus_voltage_v": 36.0,
+       "board_fault_at_end": 0,
+       "refused": []
+      }
+     },
+     "rule": "a fault code outside 96-105 or mode 1/11, a lost reply or a refused command fails"
+    },
+    "duration_s": 17.5801,
+    "budget_s": 20.0,
+    "measurements": [
+     {
+      "name": "j1: replies",
+      "value": 200,
+      "unit": "",
+      "low": 200,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "j1: hard fault replies",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "j1: fault mode replies",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "j1: board fault at end",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "j1: lost replies",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "j1: refused commands",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "j1: driver error",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "j2: replies",
+      "value": 200,
+      "unit": "",
+      "low": 200,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "j2: hard fault replies",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "j2: fault mode replies",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "j2: board fault at end",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "j2: lost replies",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "j2: refused commands",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "j2: driver error",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "c1: replies",
+      "value": 200,
+      "unit": "",
+      "low": 200,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "c1: hard fault replies",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "c1: fault mode replies",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "c1: board fault at end",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "c1: lost replies",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "c1: refused commands",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "c1: driver error",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "w1: replies",
+      "value": 200,
+      "unit": "",
+      "low": 200,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "w1: hard fault replies",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "w1: fault mode replies",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "w1: board fault at end",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "w1: lost replies",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "w1: refused commands",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "w1: driver error",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "w2: replies",
+      "value": 200,
+      "unit": "",
+      "low": 200,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "w2: hard fault replies",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "w2: fault mode replies",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "w2: board fault at end",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "w2: lost replies",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "w2: refused commands",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "w2: driver error",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "w3: replies",
+      "value": 200,
+      "unit": "",
+      "low": 200,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "w3: hard fault replies",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "w3: fault mode replies",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "w3: board fault at end",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "w3: lost replies",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "w3: refused commands",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "w3: driver error",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "claw: replies",
+      "value": 200,
+      "unit": "",
+      "low": 200,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "claw: hard fault replies",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "claw: fault mode replies",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "claw: board fault at end",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "claw: lost replies",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "claw: refused commands",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "claw: driver error",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     }
+    ]
+   },
+   {
+    "id": "A5",
+    "subject": "bam-fb-arm",
+    "title": "Full speed ladder with tracking + bus health",
+    "stage": "performance",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S5)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 600.0
+   },
+   {
+    "id": "A6",
+    "subject": "bam-fb-arm",
+    "title": "Claw cycles N times, bus stops found",
+    "stage": "performance",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S5)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 600.0
+   },
+   {
+    "id": "servo.S7",
+    "subject": "bam-fb-arm/servo",
+    "title": "Unloaded thermal burst stays under the winding cap; thermistor plausible",
+    "stage": "performance",
+    "status": "not_run",
+    "evidence": {
+     "reason": "isolated: no stored result for bam-fb-arm/servo",
+     "from": "bam-fb-arm/servo"
+    },
+    "duration_s": 0.0,
+    "budget_s": 900.0
+   },
+   {
+    "id": "A3",
+    "subject": "bam-fb-arm",
+    "title": "Kinematic calibration residual within target",
+    "stage": "performance",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S5)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 1200.0
+   },
+   {
+    "id": "servo.S6",
+    "subject": "bam-fb-arm/servo",
+    "title": "Unit twin gates T1 T2 T5 T6 pass",
+    "stage": "performance",
+    "status": "not_run",
+    "evidence": {
+     "reason": "isolated: no stored result for bam-fb-arm/servo",
+     "from": "bam-fb-arm/servo"
+    },
+    "duration_s": 0.0,
+    "budget_s": 1800.0
+   },
+   {
+    "id": "A4",
+    "subject": "bam-fb-arm",
+    "title": "ISO 9283 pose repeatability RP and accuracy AP within the tool gate",
+    "stage": "performance",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S5)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 3600.0
+   },
+   {
+    "id": "servo.S8",
+    "subject": "bam-fb-arm/servo",
+    "title": "Power cycle: reboot detected, re-homed to READY",
+    "stage": "lifecycle",
+    "status": "not_run",
+    "evidence": {
+     "reason": "isolated: no stored result for bam-fb-arm/servo",
+     "from": "bam-fb-arm/servo"
+    },
+    "duration_s": 0.0,
+    "budget_s": 120.0
+   },
+   {
+    "id": "A7",
+    "subject": "bam-fb-arm",
+    "title": "Power cycle -> READY unattended",
+    "stage": "lifecycle",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S5)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 600.0
+   },
+   {
+    "id": "A8",
+    "subject": "bam-fb-arm",
+    "title": "Recover to READY from N injected bad states (near fold, fault)",
+    "stage": "lifecycle",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S5)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 900.0
+   },
+   {
+    "id": "A9",
+    "subject": "bam-fb-arm",
+    "title": "Software update + rollback",
+    "stage": "lifecycle",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S5)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 900.0
+   },
+   {
+    "id": "A12",
+    "subject": "bam-fb-arm",
+    "title": "Protective stop halts the arm (risk assessment, ISO 10218-2)",
+    "stage": "safety",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S5)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 600.0
+   },
+   {
+    "id": "servo.S9",
+    "subject": "bam-fb-arm/servo",
+    "title": "30 min sweep: no faults, under the cap, homing drift within S4",
+    "stage": "wear_in",
+    "status": "not_run",
+    "evidence": {
+     "reason": "isolated: no stored result for bam-fb-arm/servo",
+     "from": "bam-fb-arm/servo"
+    },
+    "duration_s": 0.0,
+    "budget_s": 1800.0
+   },
+   {
+    "id": "A10",
+    "subject": "bam-fb-arm",
+    "title": "4 h pick/place duty cycle: zero faults, thermal under caps, RP drift <= 20 %",
+    "stage": "wear_in",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S5)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 14400.0
+   },
+   {
+    "id": "A11",
+    "subject": "bam-fb-arm",
+    "title": "Own computer, fleet viewer, remote",
+    "stage": "operations",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S5)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 300.0
+   }
+  ],
+  "children": [
+   {
+    "deployment": "bam-fb-arm/servo",
+    "rung": "servo",
+    "verdict": "amber"
+   }
+  ],
+  "injected": [],
+  "unit": {
+   "firmware": null,
+   "config_hash": null,
+   "station": "bam-fb-arm (twin)",
+   "serial": null
+  },
+  "verdict_reason": "20 not run",
+  "only": [
+   "servo.S5"
+  ]
+ },
+ {
+  "schema": "robot_acceptance/1",
+  "deployment": "fivebar-bench",
+  "rung": "arm",
+  "model": "arm",
+  "stamp": "2026-12-11T04-51-03.648264Z",
+  "mode": "twin",
+  "verdict": "amber",
+  "duration_s": 6.278,
+  "budget_s": 55.0,
+  "counts": {
+   "pass": 0,
+   "fail": 0,
+   "partial": 3,
+   "not_run": 18
+  },
+  "gates": [
+   {
+    "id": "servo.S1",
+    "subject": "fivebar-bench/servo",
+    "title": "Answers on its CAN id with the firmware of record",
+    "stage": "identity",
+    "status": "partial",
+    "evidence": {
+     "backend": "driver_moteus SharedTwinBus of FirmwareTwinWire boards under MoteusServoPart(backend='real')",
+     "deployment": "fivebar-bench",
+     "facts": "bam_dev_pkgs 5919280782d174506cc869ee53f95d10f7b6e906 (origin/main): src/core/bam_robot_descriptions/hardware/bam_fb_v2 + src/dev/bam_rack_twin/records/fivebar-bench/deployment.json, src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json",
+     "faults": [],
+     "injected": [],
+     "boards": {
+      "j1": {
+       "can_id": 11,
+       "uuid": "e00da862-a481-4d73-afb2-483e908ea415",
+       "driver": "mjbots-moteus-r4-11",
+       "twin_image": "r4.11",
+       "firmware_of_record": "1.1.2",
+       "folder": "bam_dev_pkgs 591928078:src/core/bam_robot_descriptions/hardware/bam_fb_v2/j1",
+       "record": "bam_dev_pkgs 591928078:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can11] (conf get, read-only, 2026-11-21T03:44:21Z (python -m bam_rack_twin.hardware config-record))"
+      },
+      "j2": {
+       "can_id": 12,
+       "uuid": "d9ec7ed3-6e95-4adc-ae04-ac5b50c8e1a0",
+       "driver": "mjbots-moteus-r4-11",
+       "twin_image": "r4.11",
+       "firmware_of_record": "1.0.0",
+       "folder": "bam_dev_pkgs 591928078:src/core/bam_robot_descriptions/hardware/bam_fb_v2/j2",
+       "record": "bam_dev_pkgs 591928078:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can12] (conf get, read-only, 2026-11-22T17:04:48Z (python -m bam_rack_twin.hardware config-record))"
+      },
+      "c1": {
+       "can_id": 13,
+       "uuid": "192551cb-327c-4b75-a8e0-f105ac71ff0d",
+       "driver": "mjbots-moteus-r4-11",
+       "twin_image": "r4.11",
+       "firmware_of_record": "1.1.2",
+       "folder": "bam_dev_pkgs 591928078:src/core/bam_robot_descriptions/hardware/bam_fb_v2/c1",
+       "record": "bam_dev_pkgs 591928078:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can13] (conf get, read-only, 2026-11-22T17:04:50Z (python -m bam_rack_twin.hardware config-record))"
+      },
+      "claw": {
+       "can_id": 17,
+       "uuid": "77379398-2f19-4b13-9c7f-229d95999e74",
+       "driver": "mjbots-moteus-c1",
+       "twin_image": "c1",
+       "firmware_of_record": "1.0.0",
+       "folder": "bam_dev_pkgs 591928078:src/core/bam_robot_descriptions/hardware/bam_fb_v2/claw",
+       "record": "bam_dev_pkgs 591928078:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can17] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
+      }
+     },
+     "twin_only": {
+      "firmware": "a port of moteus e158ce7 (data/twin_firmware_profile.json), not the folder's firmware",
+      "uuid": "provisioned from the record onto each twin board (as a real board's is burned in)",
+      "plant": "per joint RigidJointModel {'inertia_kg_m2': 0.2, 'damping_nm_s_rad': 0.05, 'gravity_nm': 3.0} (JMC joints) / {'inertia_kg_m2': 0.005, 'damping_nm_s_rad': 0.005, 'gravity_nm': 0.1} (GIM joints): bam_fb_v2_command_check.TWIN's rehearsal numbers, at rest at zero, never a fit",
+      "chain": "J2 and C1 are independent joints; the five-bar's closed chain is not modelled",
+      "bus_voltage_v": "36.0 V constant (the arm's supply), no regen",
+      "adapter": "the boards' frames travel on SharedTwinBus; the fdcanusb itself is not twinned here"
+     },
+     "seen": {
+      "j1": {
+       "answering_ids": [
+        11
+       ],
+       "stray_ids": [],
+       "uuid": "e00da862-a481-4d73-afb2-483e908ea415",
+       "git_hash": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e"
+      },
+      "j2": {
+       "answering_ids": [
+        12
+       ],
+       "stray_ids": [],
+       "uuid": "d9ec7ed3-6e95-4adc-ae04-ac5b50c8e1a0",
+       "git_hash": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e"
+      },
+      "c1": {
+       "answering_ids": [
+        13
+       ],
+       "stray_ids": [],
+       "uuid": "192551cb-327c-4b75-a8e0-f105ac71ff0d",
+       "git_hash": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e"
+      },
+      "claw": {
+       "answering_ids": [
+        17
+       ],
+       "stray_ids": [],
+       "uuid": "77379398-2f19-4b13-9c7f-229d95999e74",
+       "git_hash": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e"
+      }
+     },
+     "expected_ported_commit": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e",
+     "reason": "CAN id, routing and uuid measured on the shared bus for every board, the twin's image matches its profile; the firmware of record (folder identity.firmware) is NOT shown: the twin runs a port of e158ce7. Partial until a twin of the record's image exists."
+    },
+    "duration_s": 2.8868,
+    "budget_s": 10.0,
+    "measurements": [
+     {
+      "name": "j1: replies to CAN 11",
+      "value": 1,
+      "unit": "",
+      "low": 1,
+      "high": 1,
+      "outcome": "pass"
+     },
+     {
+      "name": "j1: replies to a free CAN id",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "j1: uuid vs record e00da862",
+      "value": "e00da862-a481-4d73-afb2-483e908ea415",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "j1: twin git hash vs profile",
+      "value": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "j1: firmware of record 1.1.2",
+      "value": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "not_run"
+     },
+     {
+      "name": "j2: replies to CAN 12",
+      "value": 1,
+      "unit": "",
+      "low": 1,
+      "high": 1,
+      "outcome": "pass"
+     },
+     {
+      "name": "j2: replies to a free CAN id",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "j2: uuid vs record d9ec7ed3",
+      "value": "d9ec7ed3-6e95-4adc-ae04-ac5b50c8e1a0",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "j2: twin git hash vs profile",
+      "value": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "j2: firmware of record 1.0.0",
+      "value": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "not_run"
+     },
+     {
+      "name": "c1: replies to CAN 13",
+      "value": 1,
+      "unit": "",
+      "low": 1,
+      "high": 1,
+      "outcome": "pass"
+     },
+     {
+      "name": "c1: replies to a free CAN id",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "c1: uuid vs record 192551cb",
+      "value": "192551cb-327c-4b75-a8e0-f105ac71ff0d",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "c1: twin git hash vs profile",
+      "value": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "c1: firmware of record 1.1.2",
+      "value": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "not_run"
+     },
+     {
+      "name": "claw: replies to CAN 17",
+      "value": 1,
+      "unit": "",
+      "low": 1,
+      "high": 1,
+      "outcome": "pass"
+     },
+     {
+      "name": "claw: replies to a free CAN id",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "claw: uuid vs record 77379398",
+      "value": "77379398-2f19-4b13-9c7f-229d95999e74",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "claw: twin git hash vs profile",
+      "value": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "claw: firmware of record 1.0.0",
+      "value": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "not_run"
+     }
+    ]
+   },
+   {
+    "id": "servo.S2",
+    "subject": "fivebar-bench/servo",
+    "title": "Board config equals the config of record",
+    "stage": "identity",
+    "status": "partial",
+    "evidence": {
+     "backend": "driver_moteus SharedTwinBus of FirmwareTwinWire boards under MoteusServoPart(backend='real')",
+     "deployment": "fivebar-bench",
+     "facts": "bam_dev_pkgs 5919280782d174506cc869ee53f95d10f7b6e906 (origin/main): src/core/bam_robot_descriptions/hardware/bam_fb_v2 + src/dev/bam_rack_twin/records/fivebar-bench/deployment.json, src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json",
+     "faults": [],
+     "injected": [],
+     "boards": {
+      "j1": {
+       "can_id": 11,
+       "uuid": "e00da862-a481-4d73-afb2-483e908ea415",
+       "driver": "mjbots-moteus-r4-11",
+       "twin_image": "r4.11",
+       "firmware_of_record": "1.1.2",
+       "folder": "bam_dev_pkgs 591928078:src/core/bam_robot_descriptions/hardware/bam_fb_v2/j1",
+       "record": "bam_dev_pkgs 591928078:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can11] (conf get, read-only, 2026-11-21T03:44:21Z (python -m bam_rack_twin.hardware config-record))"
+      },
+      "j2": {
+       "can_id": 12,
+       "uuid": "d9ec7ed3-6e95-4adc-ae04-ac5b50c8e1a0",
+       "driver": "mjbots-moteus-r4-11",
+       "twin_image": "r4.11",
+       "firmware_of_record": "1.0.0",
+       "folder": "bam_dev_pkgs 591928078:src/core/bam_robot_descriptions/hardware/bam_fb_v2/j2",
+       "record": "bam_dev_pkgs 591928078:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can12] (conf get, read-only, 2026-11-22T17:04:48Z (python -m bam_rack_twin.hardware config-record))"
+      },
+      "c1": {
+       "can_id": 13,
+       "uuid": "192551cb-327c-4b75-a8e0-f105ac71ff0d",
+       "driver": "mjbots-moteus-r4-11",
+       "twin_image": "r4.11",
+       "firmware_of_record": "1.1.2",
+       "folder": "bam_dev_pkgs 591928078:src/core/bam_robot_descriptions/hardware/bam_fb_v2/c1",
+       "record": "bam_dev_pkgs 591928078:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can13] (conf get, read-only, 2026-11-22T17:04:50Z (python -m bam_rack_twin.hardware config-record))"
+      },
+      "claw": {
+       "can_id": 17,
+       "uuid": "77379398-2f19-4b13-9c7f-229d95999e74",
+       "driver": "mjbots-moteus-c1",
+       "twin_image": "c1",
+       "firmware_of_record": "1.0.0",
+       "folder": "bam_dev_pkgs 591928078:src/core/bam_robot_descriptions/hardware/bam_fb_v2/claw",
+       "record": "bam_dev_pkgs 591928078:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can17] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
+      }
+     },
+     "twin_only": {
+      "firmware": "a port of moteus e158ce7 (data/twin_firmware_profile.json), not the folder's firmware",
+      "uuid": "provisioned from the record onto each twin board (as a real board's is burned in)",
+      "plant": "per joint RigidJointModel {'inertia_kg_m2': 0.2, 'damping_nm_s_rad': 0.05, 'gravity_nm': 3.0} (JMC joints) / {'inertia_kg_m2': 0.005, 'damping_nm_s_rad': 0.005, 'gravity_nm': 0.1} (GIM joints): bam_fb_v2_command_check.TWIN's rehearsal numbers, at rest at zero, never a fit",
+      "chain": "J2 and C1 are independent joints; the five-bar's closed chain is not modelled",
+      "bus_voltage_v": "36.0 V constant (the arm's supply), no regen",
+      "adapter": "the boards' frames travel on SharedTwinBus; the fdcanusb itself is not twinned here"
+     },
+     "diff": {},
+     "keys_not_declared": {
+      "claw": [
+       "position_max",
+       "position_min"
+      ]
+     },
+     "scope": "config-check's 16 keys per board; firmware is S1's",
+     "reason": "the records do not declare: {'claw': ['position_max', 'position_min']}"
+    },
+    "duration_s": 1.0279,
+    "budget_s": 15.0,
+    "measurements": [
+     {
+      "name": "j1: servo.pid_position.kp",
+      "value": 200.0,
+      "unit": "",
+      "low": 200.0,
+      "high": 200.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "j1: servo.pid_position.ki",
+      "value": 0.0,
+      "unit": "",
+      "low": 0.0,
+      "high": 0.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "j1: servo.pid_position.kd",
+      "value": 4.0,
+      "unit": "",
+      "low": 4.0,
+      "high": 4.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "j1: motor_position.rotor_to_output_ratio",
+      "value": 0.100000001,
+      "unit": "",
+      "low": 0.1,
+      "high": 0.1,
+      "outcome": "pass"
+     },
+     {
+      "name": "j1: servo.max_current_A",
+      "value": 24.7759991,
+      "unit": "",
+      "low": 24.776,
+      "high": 24.776,
+      "outcome": "pass"
+     },
+     {
+      "name": "j1: servo.default_timeout_s",
+      "value": 0.200000003,
+      "unit": "",
+      "low": 0.2,
+      "high": 0.2,
+      "outcome": "pass"
+     },
+     {
+      "name": "j1: servo.timeout_mode",
+      "value": 10.0,
+      "unit": "",
+      "low": 10.0,
+      "high": 10.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "j1: motor_position.output.sign",
+      "value": -1.0,
+      "unit": "",
+      "low": -1.0,
+      "high": -1.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "j1: servopos.position_min",
+      "value": -1.0,
+      "unit": "",
+      "low": -1.0,
+      "high": -1.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "j1: servopos.position_max",
+      "value": 1.0,
+      "unit": "",
+      "low": 1.0,
+      "high": 1.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "j1: motor.Kv",
+      "value": 113.834,
+      "unit": "",
+      "low": 113.834,
+      "high": 113.834,
+      "outcome": "pass"
+     },
+     {
+      "name": "j1: motor.resistance_ohm",
+      "value": 0.0871016011,
+      "unit": "",
+      "low": 0.0871016,
+      "high": 0.0871016,
+      "outcome": "pass"
+     },
+     {
+      "name": "j1: motor.poles",
+      "value": 10.0,
+      "unit": "",
+      "low": 10.0,
+      "high": 10.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "j1: servo.max_voltage",
+      "value": 44.0,
+      "unit": "",
+      "low": 44.0,
+      "high": 44.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "j1: servo.voltage_mode_control",
+      "value": 0.0,
+      "unit": "",
+      "low": 0.0,
+      "high": 0.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "j1: servo.pid_position.ilimit",
+      "value": 0.0,
+      "unit": "",
+      "low": 0.0,
+      "high": 0.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "j2: servo.pid_position.kp",
+      "value": 144.0,
+      "unit": "",
+      "low": 144.0,
+      "high": 144.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "j2: servo.pid_position.ki",
+      "value": 0.0,
+      "unit": "",
+      "low": 0.0,
+      "high": 0.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "j2: servo.pid_position.kd",
+      "value": 8.0,
+      "unit": "",
+      "low": 8.0,
+      "high": 8.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "j2: motor_position.rotor_to_output_ratio",
+      "value": 0.100000001,
+      "unit": "",
+      "low": 0.1,
+      "high": 0.1,
+      "outcome": "pass"
+     },
+     {
+      "name": "j2: servo.max_current_A",
+      "value": 22.7679996,
+      "unit": "",
+      "low": 22.768,
+      "high": 22.768,
+      "outcome": "pass"
+     },
+     {
+      "name": "j2: servo.default_timeout_s",
+      "value": 0.200000003,
+      "unit": "",
+      "low": 0.2,
+      "high": 0.2,
+      "outcome": "pass"
+     },
+     {
+      "name": "j2: servo.timeout_mode",
+      "value": 10.0,
+      "unit": "",
+      "low": 10.0,
+      "high": 10.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "j2: motor_position.output.sign",
+      "value": 1.0,
+      "unit": "",
+      "low": 1.0,
+      "high": 1.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "j2: servopos.position_min",
+      "value": -1.0,
+      "unit": "",
+      "low": -1.0,
+      "high": -1.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "j2: servopos.position_max",
+      "value": 1.0,
+      "unit": "",
+      "low": 1.0,
+      "high": 1.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "j2: motor.Kv",
+      "value": 104.607002,
+      "unit": "",
+      "low": 104.607,
+      "high": 104.607,
+      "outcome": "pass"
+     },
+     {
+      "name": "j2: motor.resistance_ohm",
+      "value": 0.0868510008,
+      "unit": "",
+      "low": 0.086851,
+      "high": 0.086851,
+      "outcome": "pass"
+     },
+     {
+      "name": "j2: motor.poles",
+      "value": 10.0,
+      "unit": "",
+      "low": 10.0,
+      "high": 10.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "j2: servo.max_voltage",
+      "value": 44.0,
+      "unit": "",
+      "low": 44.0,
+      "high": 44.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "j2: servo.voltage_mode_control",
+      "value": 0.0,
+      "unit": "",
+      "low": 0.0,
+      "high": 0.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "j2: servo.pid_position.ilimit",
+      "value": 0.0,
+      "unit": "",
+      "low": 0.0,
+      "high": 0.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "c1: servo.pid_position.kp",
+      "value": 200.0,
+      "unit": "",
+      "low": 200.0,
+      "high": 200.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "c1: servo.pid_position.ki",
+      "value": 0.0,
+      "unit": "",
+      "low": 0.0,
+      "high": 0.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "c1: servo.pid_position.kd",
+      "value": 4.0,
+      "unit": "",
+      "low": 4.0,
+      "high": 4.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "c1: motor_position.rotor_to_output_ratio",
+      "value": 0.100000001,
+      "unit": "",
+      "low": 0.1,
+      "high": 0.1,
+      "outcome": "pass"
+     },
+     {
+      "name": "c1: servo.max_current_A",
+      "value": 24.3379993,
+      "unit": "",
+      "low": 24.338,
+      "high": 24.338,
+      "outcome": "pass"
+     },
+     {
+      "name": "c1: servo.default_timeout_s",
+      "value": 0.200000003,
+      "unit": "",
+      "low": 0.2,
+      "high": 0.2,
+      "outcome": "pass"
+     },
+     {
+      "name": "c1: servo.timeout_mode",
+      "value": 10.0,
+      "unit": "",
+      "low": 10.0,
+      "high": 10.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "c1: motor_position.output.sign",
+      "value": -1.0,
+      "unit": "",
+      "low": -1.0,
+      "high": -1.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "c1: servopos.position_min",
+      "value": -1.0,
+      "unit": "",
+      "low": -1.0,
+      "high": -1.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "c1: servopos.position_max",
+      "value": 1.0,
+      "unit": "",
+      "low": 1.0,
+      "high": 1.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "c1: motor.Kv",
+      "value": 111.823997,
+      "unit": "",
+      "low": 111.824,
+      "high": 111.824,
+      "outcome": "pass"
+     },
+     {
+      "name": "c1: motor.resistance_ohm",
+      "value": 0.0802939981,
+      "unit": "",
+      "low": 0.080294,
+      "high": 0.080294,
+      "outcome": "pass"
+     },
+     {
+      "name": "c1: motor.poles",
+      "value": 10.0,
+      "unit": "",
+      "low": 10.0,
+      "high": 10.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "c1: servo.max_voltage",
+      "value": 44.0,
+      "unit": "",
+      "low": 44.0,
+      "high": 44.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "c1: servo.voltage_mode_control",
+      "value": 0.0,
+      "unit": "",
+      "low": 0.0,
+      "high": 0.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "c1: servo.pid_position.ilimit",
+      "value": 0.0,
+      "unit": "",
+      "low": 0.0,
+      "high": 0.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "claw: servo.pid_position.kp",
+      "value": 75.0,
+      "unit": "",
+      "low": 75.0,
+      "high": 75.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "claw: servo.pid_position.ki",
+      "value": 0.0,
+      "unit": "",
+      "low": 0.0,
+      "high": 0.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "claw: servo.pid_position.kd",
+      "value": 0.75,
+      "unit": "",
+      "low": 0.75,
+      "high": 0.75,
+      "outcome": "pass"
+     },
+     {
+      "name": "claw: motor_position.rotor_to_output_ratio",
+      "value": 0.100000001,
+      "unit": "",
+      "low": 0.1,
+      "high": 0.1,
+      "outcome": "pass"
+     },
+     {
+      "name": "claw: servo.max_current_A",
+      "value": 3.5,
+      "unit": "",
+      "low": 3.5,
+      "high": 3.5,
+      "outcome": "pass"
+     },
+     {
+      "name": "claw: servo.default_timeout_s",
+      "value": 0.200000003,
+      "unit": "",
+      "low": 0.2,
+      "high": 0.2,
+      "outcome": "pass"
+     },
+     {
+      "name": "claw: servo.timeout_mode",
+      "value": 10.0,
+      "unit": "",
+      "low": 10.0,
+      "high": 10.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "claw: motor_position.output.sign",
+      "value": -1.0,
+      "unit": "",
+      "low": -1.0,
+      "high": -1.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "claw: servopos.position_min",
+      "value": NaN,
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "not_run"
+     },
+     {
+      "name": "claw: servopos.position_max",
+      "value": NaN,
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "not_run"
+     },
+     {
+      "name": "claw: motor.Kv",
+      "value": 160.251007,
+      "unit": "",
+      "low": 160.251,
+      "high": 160.251,
+      "outcome": "pass"
+     },
+     {
+      "name": "claw: motor.resistance_ohm",
+      "value": 0.669335008,
+      "unit": "",
+      "low": 0.669335,
+      "high": 0.669335,
+      "outcome": "pass"
+     },
+     {
+      "name": "claw: motor.poles",
+      "value": 28.0,
+      "unit": "",
+      "low": 28.0,
+      "high": 28.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "claw: servo.max_voltage",
+      "value": 44.0,
+      "unit": "",
+      "low": 44.0,
+      "high": 44.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "claw: servo.voltage_mode_control",
+      "value": 0.0,
+      "unit": "",
+      "low": 0.0,
+      "high": 0.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "claw: servo.pid_position.ilimit",
+      "value": 0.0,
+      "unit": "",
+      "low": 0.0,
+      "high": 0.0,
+      "outcome": "pass"
+     }
+    ]
+   },
+   {
+    "id": "A1",
+    "subject": "fivebar-bench",
+    "title": "Every board on its bus id with the config of record",
+    "stage": "identity",
+    "status": "partial",
+    "evidence": {
+     "backend": "driver_moteus SharedTwinBus of FirmwareTwinWire boards under MoteusServoPart(backend='real')",
+     "deployment": "fivebar-bench",
+     "facts": "bam_dev_pkgs 5919280782d174506cc869ee53f95d10f7b6e906 (origin/main): src/core/bam_robot_descriptions/hardware/bam_fb_v2 + src/dev/bam_rack_twin/records/fivebar-bench/deployment.json, src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json",
+     "faults": [],
+     "injected": [],
+     "boards": {
+      "j1": {
+       "can_id": 11,
+       "uuid": "e00da862-a481-4d73-afb2-483e908ea415",
+       "driver": "mjbots-moteus-r4-11",
+       "twin_image": "r4.11",
+       "firmware_of_record": "1.1.2",
+       "folder": "bam_dev_pkgs 591928078:src/core/bam_robot_descriptions/hardware/bam_fb_v2/j1",
+       "record": "bam_dev_pkgs 591928078:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can11] (conf get, read-only, 2026-11-21T03:44:21Z (python -m bam_rack_twin.hardware config-record))"
+      },
+      "j2": {
+       "can_id": 12,
+       "uuid": "d9ec7ed3-6e95-4adc-ae04-ac5b50c8e1a0",
+       "driver": "mjbots-moteus-r4-11",
+       "twin_image": "r4.11",
+       "firmware_of_record": "1.0.0",
+       "folder": "bam_dev_pkgs 591928078:src/core/bam_robot_descriptions/hardware/bam_fb_v2/j2",
+       "record": "bam_dev_pkgs 591928078:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can12] (conf get, read-only, 2026-11-22T17:04:48Z (python -m bam_rack_twin.hardware config-record))"
+      },
+      "c1": {
+       "can_id": 13,
+       "uuid": "192551cb-327c-4b75-a8e0-f105ac71ff0d",
+       "driver": "mjbots-moteus-r4-11",
+       "twin_image": "r4.11",
+       "firmware_of_record": "1.1.2",
+       "folder": "bam_dev_pkgs 591928078:src/core/bam_robot_descriptions/hardware/bam_fb_v2/c1",
+       "record": "bam_dev_pkgs 591928078:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can13] (conf get, read-only, 2026-11-22T17:04:50Z (python -m bam_rack_twin.hardware config-record))"
+      },
+      "claw": {
+       "can_id": 17,
+       "uuid": "77379398-2f19-4b13-9c7f-229d95999e74",
+       "driver": "mjbots-moteus-c1",
+       "twin_image": "c1",
+       "firmware_of_record": "1.0.0",
+       "folder": "bam_dev_pkgs 591928078:src/core/bam_robot_descriptions/hardware/bam_fb_v2/claw",
+       "record": "bam_dev_pkgs 591928078:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can17] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
+      }
+     },
+     "twin_only": {
+      "firmware": "a port of moteus e158ce7 (data/twin_firmware_profile.json), not the folder's firmware",
+      "uuid": "provisioned from the record onto each twin board (as a real board's is burned in)",
+      "plant": "per joint RigidJointModel {'inertia_kg_m2': 0.2, 'damping_nm_s_rad': 0.05, 'gravity_nm': 3.0} (JMC joints) / {'inertia_kg_m2': 0.005, 'damping_nm_s_rad': 0.005, 'gravity_nm': 0.1} (GIM joints): bam_fb_v2_command_check.TWIN's rehearsal numbers, at rest at zero, never a fit",
+      "chain": "J2 and C1 are independent joints; the five-bar's closed chain is not modelled",
+      "bus_voltage_v": "36.0 V constant (the arm's supply), no regen",
+      "adapter": "the boards' frames travel on SharedTwinBus; the fdcanusb itself is not twinned here"
+     },
+     "uuid_answers": {
+      "j1": [
+       {
+        "id": 11,
+        "uuid": "e00da862-a481-4d73-afb2-483e908ea415"
+       }
+      ],
+      "j2": [
+       {
+        "id": 12,
+        "uuid": "d9ec7ed3-6e95-4adc-ae04-ac5b50c8e1a0"
+       }
+      ],
+      "c1": [
+       {
+        "id": 13,
+        "uuid": "192551cb-327c-4b75-a8e0-f105ac71ff0d"
+       }
+      ],
+      "claw": [
+       {
+        "id": 17,
+        "uuid": "77379398-2f19-4b13-9c7f-229d95999e74"
+       }
+      ]
+     },
+     "diff": {},
+     "reason": "every board answers its CAN id alone with its uuid of record; no config diff, but the records do not declare: {'claw': ['position_max', 'position_min']}"
+    },
+    "duration_s": 1.1302,
+    "budget_s": 30.0,
+    "measurements": [
+     {
+      "name": "j1: CAN 11 answers uuid e00da862",
+      "value": "e00da862-a481-4d73-afb2-483e908ea415",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "j2: CAN 12 answers uuid d9ec7ed3",
+      "value": "d9ec7ed3-6e95-4adc-ae04-ac5b50c8e1a0",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "c1: CAN 13 answers uuid 192551cb",
+      "value": "192551cb-327c-4b75-a8e0-f105ac71ff0d",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "claw: CAN 17 answers uuid 77379398",
+      "value": "77379398-2f19-4b13-9c7f-229d95999e74",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "j1: config diff empty",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "j2: config diff empty",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "c1: config diff empty",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "claw: config diff empty",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "not_run"
+     }
+    ]
+   },
+   {
+    "id": "servo.S3",
+    "subject": "fivebar-bench/servo",
+    "title": "Encoder reads and the direction sign matches the description",
+    "stage": "bringup",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S1, servo.S2, A1)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 30.0
+   },
+   {
+    "id": "servo.S4",
+    "subject": "fivebar-bench/servo",
+    "title": "Homes repeatably: spread of 5 homes within its stop allocation",
+    "stage": "bringup",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S1, servo.S2, A1)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 150.0
+   },
+   {
+    "id": "A2",
+    "subject": "fivebar-bench",
+    "title": "Comes up from cold, collision scene verified",
+    "stage": "bringup",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S1, servo.S2, A1)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 300.0
+   },
+   {
+    "id": "servo.S5",
+    "subject": "fivebar-bench/servo",
+    "title": "Diagnostics stay clean over the run",
+    "stage": "health",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S1, servo.S2, A1)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 20.0
+   },
+   {
+    "id": "A5",
+    "subject": "fivebar-bench",
+    "title": "Full speed ladder with tracking + bus health",
+    "stage": "performance",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S1, servo.S2, A1)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 600.0
+   },
+   {
+    "id": "A6",
+    "subject": "fivebar-bench",
+    "title": "Claw cycles N times, bus stops found",
+    "stage": "performance",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S1, servo.S2, A1)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 600.0
+   },
+   {
+    "id": "servo.S7",
+    "subject": "fivebar-bench/servo",
+    "title": "Unloaded thermal burst stays under the winding cap; thermistor plausible",
+    "stage": "performance",
+    "status": "not_run",
+    "evidence": {
+     "reason": "isolated: no stored result for fivebar-bench/servo",
+     "from": "fivebar-bench/servo"
+    },
+    "duration_s": 0.0,
+    "budget_s": 900.0
+   },
+   {
+    "id": "A3",
+    "subject": "fivebar-bench",
+    "title": "Kinematic calibration residual within target",
+    "stage": "performance",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S1, servo.S2, A1)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 1200.0
+   },
+   {
+    "id": "servo.S6",
+    "subject": "fivebar-bench/servo",
+    "title": "Unit twin gates T1 T2 T5 T6 pass",
+    "stage": "performance",
+    "status": "not_run",
+    "evidence": {
+     "reason": "isolated: no stored result for fivebar-bench/servo",
+     "from": "fivebar-bench/servo"
+    },
+    "duration_s": 0.0,
+    "budget_s": 1800.0
+   },
+   {
+    "id": "A4",
+    "subject": "fivebar-bench",
+    "title": "ISO 9283 pose repeatability RP and accuracy AP within the tool gate",
+    "stage": "performance",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S1, servo.S2, A1)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 3600.0
+   },
+   {
+    "id": "servo.S8",
+    "subject": "fivebar-bench/servo",
+    "title": "Power cycle: reboot detected, re-homed to READY",
+    "stage": "lifecycle",
+    "status": "not_run",
+    "evidence": {
+     "reason": "isolated: no stored result for fivebar-bench/servo",
+     "from": "fivebar-bench/servo"
+    },
+    "duration_s": 0.0,
+    "budget_s": 120.0
+   },
+   {
+    "id": "A7",
+    "subject": "fivebar-bench",
+    "title": "Power cycle -> READY unattended",
+    "stage": "lifecycle",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S1, servo.S2, A1)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 600.0
+   },
+   {
+    "id": "A8",
+    "subject": "fivebar-bench",
+    "title": "Recover to READY from N injected bad states (near fold, fault)",
+    "stage": "lifecycle",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S1, servo.S2, A1)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 900.0
+   },
+   {
+    "id": "A9",
+    "subject": "fivebar-bench",
+    "title": "Software update + rollback",
+    "stage": "lifecycle",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S1, servo.S2, A1)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 900.0
+   },
+   {
+    "id": "A12",
+    "subject": "fivebar-bench",
+    "title": "Protective stop halts the arm (risk assessment, ISO 10218-2)",
+    "stage": "safety",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S1, servo.S2, A1)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 600.0
+   },
+   {
+    "id": "servo.S9",
+    "subject": "fivebar-bench/servo",
+    "title": "30 min sweep: no faults, under the cap, homing drift within S4",
+    "stage": "wear_in",
+    "status": "not_run",
+    "evidence": {
+     "reason": "isolated: no stored result for fivebar-bench/servo",
+     "from": "fivebar-bench/servo"
+    },
+    "duration_s": 0.0,
+    "budget_s": 1800.0
+   },
+   {
+    "id": "A10",
+    "subject": "fivebar-bench",
+    "title": "4 h pick/place duty cycle: zero faults, thermal under caps, RP drift <= 20 %",
+    "stage": "wear_in",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S1, servo.S2, A1)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 14400.0
+   },
+   {
+    "id": "A11",
+    "subject": "fivebar-bench",
+    "title": "Own computer, fleet viewer, remote",
+    "stage": "operations",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S1, servo.S2, A1)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 300.0
+   }
+  ],
+  "children": [
+   {
+    "deployment": "fivebar-bench/servo",
+    "rung": "servo",
+    "verdict": "amber"
+   }
+  ],
+  "injected": [],
+  "unit": {
+   "firmware": null,
+   "config_hash": null,
+   "station": "fivebar-bench (twin)",
+   "serial": null
+  },
+  "verdict_reason": "3 partial; 18 not run",
+  "only": [
+   "servo.S1",
+   "servo.S2",
+   "A1"
+  ]
+ },
+ {
+  "schema": "robot_acceptance/1",
+  "deployment": "fivebar-bench",
+  "rung": "arm",
+  "model": "arm",
+  "stamp": "2026-12-11T04-51-54.754212Z",
+  "mode": "twin",
+  "verdict": "amber",
+  "duration_s": 51.055,
+  "budget_s": 30.0,
+  "counts": {
+   "pass": 1,
+   "fail": 0,
+   "partial": 0,
+   "not_run": 20
+  },
+  "gates": [
+   {
+    "id": "servo.S1",
+    "subject": "fivebar-bench/servo",
+    "title": "Answers on its CAN id with the firmware of record",
+    "stage": "identity",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S3)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 10.0
+   },
+   {
+    "id": "servo.S2",
+    "subject": "fivebar-bench/servo",
+    "title": "Board config equals the config of record",
+    "stage": "identity",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S3)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 15.0
+   },
+   {
+    "id": "A1",
+    "subject": "fivebar-bench",
+    "title": "Every board on its bus id with the config of record",
+    "stage": "identity",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S3)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 30.0
+   },
+   {
+    "id": "servo.S3",
+    "subject": "fivebar-bench/servo",
+    "title": "Encoder reads and the direction sign matches the description",
+    "stage": "bringup",
+    "status": "pass",
+    "evidence": {
+     "backend": "driver_moteus SharedTwinBus of FirmwareTwinWire boards under MoteusServoPart(backend='real')",
+     "deployment": "fivebar-bench",
+     "facts": "bam_dev_pkgs 5919280782d174506cc869ee53f95d10f7b6e906 (origin/main): src/core/bam_robot_descriptions/hardware/bam_fb_v2 + src/dev/bam_rack_twin/records/fivebar-bench/deployment.json, src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json",
+     "faults": [],
+     "injected": [],
+     "boards": {
+      "j1": {
+       "can_id": 11,
+       "uuid": "e00da862-a481-4d73-afb2-483e908ea415",
+       "driver": "mjbots-moteus-r4-11",
+       "twin_image": "r4.11",
+       "firmware_of_record": "1.1.2",
+       "folder": "bam_dev_pkgs 591928078:src/core/bam_robot_descriptions/hardware/bam_fb_v2/j1",
+       "record": "bam_dev_pkgs 591928078:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can11] (conf get, read-only, 2026-11-21T03:44:21Z (python -m bam_rack_twin.hardware config-record))"
+      },
+      "j2": {
+       "can_id": 12,
+       "uuid": "d9ec7ed3-6e95-4adc-ae04-ac5b50c8e1a0",
+       "driver": "mjbots-moteus-r4-11",
+       "twin_image": "r4.11",
+       "firmware_of_record": "1.0.0",
+       "folder": "bam_dev_pkgs 591928078:src/core/bam_robot_descriptions/hardware/bam_fb_v2/j2",
+       "record": "bam_dev_pkgs 591928078:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can12] (conf get, read-only, 2026-11-22T17:04:48Z (python -m bam_rack_twin.hardware config-record))"
+      },
+      "c1": {
+       "can_id": 13,
+       "uuid": "192551cb-327c-4b75-a8e0-f105ac71ff0d",
+       "driver": "mjbots-moteus-r4-11",
+       "twin_image": "r4.11",
+       "firmware_of_record": "1.1.2",
+       "folder": "bam_dev_pkgs 591928078:src/core/bam_robot_descriptions/hardware/bam_fb_v2/c1",
+       "record": "bam_dev_pkgs 591928078:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can13] (conf get, read-only, 2026-11-22T17:04:50Z (python -m bam_rack_twin.hardware config-record))"
+      },
+      "claw": {
+       "can_id": 17,
+       "uuid": "77379398-2f19-4b13-9c7f-229d95999e74",
+       "driver": "mjbots-moteus-c1",
+       "twin_image": "c1",
+       "firmware_of_record": "1.0.0",
+       "folder": "bam_dev_pkgs 591928078:src/core/bam_robot_descriptions/hardware/bam_fb_v2/claw",
+       "record": "bam_dev_pkgs 591928078:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can17] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
+      }
+     },
+     "twin_only": {
+      "firmware": "a port of moteus e158ce7 (data/twin_firmware_profile.json), not the folder's firmware",
+      "uuid": "provisioned from the record onto each twin board (as a real board's is burned in)",
+      "plant": "per joint RigidJointModel {'inertia_kg_m2': 0.2, 'damping_nm_s_rad': 0.05, 'gravity_nm': 3.0} (JMC joints) / {'inertia_kg_m2': 0.005, 'damping_nm_s_rad': 0.005, 'gravity_nm': 0.1} (GIM joints): bam_fb_v2_command_check.TWIN's rehearsal numbers, at rest at zero, never a fit",
+      "chain": "J2 and C1 are independent joints; the five-bar's closed chain is not modelled",
+      "bus_voltage_v": "36.0 V constant (the arm's supply), no regen",
+      "adapter": "the boards' frames travel on SharedTwinBus; the fdcanusb itself is not twinned here"
+     },
+     "per_joint": {
+      "j1": {
+       "encoder_deg": 4.4359,
+       "joint_deg": -4.4359,
+       "output_sign_of_record": -1,
+       "description_sign": 1
+      },
+      "j2": {
+       "encoder_deg": 4.4227,
+       "joint_deg": 4.4227,
+       "output_sign_of_record": 1,
+       "description_sign": -1
+      },
+      "c1": {
+       "encoder_deg": 4.4359,
+       "joint_deg": -4.4359,
+       "output_sign_of_record": -1,
+       "description_sign": 1
+      },
+      "claw": {
+       "encoder_deg": 4.9585,
+       "joint_deg": -4.9585,
+       "output_sign_of_record": -1,
+       "description_sign": 1
+      }
+     },
+     "scope": "each board's encoder against its own plant, expected the record's output_sign (+1 and -1 boards both present); the description's board-to-joint sign is the host's map and is reported, not judged, on a one-joint plant"
+    },
+    "duration_s": 5.2939,
+    "budget_s": 30.0,
+    "measurements": [
+     {
+      "name": "j1: encoder delta",
+      "value": 4.4359,
+      "unit": "deg",
+      "low": 1.0,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "j1: joint delta",
+      "value": 4.4359,
+      "unit": "deg",
+      "low": 1.0,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "j1: sign joint/encoder vs record output_sign",
+      "value": -1,
+      "unit": "",
+      "low": -1,
+      "high": -1,
+      "outcome": "pass"
+     },
+     {
+      "name": "j2: encoder delta",
+      "value": 4.4227,
+      "unit": "deg",
+      "low": 1.0,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "j2: joint delta",
+      "value": 4.4227,
+      "unit": "deg",
+      "low": 1.0,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "j2: sign joint/encoder vs record output_sign",
+      "value": 1,
+      "unit": "",
+      "low": 1,
+      "high": 1,
+      "outcome": "pass"
+     },
+     {
+      "name": "c1: encoder delta",
+      "value": 4.4359,
+      "unit": "deg",
+      "low": 1.0,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "c1: joint delta",
+      "value": 4.4359,
+      "unit": "deg",
+      "low": 1.0,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "c1: sign joint/encoder vs record output_sign",
+      "value": -1,
+      "unit": "",
+      "low": -1,
+      "high": -1,
+      "outcome": "pass"
+     },
+     {
+      "name": "claw: encoder delta",
+      "value": 4.9585,
+      "unit": "deg",
+      "low": 1.0,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "claw: joint delta",
+      "value": 4.9585,
+      "unit": "deg",
+      "low": 1.0,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "claw: sign joint/encoder vs record output_sign",
+      "value": -1,
+      "unit": "",
+      "low": -1,
+      "high": -1,
+      "outcome": "pass"
+     }
+    ]
+   },
+   {
+    "id": "servo.S4",
+    "subject": "fivebar-bench/servo",
+    "title": "Homes repeatably: spread of 5 homes within its stop allocation",
+    "stage": "bringup",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S3)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 150.0
+   },
+   {
+    "id": "A2",
+    "subject": "fivebar-bench",
+    "title": "Comes up from cold, collision scene verified",
+    "stage": "bringup",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S3)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 300.0
+   },
+   {
+    "id": "servo.S5",
+    "subject": "fivebar-bench/servo",
+    "title": "Diagnostics stay clean over the run",
+    "stage": "health",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S3)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 20.0
+   },
+   {
+    "id": "A5",
+    "subject": "fivebar-bench",
+    "title": "Full speed ladder with tracking + bus health",
+    "stage": "performance",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S3)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 600.0
+   },
+   {
+    "id": "A6",
+    "subject": "fivebar-bench",
+    "title": "Claw cycles N times, bus stops found",
+    "stage": "performance",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S3)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 600.0
+   },
+   {
+    "id": "servo.S7",
+    "subject": "fivebar-bench/servo",
+    "title": "Unloaded thermal burst stays under the winding cap; thermistor plausible",
+    "stage": "performance",
+    "status": "not_run",
+    "evidence": {
+     "reason": "isolated: no stored result for fivebar-bench/servo",
+     "from": "fivebar-bench/servo"
+    },
+    "duration_s": 0.0,
+    "budget_s": 900.0
+   },
+   {
+    "id": "A3",
+    "subject": "fivebar-bench",
+    "title": "Kinematic calibration residual within target",
+    "stage": "performance",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S3)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 1200.0
+   },
+   {
+    "id": "servo.S6",
+    "subject": "fivebar-bench/servo",
+    "title": "Unit twin gates T1 T2 T5 T6 pass",
+    "stage": "performance",
+    "status": "not_run",
+    "evidence": {
+     "reason": "isolated: no stored result for fivebar-bench/servo",
+     "from": "fivebar-bench/servo"
+    },
+    "duration_s": 0.0,
+    "budget_s": 1800.0
+   },
+   {
+    "id": "A4",
+    "subject": "fivebar-bench",
+    "title": "ISO 9283 pose repeatability RP and accuracy AP within the tool gate",
+    "stage": "performance",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S3)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 3600.0
+   },
+   {
+    "id": "servo.S8",
+    "subject": "fivebar-bench/servo",
+    "title": "Power cycle: reboot detected, re-homed to READY",
+    "stage": "lifecycle",
+    "status": "not_run",
+    "evidence": {
+     "reason": "isolated: no stored result for fivebar-bench/servo",
+     "from": "fivebar-bench/servo"
+    },
+    "duration_s": 0.0,
+    "budget_s": 120.0
+   },
+   {
+    "id": "A7",
+    "subject": "fivebar-bench",
+    "title": "Power cycle -> READY unattended",
+    "stage": "lifecycle",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S3)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 600.0
+   },
+   {
+    "id": "A8",
+    "subject": "fivebar-bench",
+    "title": "Recover to READY from N injected bad states (near fold, fault)",
+    "stage": "lifecycle",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S3)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 900.0
+   },
+   {
+    "id": "A9",
+    "subject": "fivebar-bench",
+    "title": "Software update + rollback",
+    "stage": "lifecycle",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S3)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 900.0
+   },
+   {
+    "id": "A12",
+    "subject": "fivebar-bench",
+    "title": "Protective stop halts the arm (risk assessment, ISO 10218-2)",
+    "stage": "safety",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S3)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 600.0
+   },
+   {
+    "id": "servo.S9",
+    "subject": "fivebar-bench/servo",
+    "title": "30 min sweep: no faults, under the cap, homing drift within S4",
+    "stage": "wear_in",
+    "status": "not_run",
+    "evidence": {
+     "reason": "isolated: no stored result for fivebar-bench/servo",
+     "from": "fivebar-bench/servo"
+    },
+    "duration_s": 0.0,
+    "budget_s": 1800.0
+   },
+   {
+    "id": "A10",
+    "subject": "fivebar-bench",
+    "title": "4 h pick/place duty cycle: zero faults, thermal under caps, RP drift <= 20 %",
+    "stage": "wear_in",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S3)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 14400.0
+   },
+   {
+    "id": "A11",
+    "subject": "fivebar-bench",
+    "title": "Own computer, fleet viewer, remote",
+    "stage": "operations",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S3)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 300.0
+   }
+  ],
+  "children": [
+   {
+    "deployment": "fivebar-bench/servo",
+    "rung": "servo",
+    "verdict": "amber"
+   }
+  ],
+  "injected": [],
+  "unit": {
+   "firmware": null,
+   "config_hash": null,
+   "station": "fivebar-bench (twin)",
+   "serial": null
+  },
+  "verdict_reason": "20 not run",
+  "only": [
+   "servo.S3"
+  ]
+ },
+ {
+  "schema": "robot_acceptance/1",
+  "deployment": "fivebar-bench",
+  "rung": "arm",
+  "model": "arm",
+  "stamp": "2026-12-11T04-52-04.393461Z",
+  "mode": "twin",
+  "verdict": "amber",
+  "duration_s": 9.603,
+  "budget_s": 20.0,
+  "counts": {
+   "pass": 1,
+   "fail": 0,
+   "partial": 0,
+   "not_run": 20
+  },
+  "gates": [
+   {
+    "id": "servo.S1",
+    "subject": "fivebar-bench/servo",
+    "title": "Answers on its CAN id with the firmware of record",
+    "stage": "identity",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S5)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 10.0
+   },
+   {
+    "id": "servo.S2",
+    "subject": "fivebar-bench/servo",
+    "title": "Board config equals the config of record",
+    "stage": "identity",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S5)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 15.0
+   },
+   {
+    "id": "A1",
+    "subject": "fivebar-bench",
+    "title": "Every board on its bus id with the config of record",
+    "stage": "identity",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S5)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 30.0
+   },
+   {
+    "id": "servo.S3",
+    "subject": "fivebar-bench/servo",
+    "title": "Encoder reads and the direction sign matches the description",
+    "stage": "bringup",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S5)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 30.0
+   },
+   {
+    "id": "servo.S4",
+    "subject": "fivebar-bench/servo",
+    "title": "Homes repeatably: spread of 5 homes within its stop allocation",
+    "stage": "bringup",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S5)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 150.0
+   },
+   {
+    "id": "A2",
+    "subject": "fivebar-bench",
+    "title": "Comes up from cold, collision scene verified",
+    "stage": "bringup",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S5)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 300.0
+   },
+   {
+    "id": "servo.S5",
+    "subject": "fivebar-bench/servo",
+    "title": "Diagnostics stay clean over the run",
+    "stage": "health",
+    "status": "pass",
+    "evidence": {
+     "backend": "driver_moteus SharedTwinBus of FirmwareTwinWire boards under MoteusServoPart(backend='real')",
+     "deployment": "fivebar-bench",
+     "facts": "bam_dev_pkgs 5919280782d174506cc869ee53f95d10f7b6e906 (origin/main): src/core/bam_robot_descriptions/hardware/bam_fb_v2 + src/dev/bam_rack_twin/records/fivebar-bench/deployment.json, src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json",
+     "faults": [],
+     "injected": [],
+     "boards": {
+      "j1": {
+       "can_id": 11,
+       "uuid": "e00da862-a481-4d73-afb2-483e908ea415",
+       "driver": "mjbots-moteus-r4-11",
+       "twin_image": "r4.11",
+       "firmware_of_record": "1.1.2",
+       "folder": "bam_dev_pkgs 591928078:src/core/bam_robot_descriptions/hardware/bam_fb_v2/j1",
+       "record": "bam_dev_pkgs 591928078:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can11] (conf get, read-only, 2026-11-21T03:44:21Z (python -m bam_rack_twin.hardware config-record))"
+      },
+      "j2": {
+       "can_id": 12,
+       "uuid": "d9ec7ed3-6e95-4adc-ae04-ac5b50c8e1a0",
+       "driver": "mjbots-moteus-r4-11",
+       "twin_image": "r4.11",
+       "firmware_of_record": "1.0.0",
+       "folder": "bam_dev_pkgs 591928078:src/core/bam_robot_descriptions/hardware/bam_fb_v2/j2",
+       "record": "bam_dev_pkgs 591928078:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can12] (conf get, read-only, 2026-11-22T17:04:48Z (python -m bam_rack_twin.hardware config-record))"
+      },
+      "c1": {
+       "can_id": 13,
+       "uuid": "192551cb-327c-4b75-a8e0-f105ac71ff0d",
+       "driver": "mjbots-moteus-r4-11",
+       "twin_image": "r4.11",
+       "firmware_of_record": "1.1.2",
+       "folder": "bam_dev_pkgs 591928078:src/core/bam_robot_descriptions/hardware/bam_fb_v2/c1",
+       "record": "bam_dev_pkgs 591928078:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can13] (conf get, read-only, 2026-11-22T17:04:50Z (python -m bam_rack_twin.hardware config-record))"
+      },
+      "claw": {
+       "can_id": 17,
+       "uuid": "77379398-2f19-4b13-9c7f-229d95999e74",
+       "driver": "mjbots-moteus-c1",
+       "twin_image": "c1",
+       "firmware_of_record": "1.0.0",
+       "folder": "bam_dev_pkgs 591928078:src/core/bam_robot_descriptions/hardware/bam_fb_v2/claw",
+       "record": "bam_dev_pkgs 591928078:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can17] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
+      }
+     },
+     "twin_only": {
+      "firmware": "a port of moteus e158ce7 (data/twin_firmware_profile.json), not the folder's firmware",
+      "uuid": "provisioned from the record onto each twin board (as a real board's is burned in)",
+      "plant": "per joint RigidJointModel {'inertia_kg_m2': 0.2, 'damping_nm_s_rad': 0.05, 'gravity_nm': 3.0} (JMC joints) / {'inertia_kg_m2': 0.005, 'damping_nm_s_rad': 0.005, 'gravity_nm': 0.1} (GIM joints): bam_fb_v2_command_check.TWIN's rehearsal numbers, at rest at zero, never a fit",
+      "chain": "J2 and C1 are independent joints; the five-bar's closed chain is not modelled",
+      "bus_voltage_v": "36.0 V constant (the arm's supply), no regen",
+      "adapter": "the boards' frames travel on SharedTwinBus; the fdcanusb itself is not twinned here"
+     },
+     "per_joint": {
+      "j1": {
+       "error": null,
+       "peak_bus_voltage_v": 36.0,
+       "board_fault_at_end": 0,
+       "refused": []
+      },
+      "j2": {
+       "error": null,
+       "peak_bus_voltage_v": 36.0,
+       "board_fault_at_end": 0,
+       "refused": []
+      },
+      "c1": {
+       "error": null,
+       "peak_bus_voltage_v": 36.0,
+       "board_fault_at_end": 0,
+       "refused": []
+      },
+      "claw": {
+       "error": null,
+       "peak_bus_voltage_v": 36.0,
+       "board_fault_at_end": 0,
+       "refused": []
+      }
+     },
+     "rule": "a fault code outside 96-105 or mode 1/11, a lost reply or a refused command fails"
+    },
+    "duration_s": 9.1753,
+    "budget_s": 20.0,
+    "measurements": [
+     {
+      "name": "j1: replies",
+      "value": 200,
+      "unit": "",
+      "low": 200,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "j1: hard fault replies",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "j1: fault mode replies",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "j1: board fault at end",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "j1: lost replies",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "j1: refused commands",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "j1: driver error",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "j2: replies",
+      "value": 200,
+      "unit": "",
+      "low": 200,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "j2: hard fault replies",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "j2: fault mode replies",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "j2: board fault at end",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "j2: lost replies",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "j2: refused commands",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "j2: driver error",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "c1: replies",
+      "value": 200,
+      "unit": "",
+      "low": 200,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "c1: hard fault replies",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "c1: fault mode replies",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "c1: board fault at end",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "c1: lost replies",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "c1: refused commands",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "c1: driver error",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "claw: replies",
+      "value": 200,
+      "unit": "",
+      "low": 200,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "claw: hard fault replies",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "claw: fault mode replies",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "claw: board fault at end",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "claw: lost replies",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "claw: refused commands",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "claw: driver error",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     }
+    ]
+   },
+   {
+    "id": "A5",
+    "subject": "fivebar-bench",
+    "title": "Full speed ladder with tracking + bus health",
+    "stage": "performance",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S5)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 600.0
+   },
+   {
+    "id": "A6",
+    "subject": "fivebar-bench",
+    "title": "Claw cycles N times, bus stops found",
+    "stage": "performance",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S5)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 600.0
+   },
+   {
+    "id": "servo.S7",
+    "subject": "fivebar-bench/servo",
+    "title": "Unloaded thermal burst stays under the winding cap; thermistor plausible",
+    "stage": "performance",
+    "status": "not_run",
+    "evidence": {
+     "reason": "isolated: no stored result for fivebar-bench/servo",
+     "from": "fivebar-bench/servo"
+    },
+    "duration_s": 0.0,
+    "budget_s": 900.0
+   },
+   {
+    "id": "A3",
+    "subject": "fivebar-bench",
+    "title": "Kinematic calibration residual within target",
+    "stage": "performance",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S5)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 1200.0
+   },
+   {
+    "id": "servo.S6",
+    "subject": "fivebar-bench/servo",
+    "title": "Unit twin gates T1 T2 T5 T6 pass",
+    "stage": "performance",
+    "status": "not_run",
+    "evidence": {
+     "reason": "isolated: no stored result for fivebar-bench/servo",
+     "from": "fivebar-bench/servo"
+    },
+    "duration_s": 0.0,
+    "budget_s": 1800.0
+   },
+   {
+    "id": "A4",
+    "subject": "fivebar-bench",
+    "title": "ISO 9283 pose repeatability RP and accuracy AP within the tool gate",
+    "stage": "performance",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S5)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 3600.0
+   },
+   {
+    "id": "servo.S8",
+    "subject": "fivebar-bench/servo",
+    "title": "Power cycle: reboot detected, re-homed to READY",
+    "stage": "lifecycle",
+    "status": "not_run",
+    "evidence": {
+     "reason": "isolated: no stored result for fivebar-bench/servo",
+     "from": "fivebar-bench/servo"
+    },
+    "duration_s": 0.0,
+    "budget_s": 120.0
+   },
+   {
+    "id": "A7",
+    "subject": "fivebar-bench",
+    "title": "Power cycle -> READY unattended",
+    "stage": "lifecycle",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S5)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 600.0
+   },
+   {
+    "id": "A8",
+    "subject": "fivebar-bench",
+    "title": "Recover to READY from N injected bad states (near fold, fault)",
+    "stage": "lifecycle",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S5)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 900.0
+   },
+   {
+    "id": "A9",
+    "subject": "fivebar-bench",
+    "title": "Software update + rollback",
+    "stage": "lifecycle",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S5)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 900.0
+   },
+   {
+    "id": "A12",
+    "subject": "fivebar-bench",
+    "title": "Protective stop halts the arm (risk assessment, ISO 10218-2)",
+    "stage": "safety",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S5)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 600.0
+   },
+   {
+    "id": "servo.S9",
+    "subject": "fivebar-bench/servo",
+    "title": "30 min sweep: no faults, under the cap, homing drift within S4",
+    "stage": "wear_in",
+    "status": "not_run",
+    "evidence": {
+     "reason": "isolated: no stored result for fivebar-bench/servo",
+     "from": "fivebar-bench/servo"
+    },
+    "duration_s": 0.0,
+    "budget_s": 1800.0
+   },
+   {
+    "id": "A10",
+    "subject": "fivebar-bench",
+    "title": "4 h pick/place duty cycle: zero faults, thermal under caps, RP drift <= 20 %",
+    "stage": "wear_in",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S5)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 14400.0
+   },
+   {
+    "id": "A11",
+    "subject": "fivebar-bench",
+    "title": "Own computer, fleet viewer, remote",
+    "stage": "operations",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: servo.S5)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 300.0
+   }
+  ],
+  "children": [
+   {
+    "deployment": "fivebar-bench/servo",
+    "rung": "servo",
+    "verdict": "amber"
+   }
+  ],
+  "injected": [],
+  "unit": {
+   "firmware": null,
+   "config_hash": null,
+   "station": "fivebar-bench (twin)",
+   "serial": null
+  },
+  "verdict_reason": "20 not run",
+  "only": [
+   "servo.S5"
+  ]
+ }
+]

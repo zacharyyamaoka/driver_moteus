@@ -1,0 +1,624 @@
+{
+ "schema": "driver_moteus/fivebar-twin-controls/1",
+ "deployment": "bam-fb-arm",
+ "commit": "20202ff9408554400752aabbf8b9253c66fc91c6",
+ "ok": true,
+ "rows": [
+  {
+   "gate": "servo.S1",
+   "nominal": "partial",
+   "fault_id": "j1.S1",
+   "fault": "the joint's twin board answers on another CAN id (the next id no board on the bus uses)",
+   "under_fault": "fail",
+   "control_red": true,
+   "red_measurements": [
+    "j1: replies to CAN 11",
+    "j1: replies to a free CAN id",
+    "j1: uuid vs record e00da862",
+    "j1: twin git hash vs profile",
+    "j2: replies to a free CAN id",
+    "c1: replies to a free CAN id",
+    "w1: replies to a free CAN id",
+    "w2: replies to a free CAN id",
+    "w3: replies to a free CAN id",
+    "claw: replies to a free CAN id"
+   ]
+  },
+  {
+   "gate": "servo.S1",
+   "nominal": "partial",
+   "fault_id": "j1.S1.image",
+   "fault": "the joint's twin board runs another image (git telemetry reports moteus 1.0.0's build 6f063a9 vs the twin's profile)",
+   "under_fault": "fail",
+   "control_red": true,
+   "red_measurements": [
+    "j1: twin git hash vs profile"
+   ]
+  },
+  {
+   "gate": "servo.S1",
+   "nominal": "partial",
+   "fault_id": "j1.S1.uuid",
+   "fault": "another board in the joint: the next joint's board of record (its uuid) answers on this CAN id",
+   "under_fault": "fail",
+   "control_red": true,
+   "red_measurements": [
+    "j1: uuid vs record e00da862"
+   ]
+  },
+  {
+   "gate": "servo.S1",
+   "nominal": "partial",
+   "fault_id": "j2.S1",
+   "fault": "the joint's twin board answers on another CAN id (the next id no board on the bus uses)",
+   "under_fault": "fail",
+   "control_red": true,
+   "red_measurements": [
+    "j1: replies to a free CAN id",
+    "j2: replies to CAN 12",
+    "j2: replies to a free CAN id",
+    "j2: uuid vs record d9ec7ed3",
+    "j2: twin git hash vs profile",
+    "c1: replies to a free CAN id",
+    "w1: replies to a free CAN id",
+    "w2: replies to a free CAN id",
+    "w3: replies to a free CAN id",
+    "claw: replies to a free CAN id"
+   ]
+  },
+  {
+   "gate": "servo.S1",
+   "nominal": "partial",
+   "fault_id": "j2.S1.image",
+   "fault": "the joint's twin board runs another image (git telemetry reports moteus 1.0.0's build 6f063a9 vs the twin's profile)",
+   "under_fault": "fail",
+   "control_red": true,
+   "red_measurements": [
+    "j2: twin git hash vs profile"
+   ]
+  },
+  {
+   "gate": "servo.S1",
+   "nominal": "partial",
+   "fault_id": "j2.S1.uuid",
+   "fault": "another board in the joint: the next joint's board of record (its uuid) answers on this CAN id",
+   "under_fault": "fail",
+   "control_red": true,
+   "red_measurements": [
+    "j2: uuid vs record d9ec7ed3"
+   ]
+  },
+  {
+   "gate": "servo.S1",
+   "nominal": "partial",
+   "fault_id": "c1.S1",
+   "fault": "the joint's twin board answers on another CAN id (the next id no board on the bus uses)",
+   "under_fault": "fail",
+   "control_red": true,
+   "red_measurements": [
+    "j1: replies to a free CAN id",
+    "j2: replies to a free CAN id",
+    "c1: replies to CAN 13",
+    "c1: replies to a free CAN id",
+    "c1: uuid vs record 192551cb",
+    "c1: twin git hash vs profile",
+    "w1: replies to a free CAN id",
+    "w2: replies to a free CAN id",
+    "w3: replies to a free CAN id",
+    "claw: replies to a free CAN id"
+   ]
+  },
+  {
+   "gate": "servo.S1",
+   "nominal": "partial",
+   "fault_id": "c1.S1.image",
+   "fault": "the joint's twin board runs another image (git telemetry reports moteus 1.0.0's build 6f063a9 vs the twin's profile)",
+   "under_fault": "fail",
+   "control_red": true,
+   "red_measurements": [
+    "c1: twin git hash vs profile"
+   ]
+  },
+  {
+   "gate": "servo.S1",
+   "nominal": "partial",
+   "fault_id": "c1.S1.uuid",
+   "fault": "another board in the joint: the next joint's board of record (its uuid) answers on this CAN id",
+   "under_fault": "fail",
+   "control_red": true,
+   "red_measurements": [
+    "c1: uuid vs record 192551cb"
+   ]
+  },
+  {
+   "gate": "servo.S1",
+   "nominal": "partial",
+   "fault_id": "w1.S1",
+   "fault": "the joint's twin board answers on another CAN id (the next id no board on the bus uses)",
+   "under_fault": "fail",
+   "control_red": true,
+   "red_measurements": [
+    "j1: replies to a free CAN id",
+    "j2: replies to a free CAN id",
+    "c1: replies to a free CAN id",
+    "w1: replies to CAN 14",
+    "w1: replies to a free CAN id",
+    "w1: uuid vs record 9cd166fc",
+    "w1: twin git hash vs profile",
+    "w2: replies to a free CAN id",
+    "w3: replies to a free CAN id",
+    "claw: replies to a free CAN id"
+   ]
+  },
+  {
+   "gate": "servo.S1",
+   "nominal": "partial",
+   "fault_id": "w1.S1.image",
+   "fault": "the joint's twin board runs another image (git telemetry reports moteus 1.0.0's build 6f063a9 vs the twin's profile)",
+   "under_fault": "fail",
+   "control_red": true,
+   "red_measurements": [
+    "w1: twin git hash vs profile"
+   ]
+  },
+  {
+   "gate": "servo.S1",
+   "nominal": "partial",
+   "fault_id": "w1.S1.uuid",
+   "fault": "another board in the joint: the next joint's board of record (its uuid) answers on this CAN id",
+   "under_fault": "fail",
+   "control_red": true,
+   "red_measurements": [
+    "w1: uuid vs record 9cd166fc"
+   ]
+  },
+  {
+   "gate": "servo.S1",
+   "nominal": "partial",
+   "fault_id": "w2.S1",
+   "fault": "the joint's twin board answers on another CAN id (the next id no board on the bus uses)",
+   "under_fault": "fail",
+   "control_red": true,
+   "red_measurements": [
+    "j1: replies to a free CAN id",
+    "j2: replies to a free CAN id",
+    "c1: replies to a free CAN id",
+    "w1: replies to a free CAN id",
+    "w2: replies to CAN 15",
+    "w2: replies to a free CAN id",
+    "w2: uuid vs record d28a8925",
+    "w2: twin git hash vs profile",
+    "w3: replies to a free CAN id",
+    "claw: replies to a free CAN id"
+   ]
+  },
+  {
+   "gate": "servo.S1",
+   "nominal": "partial",
+   "fault_id": "w2.S1.image",
+   "fault": "the joint's twin board runs another image (git telemetry reports moteus 1.0.0's build 6f063a9 vs the twin's profile)",
+   "under_fault": "fail",
+   "control_red": true,
+   "red_measurements": [
+    "w2: twin git hash vs profile"
+   ]
+  },
+  {
+   "gate": "servo.S1",
+   "nominal": "partial",
+   "fault_id": "w2.S1.uuid",
+   "fault": "another board in the joint: the next joint's board of record (its uuid) answers on this CAN id",
+   "under_fault": "fail",
+   "control_red": true,
+   "red_measurements": [
+    "w2: uuid vs record d28a8925"
+   ]
+  },
+  {
+   "gate": "servo.S1",
+   "nominal": "partial",
+   "fault_id": "w3.S1",
+   "fault": "the joint's twin board answers on another CAN id (the next id no board on the bus uses)",
+   "under_fault": "fail",
+   "control_red": true,
+   "red_measurements": [
+    "j1: replies to a free CAN id",
+    "j2: replies to a free CAN id",
+    "c1: replies to a free CAN id",
+    "w1: replies to a free CAN id",
+    "w2: replies to a free CAN id",
+    "w3: replies to CAN 16",
+    "w3: replies to a free CAN id",
+    "w3: uuid vs record 023d17cd",
+    "w3: twin git hash vs profile",
+    "claw: replies to a free CAN id"
+   ]
+  },
+  {
+   "gate": "servo.S1",
+   "nominal": "partial",
+   "fault_id": "w3.S1.image",
+   "fault": "the joint's twin board runs another image (git telemetry reports moteus 1.0.0's build 6f063a9 vs the twin's profile)",
+   "under_fault": "fail",
+   "control_red": true,
+   "red_measurements": [
+    "w3: twin git hash vs profile"
+   ]
+  },
+  {
+   "gate": "servo.S1",
+   "nominal": "partial",
+   "fault_id": "w3.S1.uuid",
+   "fault": "another board in the joint: the next joint's board of record (its uuid) answers on this CAN id",
+   "under_fault": "fail",
+   "control_red": true,
+   "red_measurements": [
+    "w3: uuid vs record 023d17cd"
+   ]
+  },
+  {
+   "gate": "servo.S1",
+   "nominal": "partial",
+   "fault_id": "claw.S1",
+   "fault": "the joint's twin board answers on another CAN id (the next id no board on the bus uses)",
+   "under_fault": "fail",
+   "control_red": true,
+   "red_measurements": [
+    "j1: replies to a free CAN id",
+    "j2: replies to a free CAN id",
+    "c1: replies to a free CAN id",
+    "w1: replies to a free CAN id",
+    "w2: replies to a free CAN id",
+    "w3: replies to a free CAN id",
+    "claw: replies to CAN 17",
+    "claw: replies to a free CAN id",
+    "claw: uuid vs record 77379398",
+    "claw: twin git hash vs profile"
+   ]
+  },
+  {
+   "gate": "servo.S1",
+   "nominal": "partial",
+   "fault_id": "claw.S1.image",
+   "fault": "the joint's twin board runs another image (git telemetry reports moteus 1.0.0's build 6f063a9 vs the twin's profile)",
+   "under_fault": "fail",
+   "control_red": true,
+   "red_measurements": [
+    "claw: twin git hash vs profile"
+   ]
+  },
+  {
+   "gate": "servo.S1",
+   "nominal": "partial",
+   "fault_id": "claw.S1.uuid",
+   "fault": "another board in the joint: the next joint's board of record (its uuid) answers on this CAN id",
+   "under_fault": "fail",
+   "control_red": true,
+   "red_measurements": [
+    "claw: uuid vs record 77379398"
+   ]
+  },
+  {
+   "gate": "servo.S2",
+   "nominal": "partial",
+   "fault_id": "j1.S2",
+   "fault": "servo.pid_position.kp x1.5 on the joint's twin board",
+   "under_fault": "fail",
+   "control_red": true,
+   "red_measurements": [
+    "j1: servo.pid_position.kp"
+   ]
+  },
+  {
+   "gate": "servo.S2",
+   "nominal": "partial",
+   "fault_id": "j2.S2",
+   "fault": "servo.pid_position.kp x1.5 on the joint's twin board",
+   "under_fault": "fail",
+   "control_red": true,
+   "red_measurements": [
+    "j2: servo.pid_position.kp"
+   ]
+  },
+  {
+   "gate": "servo.S2",
+   "nominal": "partial",
+   "fault_id": "c1.S2",
+   "fault": "servo.pid_position.kp x1.5 on the joint's twin board",
+   "under_fault": "fail",
+   "control_red": true,
+   "red_measurements": [
+    "c1: servo.pid_position.kp"
+   ]
+  },
+  {
+   "gate": "servo.S2",
+   "nominal": "partial",
+   "fault_id": "w1.S2",
+   "fault": "servo.pid_position.kp x1.5 on the joint's twin board",
+   "under_fault": "fail",
+   "control_red": true,
+   "red_measurements": [
+    "w1: servo.pid_position.kp"
+   ]
+  },
+  {
+   "gate": "servo.S2",
+   "nominal": "partial",
+   "fault_id": "w2.S2",
+   "fault": "servo.pid_position.kp x1.5 on the joint's twin board",
+   "under_fault": "fail",
+   "control_red": true,
+   "red_measurements": [
+    "w2: servo.pid_position.kp"
+   ]
+  },
+  {
+   "gate": "servo.S2",
+   "nominal": "partial",
+   "fault_id": "w3.S2",
+   "fault": "servo.pid_position.kp x1.5 on the joint's twin board",
+   "under_fault": "fail",
+   "control_red": true,
+   "red_measurements": [
+    "w3: servo.pid_position.kp"
+   ]
+  },
+  {
+   "gate": "servo.S2",
+   "nominal": "partial",
+   "fault_id": "claw.S2",
+   "fault": "servo.pid_position.kp x1.5 on the joint's twin board",
+   "under_fault": "fail",
+   "control_red": true,
+   "red_measurements": [
+    "claw: servo.pid_position.kp"
+   ]
+  },
+  {
+   "gate": "A1",
+   "nominal": "partial",
+   "fault_id": "A1",
+   "fault": "J2's and C1's boards answer on each other's CAN ids (the 2026-11-22 reassembly mistake)",
+   "under_fault": "fail",
+   "control_red": true,
+   "red_measurements": [
+    "j2: CAN 12 answers uuid d9ec7ed3",
+    "c1: CAN 13 answers uuid 192551cb",
+    "j2: config diff empty",
+    "c1: config diff empty"
+   ]
+  },
+  {
+   "gate": "servo.S3",
+   "nominal": "pass",
+   "fault_id": "j1.S3",
+   "fault": "the joint's motor turns it backwards (plant torque and encoder both negated)",
+   "under_fault": "fail",
+   "control_red": true,
+   "red_measurements": [
+    "j1: sign joint/encoder vs record output_sign"
+   ]
+  },
+  {
+   "gate": "servo.S3",
+   "nominal": "pass",
+   "fault_id": "j2.S3",
+   "fault": "the joint's motor turns it backwards (plant torque and encoder both negated)",
+   "under_fault": "fail",
+   "control_red": true,
+   "red_measurements": [
+    "j2: sign joint/encoder vs record output_sign"
+   ]
+  },
+  {
+   "gate": "servo.S3",
+   "nominal": "pass",
+   "fault_id": "c1.S3",
+   "fault": "the joint's motor turns it backwards (plant torque and encoder both negated)",
+   "under_fault": "fail",
+   "control_red": true,
+   "red_measurements": [
+    "c1: sign joint/encoder vs record output_sign"
+   ]
+  },
+  {
+   "gate": "servo.S3",
+   "nominal": "pass",
+   "fault_id": "w1.S3",
+   "fault": "the joint's motor turns it backwards (plant torque and encoder both negated)",
+   "under_fault": "fail",
+   "control_red": true,
+   "red_measurements": [
+    "w1: sign joint/encoder vs record output_sign"
+   ]
+  },
+  {
+   "gate": "servo.S3",
+   "nominal": "pass",
+   "fault_id": "w2.S3",
+   "fault": "the joint's motor turns it backwards (plant torque and encoder both negated)",
+   "under_fault": "fail",
+   "control_red": true,
+   "red_measurements": [
+    "w2: sign joint/encoder vs record output_sign"
+   ]
+  },
+  {
+   "gate": "servo.S3",
+   "nominal": "pass",
+   "fault_id": "w3.S3",
+   "fault": "the joint's motor turns it backwards (plant torque and encoder both negated)",
+   "under_fault": "fail",
+   "control_red": true,
+   "red_measurements": [
+    "w3: sign joint/encoder vs record output_sign"
+   ]
+  },
+  {
+   "gate": "servo.S3",
+   "nominal": "pass",
+   "fault_id": "claw.S3",
+   "fault": "the joint's motor turns it backwards (plant torque and encoder both negated)",
+   "under_fault": "fail",
+   "control_red": true,
+   "red_measurements": [
+    "claw: sign joint/encoder vs record output_sign"
+   ]
+  },
+  {
+   "gate": "servo.S5",
+   "nominal": "pass",
+   "fault_id": "j1.S5",
+   "fault": "the shared supply steps above the joint board's servo.max_voltage mid-run (the firmware faults)",
+   "under_fault": "fail",
+   "control_red": true,
+   "red_measurements": [
+    "j1: replies",
+    "j1: refused commands",
+    "j1: driver error",
+    "j2: replies",
+    "j2: refused commands",
+    "j2: driver error",
+    "c1: replies",
+    "c1: refused commands",
+    "c1: driver error",
+    "w1: replies",
+    "w1: refused commands",
+    "w1: driver error",
+    "w2: replies",
+    "w2: refused commands",
+    "w2: driver error",
+    "w3: replies",
+    "w3: refused commands",
+    "w3: driver error",
+    "claw: replies",
+    "claw: refused commands",
+    "claw: driver error"
+   ]
+  },
+  {
+   "gate": "servo.S5",
+   "nominal": "pass",
+   "fault_id": "j2.S5",
+   "fault": "the shared supply steps above the joint board's servo.max_voltage mid-run (the firmware faults)",
+   "under_fault": "fail",
+   "control_red": true,
+   "red_measurements": [
+    "j2: replies",
+    "j2: refused commands",
+    "j2: driver error",
+    "c1: replies",
+    "c1: refused commands",
+    "c1: driver error",
+    "w1: replies",
+    "w1: refused commands",
+    "w1: driver error",
+    "w2: replies",
+    "w2: refused commands",
+    "w2: driver error",
+    "w3: replies",
+    "w3: refused commands",
+    "w3: driver error",
+    "claw: replies",
+    "claw: refused commands",
+    "claw: driver error"
+   ]
+  },
+  {
+   "gate": "servo.S5",
+   "nominal": "pass",
+   "fault_id": "c1.S5",
+   "fault": "the shared supply steps above the joint board's servo.max_voltage mid-run (the firmware faults)",
+   "under_fault": "fail",
+   "control_red": true,
+   "red_measurements": [
+    "c1: replies",
+    "c1: refused commands",
+    "c1: driver error",
+    "w1: replies",
+    "w1: refused commands",
+    "w1: driver error",
+    "w2: replies",
+    "w2: refused commands",
+    "w2: driver error",
+    "w3: replies",
+    "w3: refused commands",
+    "w3: driver error",
+    "claw: replies",
+    "claw: refused commands",
+    "claw: driver error"
+   ]
+  },
+  {
+   "gate": "servo.S5",
+   "nominal": "pass",
+   "fault_id": "w1.S5",
+   "fault": "the shared supply steps above the joint board's servo.max_voltage mid-run (the firmware faults)",
+   "under_fault": "fail",
+   "control_red": true,
+   "red_measurements": [
+    "w1: replies",
+    "w1: refused commands",
+    "w1: driver error",
+    "w2: replies",
+    "w2: refused commands",
+    "w2: driver error",
+    "w3: replies",
+    "w3: refused commands",
+    "w3: driver error",
+    "claw: replies",
+    "claw: refused commands",
+    "claw: driver error"
+   ]
+  },
+  {
+   "gate": "servo.S5",
+   "nominal": "pass",
+   "fault_id": "w2.S5",
+   "fault": "the shared supply steps above the joint board's servo.max_voltage mid-run (the firmware faults)",
+   "under_fault": "fail",
+   "control_red": true,
+   "red_measurements": [
+    "w2: replies",
+    "w2: refused commands",
+    "w2: driver error",
+    "w3: replies",
+    "w3: refused commands",
+    "w3: driver error",
+    "claw: replies",
+    "claw: refused commands",
+    "claw: driver error"
+   ]
+  },
+  {
+   "gate": "servo.S5",
+   "nominal": "pass",
+   "fault_id": "w3.S5",
+   "fault": "the shared supply steps above the joint board's servo.max_voltage mid-run (the firmware faults)",
+   "under_fault": "fail",
+   "control_red": true,
+   "red_measurements": [
+    "w3: replies",
+    "w3: refused commands",
+    "w3: driver error",
+    "claw: replies",
+    "claw: refused commands",
+    "claw: driver error"
+   ]
+  },
+  {
+   "gate": "servo.S5",
+   "nominal": "pass",
+   "fault_id": "claw.S5",
+   "fault": "the shared supply steps above the joint board's servo.max_voltage mid-run (the firmware faults)",
+   "under_fault": "fail",
+   "control_red": true,
+   "red_measurements": [
+    "claw: replies",
+    "claw: refused commands",
+    "claw: driver error"
+   ]
+  }
+ ]
+}
