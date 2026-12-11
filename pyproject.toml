@@ -77,7 +77,7 @@ override-dependencies = ["robot-msgs @ git+https://github.com/zacharyyamaoka/rob
 robot-models-lib = { git = "https://github.com/zacharyyamaoka/robot_models", rev = "241e248" }  # WHY git: as above
 robot-msgs = { git = "https://github.com/zacharyyamaoka/robot_msgs", rev = "c55e861" }  # WHY git, not the local path: CI (docs workflow) has no /home/bam; bump rev with robot_msgs
 like-keras = { git = "https://github.com/zacharyyamaoka/like_keras", rev = "7f7c62a" }  # dev only (D3); same WHY git
-robot-components = { git = "https://github.com/zacharyyamaoka/robot_components", rev = "d0d32c2" }  # dev only (D3); private: CI needs a read token to fetch it
+robot-components = { git = "https://github.com/zacharyyamaoka/robot_components", rev = "1b5a57b" }  # dev only (D3); private: CI needs a read token to fetch it
 
 [build-system]
 requires = ["hatchling"]
