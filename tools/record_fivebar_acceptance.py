@@ -36,7 +36,8 @@ class Bridge:
     acceptance_mode = "twin"
     motion_refused = ""
 
-    def __init__(self, deployment: str) -> None:
+    def __init__(self, deployment: str, release_identity: bool = False) -> None:
+        self.release_identity = release_identity
         self.deployment = deployment
         self.answers: dict[str, dict] = {}
         self._t0 = time.monotonic()
@@ -47,7 +48,8 @@ class Bridge:
         return json.loads(out.stdout.strip().splitlines()[-1])
 
     def run_gate(self, gate_id: str) -> dict:
-        answer = self._call("gate", self.deployment, gate_id)
+        backend = "release" if self.release_identity and gate_id == "servo.S1" else "twin"
+        answer = self._call("gate", self.deployment, gate_id, "--backend", backend)
         self.answers[gate_id] = answer
         return answer
 
@@ -70,6 +72,7 @@ class Bridge:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
+    parser.add_argument("--release-identity", action="store_true", help="cold-boot the recorded releases for servo.S1")
     parser.add_argument("--deployment", action="append", choices=DEPLOYMENTS)
     parser.add_argument("--controls-out", type=Path, help="the runs + negative controls (the committed evidence folder)")
     args = parser.parse_args()
@@ -80,7 +83,7 @@ def main() -> int:
     runs = []
     for deployment in args.deployment or DEPLOYMENTS:
         for only in (IDENTITY, BRINGUP, HEALTH):
-            data = run_acceptance_test((deployment, "arm"), robot=Bridge(deployment), only=only).to_json()
+            data = run_acceptance_test((deployment, "arm"), robot=Bridge(deployment, args.release_identity), only=only).to_json()
             runs.append(data)
             print(json.dumps({"deployment": deployment, "stamp": data.get("stamp"), "mode": data["mode"],
                               "verdict": data.get("verdict"),
