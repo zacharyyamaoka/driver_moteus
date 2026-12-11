@@ -51,7 +51,8 @@ REAL_FDCANUSB, REAL_STREAM, REAL_SERIAL = moteus.Fdcanusb, moteus.Stream, serial
 # The real executor, driven on the fake bus with a fake command runner (the act tests).
 REAL_EXECUTE = diagnostics.execute_action
 
-CONTRACT_PATH = Path("/home/bam/io-diagnostics/contract/record.py")
+# WHY overridable: a contract field an io-diagnostics lane adds (Reading.sources, 2026-12-10) is checked against that lane first
+CONTRACT_PATH = Path(os.environ.get("IO_DIAGNOSTICS_CONTRACT", "/home/bam/io-diagnostics/contract/record.py"))
 HOST_PLUGINS_PATH = Path("/home/bam/io-diagnostics/io_diagnostics/plugins.py")
 PLUGIN_DECLARATION_PATH = Path("/home/bam/io-diagnostics/plugins.d/moteus_servo.toml")
 SERIAL = "272813EF"

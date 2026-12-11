@@ -83,9 +83,9 @@ def test_a_c1_with_its_gim4305_is_a_board_row_and_a_motor_row(rig, contract, tmp
     rows = entities_of(records)
     assert rows[f"{BUS}/14"]["identity"]["model_id"] == "mjbots-moteus-c1"
     assert rows[f"{BUS}/11"]["identity"]["model_id"] == "mjbots-moteus-r4-11"
-    assert rows[f"{BUS}/14/motor"]["identity"] == {"model_id": GIM4305}
+    assert rows[f"{BUS}/14/motor"]["identity"]["model_id"] == GIM4305  # + its brand and model (test_diagnostics_rows_settings)
     assert rows[f"{BUS}/14/motor"]["via"] == f"{BUS}/14" and rows[f"{BUS}/14/motor"]["declared_by"] == str(folder)
-    assert rows[f"{BUS}/11/motor"]["identity"] == {"model_id": "jmc-60asm400-5-1024c"}
+    assert rows[f"{BUS}/11/motor"]["identity"]["model_id"] == "jmc-60asm400-5-1024c"
     assert [item["model_id"] for item in rows[f"{BUS}/14/W1"]["assembly"]] == ["mjbots-moteus-c1", GIM4305]
     readings = {record["path"]: record for record in by_kind(records, "reading")}
     assert readings[f"{BUS}/14"]["value"]["name"] == ["W1"]

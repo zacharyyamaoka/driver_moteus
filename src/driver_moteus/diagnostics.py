@@ -100,6 +100,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from . import firmware as fw
 from .frame_budget import guard_transport, paced_stream
 from .safety import FAULT_MODE, HARD_FAULT_CODES, LIMITER_CODES
 
@@ -1596,6 +1597,12 @@ CONFIG_KEYS = (
     ConfigKey("derate_temperature", "servo.derate_temperature", "Cel", "any", optional=True),
     ConfigKey("temperature_margin", "servo.temperature_margin", "K", "any", optional=True),
     ConfigKey("fault_temperature", "servo.fault_temperature", "Cel", "any"),
+    # WHY these two (io-diagnostics lane fivebar-wire, 2026-12-10): with max_current_A, default_timeout_s and the ratio they make
+    # the board's robot_msgs ServoSettings (servo_settings_of), which RobotDx's Settings form shows as values, not only types.
+    # WHY optional: only the Settings form uses them, so a board that does not answer them loses those two settings, never its
+    # config verdict.
+    ConfigKey("max_velocity", "servo.max_velocity", "{rev}/s", "any", optional=True),
+    ConfigKey("Kv", "motor.Kv", "{rpm}/V", "non_negative", optional=True),
 )
 NOT_ON_FIRMWARE = "not on this firmware"
 ID_KEY = "id.id"
@@ -2621,6 +2628,24 @@ MODEL_IDS = {(2, None): "mjbots-moteus-c1", (0, 8): "mjbots-moteus-r4-11"}
 # Zach saw live (2026-10-22); he names them "Moteus c1".
 MODEL_NAMES = {(2, None): "moteus-c1", (0, 8): "moteus-r4.11"}
 FDCANUSB_MODEL_ID = "mjbots-fdcanusb"
+# A wired motor's row name: robotparts id -> (brand, model) as robotparts states them (tests/test_diagnostics_rows_settings.py
+# checks each against robotparts' catalog). WHY a table and not a robotparts lookup at run time: robotparts is not a dependency
+# of the driver (it loads the driver, never the reverse), and its two catalogs spell one motor under two ids (bam_fb_v2's
+# steadywin-gim4305-10 is the datasheet id of catalog part aifitlab-8541438771336). WHY (2026-12-10): the five-bar's motor rows
+# read "motor aifitlab-8541438771336". Anything else keeps its id as its name.
+MOTOR_NAMES = {
+    "aifitlab-8541438771336": ("SteadyWin", "GIM4305-10"),
+    "steadywin-gim4305-10": ("SteadyWin", "GIM4305-10"),
+    "jmc-60asm400-5-1024c": ("JMC", "60ASM400-5-1024C"),
+    "jmc-60asm200-5-1024c": ("JMC", "60ASM200-5-1024C"),
+}
+
+
+def motor_name(part_id: str) -> str:
+    """``"<brand> <model>"`` of a motor robotparts names (MOTOR_NAMES); "" for any other id."""
+
+    known = MOTOR_NAMES.get(part_id)
+    return f"{known[0]} {known[1]}" if known else ""
 
 
 def board_model_id(family: int | None, hw_rev: int | None) -> str:
@@ -3272,8 +3297,33 @@ def servo_readings(
         record = {"schema": SCHEMA, "record": "reading", "path": f"{bus_path}/{board.can_id}", "page": SERVO_PAGE_KEY,
                   "stamp": common["stamp"], "expected_period_s": common.get("expected_period_s"), "source": SOURCE,
                   "value": value}
+        # WHY sources (io-diagnostics record 0.2 addendum, Reading.sources): the page's Settings form reads its "settings"
+        # source; without it the form listed the ServoSettings fields with their types and no value
+        if board.config_state in ("read", "partial"):
+            record["sources"] = {"settings": servo_settings_of(board.config)}
         out.append({key: item for key, item in record.items() if item is not None})
     return out
+
+
+def servo_settings_of(config: Mapping[str, Any]) -> dict[str, float | None]:
+    """The board's robot_msgs ``ServoSettings`` (without its header) from the config values this run read, as plain JSON:
+    ``max_effort`` N.m = ``servo.max_current_A`` x Kt / ``rotor_to_output_ratio`` (Kt = the firmware's TORQUE_FACTOR / Kv, its
+    default at Kv 0), ``max_velocity`` rad/s = ``servo.max_velocity`` (output rev/s) x 2 pi, ``watchdog_timeout`` s =
+    ``servo.default_timeout_s``: the rules of ``messages.servo_settings`` and ``part.Servo.board_settings``. A setting whose key
+    the board did not answer (or answered nan, unset) is None: shown unread, never made up."""
+
+    def number(key: str) -> float | None:
+        value = config.get(key)
+        return float(value) if isinstance(value, (int, float)) and math.isfinite(value) else None
+
+    current, kv, ratio = number("servo.max_current_A"), number("motor.Kv"), number("motor_position.rotor_to_output_ratio")
+    effort = None
+    if current is not None and kv is not None and ratio:
+        kt = fw.TORQUE_FACTOR / kv if kv != 0.0 else fw.DEFAULT_TORQUE_CONSTANT
+        effort = current * kt / ratio
+    velocity = number("servo.max_velocity")
+    return {"max_effort": effort, "max_velocity": None if velocity is None else velocity * 2.0 * math.pi,
+            "watchdog_timeout": number("servo.default_timeout_s")}
 
 
 # ================================================================ the deployment's hardware folder (wired parts)
@@ -3327,8 +3377,11 @@ def motor_entities(
             if part.role != "motor":
                 continue
             board_path = f"{bus_path}/{can_id}"
-            out.append(entity(path=f"{board_path}/motor", name=f"motor {part.part_id}", kind="part", via=board_path,
-                              identity={"model_id": part.part_id}, declared_by=declared_by))
+            known = MOTOR_NAMES.get(part.part_id)
+            identity = {"model_id": part.part_id, **({"manufacturer": known[0], "model": known[1]} if known else {})}
+            name = f"{motor_name(part.part_id)} motor" if known else f"motor {part.part_id}"
+            out.append(entity(path=f"{board_path}/motor", name=name, kind="part", via=board_path,
+                              identity=identity, declared_by=declared_by))
     return out
 
 

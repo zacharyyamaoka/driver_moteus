@@ -198,8 +198,9 @@ def test_the_hardware_folder_adds_the_motor_wired_to_the_board_it_names(rig, con
 
     motors = [record for record in by_kind(records, "entity") if record["path"].endswith("/motor")]
     assert motors == [{"schema": contract.SCHEMA, "record": "entity", "path": f"{BUS}/15/motor",
-                       "name": "motor jmc-60asm200-5-1024c", "kind": "part", "via": f"{BUS}/15",
-                       "identity": {"model_id": "jmc-60asm200-5-1024c"}, "owner": "moteus_servo",
+                       "name": "JMC 60ASM200-5-1024C motor", "kind": "part", "via": f"{BUS}/15",
+                       "identity": {"model_id": "jmc-60asm200-5-1024c", "manufacturer": "JMC", "model": "60ASM200-5-1024C"},
+                       "owner": "moteus_servo",
                        "declared_by": str(folder)}]  # PEP 0008: RobotDx says where it comes from, not a borrowed link
     # the motor has no reading (no page): its board's page is the servo's, and names the joint the folder gives it
     assert f"{BUS}/15/motor" not in {record["path"] for record in by_kind(records, "reading")}
