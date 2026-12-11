@@ -5,7 +5,7 @@ tree.
         /home/bam/driver_moteus/tools/record_pilot_cell_acceptance.py [--controls-out DIR]
 
 Runs under robot_skills' python (robot_bt, the generated tree), with ``only=C1``. The tree's RunGate asks this bridge,
-which runs ``python -m driver_moteus.pilot_cell_acceptance gate C1`` and hands its answer back unchanged: driver_moteus
+which runs ``python -m bam_pilot_cell_acceptance gate C1`` and hands its answer back unchanged: the pilot app
 measures, robot_skills records (record_fivebar_acceptance.py's split, same reason).
 
 WHY robot_components' environment for the measurement, not driver_moteus's .venv: the cell needs every driver in one
@@ -32,7 +32,7 @@ DRIVER = Path(__file__).resolve().parents[1]
 DEPLOYMENT = "bam_fb_pilot_nov_28_2026"
 ROBOT_COMPONENTS = Path(os.environ.get("ROBOT_COMPONENTS_DIR", "/home/bam/robot_components"))
 MEASURE = ["uv", "run", "--no-sync", "--frozen", "--directory", str(ROBOT_COMPONENTS), "--with", "moteus",
-           "python", "-m", "driver_moteus.pilot_cell_acceptance"]
+           "python", "-m", "bam_pilot_cell_acceptance"]
 
 
 class Bridge:
