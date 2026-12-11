@@ -57,9 +57,18 @@ from driver_moteus.fdcanusb_path import by_id_path
 from driver_moteus.layout import Layout, Seams, adapter_name, layout
 
 PORTS = ("current_state", "current_config", "diagnostics")
+# WHY 100 Hz: robot_components' ServoDiagnostics judges a servo's read rate (warn below 45 Hz or a gap over 60 ms, error
+# below 25 Hz). At 50 Hz six boards on 272813EF measured ~46 Hz with 33-46 ms gaps (a late tick is skipped, not
+# caught up); at 100 Hz, 95-97 Hz (2026-12-11). Six query frames per tick is a light load on CAN-FD.
+# WHY one query per board, not one batched cycle for all: moteus 1.0.0 waits for every reply of a cycle on a real
+# fdcanusb with no bound (diagnostics._ask's WHY), so one silent board would stall every board's read each tick.
+BOARD_HZ = 100.0
+# WHY 2 Hz: the adapter's heartbeat warns past 1 s (CanBusDiagnostics); its line exchange holds the wire meanwhile
+ADAPTER_HZ = 2.0
 OPEN_TIMEOUT_S = 3.0
 LINE_DEADLINE_S = 1.0
-LINE_QUIET_S = 0.03  # after an answer line with no OK / ERR behind it (``conf get``), this much silence ends it
+LINE_QUIET_S = 0.005  # after an answer line with no OK / ERR behind it (``conf get``, ``can status``), this much silence
+# ends it. WHY 5 ms: one answer arrives in one USB packet burst; 30 ms here held the wire 31 ms per adapter read (measured)
 
 
 class PortRefused(RuntimeError):
@@ -321,14 +330,25 @@ def _shared_board(can_id: int, serial: str, shared: SharedAdapter) -> Any:
                            read_only=True, transport=shared)
 
 
-def adapter_deployment(serial: str, *, hz: float = 10.0, **options: Any) -> Any:
-    """``adapter_system(serial, **options)`` placed on one thread at ``hz``. Its ``stop()`` also shuts the adapter."""
+def adapter_deployment(serial: str, *, hz: float = BOARD_HZ, adapter_hz: float = ADAPTER_HZ, **options: Any) -> Any:
+    """``adapter_system(serial, **options)`` placed on two threads: the boards at ``hz``, the adapter's own row
+    (``self``) at ``adapter_hz``. Its ``stop()`` also shuts the adapter.
+
+    WHY two threads (measured on 272813EF, 2026-12-11): a board's read is one query, ~0.9 ms through the shared
+    adapter, but the adapter's ``can status`` is a console line that ends on silence (~31 ms with a 30 ms quiet
+    window). On one thread every tick paid both, so six boards ran at ~23 Hz with hz=50, under ServoDiagnostics' rate
+    floor (warn 45 Hz, error 25 Hz). Apart, and with a 5 ms quiet window, the line holds the wire a few ms
+    ``adapter_hz`` times a second and the boards keep their rate."""
 
     import like_keras as lk
 
     system = adapter_system(serial, **options)
     deployment = lk.Deployment(system)
-    deployment.place(system, hz=hz)
+    children = system._children
+    deployment.place(children["self"], thread="adapter", hz=adapter_hz)
+    boards = [component for name, component in children.items() if name != "self"]
+    if boards:
+        deployment.place(*boards, thread="boards", hz=hz)
     shared = system.__dict__["adapter"]
     if shared is not None:
         stop = deployment.stop
@@ -425,7 +445,7 @@ def main(argv: list[str] | None = None) -> int:
                                      description="Own one fdcanusb: its parts as one like_keras deployment, attachable "
                                                  "at $XDG_RUNTIME_DIR/like_keras/<device key>.sock.")
     parser.add_argument("serial", help="the fdcanusb's serial, e.g. 272813EF")
-    parser.add_argument("--hz", type=float, default=10.0, help="the parts' read rate (default 10)")
+    parser.add_argument("--hz", type=float, default=BOARD_HZ, help=f"the boards' read rate (default {BOARD_HZ:g})")
     options = parser.parse_args(argv)
     stop = threading.Event()
     # WHY our own handlers, installed before start(): like_keras installs its ending only over SIG_DFL, so the owner

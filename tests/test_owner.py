@@ -315,3 +315,37 @@ def test_serve_refuses_a_held_port_and_opens_nothing(tmp_path, monkeypatch, no_t
     monkeypatch.setattr(owner, "device_key", lambda serial: f"usb:1209:2323:{SERIAL}@1-3")
     held = layout(SERIAL, seams=_seams(tmp_path, holders=["3212 python3"]))
     assert owner.serve(SERIAL, layout_result=held, seams=_seams(tmp_path, holders=["3212 python3"])) == 2
+
+
+# ------------------------------------------------------------------------------------------------ the read rate
+
+
+def test_boards_run_at_the_servo_rate_on_their_own_thread_and_the_adapter_apart(tmp_path, no_tty):
+    """WHY (measured on 272813EF, 2026-12-11): the adapter's ``can status`` line costs ~31 ms; on the boards' thread it
+    held six boards at ~23 Hz, under ServoDiagnostics' 45 Hz floor."""
+    deployment = adapter_deployment(SERIAL, layout_result=_scanned(tmp_path), seams=_seams(tmp_path, FakeMoteus()))
+    groups = {tuple(group["order"]): group["hz"] for group in deployment.describe()["groups"]}
+    assert groups == {(f"{PREFIX}.self",): owner.ADAPTER_HZ, (f"{PREFIX}.can11", f"{PREFIX}.can12"): owner.BOARD_HZ}
+    assert owner.BOARD_HZ >= 45.0  # ServoDiagnostics' rate warn floor
+
+
+def test_a_slow_adapter_line_does_not_slow_the_boards(tmp_path, no_tty, monkeypatch):
+    fake = FakeMoteus(ids=(11, 12))
+    real_answer = FakeDevice.answer
+
+    async def slow_answer(self, command):  # the real adapter's ``can status``: ~31 ms before its line ends
+        await asyncio.sleep(0.03)
+        await real_answer(self, command)
+
+    monkeypatch.setattr(FakeDevice, "answer", slow_answer)
+    deployment = adapter_deployment(SERIAL, layout_result=_scanned(tmp_path), seams=_seams(tmp_path, fake))
+    deployment.start()
+    try:
+        time.sleep(0.5)  # settle: the first reads also read each part's settings
+        before = {can_id: len(board.frames) for can_id, board in fake.board.boards.items()}
+        time.sleep(1.0)
+        after = {can_id: len(board.frames) for can_id, board in fake.board.boards.items()}
+    finally:
+        deployment.stop()
+    rates = {can_id: after[can_id] - before[can_id] for can_id in before}
+    assert all(rate >= 45 for rate in rates.values()), rates
