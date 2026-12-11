@@ -1,5 +1,6 @@
 """MoteusConfig.from_servo: the board's limits come from a composed servo, never typed twice."""
 import math
+import os
 import pathlib
 import sys
 from types import SimpleNamespace
@@ -32,8 +33,8 @@ def test_a_limit_passed_twice_refuses():
 
 def test_the_pendulum_servo_from_its_datasheets():
     """The real chain: robotparts datasheets -> robot_models compose_servo -> this config (skipped without them)."""
-    robotparts = pathlib.Path("/home/bam/bam_ws/src/core/robotparts")
-    models = pathlib.Path("/home/bam/robot_models/src")
+    robotparts = pathlib.Path(os.environ.get("ROBOTPARTS", "/home/bam/bam_ws/src/core/robotparts"))
+    models = pathlib.Path(os.environ.get("ROBOT_MODELS_SRC", "/home/bam/robot_models/src"))
     if not (robotparts / "user").is_dir() or not models.is_dir():
         pytest.skip("robotparts user parts or robot_models not on this machine")
     sys.path[:0] = [str(robotparts / "python"), str(robotparts), str(models)]
@@ -42,11 +43,15 @@ def test_the_pendulum_servo_from_its_datasheets():
     from robot_models.actuators.servo.compose import compose_servo
     from robot_models.actuators.servo.foc_controller.foc_controller import FocController
 
-    servo = compose_servo(BldcMotor.from_part(user.datasheet("jmc-60asm200-5-1024c")),
-                          Gearbox.from_part(user.datasheet("stepperonline-ad60-g10-d14")),
-                          FocController.from_part(user.datasheet("mjbots-moteus-r4-11"),
-                                                  mapping={"max_phase_current": "peak_phase_current"}))
+    # each part carries its own parameter_mapping (the r4.11's peak_phase_current is the standard max_phase_current)
+    motor, gearbox, drive = (user.get(i) for i in ("jmc-60asm200-5-1024c", "stepperonline-ad60-g10-d14",
+                                                   "mjbots-moteus-r4-11"))
+    servo = compose_servo(BldcMotor.from_part(motor), Gearbox.from_part(gearbox), FocController.from_part(drive))
     config = MoteusConfig.from_servo(servo, fdcanusb="272813EF")
     assert config.rotor_to_output_ratio == pytest.approx(0.1)
     assert config.max_current_a == servo.max_phase_current and math.isfinite(config.max_current_a)
     assert config.max_voltage_v == servo.voltage_max
+    # and straight from the parts, the model never in between: the same limits
+    direct = MoteusConfig.from_part(drive, motor, gearbox, fdcanusb="272813EF")
+    assert direct.max_current_a == config.max_current_a and direct.max_voltage_v == config.max_voltage_v
+    assert direct.rotor_to_output_ratio == pytest.approx(config.rotor_to_output_ratio)

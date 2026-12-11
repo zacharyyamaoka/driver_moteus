@@ -28,6 +28,7 @@ value).
 from __future__ import annotations
 
 import math
+import os
 import pathlib
 import sys
 from dataclasses import dataclass
@@ -35,7 +36,7 @@ from typing import Any
 
 import numpy as np
 
-ROBOTPARTS = pathlib.Path("/home/bam/bam_ws/src/core/robotparts")
+ROBOTPARTS = pathlib.Path(os.environ.get("ROBOTPARTS", "/home/bam/bam_ws/src/core/robotparts"))
 BACKENDS = ("twin:M0.ideal", "twin:M1.datasheet", "twin:M2.coulomb_viscous", "real")
 """WHY names, not classes (Zach, 2026-12-11: "switching the hardware interface backend really is switching the backend
 on each of these things ... you are basically just switching what you pass in"): the caller picks a word; the station
@@ -48,7 +49,7 @@ typed here; the twin and the feedforward read the same dict."""
 
 
 def user_parts(root: pathlib.Path = ROBOTPARTS):
-    """robotparts' sourced user parts (``user.datasheet(id)``)."""
+    """robotparts' sourced parts by id (``user.get(id)``: the part, its datasheet and its parameter_mapping)."""
     sys.path[:0] = [str(root / "python"), str(root)]
     import user
 
@@ -63,7 +64,7 @@ class Station:
     can_id: int
     image: str
     servo: Any          # robot_models IntegratedServo parameters, SI: the composed joint
-    config: Any         # driver_moteus MoteusConfig, its limits read from ``servo``
+    config: Any         # driver_moteus MoteusConfig, its limits read from the parts (MoteusConfig.from_part)
 
 
 def can11(user) -> Station:
@@ -73,11 +74,13 @@ def can11(user) -> Station:
     from robot_models.actuators.servo.compose import compose_servo
     from robot_models.actuators.servo.foc_controller.foc_controller import FocController
 
-    servo = compose_servo(BldcMotor.from_part(user.datasheet("jmc-60asm200-5-1024c")),
-                          Gearbox.from_part(user.datasheet("stepperonline-ad60-g10-d14")),
-                          FocController.from_part(user.datasheet("mjbots-moteus-r4-11"),
-                                                  mapping={"max_phase_current": "peak_phase_current"}))
-    return Station("can11_hinge", 11, "r4.11", servo, MoteusConfig.from_servo(servo))
+    # WHY parts, not bare datasheets: each part carries its own parameter_mapping (the r4.11 states the standard
+    # max_phase_current as peak_phase_current), so no caller writes mapping= (Zach, 2026-12-11)
+    motor, gearbox, drive = (user.get(i) for i in ("jmc-60asm200-5-1024c", "stepperonline-ad60-g10-d14",
+                                                   "mjbots-moteus-r4-11"))
+    servo = compose_servo(BldcMotor.from_part(motor), Gearbox.from_part(gearbox), FocController.from_part(drive))
+    # the parts fill the driver config directly too; the model never fills the driver
+    return Station("can11_hinge", 11, "r4.11", servo, MoteusConfig.from_part(drive, motor, gearbox))
 
 
 def can1(user) -> Station:
@@ -87,10 +90,9 @@ def can1(user) -> Station:
     from robot_models.actuators.servo.compose_drive import with_drive
     from robot_models.actuators.servo.foc_controller.foc_controller import FocController
 
-    servo = with_drive(IntegratedServo.from_part(user.datasheet("steadywin-gim4305-10")),
-                       FocController.from_part(user.datasheet("mjbots-moteus-c1"),
-                                               mapping={"max_phase_current": "peak_phase_current"}))
-    return Station("can1_hinge", 1, "c1", servo, MoteusConfig.from_servo(servo))
+    gim, drive = user.get("steadywin-gim4305-10"), user.get("mjbots-moteus-c1")
+    servo = with_drive(IntegratedServo.from_part(gim), FocController.from_part(drive))
+    return Station("can1_hinge", 1, "c1", servo, MoteusConfig.from_part(drive, gim))
 
 
 class NoWire:
@@ -111,7 +113,7 @@ def driver(station: Station, backend: str):
     """The station's driver on ``backend``. The only place a backend name is read."""
     from driver_moteus.part import MoteusServoPart
 
-    if backend == "real":   # on the rig: drop transport= and give MoteusConfig.from_servo(servo, fdcanusb=<serial>)
+    if backend == "real":   # on the rig: drop transport= and give MoteusConfig.from_part(drive, ..., fdcanusb=<serial>)
         return MoteusServoPart(station.name, station.config, can_id=station.can_id, backend="real", transport=NoWire())
     rung = backend.removeprefix("twin:")
     return MoteusServoPart(station.name, station.config, can_id=station.can_id, image=station.image,
@@ -208,8 +210,7 @@ if __name__ == "__main__":
                 print(f"   {s.name:<12} {b:<26} -> {shown}")
 
     print("\n3. feed forward from the same models (twin:M1.datasheet)")
-    drivetrain = Drivetrain.from_parts(user.datasheet("jmc-60asm200-5-1024c"),
-                                       user.datasheet("stepperonline-ad60-g10-d14"),
+    drivetrain = Drivetrain.from_parts(user.get("jmc-60asm200-5-1024c"), user.get("stepperonline-ad60-g10-d14"),
                                        motor_model="M0.ideal", gearbox_model="M1.datasheet")
     for s in stations:
         print(f"   {s.name:<12} RMS error {rms_error_deg(without_ff[s.name]):.3f}° without -> "

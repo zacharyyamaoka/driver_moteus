@@ -1,8 +1,10 @@
 """``MoteusConfig``: this driver's own configuration type (robotparts PEP 0008 §4).
 
-The part's ``driver_config()`` builds one: standard terms from the model (a calibrated model flows into the driver),
-maker-only terms from the part's raw specs. This package never imports robotparts; the arrow is part -> driver config,
-one way.
+Two ways to fill one, both kept (Zach, 2026-12-11: "the config is just data, so you can take it from a datasheet or
+from a servo or basically anything"): ``MoteusConfig.from_part(*parts)`` reads the parts' datasheets through each
+part's own ``parameter_mapping``, and ``MoteusConfig.from_servo(servo)`` reads a composed robot_models servo. The part
+fills the model and the driver config independently ("The model should not fill the driver"). This package never
+imports robotparts or robot_models; the arrow is part -> driver config, one way.
 
 Every field is optional (None = leave the board's own value). ``conf_items()`` is the board config it stands for, key
 by key; ``extra`` carries any other moteus key verbatim (the models never capture everything a maker offers).
@@ -97,6 +99,49 @@ class MoteusConfig:
                             f"or build MoteusConfig(...) directly")
         return cls(**derived, **board)
 
+    @classmethod
+    def from_part(cls, *parts: Any, mapping: Mapping[str, str] | None = None, **board: Any) -> MoteusConfig:
+        """The board's limits read straight from robotparts parts' datasheets, each through the part's own
+        ``parameter_mapping`` ({standard parameter: datasheet key}); ``mapping=`` lays explicit entries over it. The
+        standard parameters are robot_models' canonical names, so one entry on the part serves its model and this:
+
+        - ``max_current_a`` = the lowest ``max_phase_current`` any part states (A);
+        - ``max_voltage_v`` = the lowest ``voltage_max`` any part states (V);
+        - ``rotor_to_output_ratio`` = ``1 / gear_ratio``, the product of every stated ratio (a reducer chain).
+
+        ``MoteusConfig.from_part(c1)`` is the board's own limits; ``from_part(c1, gim4305)`` is the joint's, the same
+        numbers ``from_servo`` reads from ``with_drive(servo, drive)``. A unit this driver cannot read refuses, naming
+        the part and the key. Everything else (adapter, timeouts, ``pid``) goes in ``board``, as for ``from_servo``.
+
+        WHY both paths (Zach, 2026-12-11): "the config is just data, so you can take it from a datasheet or from a
+        servo or basically anything", and "the part should fill both the model and the driver. The model should not
+        fill the driver." Duck-typed: robotparts is never imported (a part is anything with ``datasheet`` or
+        ``specs``, and ``parameter_mapping``).
+        """
+
+        currents: list[float] = []
+        voltages: list[float] = []
+        ratio: float | None = None
+        for part in parts:
+            if part.__class__.__name__ == "Datasheet":
+                raise TypeError("MoteusConfig.from_part takes the part (it carries the parameter_mapping), not its "
+                                "datasheet; pass mapping= to read a bare datasheet's keys under other names")
+            read = {**dict(getattr(part, "parameter_mapping", None) or {}), **dict(mapping or {})}
+            for name, into, unit in (("max_phase_current", currents, "A"), ("voltage_max", voltages, "V")):
+                value = _stated(part, read.get(name, name), unit)
+                if value is not None:
+                    into.append(value)
+            stated_ratio = _stated(part, read.get("gear_ratio", "gear_ratio"), "")
+            if stated_ratio is not None:
+                ratio = stated_ratio if ratio is None else ratio * stated_ratio
+        derived = {"max_current_a": min(currents, default=None), "max_voltage_v": min(voltages, default=None),
+                   "rotor_to_output_ratio": None if ratio is None else 1.0 / ratio}
+        clash = sorted(set(derived) & set(board))
+        if clash:
+            raise TypeError(f"MoteusConfig.from_part sets {', '.join(clash)} from the parts; pass the parts you mean "
+                            f"or build MoteusConfig(...) directly")
+        return cls(**derived, **board)
+
     def conf_items(self) -> dict[str, float | int]:
         """The board keys this config sets, in a stable order (named fields first, then ``extra``)."""
 
@@ -118,6 +163,29 @@ class MoteusConfig:
                 items[key] = getattr(self.pid, name)
         items.update(self.extra)
         return items
+
+
+# The units from_part reads each standard parameter in: the board's own (A, V, a bare ratio). WHY a table and no unit
+# library: this package never imports robotparts or robot_models, and these three are all a moteus limit needs.
+_UNITS = {"A": {"A": 1.0, "mA": 1e-3}, "V": {"V": 1.0, "mV": 1e-3}, "": {"": 1.0, ":1": 1.0, None: 1.0}}
+
+
+def _stated(part: Any, key: str, unit: str) -> float | None:
+    """``key`` as ``part``'s datasheet states it, in ``unit``; None when it states nothing."""
+
+    sheet = getattr(part, "datasheet", None)
+    specs = getattr(sheet, "specs", None) if sheet is not None else getattr(part, "specs", None)
+    value = (specs or {}).get(key)
+    if value is None:
+        return None
+    number, stated_unit = getattr(value, "value", value), getattr(value, "unit", unit)
+    if isinstance(number, bool) or not isinstance(number, (int, float)):
+        raise TypeError(f"{getattr(part, 'id', 'part')}: {key} is {number!r}, not one number")
+    factors = _UNITS[unit]
+    if stated_unit not in factors:
+        raise ValueError(f"{getattr(part, 'id', 'part')}: {key} is in {stated_unit!r}; MoteusConfig reads "
+                         f"{', '.join(repr(u) for u in factors if u is not None)}")
+    return float(number) * factors[stated_unit]
 
 
 __all__ = ["MoteusConfig", "PID_KEYS"]

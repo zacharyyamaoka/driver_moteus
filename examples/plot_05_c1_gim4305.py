@@ -5,10 +5,12 @@
 The whole chain for one active part, with nothing typed by hand but the target angle:
 
 1. **robotparts**: the SteadyWin GIM4305-10 (motor + 10:1 planetary, one SKU) and the mjbots moteus-c1 (the FOC drive)
-   datasheets, each bound into robot_models parameters (``IntegratedServo.from_part``, ``FocController.from_part``).
+   parts, each bound into robot_models parameters (``IntegratedServo.from_part``, ``FocController.from_part``) through
+   the part's own ``parameter_mapping``.
 2. **robot_models**: ``with_drive(servo, drive)`` slots the two parts together: the drive narrows the current and the
    supply, and the output inertia is derived from the rotor's. An integrated servo is a tiny robot description.
-3. **driver_moteus**: ``MoteusConfig.from_servo`` reads the board's limits from that one set of parameters.
+3. **driver_moteus**: ``MoteusConfig.from_part`` reads the board's limits straight from the same two parts (the part
+   fills the model and the driver, each directly; ``from_servo`` on the wired servo gives the same numbers).
 4. **the joint model, by name**: a rung of the servo family (``ServoFamily["M0.ideal"]``, ``["M1.datasheet"]``,
    ``["M2.coulomb_viscous"]``) bound from the same parameters. The firmware twin takes whichever it is given. M1 already
    reads the friction the GIM4305 sheet states, so M1 and M2 trace the same curve; M0 drops it.
@@ -23,6 +25,7 @@ stays SI. The gains are the c1 image's own (a tuning result, never a datasheet v
 from __future__ import annotations
 
 import math
+import os
 import pathlib
 import sys
 
@@ -31,25 +34,26 @@ import numpy as np
 STEP_RAD = math.radians(30.0)
 RUNGS = ("M0.ideal", "M1.datasheet", "M2.coulomb_viscous")
 """The joint models this example runs, by the servo family's names (strategy pattern: the model is a slot)."""
-ROBOTPARTS = pathlib.Path("/home/bam/bam_ws/src/core/robotparts")
+ROBOTPARTS = pathlib.Path(os.environ.get("ROBOTPARTS", "/home/bam/bam_ws/src/core/robotparts"))
 
 
-def datasheets(root: pathlib.Path = ROBOTPARTS):
-    """The GIM4305-10 and moteus-c1 datasheets, assembled in robotparts (``user/parts``)."""
+def parts(root: pathlib.Path = ROBOTPARTS):
+    """The GIM4305-10 and moteus-c1 parts from robotparts, each with its datasheet and its own ``parameter_mapping``."""
     sys.path[:0] = [str(root / "python"), str(root)]
-    import user  # robotparts' user parts
+    import user  # robotparts' sourced parts, by id
 
-    return user.datasheet("steadywin-gim4305-10"), user.datasheet("mjbots-moteus-c1")
+    return user.get("steadywin-gim4305-10"), user.get("mjbots-moteus-c1")
 
 
-def station(servo_sheet, drive_sheet):
-    """(servo, drive, the station as wired): robot_models parameters, SI, from the two datasheets."""
+def station(servo_part, drive_part):
+    """(servo, drive, the station as wired): robot_models parameters, SI, from the two parts. WHY no ``mapping=``:
+    the c1 carries its own (``peak_phase_current`` is the standard ``max_phase_current``; Zach, 2026-12-11)."""
     from robot_models.actuators.servo import IntegratedServo
     from robot_models.actuators.servo.compose_drive import with_drive
     from robot_models.actuators.servo.foc_controller.foc_controller import FocController
 
-    servo = IntegratedServo.from_part(servo_sheet)
-    drive = FocController.from_part(drive_sheet, mapping={"max_phase_current": "peak_phase_current"})
+    servo = IntegratedServo.from_part(servo_part)
+    drive = FocController.from_part(drive_part)
     return servo, drive, with_drive(servo, drive)
 
 
@@ -70,7 +74,7 @@ class NoWire:
 def servo_part(config, model, *, backend: str = "firmware_twin"):
     """The c1 station's driver. WHY the backend is a word (Zach, 2026-12-11: "switching the backend on each of these
     things"): everything above the part runs unchanged on either; only the twin takes a model. On the rig, drop
-    ``transport=`` and name the adapter instead: ``MoteusConfig.from_servo(wired, fdcanusb=<serial>)``."""
+    ``transport=`` and name the adapter instead: ``MoteusConfig.from_part(drive, servo, fdcanusb=<serial>)``."""
     from driver_moteus.part import MoteusServoPart
 
     if backend == "real":
@@ -99,9 +103,9 @@ def step_response(config, model, seconds: float = 0.5) -> list[tuple[float, floa
 def run():
     from driver_moteus import MoteusConfig
 
-    servo_sheet, drive_sheet = datasheets()
-    servo, drive, wired = station(servo_sheet, drive_sheet)
-    config = MoteusConfig.from_servo(wired)
+    servo_part, drive_part = parts()
+    servo, drive, wired = station(servo_part, drive_part)
+    config = MoteusConfig.from_part(drive_part, servo_part)  # straight from the parts; from_servo(wired) agrees
     responses = {rung: step_response(config, joint_model(wired, rung)) for rung in RUNGS}
     return servo, drive, wired, config, responses
 
@@ -113,7 +117,7 @@ if __name__ == "__main__":
     print(f"moteus-c1:  {drive.max_phase_current} A peak, {drive.voltage_min}-{drive.voltage_max} V")
     print(f"with_drive: {wired.max_phase_current} A, {wired.voltage_min}-{wired.voltage_max} V, "
           f"output_inertia {wired.output_inertia:.2e} kg.m2, peak {wired.peak_torque} N.m")
-    print(f"MoteusConfig.from_servo: max_current_a={config.max_current_a}, max_voltage_v={config.max_voltage_v}, "
+    print(f"MoteusConfig.from_part: max_current_a={config.max_current_a}, max_voltage_v={config.max_voltage_v}, "
           f"rotor_to_output_ratio={config.rotor_to_output_ratio}")
     real = servo_part(config, None, backend="real")
     print(f"backend='real' -> {type(real).__name__} (built, never opened: read_only={real.read_only})")

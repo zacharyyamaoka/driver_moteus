@@ -5,13 +5,14 @@ from __future__ import annotations
 
 import importlib.util
 import math
+import os
 import pathlib
 import sys
 
 import pytest
 
 EXAMPLE = pathlib.Path(__file__).parents[1] / "examples" / "plot_06_pendulum_end_to_end.py"
-if not (pathlib.Path("/home/bam/bam_ws/src/core/robotparts") / "user").is_dir():
+if not (pathlib.Path(os.environ.get("ROBOTPARTS", "/home/bam/bam_ws/src/core/robotparts")) / "user").is_dir():
     pytest.skip("robotparts' user parts are not on this machine (CI)", allow_module_level=True)
 
 
