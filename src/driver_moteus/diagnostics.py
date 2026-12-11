@@ -1246,6 +1246,9 @@ class DiagnoseOptions:
     bus_lock: Path = DEFAULT_BUS_LOCK
     passive: bool = False
     expected_period_s: float | None = None
+    # boards that drive a conveyor belt, "ID" or "ID=M_PER_REV" (belt metres per output revolution; negative flips the
+    # sign; default CONVEYOR_M_PER_REV): each gets a conveyor entity and reading beside its servo one (conveyor_readings)
+    conveyors: tuple[str, ...] = ()
     timeout_s: float = DEFAULT_TIMEOUT_S
     # the actions' tools and files
     moteus_tool: str | None = None  # None = moteus_tool on PATH, else ~/.local/bin/moteus_tool
@@ -3088,6 +3091,96 @@ def servo_pages() -> dict[str, dict]:
     return {SERVO.key: page_json(SERVO.page, SERVO), CAN_BUS.key: page_json(CAN_BUS.page, CAN_BUS)}
 
 
+# ================================================================ the conveyor contract page (RobotDx)
+# A board that drives a belt is two parts in RobotDx (io-diagnostics record 0.2 addendum, docs/peps/0006: "a sub-part is
+# a Part with its own contract, its own entity and its own reading"): the board (servo page, unchanged: mode, fault,
+# temperature, voltage in board units) and, reached via it, the conveyor (robot_models' CONVEYOR: travel m, speed m/s,
+# drive force N), the same JointState driver_moteus.conveyor.ConveyorPart reads.
+
+CONVEYOR_PAGE_KEY = "conveyor"  # robot_models CONVEYOR.key
+# WHY 0.15708 m: the cell's belt (driver_moteus.conveyor.CELL_BELT, hyper_rgb belt_config.workstation.json: a 50 mm roller
+# on the output shaft, pi x 50 mm per revolution). Kept as a number so describe/diagnose never import the conveyor part.
+CONVEYOR_M_PER_REV = math.pi * 0.050
+
+
+def conveyor_page() -> Any:
+    """robot_models' page vocabulary for the CONVEYOR contract (State / Command / Settings).
+
+    WHY declared here: robot_models' CONVEYOR has no page yet (0.9.x: ``CONVEYOR.page is None``) and robot_models/interfaces
+    is another lane's tonight. Upstream it as ``CONVEYOR_PAGE`` in robot_models ``interfaces/pages.py``, then import that."""
+
+    from robot_models.interfaces.page import CommandForm, Field, Page, Plot, Section, SettingsForm, Values  # noqa: PLC0415
+
+    travel, speed, force = Field("position", "m", "travel"), Field("velocity", "m/s", "speed"), Field("effort", "N", "drive force")
+    return Page("Conveyor", (
+        Section("State", (
+            Plot(title="Belt", fields=(travel, speed)),
+            Plot(title="Drive", fields=(force,)),
+            Values(title="Now", fields=(travel, speed, force, Field("header.stamp", "s", "stamp"))),
+        )),
+        Section("Command", (CommandForm(title="Send a speed"),)),
+        Section("Settings", (SettingsForm(title="Settings"),)),
+    ))
+
+
+def conveyor_pages() -> dict[str, dict]:
+    """``{"conveyor": <the conveyor page>}`` as JSON, beside ``servo_pages()`` in describe's ``pages``."""
+
+    from robot_models.interfaces import CONVEYOR  # noqa: PLC0415
+
+    return {CONVEYOR.key: page_json(conveyor_page(), CONVEYOR)}
+
+
+def conveyor_ids(specs: Iterable[str]) -> dict[int, float]:
+    """``{CAN id: belt metres per output revolution}`` from ``--conveyor ID[=M_PER_REV]`` values."""
+
+    out: dict[int, float] = {}
+    for spec in specs or ():
+        can_id, _, scale = str(spec).partition("=")
+        value = float(scale) if scale else CONVEYOR_M_PER_REV
+        if not math.isfinite(value) or value == 0.0:
+            raise ValueError(f"--conveyor {spec!r}: metres per revolution must be finite and not 0")
+        out[int(can_id)] = value
+    return out
+
+
+def conveyor_readings(records: list[dict], options: DiagnoseOptions) -> list[dict]:
+    """For each board ``options.conveyors`` names that has a servo reading this run: the conveyor entity reached via the
+    board (``<board>/conveyor``) and its reading, a robot_msgs JointState in belt units derived from the servo reading's
+    values (no extra frame, no write). Output rev -> m: x m_per_rev; N.m -> N: / (m_per_rev / 2 pi)."""
+
+    belts = conveyor_ids(options.conveyors)
+    out: list[dict] = []
+    for record in records:
+        if record.get("record") != "reading" or record.get("page") != SERVO_PAGE_KEY:
+            continue
+        board_path = record["path"]
+        can_id = int(board_path.rsplit("/", 1)[-1])
+        if can_id not in belts:
+            continue
+        per_rad = belts[can_id] / (2.0 * math.pi)
+        value = record["value"]
+
+        def scaled(values: Any, factor: float) -> list[Any] | None:
+            if values is None:
+                return None
+            return [None if item is None else item * factor for item in values]
+
+        fault = (value.get("fault") or [None])[0]
+        state = {
+            "name": [f"can{can_id}_conveyor"],
+            "position": scaled(value.get("position"), per_rad) or [None],
+            "velocity": scaled(value.get("velocity"), per_rad),
+            "effort": scaled(value.get("effort"), 1.0 / per_rad),  # the belt force carries the belt's sign
+            "header": {**value.get("header", {}), "meta": {"fault": str(fault), "m_per_rev": f"{belts[can_id]:.9g}"}},
+        }
+        path = f"{board_path}/conveyor"
+        out.append(entity(path=path, name=f"conveyor (CAN {can_id})", kind="part", via=board_path))
+        reading = dict(record, path=path, page=CONVEYOR_PAGE_KEY, value=state)
+        out.append(reading)
+    return out
+
+
 def _json_number(value: Any) -> Any:
     """A message's value as plain JSON: arrays to lists, NaN to None (as driver_computer.pages.plain)."""
 
@@ -3434,6 +3527,7 @@ def describe(inventory: Path | None = None) -> dict:
             "--hardware-folder DIR",
             "--description-parts MODULE:ATTRIBUTE",
             "--description-path DIR",
+            "--conveyor ID[=M_PER_REV]",
         ],
         "act_options": [
             "--node ID",
@@ -3449,7 +3543,7 @@ def describe(inventory: Path | None = None) -> dict:
         # WHY (io-diagnostics docs/contract-pages.md, 2026-12-10): each board is a servo, drawn in RobotDx with robot_models'
         # SERVO page (State / Command / Settings); diagnose's `reading` lines name this key.
         "contract": SERVO_PAGE_KEY,
-        "pages": servo_pages(),
+        "pages": {**servo_pages(), **conveyor_pages()},
     }
 
 
@@ -3477,7 +3571,7 @@ def diagnose(
             expected_by=expected_by,
         )
     findings = check_bus(adapter, options, seams, expected)
-    return build_records(
+    records = build_records(
         adapter,
         findings,
         options,
@@ -3489,6 +3583,9 @@ def diagnose(
         seams=seams,
         expected_by=expected_by,
     )
+    # WHY a pass after build_records: the conveyor's reading is derived from the board's servo reading, adds lines only,
+    # and leaves every other record as it was
+    return records + conveyor_readings(records, options)
 
 
 def confirm_token(
@@ -4471,6 +4568,14 @@ def build_parser() -> argparse.ArgumentParser:
         dest="expected_period_s",
         type=float,
         help="the host's schedule, stamped on every status so the host can tell it went stale",
+    )
+    parser.add_argument(
+        "--conveyor",
+        dest="conveyors",
+        action="append",
+        metavar="ID[=M_PER_REV]",
+        help="a board that drives a conveyor belt (belt metres per output revolution, default the cell belt's "
+        "0.15708): adds a conveyor entity and reading beside its servo reading; repeat for several",
     )
     parser.add_argument(
         "--moteus-tool",

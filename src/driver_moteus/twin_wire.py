@@ -29,7 +29,8 @@ from .types import MoteusCommand
 
 TAU = 2.0 * math.pi
 _REGISTER_NAMES = {0x020: "position", 0x021: "velocity", 0x022: "feedforward", 0x023: "kp_scale", 0x024: "kd_scale",
-                   0x025: "maximum_torque", 0x027: "watchdog_timeout", 0x02B: "ilimit_scale"}
+                   0x025: "maximum_torque", 0x027: "watchdog_timeout", 0x028: "velocity_limit", 0x029: "accel_limit",
+                   0x02B: "ilimit_scale"}
 
 
 # fw/git_info.h at the revision ported in firmware.py. The wire reports the twin's
@@ -151,12 +152,19 @@ class FirmwareTwinWire:
         position = finite("position", None)
         maximum_torque = finite("maximum_torque", None)
         watchdog = finite("watchdog_timeout", None)
+        # WHY the board's trajectory limiter too (2026-12-10, the conveyor part): a velocity-mode frame (NaN position)
+        # carries velocity_limit / accel_limit, and the board ramps to the velocity at that accel; a frame without them
+        # is sent as before (limits off).
+        velocity_limit = finite("velocity_limit", None)
+        accel_limit = finite("accel_limit", None)
         return MoteusCommand(
             position_rad=None if position is None else position * TAU,
             velocity_rad_s=finite("velocity", 0.0) * TAU, feedforward_torque_nm=finite("feedforward", 0.0),
             kp_scale=finite("kp_scale", 1.0), kd_scale=finite("kd_scale", 1.0), ilimit_scale=finite("ilimit_scale", 1.0),
             maximum_torque_nm=maximum_torque if maximum_torque is not None and maximum_torque > 0 else None,
-            watchdog_timeout_s=watchdog if watchdog is not None and watchdog > 0 else None)
+            watchdog_timeout_s=watchdog if watchdog is not None and watchdog > 0 else None,
+            velocity_limit_rad_s=None if velocity_limit is None or velocity_limit <= 0 else velocity_limit * TAU,
+            accel_limit_rad_s2=None if accel_limit is None or accel_limit <= 0 else accel_limit * TAU)
 
     async def cycle(self, commands: Any, *args: Any, **kwargs: Any) -> list[Any]:
         from .hardware import _load_moteus  # noqa: PLC0415
