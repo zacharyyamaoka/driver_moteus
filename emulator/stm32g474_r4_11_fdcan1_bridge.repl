@@ -1,0 +1,8 @@
+// Stage 16 (r4.11): stage 15 with FDCAN1 (family 0's CAN port, PA11/PA12, fw/moteus_hw.cc FindHardwarePins; stage 15
+// polls its RXF0S) given the frame bridge (models/stm32g4_fdcan1_bridge.py, message RAM 0x4000A400). FDCAN1 keeps
+// size 0x100 (registers 0x000-0x0FC; FDCAN_CONFIG at 0x40006500 is its own region). Stage 15 is its control: the same
+// image with no frame ever on the bus. Drive it with can_bridge.EmulatedC1Board(out, repl=<this>, can="fdcan1").
+using "stm32g474_r4_11_lptim1.repl"
+
+fdcan1:
+    filename: "models/stm32g4_fdcan1_bridge.py"

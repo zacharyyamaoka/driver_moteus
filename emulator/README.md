@@ -69,8 +69,46 @@ including TXBAR PCs and virtual times. The access trace matches line for line on
 pause/resume lines are dropped (`canonical_log_sha256`). The live run's frame COUNT varies, because the driver's console flush
 polls until a wall-clock timeout.
 
-**Not the rack S1 backend:** S1's complete scope is not covered. See
-`docs/evidence/moteus-1.1.2-emulation-2026-12-10/s1-scope.json`.
+Stage 9 on its own wasn't enough for the rack's S1. Its scope gap (`s1-scope.json`) is closed below.
+
+## Stages 10-16: the r4.11 (CAN 11)
+
+```bash
+uv run --project /home/bam/driver_moteus --with pyelftools python /home/bam/driver_moteus/emulator/r4_11_query.py
+```
+
+| stage | adds | where the image gets to |
+|---|---|---|
+| 10 | DRV8353S on the schematic nets: SDO and nFAULT open-drain with 2k pull-ups, SPI mode 1, registers per TI SLVSDY6A (`make_r4_11_models.py`) | past `DetectGateDriver`: the gate driver is found and family 0 decided. Hw pins read 0 (hwrev 3), then `mbed_die` on FDCAN1 |
+| 11 | the PA10 hw-rev strap (tied to GND on the r4.11 schematic) | hw pins 4 = **family 0 hwrev 8**, matching the measured CAN 11 board |
+| 12-15 | FDCAN init, ADC345, ADC12, LPTIM1 (the c1's models) | `HAL_FDCAN_Start` → ADC345 → ADC12 → LPTIM1 → **main loop** |
+| 16 | FDCAN1 frame bridge (`make_fdcan_bridge_models.py`) | answers queries on FDCAN1 with bytes it wrote. The id-2 query and the no-input window are silent |
+
+- **The gate driver is a DRV8353S, not a DRV8323.** The r4.11 schematic names U5 "DRV8353S", and `fw/drv8323.cc` uses the DRV8353 tables for hw_rev ≥ 7.
+- **SPI is bit-banged on GPIO**, so there's no SPI1 model.
+- **Driver config is untested.** After boot the firmware drives ENABLE low, so the chip sleeps and its config read-back fails (`tel get drv8323` fault_config 0xFC). A sleeping real chip would read the same way. The firmware re-checks the config when it enables the motor, but that path runs off the PWM interrupt, which isn't modelled.
+
+## The rack's S1 on the genuine images (`--backend release`)
+
+```bash
+ROBOT_ACCEPTANCE=~/.local/share/robot_acceptance_twin /home/bam/robot_skills/.venv/bin/python /home/bam/driver_moteus/tools/record_rack_acceptance.py --backend release --controls-out /home/bam/driver_moteus/docs/evidence/pendulum-m1-rack-release-s1-2026-12-10
+```
+
+`src/driver_moteus/rack_release_image.py` sets up each installed board. Its inputs are kept apart from the deployment record, which stays the grading oracle:
+- **Release ELF:** the release the board was measured running (2026-12-11 identity readback).
+- **Platform:** the one for its measured model (c1: stage 9; r4.11: stage 16).
+- **OTP:** its measured UUID, a SIMULATION INPUT (a register readback, not a raw OTP dump).
+- **Config page:** written by the image itself (`conf set id.id`, then `conf write`). The board then cold-boots from it.
+
+All boards share `can_bridge.SharedEmulatedBus`, which collects every reply inside a query's window.
+
+S1 asks the same questions as on the twin, plus `detected_board_vs_readback` (the image's own `tel get firmware` family/hwrev), and it judges the firmware of record.
+
+**Controls on the stock runner, all red:**
+- another CAN id;
+- another board's UUID in OTP;
+- the genuine 1.0.0 image;
+- the r4.11 on c1 straps (fails the detected-board row, in the tests).
 
 Models cite RM0440 rev 8 in their headers. Board straps come from the release source's own comments
 (`make_gpio_models.py`). What full emulation through FDCAN would still take:

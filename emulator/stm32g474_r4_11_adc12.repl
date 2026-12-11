@@ -1,0 +1,9 @@
+// Stage 14 (r4.11): stage 13 + ADC1/ADC2/common at 0x50000000 (RM0440 2.2.2 AHB2), the same model as c1 stage 4
+// (models/stm32g4_adc12_ideal.py). Stage 13 is the control (ADC12 unmapped: the next analogin_init -> HAL_ADC_Init
+// fails -> mbed_die).
+using "stm32g474_r4_11_adc345.repl"
+
+adc12: Python.PythonPeripheral @ sysbus 0x50000000
+    size: 0x400
+    initable: true
+    filename: "models/stm32g4_adc12_ideal.py"

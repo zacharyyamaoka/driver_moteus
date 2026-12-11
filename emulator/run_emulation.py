@@ -50,6 +50,13 @@ STAGES = {
     6: HERE / "stm32g474_stage6_c1_fdcan.repl",       # + FDCAN1-3 init handshake (RM0440 44); stage 4 is its control
     7: HERE / "stm32g474_stage7_c1_adc345.repl",      # + ADC3/4/5; stage 6 is its control
     8: HERE / "stm32g474_stage8_c1_lptim1.repl",      # + LPTIM1 (RM0440 31); stage 7 is its control
+    10: HERE / "stm32g474_r4_11_drv8353.repl",       # r4.11: stage 2 + DRV8353S on its schematic nets; stage 2 is its control
+    11: HERE / "stm32g474_r4_11_hwrev.repl",         # r4.11: + PA10 hw-rev strap (schematic); stage 10 is its control
+    12: HERE / "stm32g474_r4_11_fdcan.repl",         # r4.11: + FDCAN1-3 init + message RAM (as stage 6); stage 11 is its control
+    13: HERE / "stm32g474_r4_11_adc345.repl",        # r4.11: + ADC3/4/5 (as stage 7); stage 12 is its control
+    14: HERE / "stm32g474_r4_11_adc12.repl",         # r4.11: + ADC1/2 (as stage 4); stage 13 is its control
+    15: HERE / "stm32g474_r4_11_lptim1.repl",        # r4.11: + LPTIM1 (as stage 8); stage 14 is its control
+    16: HERE / "stm32g474_r4_11_fdcan1_bridge.repl", # r4.11: FDCAN1 frame bridge (can_bridge, can="fdcan1"); stage 15 is its control
 }
 
 # Observation-only hooks (log when the CPU fetches these addresses); they never change state.

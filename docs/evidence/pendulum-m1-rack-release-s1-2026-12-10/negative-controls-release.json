@@ -1,0 +1,1937 @@
+{
+ "schema": "driver_moteus/rack-twin-controls/1",
+ "deployment": "one-dof-test-rack",
+ "backend": "release",
+ "scenario": "installed",
+ "ok": true,
+ "rows": [
+  {
+   "gate": "shoulder_pendulum.servo.S1",
+   "nominal": "pass",
+   "fault": "the slot's twin board answers on another CAN id (the next id no board on its bus uses)",
+   "fault_id": "shoulder_pendulum.servo.S1",
+   "under_fault": "fail",
+   "control_red": true,
+   "control_judgeable": true,
+   "nominal_answer": {
+    "status": "pass",
+    "measurements": [
+     {
+      "name": "answered_on_can_id",
+      "value": 11,
+      "unit": "",
+      "low": 11,
+      "high": 11,
+      "outcome": "pass"
+     },
+     {
+      "name": "query_reply_position_rad",
+      "value": 0.0,
+      "unit": "rad",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "replies_to_can_11_on_the_shared_bus",
+      "value": 1,
+      "unit": "",
+      "low": 1,
+      "high": 1,
+      "outcome": "pass"
+     },
+     {
+      "name": "replies_to_free_can_12",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "board_uuid_vs_record",
+      "value": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "image_git_hash_vs_its_elf",
+      "value": "657b5c5d1fdca6ceddd066752c2ba26f3d0b3629",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "detected_board_vs_readback",
+      "value": "family 0 hwrev 8",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "firmware_of_record_1.1.2_657b5c5",
+      "value": "657b5c5d1fdca6ceddd066752c2ba26f3d0b3629",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     }
+    ],
+    "evidence": {
+     "backend": "genuine release images in Renode on one simulated CAN-FD bus (S1 only)",
+     "record": "/archive/datasets/bam_rig/rack_2026-12-02/acceptance_laned/record/deployment_origin_main_da4b6c24a.json",
+     "faults": [],
+     "injected": [],
+     "slot": "shoulder_pendulum",
+     "component": "can11",
+     "can_id": 11,
+     "adapter_serial": "272813EF",
+     "record_uuid": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+     "record_board": "moteus-r4.11",
+     "record_motor": "JMC 60ASM200 (inferred) + StepperOnline AD60-G10-D14 10:1",
+     "id_bracket": {},
+     "answering_ids": [
+      11
+     ],
+     "stray_reply_ids": [],
+     "identity_reported": {
+      "uuid": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+      "git_hash": "657b5c5d1fdca6ceddd066752c2ba26f3d0b3629",
+      "release": "1.1.2",
+      "error": null
+     },
+     "record_firmware": "1.1.2",
+     "record_firmware_git": "657b5c5",
+     "boards": {
+      "shoulder_pendulum": {
+       "elf": "/home/bam/.cache/moteus-firmware/releases/firmware_v1.1.2/moteus-fw-1.1.2+g657b5c5d1f.elf",
+       "elf_sha256": "86445c7246020aa9884159b70ce561b4811055a543812d0f99102fdf0c104baa",
+       "platform": "stm32g474_r4_11_fdcan1_bridge.repl",
+       "can": "fdcan1",
+       "measured": {
+        "can_id": 11,
+        "uuid": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+        "model": "moteus-r4.11",
+        "hw_version": "family 0 hwrev 8",
+        "sw_version": "1.1.2",
+        "serial": "AD4AOEYwUBkgMTFN",
+        "source": "/archive/datasets/bam_rig/rack_2026-12-11/m2w4_bringup/acceptance_restored/2026-12-11/20261211T022652Z-diagnose-identity.jsonl",
+        "source_sha256": "b0400002250b26a5325802cd026cfd6ea097f2a71e934e2d2d0bd642247318cc"
+       },
+       "otp_uuid": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+       "otp_label": "SIMULATION INPUT: the UUID the board reported over CAN (register readback), placed at 0x1FFF7000; not a raw OTP dump",
+       "config_page": {
+        "what": "conf set id.id 11; conf write -- by the image, from an erased page",
+        "model": "moteus-r4.11",
+        "platform": "stm32g474_r4_11_fdcan1_bridge.repl",
+        "elf": "/home/bam/.cache/moteus-firmware/releases/firmware_v1.1.2/moteus-fw-1.1.2+g657b5c5d1f.elf",
+        "elf_sha256": "86445c7246020aa9884159b70ce561b4811055a543812d0f99102fdf0c104baa",
+        "otp_sha256": "8ae17593657102b8e0b1005294731ae1ad228eb9b4078d79d04abd10f8b6ceb0",
+        "page_sha256": "5e5cf06c162e7712a24b375a4b20dbbf64822214d98f8d34fd6dc6352aaa957e",
+        "run": "/archive/datasets/bam_rig/pendulum_m1_sim/release-rack/config-pages/6f74214b2cb574cd-run"
+       },
+       "run": "/archive/datasets/bam_rig/pendulum_m1_sim/release-rack/runs/2026-12-11T06-27-35Z-shoulder_pendulum-S1-3814423/shoulder_pendulum"
+      },
+      "wrist_pendulum": {
+       "elf": "/home/bam/.cache/moteus-firmware/releases/firmware_v1.1.2/moteus-fw-1.1.2+g657b5c5d1f.elf",
+       "elf_sha256": "86445c7246020aa9884159b70ce561b4811055a543812d0f99102fdf0c104baa",
+       "platform": "stm32g474_stage9_c1_fdcan_bridge.repl",
+       "can": "fdcan2",
+       "measured": {
+        "can_id": 15,
+        "uuid": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+        "model": "moteus-c1",
+        "hw_version": "family 2 hwrev 0",
+        "sw_version": "1.1.2",
+        "serial": "AE4AJjgwUAUgOTdX",
+        "source": "/archive/datasets/bam_rig/rack_2026-12-11/m2w4_bringup/acceptance_restored/2026-12-11/20261211T022652Z-diagnose-identity.jsonl",
+        "source_sha256": "b0400002250b26a5325802cd026cfd6ea097f2a71e934e2d2d0bd642247318cc"
+       },
+       "otp_uuid": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+       "otp_label": "SIMULATION INPUT: the UUID the board reported over CAN (register readback), placed at 0x1FFF7000; not a raw OTP dump",
+       "config_page": {
+        "what": "conf set id.id 15; conf write -- by the image, from an erased page",
+        "model": "moteus-c1",
+        "platform": "stm32g474_stage9_c1_fdcan_bridge.repl",
+        "elf": "/home/bam/.cache/moteus-firmware/releases/firmware_v1.1.2/moteus-fw-1.1.2+g657b5c5d1f.elf",
+        "elf_sha256": "86445c7246020aa9884159b70ce561b4811055a543812d0f99102fdf0c104baa",
+        "otp_sha256": "bcfc63514090457522f09a7c1ba3a096909109b217404caf6236d4778c8be54b",
+        "page_sha256": "931f70654ebf0d2aa9015e3502cb2fc50954ae4470b4365933b644436b358952",
+        "run": "/archive/datasets/bam_rig/pendulum_m1_sim/release-rack/config-pages/652db3084c573cce-run"
+       },
+       "run": "/archive/datasets/bam_rig/pendulum_m1_sim/release-rack/runs/2026-12-11T06-27-35Z-shoulder_pendulum-S1-3814423/wrist_pendulum"
+      }
+     },
+     "bus_frames": 81,
+     "detected_board": {
+      "hw_version": "family 0 hwrev 8",
+      "model_id": "mjbots-moteus-r4-11",
+      "firmware_version": "0x010100"
+     },
+     "measured_board": "family 0 hwrev 8",
+     "virtual_s": 0.698,
+     "reason": "CAN id, routing, uuid and the firmware of record answered by the genuine release images on one simulated bus (inputs: measured UUID as OTP, image-written config page)"
+    },
+    "duration_s": 16.9371
+   },
+   "fault_answer": {
+    "status": "fail",
+    "measurements": [
+     {
+      "name": "answered_on_can_id",
+      "value": null,
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "fail"
+     }
+    ],
+    "evidence": {
+     "backend": "genuine release images in Renode on one simulated CAN-FD bus (S1 only)",
+     "record": "/archive/datasets/bam_rig/rack_2026-12-02/acceptance_laned/record/deployment_origin_main_da4b6c24a.json",
+     "faults": [
+      "shoulder_pendulum.servo.S1"
+     ],
+     "injected": [
+      "the slot's twin board answers on another CAN id (the next id no board on its bus uses)"
+     ],
+     "slot": "shoulder_pendulum",
+     "component": "can11",
+     "can_id": 11,
+     "adapter_serial": "272813EF",
+     "record_uuid": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+     "record_board": "moteus-r4.11",
+     "twin_image": "r4.11",
+     "record_motor": "JMC 60ASM200 (inferred) + StepperOnline AD60-G10-D14 10:1",
+     "twin_only": {
+      "uuid": "provisioned: the twin board answers the record's uuid e68d08fb-bc19-4e80-9d59-26e1c9624cde (FirmwareTwinWire board_uuid, the way a real board's uuid is burned in); the twin does not derive it",
+      "firmware": "the twin runs a port of moteus e158ce7 (data/twin_firmware_profile.json), not the record's 1.1.2 (657b5c5); fw/bldc_servo_control.h differs in 44 lines",
+      "board_variant": "twinned with the 'r4.11' board image (conf_table.BOARD_IMAGES): record driver 'moteus-r4.11'. The image sets the board's config table (current-sense clamp, defaults); its voltage rating and power stage are not simulated",
+      "config_of_record": "written onto the twin board (conf set, as a commissioning config-write); S2 reads it back",
+      "other_config": "every key not in the record's moteus_config is the board image's default",
+      "plant": "inertia: record inertia_prior_kg_m2 0.01313 (datasheet rotor + gearbox band + unweighed link, 'prior, not identified'); gravity: CAD v1 one_dof_arm 1.99 kg x 9.81 x 0.217 m (inertia used 0.01313 kg.m^2, gravity 4.236 N.m); Coulomb and damping 0 (fits are M2); starts at rest at its gravity bottom",
+      "bus_voltage_v": "24 V constant (twin default; the rack's own 24 V supply since 2026-12-02 per sim2real; the record's bus_voltage_window_v [30.0, 44.0] is older); no regen",
+      "adapter": "FdcanusbPart.twin(serial 272813EF): its text line (can status, conf get can.*) only; the boards' frames travel on SharedTwinBus, not through the adapter twin, and no bus timing or arbitration is modelled"
+     },
+     "error": "TimeoutError: ",
+     "boards": {
+      "shoulder_pendulum": {
+       "elf": "/home/bam/.cache/moteus-firmware/releases/firmware_v1.1.2/moteus-fw-1.1.2+g657b5c5d1f.elf",
+       "elf_sha256": "86445c7246020aa9884159b70ce561b4811055a543812d0f99102fdf0c104baa",
+       "platform": "stm32g474_r4_11_fdcan1_bridge.repl",
+       "can": "fdcan1",
+       "measured": {
+        "can_id": 11,
+        "uuid": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+        "model": "moteus-r4.11",
+        "hw_version": "family 0 hwrev 8",
+        "sw_version": "1.1.2",
+        "serial": "AD4AOEYwUBkgMTFN",
+        "source": "/archive/datasets/bam_rig/rack_2026-12-11/m2w4_bringup/acceptance_restored/2026-12-11/20261211T022652Z-diagnose-identity.jsonl",
+        "source_sha256": "b0400002250b26a5325802cd026cfd6ea097f2a71e934e2d2d0bd642247318cc"
+       },
+       "otp_uuid": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+       "otp_label": "SIMULATION INPUT: the UUID the board reported over CAN (register readback), placed at 0x1FFF7000; not a raw OTP dump",
+       "config_page": {
+        "what": "conf set id.id 12; conf write -- by the image, from an erased page",
+        "model": "moteus-r4.11",
+        "platform": "stm32g474_r4_11_fdcan1_bridge.repl",
+        "elf": "/home/bam/.cache/moteus-firmware/releases/firmware_v1.1.2/moteus-fw-1.1.2+g657b5c5d1f.elf",
+        "elf_sha256": "86445c7246020aa9884159b70ce561b4811055a543812d0f99102fdf0c104baa",
+        "otp_sha256": "8ae17593657102b8e0b1005294731ae1ad228eb9b4078d79d04abd10f8b6ceb0",
+        "page_sha256": "ee260304cba58af8e6d0112534467648f52819e623b4251f704ee9cd7290f2ac",
+        "run": "/archive/datasets/bam_rig/pendulum_m1_sim/release-rack/config-pages/36c8a1e256d7a7a6-run"
+       },
+       "run": "/archive/datasets/bam_rig/pendulum_m1_sim/release-rack/runs/2026-12-11T06-27-52Z-shoulder_pendulum-S1-3814423/shoulder_pendulum"
+      },
+      "wrist_pendulum": {
+       "elf": "/home/bam/.cache/moteus-firmware/releases/firmware_v1.1.2/moteus-fw-1.1.2+g657b5c5d1f.elf",
+       "elf_sha256": "86445c7246020aa9884159b70ce561b4811055a543812d0f99102fdf0c104baa",
+       "platform": "stm32g474_stage9_c1_fdcan_bridge.repl",
+       "can": "fdcan2",
+       "measured": {
+        "can_id": 15,
+        "uuid": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+        "model": "moteus-c1",
+        "hw_version": "family 2 hwrev 0",
+        "sw_version": "1.1.2",
+        "serial": "AE4AJjgwUAUgOTdX",
+        "source": "/archive/datasets/bam_rig/rack_2026-12-11/m2w4_bringup/acceptance_restored/2026-12-11/20261211T022652Z-diagnose-identity.jsonl",
+        "source_sha256": "b0400002250b26a5325802cd026cfd6ea097f2a71e934e2d2d0bd642247318cc"
+       },
+       "otp_uuid": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+       "otp_label": "SIMULATION INPUT: the UUID the board reported over CAN (register readback), placed at 0x1FFF7000; not a raw OTP dump",
+       "config_page": {
+        "what": "conf set id.id 15; conf write -- by the image, from an erased page",
+        "model": "moteus-c1",
+        "platform": "stm32g474_stage9_c1_fdcan_bridge.repl",
+        "elf": "/home/bam/.cache/moteus-firmware/releases/firmware_v1.1.2/moteus-fw-1.1.2+g657b5c5d1f.elf",
+        "elf_sha256": "86445c7246020aa9884159b70ce561b4811055a543812d0f99102fdf0c104baa",
+        "otp_sha256": "bcfc63514090457522f09a7c1ba3a096909109b217404caf6236d4778c8be54b",
+        "page_sha256": "931f70654ebf0d2aa9015e3502cb2fc50954ae4470b4365933b644436b358952",
+        "run": "/archive/datasets/bam_rig/pendulum_m1_sim/release-rack/config-pages/652db3084c573cce-run"
+       },
+       "run": "/archive/datasets/bam_rig/pendulum_m1_sim/release-rack/runs/2026-12-11T06-27-52Z-shoulder_pendulum-S1-3814423/wrist_pendulum"
+      }
+     },
+     "answering_ids_on_free_probe": [
+      12
+     ]
+    },
+    "duration_s": 16.6822
+   }
+  },
+  {
+   "gate": "shoulder_pendulum.servo.S1",
+   "nominal": "pass",
+   "fault": "the slot's twin board runs another image (git telemetry reports moteus 1.0.0, 6f063a9)",
+   "fault_id": "shoulder_pendulum.servo.S1.image",
+   "under_fault": "fail",
+   "control_red": true,
+   "control_judgeable": true,
+   "nominal_answer": {
+    "status": "pass",
+    "measurements": [
+     {
+      "name": "answered_on_can_id",
+      "value": 11,
+      "unit": "",
+      "low": 11,
+      "high": 11,
+      "outcome": "pass"
+     },
+     {
+      "name": "query_reply_position_rad",
+      "value": 0.0,
+      "unit": "rad",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "replies_to_can_11_on_the_shared_bus",
+      "value": 1,
+      "unit": "",
+      "low": 1,
+      "high": 1,
+      "outcome": "pass"
+     },
+     {
+      "name": "replies_to_free_can_12",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "board_uuid_vs_record",
+      "value": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "image_git_hash_vs_its_elf",
+      "value": "657b5c5d1fdca6ceddd066752c2ba26f3d0b3629",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "detected_board_vs_readback",
+      "value": "family 0 hwrev 8",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "firmware_of_record_1.1.2_657b5c5",
+      "value": "657b5c5d1fdca6ceddd066752c2ba26f3d0b3629",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     }
+    ],
+    "evidence": {
+     "backend": "genuine release images in Renode on one simulated CAN-FD bus (S1 only)",
+     "record": "/archive/datasets/bam_rig/rack_2026-12-02/acceptance_laned/record/deployment_origin_main_da4b6c24a.json",
+     "faults": [],
+     "injected": [],
+     "slot": "shoulder_pendulum",
+     "component": "can11",
+     "can_id": 11,
+     "adapter_serial": "272813EF",
+     "record_uuid": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+     "record_board": "moteus-r4.11",
+     "record_motor": "JMC 60ASM200 (inferred) + StepperOnline AD60-G10-D14 10:1",
+     "id_bracket": {},
+     "answering_ids": [
+      11
+     ],
+     "stray_reply_ids": [],
+     "identity_reported": {
+      "uuid": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+      "git_hash": "657b5c5d1fdca6ceddd066752c2ba26f3d0b3629",
+      "release": "1.1.2",
+      "error": null
+     },
+     "record_firmware": "1.1.2",
+     "record_firmware_git": "657b5c5",
+     "boards": {
+      "shoulder_pendulum": {
+       "elf": "/home/bam/.cache/moteus-firmware/releases/firmware_v1.1.2/moteus-fw-1.1.2+g657b5c5d1f.elf",
+       "elf_sha256": "86445c7246020aa9884159b70ce561b4811055a543812d0f99102fdf0c104baa",
+       "platform": "stm32g474_r4_11_fdcan1_bridge.repl",
+       "can": "fdcan1",
+       "measured": {
+        "can_id": 11,
+        "uuid": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+        "model": "moteus-r4.11",
+        "hw_version": "family 0 hwrev 8",
+        "sw_version": "1.1.2",
+        "serial": "AD4AOEYwUBkgMTFN",
+        "source": "/archive/datasets/bam_rig/rack_2026-12-11/m2w4_bringup/acceptance_restored/2026-12-11/20261211T022652Z-diagnose-identity.jsonl",
+        "source_sha256": "b0400002250b26a5325802cd026cfd6ea097f2a71e934e2d2d0bd642247318cc"
+       },
+       "otp_uuid": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+       "otp_label": "SIMULATION INPUT: the UUID the board reported over CAN (register readback), placed at 0x1FFF7000; not a raw OTP dump",
+       "config_page": {
+        "what": "conf set id.id 11; conf write -- by the image, from an erased page",
+        "model": "moteus-r4.11",
+        "platform": "stm32g474_r4_11_fdcan1_bridge.repl",
+        "elf": "/home/bam/.cache/moteus-firmware/releases/firmware_v1.1.2/moteus-fw-1.1.2+g657b5c5d1f.elf",
+        "elf_sha256": "86445c7246020aa9884159b70ce561b4811055a543812d0f99102fdf0c104baa",
+        "otp_sha256": "8ae17593657102b8e0b1005294731ae1ad228eb9b4078d79d04abd10f8b6ceb0",
+        "page_sha256": "5e5cf06c162e7712a24b375a4b20dbbf64822214d98f8d34fd6dc6352aaa957e",
+        "run": "/archive/datasets/bam_rig/pendulum_m1_sim/release-rack/config-pages/6f74214b2cb574cd-run"
+       },
+       "run": "/archive/datasets/bam_rig/pendulum_m1_sim/release-rack/runs/2026-12-11T06-27-35Z-shoulder_pendulum-S1-3814423/shoulder_pendulum"
+      },
+      "wrist_pendulum": {
+       "elf": "/home/bam/.cache/moteus-firmware/releases/firmware_v1.1.2/moteus-fw-1.1.2+g657b5c5d1f.elf",
+       "elf_sha256": "86445c7246020aa9884159b70ce561b4811055a543812d0f99102fdf0c104baa",
+       "platform": "stm32g474_stage9_c1_fdcan_bridge.repl",
+       "can": "fdcan2",
+       "measured": {
+        "can_id": 15,
+        "uuid": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+        "model": "moteus-c1",
+        "hw_version": "family 2 hwrev 0",
+        "sw_version": "1.1.2",
+        "serial": "AE4AJjgwUAUgOTdX",
+        "source": "/archive/datasets/bam_rig/rack_2026-12-11/m2w4_bringup/acceptance_restored/2026-12-11/20261211T022652Z-diagnose-identity.jsonl",
+        "source_sha256": "b0400002250b26a5325802cd026cfd6ea097f2a71e934e2d2d0bd642247318cc"
+       },
+       "otp_uuid": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+       "otp_label": "SIMULATION INPUT: the UUID the board reported over CAN (register readback), placed at 0x1FFF7000; not a raw OTP dump",
+       "config_page": {
+        "what": "conf set id.id 15; conf write -- by the image, from an erased page",
+        "model": "moteus-c1",
+        "platform": "stm32g474_stage9_c1_fdcan_bridge.repl",
+        "elf": "/home/bam/.cache/moteus-firmware/releases/firmware_v1.1.2/moteus-fw-1.1.2+g657b5c5d1f.elf",
+        "elf_sha256": "86445c7246020aa9884159b70ce561b4811055a543812d0f99102fdf0c104baa",
+        "otp_sha256": "bcfc63514090457522f09a7c1ba3a096909109b217404caf6236d4778c8be54b",
+        "page_sha256": "931f70654ebf0d2aa9015e3502cb2fc50954ae4470b4365933b644436b358952",
+        "run": "/archive/datasets/bam_rig/pendulum_m1_sim/release-rack/config-pages/652db3084c573cce-run"
+       },
+       "run": "/archive/datasets/bam_rig/pendulum_m1_sim/release-rack/runs/2026-12-11T06-27-35Z-shoulder_pendulum-S1-3814423/wrist_pendulum"
+      }
+     },
+     "bus_frames": 81,
+     "detected_board": {
+      "hw_version": "family 0 hwrev 8",
+      "model_id": "mjbots-moteus-r4-11",
+      "firmware_version": "0x010100"
+     },
+     "measured_board": "family 0 hwrev 8",
+     "virtual_s": 0.698,
+     "reason": "CAN id, routing, uuid and the firmware of record answered by the genuine release images on one simulated bus (inputs: measured UUID as OTP, image-written config page)"
+    },
+    "duration_s": 16.9371
+   },
+   "fault_answer": {
+    "status": "fail",
+    "measurements": [
+     {
+      "name": "answered_on_can_id",
+      "value": 11,
+      "unit": "",
+      "low": 11,
+      "high": 11,
+      "outcome": "pass"
+     },
+     {
+      "name": "query_reply_position_rad",
+      "value": 0.0,
+      "unit": "rad",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "replies_to_can_11_on_the_shared_bus",
+      "value": 1,
+      "unit": "",
+      "low": 1,
+      "high": 1,
+      "outcome": "pass"
+     },
+     {
+      "name": "replies_to_free_can_12",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "board_uuid_vs_record",
+      "value": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "image_git_hash_vs_its_elf",
+      "value": "6f063a90a97012dc9f6ccc420390c5a6cc55fac7",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "detected_board_vs_readback",
+      "value": "family 0 hwrev 8",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "firmware_of_record_1.1.2_657b5c5",
+      "value": "6f063a90a97012dc9f6ccc420390c5a6cc55fac7",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "fail"
+     }
+    ],
+    "evidence": {
+     "backend": "genuine release images in Renode on one simulated CAN-FD bus (S1 only)",
+     "record": "/archive/datasets/bam_rig/rack_2026-12-02/acceptance_laned/record/deployment_origin_main_da4b6c24a.json",
+     "faults": [
+      "shoulder_pendulum.servo.S1.image"
+     ],
+     "injected": [
+      "the slot's twin board runs another image (git telemetry reports moteus 1.0.0, 6f063a9)"
+     ],
+     "slot": "shoulder_pendulum",
+     "component": "can11",
+     "can_id": 11,
+     "adapter_serial": "272813EF",
+     "record_uuid": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+     "record_board": "moteus-r4.11",
+     "record_motor": "JMC 60ASM200 (inferred) + StepperOnline AD60-G10-D14 10:1",
+     "id_bracket": {},
+     "answering_ids": [
+      11
+     ],
+     "stray_reply_ids": [],
+     "identity_reported": {
+      "uuid": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+      "git_hash": "6f063a90a97012dc9f6ccc420390c5a6cc55fac7",
+      "release": "1.0.0",
+      "error": null
+     },
+     "record_firmware": "1.1.2",
+     "record_firmware_git": "657b5c5",
+     "boards": {
+      "shoulder_pendulum": {
+       "elf": "/home/bam/.cache/moteus-firmware/releases/firmware_v1.0.0/moteus-fw-1.0.0+g6f063a90a9.elf",
+       "elf_sha256": "abac88a5c1a2496c38cf9996d7e98784ccfbf6e7a2d54f724b3edf3756b04a94",
+       "platform": "stm32g474_r4_11_fdcan1_bridge.repl",
+       "can": "fdcan1",
+       "measured": {
+        "can_id": 11,
+        "uuid": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+        "model": "moteus-r4.11",
+        "hw_version": "family 0 hwrev 8",
+        "sw_version": "1.1.2",
+        "serial": "AD4AOEYwUBkgMTFN",
+        "source": "/archive/datasets/bam_rig/rack_2026-12-11/m2w4_bringup/acceptance_restored/2026-12-11/20261211T022652Z-diagnose-identity.jsonl",
+        "source_sha256": "b0400002250b26a5325802cd026cfd6ea097f2a71e934e2d2d0bd642247318cc"
+       },
+       "otp_uuid": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+       "otp_label": "SIMULATION INPUT: the UUID the board reported over CAN (register readback), placed at 0x1FFF7000; not a raw OTP dump",
+       "config_page": {
+        "what": "conf set id.id 11; conf write -- by the image, from an erased page",
+        "model": "moteus-r4.11",
+        "platform": "stm32g474_r4_11_fdcan1_bridge.repl",
+        "elf": "/home/bam/.cache/moteus-firmware/releases/firmware_v1.0.0/moteus-fw-1.0.0+g6f063a90a9.elf",
+        "elf_sha256": "abac88a5c1a2496c38cf9996d7e98784ccfbf6e7a2d54f724b3edf3756b04a94",
+        "otp_sha256": "8ae17593657102b8e0b1005294731ae1ad228eb9b4078d79d04abd10f8b6ceb0",
+        "page_sha256": "3fa731aca13330edef7b0bd0ee7bc56dbdb6070d1ab0180ddd4eed00e2906dee",
+        "run": "/archive/datasets/bam_rig/pendulum_m1_sim/release-rack/config-pages/a574573adebda8e6-run"
+       },
+       "run": "/archive/datasets/bam_rig/pendulum_m1_sim/release-rack/runs/2026-12-11T06-28-09Z-shoulder_pendulum-S1-3814423/shoulder_pendulum"
+      },
+      "wrist_pendulum": {
+       "elf": "/home/bam/.cache/moteus-firmware/releases/firmware_v1.1.2/moteus-fw-1.1.2+g657b5c5d1f.elf",
+       "elf_sha256": "86445c7246020aa9884159b70ce561b4811055a543812d0f99102fdf0c104baa",
+       "platform": "stm32g474_stage9_c1_fdcan_bridge.repl",
+       "can": "fdcan2",
+       "measured": {
+        "can_id": 15,
+        "uuid": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+        "model": "moteus-c1",
+        "hw_version": "family 2 hwrev 0",
+        "sw_version": "1.1.2",
+        "serial": "AE4AJjgwUAUgOTdX",
+        "source": "/archive/datasets/bam_rig/rack_2026-12-11/m2w4_bringup/acceptance_restored/2026-12-11/20261211T022652Z-diagnose-identity.jsonl",
+        "source_sha256": "b0400002250b26a5325802cd026cfd6ea097f2a71e934e2d2d0bd642247318cc"
+       },
+       "otp_uuid": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+       "otp_label": "SIMULATION INPUT: the UUID the board reported over CAN (register readback), placed at 0x1FFF7000; not a raw OTP dump",
+       "config_page": {
+        "what": "conf set id.id 15; conf write -- by the image, from an erased page",
+        "model": "moteus-c1",
+        "platform": "stm32g474_stage9_c1_fdcan_bridge.repl",
+        "elf": "/home/bam/.cache/moteus-firmware/releases/firmware_v1.1.2/moteus-fw-1.1.2+g657b5c5d1f.elf",
+        "elf_sha256": "86445c7246020aa9884159b70ce561b4811055a543812d0f99102fdf0c104baa",
+        "otp_sha256": "bcfc63514090457522f09a7c1ba3a096909109b217404caf6236d4778c8be54b",
+        "page_sha256": "931f70654ebf0d2aa9015e3502cb2fc50954ae4470b4365933b644436b358952",
+        "run": "/archive/datasets/bam_rig/pendulum_m1_sim/release-rack/config-pages/652db3084c573cce-run"
+       },
+       "run": "/archive/datasets/bam_rig/pendulum_m1_sim/release-rack/runs/2026-12-11T06-28-09Z-shoulder_pendulum-S1-3814423/wrist_pendulum"
+      }
+     },
+     "bus_frames": 84,
+     "detected_board": {
+      "hw_version": "family 0 hwrev 8",
+      "model_id": "mjbots-moteus-r4-11",
+      "firmware_version": "0x010000"
+     },
+     "measured_board": "family 0 hwrev 8",
+     "virtual_s": 0.704
+    },
+    "duration_s": 21.9237
+   }
+  },
+  {
+   "gate": "shoulder_pendulum.servo.S1",
+   "nominal": "pass",
+   "fault": "another board in the slot: a real board of the record installed in no rack slot (the slot's own previous_boards first, else the first other component with a uuid of record)",
+   "fault_id": "shoulder_pendulum.servo.S1.uuid",
+   "under_fault": "fail",
+   "control_red": true,
+   "control_judgeable": true,
+   "nominal_answer": {
+    "status": "pass",
+    "measurements": [
+     {
+      "name": "answered_on_can_id",
+      "value": 11,
+      "unit": "",
+      "low": 11,
+      "high": 11,
+      "outcome": "pass"
+     },
+     {
+      "name": "query_reply_position_rad",
+      "value": 0.0,
+      "unit": "rad",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "replies_to_can_11_on_the_shared_bus",
+      "value": 1,
+      "unit": "",
+      "low": 1,
+      "high": 1,
+      "outcome": "pass"
+     },
+     {
+      "name": "replies_to_free_can_12",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "board_uuid_vs_record",
+      "value": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "image_git_hash_vs_its_elf",
+      "value": "657b5c5d1fdca6ceddd066752c2ba26f3d0b3629",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "detected_board_vs_readback",
+      "value": "family 0 hwrev 8",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "firmware_of_record_1.1.2_657b5c5",
+      "value": "657b5c5d1fdca6ceddd066752c2ba26f3d0b3629",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     }
+    ],
+    "evidence": {
+     "backend": "genuine release images in Renode on one simulated CAN-FD bus (S1 only)",
+     "record": "/archive/datasets/bam_rig/rack_2026-12-02/acceptance_laned/record/deployment_origin_main_da4b6c24a.json",
+     "faults": [],
+     "injected": [],
+     "slot": "shoulder_pendulum",
+     "component": "can11",
+     "can_id": 11,
+     "adapter_serial": "272813EF",
+     "record_uuid": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+     "record_board": "moteus-r4.11",
+     "record_motor": "JMC 60ASM200 (inferred) + StepperOnline AD60-G10-D14 10:1",
+     "id_bracket": {},
+     "answering_ids": [
+      11
+     ],
+     "stray_reply_ids": [],
+     "identity_reported": {
+      "uuid": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+      "git_hash": "657b5c5d1fdca6ceddd066752c2ba26f3d0b3629",
+      "release": "1.1.2",
+      "error": null
+     },
+     "record_firmware": "1.1.2",
+     "record_firmware_git": "657b5c5",
+     "boards": {
+      "shoulder_pendulum": {
+       "elf": "/home/bam/.cache/moteus-firmware/releases/firmware_v1.1.2/moteus-fw-1.1.2+g657b5c5d1f.elf",
+       "elf_sha256": "86445c7246020aa9884159b70ce561b4811055a543812d0f99102fdf0c104baa",
+       "platform": "stm32g474_r4_11_fdcan1_bridge.repl",
+       "can": "fdcan1",
+       "measured": {
+        "can_id": 11,
+        "uuid": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+        "model": "moteus-r4.11",
+        "hw_version": "family 0 hwrev 8",
+        "sw_version": "1.1.2",
+        "serial": "AD4AOEYwUBkgMTFN",
+        "source": "/archive/datasets/bam_rig/rack_2026-12-11/m2w4_bringup/acceptance_restored/2026-12-11/20261211T022652Z-diagnose-identity.jsonl",
+        "source_sha256": "b0400002250b26a5325802cd026cfd6ea097f2a71e934e2d2d0bd642247318cc"
+       },
+       "otp_uuid": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+       "otp_label": "SIMULATION INPUT: the UUID the board reported over CAN (register readback), placed at 0x1FFF7000; not a raw OTP dump",
+       "config_page": {
+        "what": "conf set id.id 11; conf write -- by the image, from an erased page",
+        "model": "moteus-r4.11",
+        "platform": "stm32g474_r4_11_fdcan1_bridge.repl",
+        "elf": "/home/bam/.cache/moteus-firmware/releases/firmware_v1.1.2/moteus-fw-1.1.2+g657b5c5d1f.elf",
+        "elf_sha256": "86445c7246020aa9884159b70ce561b4811055a543812d0f99102fdf0c104baa",
+        "otp_sha256": "8ae17593657102b8e0b1005294731ae1ad228eb9b4078d79d04abd10f8b6ceb0",
+        "page_sha256": "5e5cf06c162e7712a24b375a4b20dbbf64822214d98f8d34fd6dc6352aaa957e",
+        "run": "/archive/datasets/bam_rig/pendulum_m1_sim/release-rack/config-pages/6f74214b2cb574cd-run"
+       },
+       "run": "/archive/datasets/bam_rig/pendulum_m1_sim/release-rack/runs/2026-12-11T06-27-35Z-shoulder_pendulum-S1-3814423/shoulder_pendulum"
+      },
+      "wrist_pendulum": {
+       "elf": "/home/bam/.cache/moteus-firmware/releases/firmware_v1.1.2/moteus-fw-1.1.2+g657b5c5d1f.elf",
+       "elf_sha256": "86445c7246020aa9884159b70ce561b4811055a543812d0f99102fdf0c104baa",
+       "platform": "stm32g474_stage9_c1_fdcan_bridge.repl",
+       "can": "fdcan2",
+       "measured": {
+        "can_id": 15,
+        "uuid": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+        "model": "moteus-c1",
+        "hw_version": "family 2 hwrev 0",
+        "sw_version": "1.1.2",
+        "serial": "AE4AJjgwUAUgOTdX",
+        "source": "/archive/datasets/bam_rig/rack_2026-12-11/m2w4_bringup/acceptance_restored/2026-12-11/20261211T022652Z-diagnose-identity.jsonl",
+        "source_sha256": "b0400002250b26a5325802cd026cfd6ea097f2a71e934e2d2d0bd642247318cc"
+       },
+       "otp_uuid": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+       "otp_label": "SIMULATION INPUT: the UUID the board reported over CAN (register readback), placed at 0x1FFF7000; not a raw OTP dump",
+       "config_page": {
+        "what": "conf set id.id 15; conf write -- by the image, from an erased page",
+        "model": "moteus-c1",
+        "platform": "stm32g474_stage9_c1_fdcan_bridge.repl",
+        "elf": "/home/bam/.cache/moteus-firmware/releases/firmware_v1.1.2/moteus-fw-1.1.2+g657b5c5d1f.elf",
+        "elf_sha256": "86445c7246020aa9884159b70ce561b4811055a543812d0f99102fdf0c104baa",
+        "otp_sha256": "bcfc63514090457522f09a7c1ba3a096909109b217404caf6236d4778c8be54b",
+        "page_sha256": "931f70654ebf0d2aa9015e3502cb2fc50954ae4470b4365933b644436b358952",
+        "run": "/archive/datasets/bam_rig/pendulum_m1_sim/release-rack/config-pages/652db3084c573cce-run"
+       },
+       "run": "/archive/datasets/bam_rig/pendulum_m1_sim/release-rack/runs/2026-12-11T06-27-35Z-shoulder_pendulum-S1-3814423/wrist_pendulum"
+      }
+     },
+     "bus_frames": 81,
+     "detected_board": {
+      "hw_version": "family 0 hwrev 8",
+      "model_id": "mjbots-moteus-r4-11",
+      "firmware_version": "0x010100"
+     },
+     "measured_board": "family 0 hwrev 8",
+     "virtual_s": 0.698,
+     "reason": "CAN id, routing, uuid and the firmware of record answered by the genuine release images on one simulated bus (inputs: measured UUID as OTP, image-written config page)"
+    },
+    "duration_s": 16.9371
+   },
+   "fault_answer": {
+    "status": "fail",
+    "measurements": [
+     {
+      "name": "answered_on_can_id",
+      "value": 11,
+      "unit": "",
+      "low": 11,
+      "high": 11,
+      "outcome": "pass"
+     },
+     {
+      "name": "query_reply_position_rad",
+      "value": 0.0,
+      "unit": "rad",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "replies_to_can_11_on_the_shared_bus",
+      "value": 1,
+      "unit": "",
+      "low": 1,
+      "high": 1,
+      "outcome": "pass"
+     },
+     {
+      "name": "replies_to_free_can_12",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "board_uuid_vs_record",
+      "value": "c3414184-2877-48ea-ad90-ff44da460156",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "fail"
+     },
+     {
+      "name": "image_git_hash_vs_its_elf",
+      "value": "657b5c5d1fdca6ceddd066752c2ba26f3d0b3629",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "detected_board_vs_readback",
+      "value": "family 0 hwrev 8",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "firmware_of_record_1.1.2_657b5c5",
+      "value": "657b5c5d1fdca6ceddd066752c2ba26f3d0b3629",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     }
+    ],
+    "evidence": {
+     "backend": "genuine release images in Renode on one simulated CAN-FD bus (S1 only)",
+     "record": "/archive/datasets/bam_rig/rack_2026-12-02/acceptance_laned/record/deployment_origin_main_da4b6c24a.json",
+     "faults": [
+      "shoulder_pendulum.servo.S1.uuid"
+     ],
+     "injected": [
+      "another board in the slot: a real board of the record installed in no rack slot (the slot's own previous_boards first, else the first other component with a uuid of record)"
+     ],
+     "slot": "shoulder_pendulum",
+     "component": "can11",
+     "can_id": 11,
+     "adapter_serial": "272813EF",
+     "record_uuid": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+     "record_board": "moteus-r4.11",
+     "record_motor": "JMC 60ASM200 (inferred) + StepperOnline AD60-G10-D14 10:1",
+     "id_bracket": {},
+     "answering_ids": [
+      11
+     ],
+     "stray_reply_ids": [],
+     "identity_reported": {
+      "uuid": "c3414184-2877-48ea-ad90-ff44da460156",
+      "git_hash": "657b5c5d1fdca6ceddd066752c2ba26f3d0b3629",
+      "release": "1.1.2",
+      "error": null
+     },
+     "record_firmware": "1.1.2",
+     "record_firmware_git": "657b5c5",
+     "boards": {
+      "shoulder_pendulum": {
+       "elf": "/home/bam/.cache/moteus-firmware/releases/firmware_v1.1.2/moteus-fw-1.1.2+g657b5c5d1f.elf",
+       "elf_sha256": "86445c7246020aa9884159b70ce561b4811055a543812d0f99102fdf0c104baa",
+       "platform": "stm32g474_r4_11_fdcan1_bridge.repl",
+       "can": "fdcan1",
+       "measured": {
+        "can_id": 11,
+        "uuid": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+        "model": "moteus-r4.11",
+        "hw_version": "family 0 hwrev 8",
+        "sw_version": "1.1.2",
+        "serial": "AD4AOEYwUBkgMTFN",
+        "source": "/archive/datasets/bam_rig/rack_2026-12-11/m2w4_bringup/acceptance_restored/2026-12-11/20261211T022652Z-diagnose-identity.jsonl",
+        "source_sha256": "b0400002250b26a5325802cd026cfd6ea097f2a71e934e2d2d0bd642247318cc"
+       },
+       "otp_uuid": "c3414184-2877-48ea-ad90-ff44da460156",
+       "otp_label": "SIMULATION INPUT: the UUID the board reported over CAN (register readback), placed at 0x1FFF7000; not a raw OTP dump",
+       "config_page": {
+        "what": "conf set id.id 11; conf write -- by the image, from an erased page",
+        "model": "moteus-r4.11",
+        "platform": "stm32g474_r4_11_fdcan1_bridge.repl",
+        "elf": "/home/bam/.cache/moteus-firmware/releases/firmware_v1.1.2/moteus-fw-1.1.2+g657b5c5d1f.elf",
+        "elf_sha256": "86445c7246020aa9884159b70ce561b4811055a543812d0f99102fdf0c104baa",
+        "otp_sha256": "2e8b0ee2dfb6d19cbc83b5e77a5201c640289960fa73010a1035526957d91bde",
+        "page_sha256": "7a1f900b9fb4eb68a27e40b2fb509447b2ec50f330f41c338235275bf7f85fda",
+        "run": "/archive/datasets/bam_rig/pendulum_m1_sim/release-rack/config-pages/7fca7c8dc61d8849-run"
+       },
+       "run": "/archive/datasets/bam_rig/pendulum_m1_sim/release-rack/runs/2026-12-11T06-28-30Z-shoulder_pendulum-S1-3814423/shoulder_pendulum"
+      },
+      "wrist_pendulum": {
+       "elf": "/home/bam/.cache/moteus-firmware/releases/firmware_v1.1.2/moteus-fw-1.1.2+g657b5c5d1f.elf",
+       "elf_sha256": "86445c7246020aa9884159b70ce561b4811055a543812d0f99102fdf0c104baa",
+       "platform": "stm32g474_stage9_c1_fdcan_bridge.repl",
+       "can": "fdcan2",
+       "measured": {
+        "can_id": 15,
+        "uuid": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+        "model": "moteus-c1",
+        "hw_version": "family 2 hwrev 0",
+        "sw_version": "1.1.2",
+        "serial": "AE4AJjgwUAUgOTdX",
+        "source": "/archive/datasets/bam_rig/rack_2026-12-11/m2w4_bringup/acceptance_restored/2026-12-11/20261211T022652Z-diagnose-identity.jsonl",
+        "source_sha256": "b0400002250b26a5325802cd026cfd6ea097f2a71e934e2d2d0bd642247318cc"
+       },
+       "otp_uuid": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+       "otp_label": "SIMULATION INPUT: the UUID the board reported over CAN (register readback), placed at 0x1FFF7000; not a raw OTP dump",
+       "config_page": {
+        "what": "conf set id.id 15; conf write -- by the image, from an erased page",
+        "model": "moteus-c1",
+        "platform": "stm32g474_stage9_c1_fdcan_bridge.repl",
+        "elf": "/home/bam/.cache/moteus-firmware/releases/firmware_v1.1.2/moteus-fw-1.1.2+g657b5c5d1f.elf",
+        "elf_sha256": "86445c7246020aa9884159b70ce561b4811055a543812d0f99102fdf0c104baa",
+        "otp_sha256": "bcfc63514090457522f09a7c1ba3a096909109b217404caf6236d4778c8be54b",
+        "page_sha256": "931f70654ebf0d2aa9015e3502cb2fc50954ae4470b4365933b644436b358952",
+        "run": "/archive/datasets/bam_rig/pendulum_m1_sim/release-rack/config-pages/652db3084c573cce-run"
+       },
+       "run": "/archive/datasets/bam_rig/pendulum_m1_sim/release-rack/runs/2026-12-11T06-28-30Z-shoulder_pendulum-S1-3814423/wrist_pendulum"
+      }
+     },
+     "bus_frames": 85,
+     "detected_board": {
+      "hw_version": "family 0 hwrev 8",
+      "model_id": "mjbots-moteus-r4-11",
+      "firmware_version": "0x010100"
+     },
+     "measured_board": "family 0 hwrev 8",
+     "virtual_s": 0.706
+    },
+    "duration_s": 21.4764
+   }
+  },
+  {
+   "gate": "wrist_pendulum.servo.S1",
+   "nominal": "pass",
+   "fault": "the slot's twin board answers on another CAN id (the next id no board on its bus uses)",
+   "fault_id": "wrist_pendulum.servo.S1",
+   "under_fault": "fail",
+   "control_red": true,
+   "control_judgeable": true,
+   "nominal_answer": {
+    "status": "pass",
+    "measurements": [
+     {
+      "name": "answered_on_can_id",
+      "value": 15,
+      "unit": "",
+      "low": 15,
+      "high": 15,
+      "outcome": "pass"
+     },
+     {
+      "name": "query_reply_position_rad",
+      "value": 0.0,
+      "unit": "rad",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "replies_to_can_15_on_the_shared_bus",
+      "value": 1,
+      "unit": "",
+      "low": 1,
+      "high": 1,
+      "outcome": "pass"
+     },
+     {
+      "name": "replies_to_free_can_16",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "board_uuid_vs_record",
+      "value": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "image_git_hash_vs_its_elf",
+      "value": "657b5c5d1fdca6ceddd066752c2ba26f3d0b3629",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "detected_board_vs_readback",
+      "value": "family 2 hwrev 0",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "firmware_of_record_1.1.2_657b5c5",
+      "value": "657b5c5d1fdca6ceddd066752c2ba26f3d0b3629",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     }
+    ],
+    "evidence": {
+     "backend": "genuine release images in Renode on one simulated CAN-FD bus (S1 only)",
+     "record": "/archive/datasets/bam_rig/rack_2026-12-02/acceptance_laned/record/deployment_origin_main_da4b6c24a.json",
+     "faults": [],
+     "injected": [],
+     "slot": "wrist_pendulum",
+     "component": "can15",
+     "can_id": 15,
+     "adapter_serial": "272813EF",
+     "record_uuid": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+     "record_board": "moteus",
+     "record_motor": "unknown GIM-family (Kv 98.9, R 0.983 ohm, 28 poles: not the GIM4305 of CAN 1/14)",
+     "id_bracket": {},
+     "answering_ids": [
+      15
+     ],
+     "stray_reply_ids": [],
+     "identity_reported": {
+      "uuid": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+      "git_hash": "657b5c5d1fdca6ceddd066752c2ba26f3d0b3629",
+      "release": "1.1.2",
+      "error": null
+     },
+     "record_firmware": "1.1.2",
+     "record_firmware_git": "657b5c5",
+     "boards": {
+      "shoulder_pendulum": {
+       "elf": "/home/bam/.cache/moteus-firmware/releases/firmware_v1.1.2/moteus-fw-1.1.2+g657b5c5d1f.elf",
+       "elf_sha256": "86445c7246020aa9884159b70ce561b4811055a543812d0f99102fdf0c104baa",
+       "platform": "stm32g474_r4_11_fdcan1_bridge.repl",
+       "can": "fdcan1",
+       "measured": {
+        "can_id": 11,
+        "uuid": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+        "model": "moteus-r4.11",
+        "hw_version": "family 0 hwrev 8",
+        "sw_version": "1.1.2",
+        "serial": "AD4AOEYwUBkgMTFN",
+        "source": "/archive/datasets/bam_rig/rack_2026-12-11/m2w4_bringup/acceptance_restored/2026-12-11/20261211T022652Z-diagnose-identity.jsonl",
+        "source_sha256": "b0400002250b26a5325802cd026cfd6ea097f2a71e934e2d2d0bd642247318cc"
+       },
+       "otp_uuid": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+       "otp_label": "SIMULATION INPUT: the UUID the board reported over CAN (register readback), placed at 0x1FFF7000; not a raw OTP dump",
+       "config_page": {
+        "what": "conf set id.id 11; conf write -- by the image, from an erased page",
+        "model": "moteus-r4.11",
+        "platform": "stm32g474_r4_11_fdcan1_bridge.repl",
+        "elf": "/home/bam/.cache/moteus-firmware/releases/firmware_v1.1.2/moteus-fw-1.1.2+g657b5c5d1f.elf",
+        "elf_sha256": "86445c7246020aa9884159b70ce561b4811055a543812d0f99102fdf0c104baa",
+        "otp_sha256": "8ae17593657102b8e0b1005294731ae1ad228eb9b4078d79d04abd10f8b6ceb0",
+        "page_sha256": "5e5cf06c162e7712a24b375a4b20dbbf64822214d98f8d34fd6dc6352aaa957e",
+        "run": "/archive/datasets/bam_rig/pendulum_m1_sim/release-rack/config-pages/6f74214b2cb574cd-run"
+       },
+       "run": "/archive/datasets/bam_rig/pendulum_m1_sim/release-rack/runs/2026-12-11T06-28-52Z-wrist_pendulum-S1-3814423/shoulder_pendulum"
+      },
+      "wrist_pendulum": {
+       "elf": "/home/bam/.cache/moteus-firmware/releases/firmware_v1.1.2/moteus-fw-1.1.2+g657b5c5d1f.elf",
+       "elf_sha256": "86445c7246020aa9884159b70ce561b4811055a543812d0f99102fdf0c104baa",
+       "platform": "stm32g474_stage9_c1_fdcan_bridge.repl",
+       "can": "fdcan2",
+       "measured": {
+        "can_id": 15,
+        "uuid": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+        "model": "moteus-c1",
+        "hw_version": "family 2 hwrev 0",
+        "sw_version": "1.1.2",
+        "serial": "AE4AJjgwUAUgOTdX",
+        "source": "/archive/datasets/bam_rig/rack_2026-12-11/m2w4_bringup/acceptance_restored/2026-12-11/20261211T022652Z-diagnose-identity.jsonl",
+        "source_sha256": "b0400002250b26a5325802cd026cfd6ea097f2a71e934e2d2d0bd642247318cc"
+       },
+       "otp_uuid": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+       "otp_label": "SIMULATION INPUT: the UUID the board reported over CAN (register readback), placed at 0x1FFF7000; not a raw OTP dump",
+       "config_page": {
+        "what": "conf set id.id 15; conf write -- by the image, from an erased page",
+        "model": "moteus-c1",
+        "platform": "stm32g474_stage9_c1_fdcan_bridge.repl",
+        "elf": "/home/bam/.cache/moteus-firmware/releases/firmware_v1.1.2/moteus-fw-1.1.2+g657b5c5d1f.elf",
+        "elf_sha256": "86445c7246020aa9884159b70ce561b4811055a543812d0f99102fdf0c104baa",
+        "otp_sha256": "bcfc63514090457522f09a7c1ba3a096909109b217404caf6236d4778c8be54b",
+        "page_sha256": "931f70654ebf0d2aa9015e3502cb2fc50954ae4470b4365933b644436b358952",
+        "run": "/archive/datasets/bam_rig/pendulum_m1_sim/release-rack/config-pages/652db3084c573cce-run"
+       },
+       "run": "/archive/datasets/bam_rig/pendulum_m1_sim/release-rack/runs/2026-12-11T06-28-52Z-wrist_pendulum-S1-3814423/wrist_pendulum"
+      }
+     },
+     "bus_frames": 79,
+     "detected_board": {
+      "hw_version": "family 2 hwrev 0",
+      "model_id": "mjbots-moteus-c1",
+      "firmware_version": "0x010100"
+     },
+     "measured_board": "family 2 hwrev 0",
+     "virtual_s": 0.694,
+     "reason": "CAN id, routing, uuid and the firmware of record answered by the genuine release images on one simulated bus (inputs: measured UUID as OTP, image-written config page)"
+    },
+    "duration_s": 16.4946
+   },
+   "fault_answer": {
+    "status": "fail",
+    "measurements": [
+     {
+      "name": "answered_on_can_id",
+      "value": null,
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "fail"
+     }
+    ],
+    "evidence": {
+     "backend": "genuine release images in Renode on one simulated CAN-FD bus (S1 only)",
+     "record": "/archive/datasets/bam_rig/rack_2026-12-02/acceptance_laned/record/deployment_origin_main_da4b6c24a.json",
+     "faults": [
+      "wrist_pendulum.servo.S1"
+     ],
+     "injected": [
+      "the slot's twin board answers on another CAN id (the next id no board on its bus uses)"
+     ],
+     "slot": "wrist_pendulum",
+     "component": "can15",
+     "can_id": 15,
+     "adapter_serial": "272813EF",
+     "record_uuid": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+     "record_board": "moteus",
+     "twin_image": "c1",
+     "record_motor": "unknown GIM-family (Kv 98.9, R 0.983 ohm, 28 poles: not the GIM4305 of CAN 1/14)",
+     "twin_only": {
+      "uuid": "provisioned: the twin board answers the record's uuid 3d5b7053-3d4b-4ec5-82a6-5e78b8e27973 (FirmwareTwinWire board_uuid, the way a real board's uuid is burned in); the twin does not derive it",
+      "firmware": "the twin runs a port of moteus e158ce7 (data/twin_firmware_profile.json), not the record's 1.1.2 (657b5c5); fw/bldc_servo_control.h differs in 44 lines",
+      "board_variant": "twinned with the 'c1' board image (conf_table.BOARD_IMAGES): record driver 'moteus' names no variant; the record summary says the GIM43 plate's boards are 'moteus-c1' (written 2026-10-21; sim2real pendulum_can15 also calls CAN 15 a moteus-c1). Not read off the board. The image sets the board's config table (current-sense clamp, defaults); its voltage rating and power stage are not simulated",
+      "config_of_record": "written onto the twin board (conf set, as a commissioning config-write); S2 reads it back",
+      "other_config": "every key not in the record's moteus_config is the board image's default",
+      "plant": "gravity 0.114 N.m and com 0.065 m: record measured_2026_11_15 (bringup, not a fit); inertia = point mass G r / g (motor rotor and gear not on record) (inertia used 0.0007554 kg.m^2, gravity 0.114 N.m); Coulomb and damping 0 (fits are M2); starts at rest at its gravity bottom",
+      "bus_voltage_v": "24 V constant (twin default; the rack's own 24 V supply since 2026-12-02 per sim2real; the record's bus_voltage_window_v [30.0, 44.0] is older); no regen",
+      "adapter": "FdcanusbPart.twin(serial 272813EF): its text line (can status, conf get can.*) only; the boards' frames travel on SharedTwinBus, not through the adapter twin, and no bus timing or arbitration is modelled"
+     },
+     "error": "TimeoutError: ",
+     "boards": {
+      "shoulder_pendulum": {
+       "elf": "/home/bam/.cache/moteus-firmware/releases/firmware_v1.1.2/moteus-fw-1.1.2+g657b5c5d1f.elf",
+       "elf_sha256": "86445c7246020aa9884159b70ce561b4811055a543812d0f99102fdf0c104baa",
+       "platform": "stm32g474_r4_11_fdcan1_bridge.repl",
+       "can": "fdcan1",
+       "measured": {
+        "can_id": 11,
+        "uuid": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+        "model": "moteus-r4.11",
+        "hw_version": "family 0 hwrev 8",
+        "sw_version": "1.1.2",
+        "serial": "AD4AOEYwUBkgMTFN",
+        "source": "/archive/datasets/bam_rig/rack_2026-12-11/m2w4_bringup/acceptance_restored/2026-12-11/20261211T022652Z-diagnose-identity.jsonl",
+        "source_sha256": "b0400002250b26a5325802cd026cfd6ea097f2a71e934e2d2d0bd642247318cc"
+       },
+       "otp_uuid": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+       "otp_label": "SIMULATION INPUT: the UUID the board reported over CAN (register readback), placed at 0x1FFF7000; not a raw OTP dump",
+       "config_page": {
+        "what": "conf set id.id 11; conf write -- by the image, from an erased page",
+        "model": "moteus-r4.11",
+        "platform": "stm32g474_r4_11_fdcan1_bridge.repl",
+        "elf": "/home/bam/.cache/moteus-firmware/releases/firmware_v1.1.2/moteus-fw-1.1.2+g657b5c5d1f.elf",
+        "elf_sha256": "86445c7246020aa9884159b70ce561b4811055a543812d0f99102fdf0c104baa",
+        "otp_sha256": "8ae17593657102b8e0b1005294731ae1ad228eb9b4078d79d04abd10f8b6ceb0",
+        "page_sha256": "5e5cf06c162e7712a24b375a4b20dbbf64822214d98f8d34fd6dc6352aaa957e",
+        "run": "/archive/datasets/bam_rig/pendulum_m1_sim/release-rack/config-pages/6f74214b2cb574cd-run"
+       },
+       "run": "/archive/datasets/bam_rig/pendulum_m1_sim/release-rack/runs/2026-12-11T06-29-08Z-wrist_pendulum-S1-3814423/shoulder_pendulum"
+      },
+      "wrist_pendulum": {
+       "elf": "/home/bam/.cache/moteus-firmware/releases/firmware_v1.1.2/moteus-fw-1.1.2+g657b5c5d1f.elf",
+       "elf_sha256": "86445c7246020aa9884159b70ce561b4811055a543812d0f99102fdf0c104baa",
+       "platform": "stm32g474_stage9_c1_fdcan_bridge.repl",
+       "can": "fdcan2",
+       "measured": {
+        "can_id": 15,
+        "uuid": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+        "model": "moteus-c1",
+        "hw_version": "family 2 hwrev 0",
+        "sw_version": "1.1.2",
+        "serial": "AE4AJjgwUAUgOTdX",
+        "source": "/archive/datasets/bam_rig/rack_2026-12-11/m2w4_bringup/acceptance_restored/2026-12-11/20261211T022652Z-diagnose-identity.jsonl",
+        "source_sha256": "b0400002250b26a5325802cd026cfd6ea097f2a71e934e2d2d0bd642247318cc"
+       },
+       "otp_uuid": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+       "otp_label": "SIMULATION INPUT: the UUID the board reported over CAN (register readback), placed at 0x1FFF7000; not a raw OTP dump",
+       "config_page": {
+        "what": "conf set id.id 16; conf write -- by the image, from an erased page",
+        "model": "moteus-c1",
+        "platform": "stm32g474_stage9_c1_fdcan_bridge.repl",
+        "elf": "/home/bam/.cache/moteus-firmware/releases/firmware_v1.1.2/moteus-fw-1.1.2+g657b5c5d1f.elf",
+        "elf_sha256": "86445c7246020aa9884159b70ce561b4811055a543812d0f99102fdf0c104baa",
+        "otp_sha256": "bcfc63514090457522f09a7c1ba3a096909109b217404caf6236d4778c8be54b",
+        "page_sha256": "2a3c5641cb37b09278ec5f4d970a390f0df1f986f212cc03f84757a8a444fe08",
+        "run": "/archive/datasets/bam_rig/pendulum_m1_sim/release-rack/config-pages/2d4b283d5a006f35-run"
+       },
+       "run": "/archive/datasets/bam_rig/pendulum_m1_sim/release-rack/runs/2026-12-11T06-29-08Z-wrist_pendulum-S1-3814423/wrist_pendulum"
+      }
+     },
+     "answering_ids_on_free_probe": [
+      16
+     ]
+    },
+    "duration_s": 10.7014
+   }
+  },
+  {
+   "gate": "wrist_pendulum.servo.S1",
+   "nominal": "pass",
+   "fault": "the slot's twin board runs another image (git telemetry reports moteus 1.0.0, 6f063a9)",
+   "fault_id": "wrist_pendulum.servo.S1.image",
+   "under_fault": "fail",
+   "control_red": true,
+   "control_judgeable": true,
+   "nominal_answer": {
+    "status": "pass",
+    "measurements": [
+     {
+      "name": "answered_on_can_id",
+      "value": 15,
+      "unit": "",
+      "low": 15,
+      "high": 15,
+      "outcome": "pass"
+     },
+     {
+      "name": "query_reply_position_rad",
+      "value": 0.0,
+      "unit": "rad",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "replies_to_can_15_on_the_shared_bus",
+      "value": 1,
+      "unit": "",
+      "low": 1,
+      "high": 1,
+      "outcome": "pass"
+     },
+     {
+      "name": "replies_to_free_can_16",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "board_uuid_vs_record",
+      "value": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "image_git_hash_vs_its_elf",
+      "value": "657b5c5d1fdca6ceddd066752c2ba26f3d0b3629",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "detected_board_vs_readback",
+      "value": "family 2 hwrev 0",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "firmware_of_record_1.1.2_657b5c5",
+      "value": "657b5c5d1fdca6ceddd066752c2ba26f3d0b3629",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     }
+    ],
+    "evidence": {
+     "backend": "genuine release images in Renode on one simulated CAN-FD bus (S1 only)",
+     "record": "/archive/datasets/bam_rig/rack_2026-12-02/acceptance_laned/record/deployment_origin_main_da4b6c24a.json",
+     "faults": [],
+     "injected": [],
+     "slot": "wrist_pendulum",
+     "component": "can15",
+     "can_id": 15,
+     "adapter_serial": "272813EF",
+     "record_uuid": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+     "record_board": "moteus",
+     "record_motor": "unknown GIM-family (Kv 98.9, R 0.983 ohm, 28 poles: not the GIM4305 of CAN 1/14)",
+     "id_bracket": {},
+     "answering_ids": [
+      15
+     ],
+     "stray_reply_ids": [],
+     "identity_reported": {
+      "uuid": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+      "git_hash": "657b5c5d1fdca6ceddd066752c2ba26f3d0b3629",
+      "release": "1.1.2",
+      "error": null
+     },
+     "record_firmware": "1.1.2",
+     "record_firmware_git": "657b5c5",
+     "boards": {
+      "shoulder_pendulum": {
+       "elf": "/home/bam/.cache/moteus-firmware/releases/firmware_v1.1.2/moteus-fw-1.1.2+g657b5c5d1f.elf",
+       "elf_sha256": "86445c7246020aa9884159b70ce561b4811055a543812d0f99102fdf0c104baa",
+       "platform": "stm32g474_r4_11_fdcan1_bridge.repl",
+       "can": "fdcan1",
+       "measured": {
+        "can_id": 11,
+        "uuid": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+        "model": "moteus-r4.11",
+        "hw_version": "family 0 hwrev 8",
+        "sw_version": "1.1.2",
+        "serial": "AD4AOEYwUBkgMTFN",
+        "source": "/archive/datasets/bam_rig/rack_2026-12-11/m2w4_bringup/acceptance_restored/2026-12-11/20261211T022652Z-diagnose-identity.jsonl",
+        "source_sha256": "b0400002250b26a5325802cd026cfd6ea097f2a71e934e2d2d0bd642247318cc"
+       },
+       "otp_uuid": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+       "otp_label": "SIMULATION INPUT: the UUID the board reported over CAN (register readback), placed at 0x1FFF7000; not a raw OTP dump",
+       "config_page": {
+        "what": "conf set id.id 11; conf write -- by the image, from an erased page",
+        "model": "moteus-r4.11",
+        "platform": "stm32g474_r4_11_fdcan1_bridge.repl",
+        "elf": "/home/bam/.cache/moteus-firmware/releases/firmware_v1.1.2/moteus-fw-1.1.2+g657b5c5d1f.elf",
+        "elf_sha256": "86445c7246020aa9884159b70ce561b4811055a543812d0f99102fdf0c104baa",
+        "otp_sha256": "8ae17593657102b8e0b1005294731ae1ad228eb9b4078d79d04abd10f8b6ceb0",
+        "page_sha256": "5e5cf06c162e7712a24b375a4b20dbbf64822214d98f8d34fd6dc6352aaa957e",
+        "run": "/archive/datasets/bam_rig/pendulum_m1_sim/release-rack/config-pages/6f74214b2cb574cd-run"
+       },
+       "run": "/archive/datasets/bam_rig/pendulum_m1_sim/release-rack/runs/2026-12-11T06-28-52Z-wrist_pendulum-S1-3814423/shoulder_pendulum"
+      },
+      "wrist_pendulum": {
+       "elf": "/home/bam/.cache/moteus-firmware/releases/firmware_v1.1.2/moteus-fw-1.1.2+g657b5c5d1f.elf",
+       "elf_sha256": "86445c7246020aa9884159b70ce561b4811055a543812d0f99102fdf0c104baa",
+       "platform": "stm32g474_stage9_c1_fdcan_bridge.repl",
+       "can": "fdcan2",
+       "measured": {
+        "can_id": 15,
+        "uuid": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+        "model": "moteus-c1",
+        "hw_version": "family 2 hwrev 0",
+        "sw_version": "1.1.2",
+        "serial": "AE4AJjgwUAUgOTdX",
+        "source": "/archive/datasets/bam_rig/rack_2026-12-11/m2w4_bringup/acceptance_restored/2026-12-11/20261211T022652Z-diagnose-identity.jsonl",
+        "source_sha256": "b0400002250b26a5325802cd026cfd6ea097f2a71e934e2d2d0bd642247318cc"
+       },
+       "otp_uuid": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+       "otp_label": "SIMULATION INPUT: the UUID the board reported over CAN (register readback), placed at 0x1FFF7000; not a raw OTP dump",
+       "config_page": {
+        "what": "conf set id.id 15; conf write -- by the image, from an erased page",
+        "model": "moteus-c1",
+        "platform": "stm32g474_stage9_c1_fdcan_bridge.repl",
+        "elf": "/home/bam/.cache/moteus-firmware/releases/firmware_v1.1.2/moteus-fw-1.1.2+g657b5c5d1f.elf",
+        "elf_sha256": "86445c7246020aa9884159b70ce561b4811055a543812d0f99102fdf0c104baa",
+        "otp_sha256": "bcfc63514090457522f09a7c1ba3a096909109b217404caf6236d4778c8be54b",
+        "page_sha256": "931f70654ebf0d2aa9015e3502cb2fc50954ae4470b4365933b644436b358952",
+        "run": "/archive/datasets/bam_rig/pendulum_m1_sim/release-rack/config-pages/652db3084c573cce-run"
+       },
+       "run": "/archive/datasets/bam_rig/pendulum_m1_sim/release-rack/runs/2026-12-11T06-28-52Z-wrist_pendulum-S1-3814423/wrist_pendulum"
+      }
+     },
+     "bus_frames": 79,
+     "detected_board": {
+      "hw_version": "family 2 hwrev 0",
+      "model_id": "mjbots-moteus-c1",
+      "firmware_version": "0x010100"
+     },
+     "measured_board": "family 2 hwrev 0",
+     "virtual_s": 0.694,
+     "reason": "CAN id, routing, uuid and the firmware of record answered by the genuine release images on one simulated bus (inputs: measured UUID as OTP, image-written config page)"
+    },
+    "duration_s": 16.4946
+   },
+   "fault_answer": {
+    "status": "fail",
+    "measurements": [
+     {
+      "name": "answered_on_can_id",
+      "value": 15,
+      "unit": "",
+      "low": 15,
+      "high": 15,
+      "outcome": "pass"
+     },
+     {
+      "name": "query_reply_position_rad",
+      "value": 0.0,
+      "unit": "rad",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "replies_to_can_15_on_the_shared_bus",
+      "value": 1,
+      "unit": "",
+      "low": 1,
+      "high": 1,
+      "outcome": "pass"
+     },
+     {
+      "name": "replies_to_free_can_16",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "board_uuid_vs_record",
+      "value": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "image_git_hash_vs_its_elf",
+      "value": "6f063a90a97012dc9f6ccc420390c5a6cc55fac7",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "detected_board_vs_readback",
+      "value": "family 2 hwrev 0",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "firmware_of_record_1.1.2_657b5c5",
+      "value": "6f063a90a97012dc9f6ccc420390c5a6cc55fac7",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "fail"
+     }
+    ],
+    "evidence": {
+     "backend": "genuine release images in Renode on one simulated CAN-FD bus (S1 only)",
+     "record": "/archive/datasets/bam_rig/rack_2026-12-02/acceptance_laned/record/deployment_origin_main_da4b6c24a.json",
+     "faults": [
+      "wrist_pendulum.servo.S1.image"
+     ],
+     "injected": [
+      "the slot's twin board runs another image (git telemetry reports moteus 1.0.0, 6f063a9)"
+     ],
+     "slot": "wrist_pendulum",
+     "component": "can15",
+     "can_id": 15,
+     "adapter_serial": "272813EF",
+     "record_uuid": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+     "record_board": "moteus",
+     "record_motor": "unknown GIM-family (Kv 98.9, R 0.983 ohm, 28 poles: not the GIM4305 of CAN 1/14)",
+     "id_bracket": {},
+     "answering_ids": [
+      15
+     ],
+     "stray_reply_ids": [],
+     "identity_reported": {
+      "uuid": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+      "git_hash": "6f063a90a97012dc9f6ccc420390c5a6cc55fac7",
+      "release": "1.0.0",
+      "error": null
+     },
+     "record_firmware": "1.1.2",
+     "record_firmware_git": "657b5c5",
+     "boards": {
+      "shoulder_pendulum": {
+       "elf": "/home/bam/.cache/moteus-firmware/releases/firmware_v1.1.2/moteus-fw-1.1.2+g657b5c5d1f.elf",
+       "elf_sha256": "86445c7246020aa9884159b70ce561b4811055a543812d0f99102fdf0c104baa",
+       "platform": "stm32g474_r4_11_fdcan1_bridge.repl",
+       "can": "fdcan1",
+       "measured": {
+        "can_id": 11,
+        "uuid": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+        "model": "moteus-r4.11",
+        "hw_version": "family 0 hwrev 8",
+        "sw_version": "1.1.2",
+        "serial": "AD4AOEYwUBkgMTFN",
+        "source": "/archive/datasets/bam_rig/rack_2026-12-11/m2w4_bringup/acceptance_restored/2026-12-11/20261211T022652Z-diagnose-identity.jsonl",
+        "source_sha256": "b0400002250b26a5325802cd026cfd6ea097f2a71e934e2d2d0bd642247318cc"
+       },
+       "otp_uuid": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+       "otp_label": "SIMULATION INPUT: the UUID the board reported over CAN (register readback), placed at 0x1FFF7000; not a raw OTP dump",
+       "config_page": {
+        "what": "conf set id.id 11; conf write -- by the image, from an erased page",
+        "model": "moteus-r4.11",
+        "platform": "stm32g474_r4_11_fdcan1_bridge.repl",
+        "elf": "/home/bam/.cache/moteus-firmware/releases/firmware_v1.1.2/moteus-fw-1.1.2+g657b5c5d1f.elf",
+        "elf_sha256": "86445c7246020aa9884159b70ce561b4811055a543812d0f99102fdf0c104baa",
+        "otp_sha256": "8ae17593657102b8e0b1005294731ae1ad228eb9b4078d79d04abd10f8b6ceb0",
+        "page_sha256": "5e5cf06c162e7712a24b375a4b20dbbf64822214d98f8d34fd6dc6352aaa957e",
+        "run": "/archive/datasets/bam_rig/pendulum_m1_sim/release-rack/config-pages/6f74214b2cb574cd-run"
+       },
+       "run": "/archive/datasets/bam_rig/pendulum_m1_sim/release-rack/runs/2026-12-11T06-29-19Z-wrist_pendulum-S1-3814423/shoulder_pendulum"
+      },
+      "wrist_pendulum": {
+       "elf": "/home/bam/.cache/moteus-firmware/releases/firmware_v1.0.0/moteus-fw-1.0.0+g6f063a90a9.elf",
+       "elf_sha256": "abac88a5c1a2496c38cf9996d7e98784ccfbf6e7a2d54f724b3edf3756b04a94",
+       "platform": "stm32g474_stage9_c1_fdcan_bridge.repl",
+       "can": "fdcan2",
+       "measured": {
+        "can_id": 15,
+        "uuid": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+        "model": "moteus-c1",
+        "hw_version": "family 2 hwrev 0",
+        "sw_version": "1.1.2",
+        "serial": "AE4AJjgwUAUgOTdX",
+        "source": "/archive/datasets/bam_rig/rack_2026-12-11/m2w4_bringup/acceptance_restored/2026-12-11/20261211T022652Z-diagnose-identity.jsonl",
+        "source_sha256": "b0400002250b26a5325802cd026cfd6ea097f2a71e934e2d2d0bd642247318cc"
+       },
+       "otp_uuid": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+       "otp_label": "SIMULATION INPUT: the UUID the board reported over CAN (register readback), placed at 0x1FFF7000; not a raw OTP dump",
+       "config_page": {
+        "what": "conf set id.id 15; conf write -- by the image, from an erased page",
+        "model": "moteus-c1",
+        "platform": "stm32g474_stage9_c1_fdcan_bridge.repl",
+        "elf": "/home/bam/.cache/moteus-firmware/releases/firmware_v1.0.0/moteus-fw-1.0.0+g6f063a90a9.elf",
+        "elf_sha256": "abac88a5c1a2496c38cf9996d7e98784ccfbf6e7a2d54f724b3edf3756b04a94",
+        "otp_sha256": "bcfc63514090457522f09a7c1ba3a096909109b217404caf6236d4778c8be54b",
+        "page_sha256": "a7772719661e81ead0081bfe9620824407b077117f82c48513c80480dae33d24",
+        "run": "/archive/datasets/bam_rig/pendulum_m1_sim/release-rack/config-pages/4ba96547cfd3377a-run"
+       },
+       "run": "/archive/datasets/bam_rig/pendulum_m1_sim/release-rack/runs/2026-12-11T06-29-19Z-wrist_pendulum-S1-3814423/wrist_pendulum"
+      }
+     },
+     "bus_frames": 81,
+     "detected_board": {
+      "hw_version": "family 2 hwrev 0",
+      "model_id": "mjbots-moteus-c1",
+      "firmware_version": "0x010000"
+     },
+     "measured_board": "family 2 hwrev 0",
+     "virtual_s": 0.698
+    },
+    "duration_s": 17.1043
+   }
+  },
+  {
+   "gate": "wrist_pendulum.servo.S1",
+   "nominal": "pass",
+   "fault": "another board in the slot: a real board of the record installed in no rack slot (the slot's own previous_boards first, else the first other component with a uuid of record)",
+   "fault_id": "wrist_pendulum.servo.S1.uuid",
+   "under_fault": "fail",
+   "control_red": true,
+   "control_judgeable": true,
+   "nominal_answer": {
+    "status": "pass",
+    "measurements": [
+     {
+      "name": "answered_on_can_id",
+      "value": 15,
+      "unit": "",
+      "low": 15,
+      "high": 15,
+      "outcome": "pass"
+     },
+     {
+      "name": "query_reply_position_rad",
+      "value": 0.0,
+      "unit": "rad",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "replies_to_can_15_on_the_shared_bus",
+      "value": 1,
+      "unit": "",
+      "low": 1,
+      "high": 1,
+      "outcome": "pass"
+     },
+     {
+      "name": "replies_to_free_can_16",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "board_uuid_vs_record",
+      "value": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "image_git_hash_vs_its_elf",
+      "value": "657b5c5d1fdca6ceddd066752c2ba26f3d0b3629",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "detected_board_vs_readback",
+      "value": "family 2 hwrev 0",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "firmware_of_record_1.1.2_657b5c5",
+      "value": "657b5c5d1fdca6ceddd066752c2ba26f3d0b3629",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     }
+    ],
+    "evidence": {
+     "backend": "genuine release images in Renode on one simulated CAN-FD bus (S1 only)",
+     "record": "/archive/datasets/bam_rig/rack_2026-12-02/acceptance_laned/record/deployment_origin_main_da4b6c24a.json",
+     "faults": [],
+     "injected": [],
+     "slot": "wrist_pendulum",
+     "component": "can15",
+     "can_id": 15,
+     "adapter_serial": "272813EF",
+     "record_uuid": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+     "record_board": "moteus",
+     "record_motor": "unknown GIM-family (Kv 98.9, R 0.983 ohm, 28 poles: not the GIM4305 of CAN 1/14)",
+     "id_bracket": {},
+     "answering_ids": [
+      15
+     ],
+     "stray_reply_ids": [],
+     "identity_reported": {
+      "uuid": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+      "git_hash": "657b5c5d1fdca6ceddd066752c2ba26f3d0b3629",
+      "release": "1.1.2",
+      "error": null
+     },
+     "record_firmware": "1.1.2",
+     "record_firmware_git": "657b5c5",
+     "boards": {
+      "shoulder_pendulum": {
+       "elf": "/home/bam/.cache/moteus-firmware/releases/firmware_v1.1.2/moteus-fw-1.1.2+g657b5c5d1f.elf",
+       "elf_sha256": "86445c7246020aa9884159b70ce561b4811055a543812d0f99102fdf0c104baa",
+       "platform": "stm32g474_r4_11_fdcan1_bridge.repl",
+       "can": "fdcan1",
+       "measured": {
+        "can_id": 11,
+        "uuid": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+        "model": "moteus-r4.11",
+        "hw_version": "family 0 hwrev 8",
+        "sw_version": "1.1.2",
+        "serial": "AD4AOEYwUBkgMTFN",
+        "source": "/archive/datasets/bam_rig/rack_2026-12-11/m2w4_bringup/acceptance_restored/2026-12-11/20261211T022652Z-diagnose-identity.jsonl",
+        "source_sha256": "b0400002250b26a5325802cd026cfd6ea097f2a71e934e2d2d0bd642247318cc"
+       },
+       "otp_uuid": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+       "otp_label": "SIMULATION INPUT: the UUID the board reported over CAN (register readback), placed at 0x1FFF7000; not a raw OTP dump",
+       "config_page": {
+        "what": "conf set id.id 11; conf write -- by the image, from an erased page",
+        "model": "moteus-r4.11",
+        "platform": "stm32g474_r4_11_fdcan1_bridge.repl",
+        "elf": "/home/bam/.cache/moteus-firmware/releases/firmware_v1.1.2/moteus-fw-1.1.2+g657b5c5d1f.elf",
+        "elf_sha256": "86445c7246020aa9884159b70ce561b4811055a543812d0f99102fdf0c104baa",
+        "otp_sha256": "8ae17593657102b8e0b1005294731ae1ad228eb9b4078d79d04abd10f8b6ceb0",
+        "page_sha256": "5e5cf06c162e7712a24b375a4b20dbbf64822214d98f8d34fd6dc6352aaa957e",
+        "run": "/archive/datasets/bam_rig/pendulum_m1_sim/release-rack/config-pages/6f74214b2cb574cd-run"
+       },
+       "run": "/archive/datasets/bam_rig/pendulum_m1_sim/release-rack/runs/2026-12-11T06-28-52Z-wrist_pendulum-S1-3814423/shoulder_pendulum"
+      },
+      "wrist_pendulum": {
+       "elf": "/home/bam/.cache/moteus-firmware/releases/firmware_v1.1.2/moteus-fw-1.1.2+g657b5c5d1f.elf",
+       "elf_sha256": "86445c7246020aa9884159b70ce561b4811055a543812d0f99102fdf0c104baa",
+       "platform": "stm32g474_stage9_c1_fdcan_bridge.repl",
+       "can": "fdcan2",
+       "measured": {
+        "can_id": 15,
+        "uuid": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+        "model": "moteus-c1",
+        "hw_version": "family 2 hwrev 0",
+        "sw_version": "1.1.2",
+        "serial": "AE4AJjgwUAUgOTdX",
+        "source": "/archive/datasets/bam_rig/rack_2026-12-11/m2w4_bringup/acceptance_restored/2026-12-11/20261211T022652Z-diagnose-identity.jsonl",
+        "source_sha256": "b0400002250b26a5325802cd026cfd6ea097f2a71e934e2d2d0bd642247318cc"
+       },
+       "otp_uuid": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+       "otp_label": "SIMULATION INPUT: the UUID the board reported over CAN (register readback), placed at 0x1FFF7000; not a raw OTP dump",
+       "config_page": {
+        "what": "conf set id.id 15; conf write -- by the image, from an erased page",
+        "model": "moteus-c1",
+        "platform": "stm32g474_stage9_c1_fdcan_bridge.repl",
+        "elf": "/home/bam/.cache/moteus-firmware/releases/firmware_v1.1.2/moteus-fw-1.1.2+g657b5c5d1f.elf",
+        "elf_sha256": "86445c7246020aa9884159b70ce561b4811055a543812d0f99102fdf0c104baa",
+        "otp_sha256": "bcfc63514090457522f09a7c1ba3a096909109b217404caf6236d4778c8be54b",
+        "page_sha256": "931f70654ebf0d2aa9015e3502cb2fc50954ae4470b4365933b644436b358952",
+        "run": "/archive/datasets/bam_rig/pendulum_m1_sim/release-rack/config-pages/652db3084c573cce-run"
+       },
+       "run": "/archive/datasets/bam_rig/pendulum_m1_sim/release-rack/runs/2026-12-11T06-28-52Z-wrist_pendulum-S1-3814423/wrist_pendulum"
+      }
+     },
+     "bus_frames": 79,
+     "detected_board": {
+      "hw_version": "family 2 hwrev 0",
+      "model_id": "mjbots-moteus-c1",
+      "firmware_version": "0x010100"
+     },
+     "measured_board": "family 2 hwrev 0",
+     "virtual_s": 0.694,
+     "reason": "CAN id, routing, uuid and the firmware of record answered by the genuine release images on one simulated bus (inputs: measured UUID as OTP, image-written config page)"
+    },
+    "duration_s": 16.4946
+   },
+   "fault_answer": {
+    "status": "fail",
+    "measurements": [
+     {
+      "name": "answered_on_can_id",
+      "value": 15,
+      "unit": "",
+      "low": 15,
+      "high": 15,
+      "outcome": "pass"
+     },
+     {
+      "name": "query_reply_position_rad",
+      "value": 0.0,
+      "unit": "rad",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "replies_to_can_15_on_the_shared_bus",
+      "value": 1,
+      "unit": "",
+      "low": 1,
+      "high": 1,
+      "outcome": "pass"
+     },
+     {
+      "name": "replies_to_free_can_16",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "board_uuid_vs_record",
+      "value": "22fb62f0-0775-438d-a057-91eb1f14af57",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "fail"
+     },
+     {
+      "name": "image_git_hash_vs_its_elf",
+      "value": "657b5c5d1fdca6ceddd066752c2ba26f3d0b3629",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "detected_board_vs_readback",
+      "value": "family 2 hwrev 0",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "firmware_of_record_1.1.2_657b5c5",
+      "value": "657b5c5d1fdca6ceddd066752c2ba26f3d0b3629",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     }
+    ],
+    "evidence": {
+     "backend": "genuine release images in Renode on one simulated CAN-FD bus (S1 only)",
+     "record": "/archive/datasets/bam_rig/rack_2026-12-02/acceptance_laned/record/deployment_origin_main_da4b6c24a.json",
+     "faults": [
+      "wrist_pendulum.servo.S1.uuid"
+     ],
+     "injected": [
+      "another board in the slot: a real board of the record installed in no rack slot (the slot's own previous_boards first, else the first other component with a uuid of record)"
+     ],
+     "slot": "wrist_pendulum",
+     "component": "can15",
+     "can_id": 15,
+     "adapter_serial": "272813EF",
+     "record_uuid": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+     "record_board": "moteus",
+     "record_motor": "unknown GIM-family (Kv 98.9, R 0.983 ohm, 28 poles: not the GIM4305 of CAN 1/14)",
+     "id_bracket": {},
+     "answering_ids": [
+      15
+     ],
+     "stray_reply_ids": [],
+     "identity_reported": {
+      "uuid": "22fb62f0-0775-438d-a057-91eb1f14af57",
+      "git_hash": "657b5c5d1fdca6ceddd066752c2ba26f3d0b3629",
+      "release": "1.1.2",
+      "error": null
+     },
+     "record_firmware": "1.1.2",
+     "record_firmware_git": "657b5c5",
+     "boards": {
+      "shoulder_pendulum": {
+       "elf": "/home/bam/.cache/moteus-firmware/releases/firmware_v1.1.2/moteus-fw-1.1.2+g657b5c5d1f.elf",
+       "elf_sha256": "86445c7246020aa9884159b70ce561b4811055a543812d0f99102fdf0c104baa",
+       "platform": "stm32g474_r4_11_fdcan1_bridge.repl",
+       "can": "fdcan1",
+       "measured": {
+        "can_id": 11,
+        "uuid": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+        "model": "moteus-r4.11",
+        "hw_version": "family 0 hwrev 8",
+        "sw_version": "1.1.2",
+        "serial": "AD4AOEYwUBkgMTFN",
+        "source": "/archive/datasets/bam_rig/rack_2026-12-11/m2w4_bringup/acceptance_restored/2026-12-11/20261211T022652Z-diagnose-identity.jsonl",
+        "source_sha256": "b0400002250b26a5325802cd026cfd6ea097f2a71e934e2d2d0bd642247318cc"
+       },
+       "otp_uuid": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+       "otp_label": "SIMULATION INPUT: the UUID the board reported over CAN (register readback), placed at 0x1FFF7000; not a raw OTP dump",
+       "config_page": {
+        "what": "conf set id.id 11; conf write -- by the image, from an erased page",
+        "model": "moteus-r4.11",
+        "platform": "stm32g474_r4_11_fdcan1_bridge.repl",
+        "elf": "/home/bam/.cache/moteus-firmware/releases/firmware_v1.1.2/moteus-fw-1.1.2+g657b5c5d1f.elf",
+        "elf_sha256": "86445c7246020aa9884159b70ce561b4811055a543812d0f99102fdf0c104baa",
+        "otp_sha256": "8ae17593657102b8e0b1005294731ae1ad228eb9b4078d79d04abd10f8b6ceb0",
+        "page_sha256": "5e5cf06c162e7712a24b375a4b20dbbf64822214d98f8d34fd6dc6352aaa957e",
+        "run": "/archive/datasets/bam_rig/pendulum_m1_sim/release-rack/config-pages/6f74214b2cb574cd-run"
+       },
+       "run": "/archive/datasets/bam_rig/pendulum_m1_sim/release-rack/runs/2026-12-11T06-29-36Z-wrist_pendulum-S1-3814423/shoulder_pendulum"
+      },
+      "wrist_pendulum": {
+       "elf": "/home/bam/.cache/moteus-firmware/releases/firmware_v1.1.2/moteus-fw-1.1.2+g657b5c5d1f.elf",
+       "elf_sha256": "86445c7246020aa9884159b70ce561b4811055a543812d0f99102fdf0c104baa",
+       "platform": "stm32g474_stage9_c1_fdcan_bridge.repl",
+       "can": "fdcan2",
+       "measured": {
+        "can_id": 15,
+        "uuid": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+        "model": "moteus-c1",
+        "hw_version": "family 2 hwrev 0",
+        "sw_version": "1.1.2",
+        "serial": "AE4AJjgwUAUgOTdX",
+        "source": "/archive/datasets/bam_rig/rack_2026-12-11/m2w4_bringup/acceptance_restored/2026-12-11/20261211T022652Z-diagnose-identity.jsonl",
+        "source_sha256": "b0400002250b26a5325802cd026cfd6ea097f2a71e934e2d2d0bd642247318cc"
+       },
+       "otp_uuid": "22fb62f0-0775-438d-a057-91eb1f14af57",
+       "otp_label": "SIMULATION INPUT: the UUID the board reported over CAN (register readback), placed at 0x1FFF7000; not a raw OTP dump",
+       "config_page": {
+        "what": "conf set id.id 15; conf write -- by the image, from an erased page",
+        "model": "moteus-c1",
+        "platform": "stm32g474_stage9_c1_fdcan_bridge.repl",
+        "elf": "/home/bam/.cache/moteus-firmware/releases/firmware_v1.1.2/moteus-fw-1.1.2+g657b5c5d1f.elf",
+        "elf_sha256": "86445c7246020aa9884159b70ce561b4811055a543812d0f99102fdf0c104baa",
+        "otp_sha256": "4278d7945721f022cd196de44813219bc88ca574ba958e4410a7d33a5b5d39a9",
+        "page_sha256": "e8ba4212ec5c6ffa4f14f7d45080f88ade1a3383a44cee817de1b00664eeb07e",
+        "run": "/archive/datasets/bam_rig/pendulum_m1_sim/release-rack/config-pages/812b0a257a9caf84-run"
+       },
+       "run": "/archive/datasets/bam_rig/pendulum_m1_sim/release-rack/runs/2026-12-11T06-29-36Z-wrist_pendulum-S1-3814423/wrist_pendulum"
+      }
+     },
+     "bus_frames": 82,
+     "detected_board": {
+      "hw_version": "family 2 hwrev 0",
+      "model_id": "mjbots-moteus-c1",
+      "firmware_version": "0x010100"
+     },
+     "measured_board": "family 2 hwrev 0",
+     "virtual_s": 0.7
+    },
+    "duration_s": 16.5527
+   }
+  }
+ ]
+}

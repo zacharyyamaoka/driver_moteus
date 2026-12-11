@@ -50,6 +50,7 @@ import asyncio
 import json
 import math
 import sys
+import os
 import time
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
@@ -71,6 +72,11 @@ HYPOTHETICAL_ROOT = Path.home() / ".local/share/robot_acceptance_hypothetical"
 SCENARIO = "hypothetical: declared parts, no unit installed"
 GRAVITY_M_S2 = 9.81
 SERVO_GATES = ("S1", "S2", "S3", "S5")
+# "twin": every gate on the firmware twin (a port of e158ce7). "release": S1 only, on the installed boards' GENUINE
+# release images in Renode on one simulated bus (rack_release_image.py); the other gates need a motor model and stay
+# on the twin.
+BACKENDS = {"twin": "firmware twin (port of e158ce7)",
+            "release": "genuine release images in Renode on one simulated CAN-FD bus (S1 only)"}
 # WHY these units in these slots: robot_skills Linked Deployments (links.py installs.jsonl) installs moteus:e68d08fb in
 # shoulder_pendulum and moteus:3d5b7053 in wrist_pendulum; the bridge re-checks that against links.unit_in before a run.
 SLOT_UNITS = {"shoulder_pendulum": "e68d08fb", "wrist_pendulum": "3d5b7053"}
@@ -401,6 +407,31 @@ def _uuid_answers(bus: Any, can_id: int) -> list[tuple[int, str]]:
     return [(int(getattr(r, "id", -1)), _uuid_of(r)) for r in replies or ()]
 
 
+def _detected_board(servo: Any) -> dict:
+    """``tel get firmware`` from the board's own image: {"hw_version": "family F hwrev R", "model_id", ...}."""
+    from .diagnostics import board_model_id, read_telemetry
+
+    async def read() -> Any:
+        stream = await servo._console()
+        return await asyncio.wait_for(read_telemetry(stream, "firmware", servo.servo._moteus), servo.telemetry_timeout_s)
+
+    try:
+        info = servo._run(read())
+        family, hwrev = int(info.family), int(info.hwrev)
+    except Exception as error:  # noqa: BLE001
+        return {"hw_version": None, "error": f"{type(error).__name__}: {error}"}
+    return {"hw_version": f"family {family} hwrev {hwrev}", "model_id": board_model_id(family, hwrev),
+            "firmware_version": f"0x{int(getattr(info, 'version', 0)):06x}"}
+
+
+def _elf_git_hash(elf: Path) -> str | None:
+    """The git hash an ELF carries as moteus::kGitHash (40 lowercase hex, NUL-terminated in .data)."""
+    import re as _re
+
+    found = _re.search(rb"\0([0-9a-f]{40})\0", Path(elf).read_bytes())
+    return found.group(1).decode() if found else None
+
+
 def _close_enough(want: float, got: float | None, tolerance: str) -> bool:
     if isinstance(want, float) and math.isnan(want):  # declared unbounded: the board must read back NaN (no limit)
         return got is not None and isinstance(got, float) and math.isnan(got)
@@ -434,8 +465,13 @@ class RackTwinAcceptance:
     acceptance_mode = "twin"
 
     def __init__(self, faults: Iterable[str] = (), *, period_s: float = 0.01, record_path: Path = RACK_RECORD,
-                 profile: Mapping[str, Any] | None = None, hypothetical: bool = False) -> None:
+                 profile: Mapping[str, Any] | None = None, hypothetical: bool = False, backend: str = "twin") -> None:
         faults = tuple(faults)
+        if backend not in BACKENDS:
+            raise ValueError(f"backend {backend!r}: one of {sorted(BACKENDS)}")
+        if backend == "release" and hypothetical:
+            raise ValueError("the release backend runs the INSTALLED boards' images; the empty slots have none")
+        self.backend = backend
         bad = [f for f in faults if _fault_kind(f) not in FAULTS]
         if bad:
             raise ValueError(f"no twin fault {bad}; a fault is a gate id (+ .image / .uuid on S1), kinds {sorted(FAULTS)}")
@@ -561,9 +597,14 @@ class RackTwinAcceptance:
             if gate_id == "R1":
                 answer = self._gate_R1() if not self.hypothetical else {"status": "not_run", "evidence": {
                     "reason": "R1 is the installed rack's gate; the hypothetical scenario does not answer it"}}
+            elif self.backend == "release" and not (slot in SLOT_UNITS and rest == "S1"):
+                answer = {"status": "not_run", "evidence": {
+                    "reason": f"{gate_id}: the release backend answers the installed slots' S1 only; "
+                              "motion and config gates run on the twin backend"}}
             elif slot in SLOT_UNITS and rest in SERVO_GATES and not self.hypothetical:
                 board = self.boards[slot]
-                answer = getattr(self, f"_gate_{rest}")(board)
+                answer = (self._gate_S1_release(board) if self.backend == "release" and rest == "S1"
+                          else getattr(self, f"_gate_{rest}")(board))
             elif head in EMPTY_SLOTS and tail in SERVO_GATES:
                 if not self.hypothetical:
                     answer = {"status": "not_run", "evidence": {"reason": "the slot is empty (no unit installed)"}}
@@ -704,6 +745,100 @@ class RackTwinAcceptance:
                 f"image matches its profile; the firmware of record ({board.firmware}, {board.firmware_git}) is NOT "
                 "shown: the twin runs a port of e158ce7, which differs from 657b5c5 (twin_only.firmware). Partial until "
                 "a twin of the record's image exists.")
+        return {"status": status, "measurements": measurements, "evidence": evidence}
+
+    def _gate_S1_release(self, board: RackBoard) -> dict:
+        """S1 on the GENUINE release images (rack_release_image.py): every installed board on the adapter boots its
+        measured release ELF with its measured UUID in OTP (simulation input) from the config page the image itself
+        wrote, all on one simulated bus. Same questions as the twin's S1; the firmware of record is JUDGED here."""
+        from .hardware import MoteusCommunicationError
+        from .rack_release_image import RUNS, ReleaseMember, ReleaseUnavailable, measured_board, release_bus, release_elf
+
+        members = []
+        for member in self._bus_boards(board):
+            measured = measured_board(member.adapter_serial, member.can_id)
+            if measured.sw_version is None:
+                raise RecordMissing(f"{member.slot}: no measured firmware version for CAN {member.can_id} in the "
+                                    "identity readback")
+            can_id = self._free_can_id(member) if self._faulted(member.slot, "S1") else member.can_id
+            otp_uuid = measured.uuid
+            if self._faulted(member.slot, "S1.uuid") or self._faulted(member.slot, "R1"):
+                if member.other_uuid is None:
+                    raise RecordMissing(f"{member.slot}: no other board on record to put in the slot")
+                otp_uuid = member.other_uuid
+            try:
+                elf = release_elf("1.0.0" if self._faulted(member.slot, "S1.image") else measured.sw_version)
+            except ReleaseUnavailable as error:
+                raise RecordMissing(str(error)) from None
+            members.append(ReleaseMember(member.slot, can_id, measured, otp_uuid, elf))
+        run_dir = RUNS / f"{time.strftime('%Y-%m-%dT%H-%M-%SZ', time.gmtime())}-{board.slot}-S1-{os.getpid()}"
+        try:
+            bus, booted = release_bus(members, run_dir)
+        except ReleaseUnavailable as error:
+            return {"status": "not_run", "evidence": {**self._evidence(board), "backend": BACKENDS["release"],
+                                                      "reason": f"release backend unavailable: {error}"}}
+        try:
+            servo = self.servo(bus, board)
+            try:
+                id_seen = servo._run(servo._conf_read(()))
+                state = servo.read()
+            except (MoteusCommunicationError, TimeoutError, asyncio.TimeoutError) as error:
+                # nothing answered on the board's id within the part's bounds: the image is not at that id
+                servo.close()
+                return {"status": "fail", "measurements": [measurement("answered_on_can_id", None, outcome="fail")],
+                        "evidence": {**self._evidence(board, error=f"{type(error).__name__}: {error}"),
+                                     "backend": BACKENDS["release"], "boards": booted,
+                                     "answering_ids_on_free_probe": _replies_to(bus, self._free_can_id(board))}}
+            try:
+                identity = servo.identity()
+            except Exception as error:  # noqa: BLE001
+                identity = {"error": f"{type(error).__name__}: {error}"}
+            # The board the IMAGE detected from its straps (stock `tel get firmware`: family, hwrev), independent of
+            # the OTP / config inputs. WHY (driver-moteus-d8, 2026-12-10): a c1 platform given the shoulder's OTP still
+            # reads family 2 hwrev 0, so this row catches a wrong board model in the slot that uuid and git cannot.
+            detected = _detected_board(servo)
+            answering = _replies_to(bus, board.can_id)
+            free = self._free_can_id(board)
+            stray = _replies_to(bus, free)
+            servo.close()
+            self._clock_s = bus.clock.monotonic()
+        finally:
+            bus.close()
+        uuid = str(identity.get("uuid") or "").lower()
+        git_hash = (identity.get("git_hash") or "").lower() or None
+        own_elf = next(m.elf for m in members if m.slot == board.slot)
+        elf_hash = _elf_git_hash(own_elf)
+        uuid_outcome = "not_run" if board.uuid is None else "pass" if uuid == board.uuid.lower() else "fail"
+        measured_hw = next(m.measured.hw_version for m in members if m.slot == board.slot)
+        of_record = bool(git_hash and git_hash.startswith(board.firmware_git.lower())
+                         and identity.get("firmware") == board.firmware)
+        measurements = [
+            measurement("answered_on_can_id", board.can_id, "", board.can_id, board.can_id),
+            measurement("query_reply_position_rad", float(state.position[0]), "rad"),
+            measurement(f"replies_to_can_{board.can_id}_on_the_shared_bus", len(answering), "", 1, 1),
+            measurement(f"replies_to_free_can_{free}", len(stray), "", 0, 0),
+            measurement("board_uuid_vs_record", uuid or None, "", outcome=uuid_outcome),
+            measurement("image_git_hash_vs_its_elf", git_hash, "", outcome="pass" if git_hash == elf_hash else "fail"),
+            measurement("detected_board_vs_readback", detected.get("hw_version"), "",
+                        outcome="pass" if detected.get("hw_version") and detected["hw_version"] == measured_hw
+                        else "fail"),
+            measurement(f"firmware_of_record_{board.firmware}_{board.firmware_git}", git_hash, "",
+                        outcome="pass" if of_record else "fail"),
+        ]
+        evidence = {**self._evidence(board, id_bracket=id_seen, answering_ids=answering, stray_reply_ids=stray,
+                                     identity_reported={"uuid": uuid or None, "git_hash": git_hash,
+                                                        "release": identity.get("firmware") or None,
+                                                        "error": identity.get("error")},
+                                     record_firmware=board.firmware, record_firmware_git=board.firmware_git),
+                    "backend": BACKENDS["release"], "boards": booted, "bus_frames": len(bus.frames),
+                    "detected_board": detected, "measured_board": measured_hw,
+                    "virtual_s": round(self._clock_s, 6)}
+        evidence.pop("twin_image", None)
+        evidence.pop("twin_only", None)
+        status = _status(measurements, board)
+        if status != "fail":
+            evidence["reason"] = ("CAN id, routing, uuid and the firmware of record answered by the genuine release "
+                                  "images on one simulated bus (inputs: measured UUID as OTP, image-written config page)")
         return {"status": status, "measurements": measurements, "evidence": evidence}
 
     def _gate_S2(self, board: RackBoard) -> dict:
@@ -885,15 +1020,19 @@ def _variants(gate: str) -> list[str]:
 # ---------------------------------------------------------------------------------------------------------- the CLI
 
 
-def controls(record_path: Path = RACK_RECORD, *, hypothetical: bool = False) -> dict:
+def controls(record_path: Path = RACK_RECORD, *, hypothetical: bool = False, backend: str = "twin") -> dict:
     """Every gate nominal and under each of its own faults. ``ok``: no nominal gate fails, and every fault that could be
     injected turns red (a fault whose input is not on record reads not_run and is reported, not counted green)."""
 
     rows = []
-    for gate in HYPOTHETICAL_GATE_IDS if hypothetical else GATE_IDS:
-        nominal = RackTwinAcceptance(record_path=record_path, hypothetical=hypothetical).run_gate(gate)
+    gates = HYPOTHETICAL_GATE_IDS if hypothetical else GATE_IDS
+    if backend == "release":
+        gates = tuple(g for g in gates if g.endswith(".servo.S1"))
+    for gate in gates:
+        nominal = RackTwinAcceptance(record_path=record_path, hypothetical=hypothetical, backend=backend).run_gate(gate)
         for fault in _variants(gate):
-            faulted = RackTwinAcceptance(faults=(fault,), record_path=record_path, hypothetical=hypothetical).run_gate(gate)
+            faulted = RackTwinAcceptance(faults=(fault,), record_path=record_path, hypothetical=hypothetical,
+                                         backend=backend).run_gate(gate)
             rows.append({"gate": gate, "nominal": nominal["status"], "fault": FAULTS[_fault_kind(fault)],
                          "fault_id": fault, "under_fault": faulted["status"],
                          "control_red": faulted["status"] == "fail",
@@ -906,7 +1045,7 @@ def controls(record_path: Path = RACK_RECORD, *, hypothetical: bool = False) -> 
     ok = all(r["nominal"] != "fail" and (r["control_red"] or (hypothetical and r["under_fault"] == "not_run")
                                          or (not r["control_judgeable"] and r["under_fault"] != "pass"))
              for r in rows)
-    return {"schema": "driver_moteus/rack-twin-controls/1", "deployment": DEPLOYMENT,
+    return {"schema": "driver_moteus/rack-twin-controls/1", "deployment": DEPLOYMENT, "backend": backend,
             "scenario": SCENARIO if hypothetical else "installed", "ok": ok, "rows": rows}
 
 
@@ -973,8 +1112,10 @@ def main(argv: list[str] | None = None) -> int:
     one.add_argument("gate")
     one.add_argument("--fault", action="append", default=[])
     one.add_argument("--hypothetical", action="store_true", help="answer an empty slot from its declared parts")
+    one.add_argument("--backend", choices=sorted(BACKENDS), default="twin")
     both = sub.add_parser("controls", help="every gate nominal + under its own faults (exit 1 if a control stays green)")
     both.add_argument("--out", type=Path)
+    both.add_argument("--backend", choices=sorted(BACKENDS), default="twin")
     hyp = sub.add_parser("hypothetical", help="the empty slots' scenario, written outside every scored root")
     hyp.add_argument("--out", type=Path, default=HYPOTHETICAL_ROOT)
     hyp.add_argument("--copy", type=Path, help="also write each slot's receipt here (e.g. the committed evidence folder)")
@@ -988,14 +1129,14 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(answer, default=str))
         return 0
     if args.verb == "gate":
-        print(json.dumps(RackTwinAcceptance(faults=args.fault, hypothetical=args.hypothetical).run_gate(args.gate),
-                         default=str))
+        print(json.dumps(RackTwinAcceptance(faults=args.fault, hypothetical=args.hypothetical,
+                                            backend=args.backend).run_gate(args.gate), default=str))
         return 0
     if args.verb == "hypothetical":
         summary = hypothetical(args.out, args.copy)
         print(json.dumps(summary, indent=1))
         return 0
-    result = controls()
+    result = controls(backend=args.backend)
     if args.out:
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(json.dumps(result, indent=1, default=str) + "\n")

@@ -1,0 +1,9 @@
+// Stage 13 (r4.11): stage 12 + ADC3/4/5 (RM0440 2.2.2: ADC345 @ 0x50000400; per-ADC register map 21.7), the same model
+// as c1 stage 7 (models/stm32g4_adc12_ideal.py). Stage 12 is the control (ADC345 unmapped: mbed's analogin_init ->
+// HAL_ADC_Init fails -> mbed_die). ADC1/2 are not added here: the r4 path does not use them during detection.
+using "stm32g474_r4_11_fdcan.repl"
+
+adc345: Python.PythonPeripheral @ sysbus 0x50000400
+    size: 0x400
+    initable: true
+    filename: "models/stm32g4_adc12_ideal.py"

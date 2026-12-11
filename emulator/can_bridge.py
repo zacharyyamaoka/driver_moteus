@@ -42,7 +42,12 @@ class EmulatedC1Board:
     """One Renode process running the genuine image from reset; the host owns its virtual time."""
 
     def __init__(self, out_dir: Path = OUT, *, boot_s: float = BOOT_S, trace_can: bool = True,
-                 wall_timeout_s: float = 300.0, control_elf: Path | None = None) -> None:
+                 wall_timeout_s: float = 300.0, control_elf: Path | None = None, repl: Path = STAGE9,
+                 can: str = "fdcan2", otp: bytes | None = None, config_page: bytes | None = None) -> None:
+        """``repl``: the board's platform (STAGE9 = the c1). ``can``: its FDCAN instance (c1: fdcan2; r4.x: fdcan1).
+        ``otp``: bytes for the 1 KB OTP area at 0x1FFF7000 (RM0440 3.3.1), the rest erased (0xFF); None leaves OTP
+        unmapped. ``config_page``: the 4 KB persistent-config page at 0x0807F000 (fw/stm32g474.ld) -- an ERASED page is
+        b"\xff" * 4096, a page the firmware itself wrote with `conf write` is what ``save_config_page`` returns."""
         self.out = Path(out_dir)
         self.out.mkdir(parents=True, exist_ok=True)
         self.inbox, self.outbox, self.events = (self.out / "inbox.jsonl", self.out / "outbox.jsonl",
@@ -72,7 +77,22 @@ class EmulatedC1Board:
             raise RuntimeError("the ELF is not the genuine 1.1.2 release image")
         self.elf_sha256 = emu.sha256(self.elf)
         self.symbols = emu.Symbolizer(self.elf)
-        repl = emu.render_repl(STAGE9, self.out)
+        self.can = can
+        loads = []
+        if otp is not None:
+            if len(otp) > 0x400:
+                raise ValueError("the STM32G474 OTP area is 1 KB")
+            image = self.out / "otp.bin"
+            image.write_bytes(bytes(otp) + b"\xff" * (0x400 - len(otp)))
+            loads += ['machine LoadPlatformDescriptionFromString "otp: Memory.MappedMemory @ sysbus 0x1FFF7000 '
+                      '{ size: 0x400 }"', f"sysbus LoadBinary @{image} 0x1FFF7000"]
+        if config_page is not None:
+            if len(config_page) != 0x1000:
+                raise ValueError("the persistent-config page is 4 KB (0x0807F000-0x0807FFFF)")
+            page = self.out / "config_page.bin"
+            page.write_bytes(bytes(config_page))
+            loads.append(f"sysbus LoadBinary @{page} 0x0807F000")
+        repl = emu.render_repl(Path(repl), self.out)
         env = {**os.environ, "MOTEUS_EMU_BRIDGE": str(self.out / "bridge.json")}
         self.console = open(self.out / "console.txt", "w")
         self.proc = subprocess.Popen(
@@ -87,8 +107,9 @@ class EmulatedC1Board:
             f"logFile @{self.out / 'renode.log'}",
             "logLevel 3 console",
             f"sysbus LoadELF @{self.elf}",
+            *loads,
             "cpu VectorTableOffset 0x08000000",
-            *([f"sysbus LogPeripheralAccess {name} true" for name in ("fdcan2", "fdcan_ram")] if trace_can else []),
+            *([f"sysbus LogPeripheralAccess {name} true" for name in (can, "fdcan_ram")] if trace_can else []),
         )
         self.run(boot_s)
 
@@ -139,14 +160,25 @@ class EmulatedC1Board:
         self.virtual_s = round(self.virtual_s + virtual_s, 6)  # WHY round: replay() re-derives gaps from these stamps
 
     def send(self, arbitration_id: int, data: bytes, *, extended: bool | None = None, fd: bool = True,
-             brs: bool = True, rtr: bool = False) -> None:
-        """Put one frame on the bus (the emulation is paused: it arrives at the image's next FDCAN2 access)."""
+             brs: bool = True, rtr: bool = False, origin: str | None = None) -> None:
+        """Put one frame on the bus (the emulation is paused: it arrives at the image's next FDCAN access).
+        ``origin``: which bus node sent it (None = the host adapter), kept in the inbox record."""
         frame = {"id": int(arbitration_id), "xtd": bool(arbitration_id > 0x7FF if extended is None else extended),
                  "fdf": bool(fd), "brs": bool(brs), "rtr": bool(rtr), "data": bytes(data).hex(),
                  "at_virtual_s": round(self.virtual_s, 6)}
+        if origin is not None:
+            frame["origin"] = origin
         self.frames_in.append(frame)
         with open(self.inbox, "a") as fh:
             fh.write(json.dumps(frame) + "\n")
+
+    def save_config_page(self) -> bytes:
+        """The 4 KB persistent-config page as the firmware left it (read through Renode's monitor python)."""
+        target = self.out / "saved_config_page.bin"
+        target.unlink(missing_ok=True)
+        self.monitor(f'python "import System; System.IO.File.WriteAllBytes(\'{target}\', '
+                     f'monitor.Machine.SystemBus.ReadBytes(0x0807F000, 4096))"')
+        return target.read_bytes()
 
     def transmitted(self) -> list[dict]:
         """Frames the image transmitted since the last call (bytes read from its own Tx buffers)."""
@@ -279,6 +311,96 @@ class EmulatedImageTransport:
 
     def close(self) -> None:
         pass
+
+
+class _BusClock:
+    def __init__(self, bus: "SharedEmulatedBus") -> None:
+        self._bus = bus
+
+    def monotonic(self) -> float:
+        return self._bus.boards[0].virtual_s
+
+
+class SharedEmulatedBus:
+    """Several emulated images on ONE simulated CAN-FD bus, the moteus transport protocol (like rack_acceptance's
+    SharedTwinBus). Every host frame reaches every board; every frame a board transmits reaches every OTHER board at
+    the next slice (each board's own filters decide, as on a real bus); all boards advance in the same virtual-time
+    slices. Replies for a command are the transmitted frames whose source is the command's destination, from ANY
+    board -- so two boards on one id both answer, and an unaddressed board is simply silent.
+
+    NOT modelled: arbitration between simultaneous transmitters (frames are delivered in board order), bit time."""
+
+    def __init__(self, boards: dict[str, EmulatedC1Board], *, slice_s: float = SLICE_S, max_slices: int = 10) -> None:
+        self.boards = list(boards.values())
+        self.names = list(boards)
+        self.slice_s, self.max_slices = slice_s, max_slices
+        self.clock = _BusClock(self)
+        self.frames: list[dict] = []
+
+    def _step(self) -> list[tuple[str, dict]]:
+        out: list[tuple[str, dict]] = []
+        for name, board in zip(self.names, self.boards):
+            board.run(self.slice_s)
+            out += [(name, frame) for frame in board.transmitted()]
+        for sender, frame in out:  # the bus: each node hears every other node's frames
+            for name, board in zip(self.names, self.boards):
+                if name != sender:
+                    board.send(frame["id"], bytes.fromhex(frame["data"]), extended=frame["xtd"], fd=frame["fdf"],
+                               brs=frame["brs"], rtr=frame["rtr"], origin=sender)
+        return out
+
+    def run(self, virtual_s: float) -> list[tuple[str, dict]]:
+        out = []
+        for _ in range(max(1, int(round(virtual_s / self.slice_s)))):
+            out += self._step()
+        return out
+
+    async def cycle(self, commands: Any, *args: Any, **kwargs: Any) -> list[Any]:
+        from moteus.transport_device import Frame
+
+        results: list[Any] = []
+        for command in list(commands):
+            arbitration_id = EmulatedImageTransport._arbitration_id(command)
+            sent = bytes(command.data)
+            for board in self.boards:
+                board.send(arbitration_id, sent)
+            destination = arbitration_id & 0x7F
+            replies: list[tuple[str, dict]] = []
+            # WHY the full window for register queries (driver-moteus-29, 2026-12-10): stopping at the first matching
+            # reply dropped a second board on the same id that answered one slice later, and its frame then leaked
+            # into the next command's step. Every reply inside the window is collected, so S1's "replies on the shared
+            # bus" counts every answering board. Console stream frames (0x40 write / 0x42 poll, multiplex tunnel)
+            # still stop at the first answer: they are read by one board's stream, never counted.
+            console = bool(sent) and sent[0] in (0x40, 0x42)
+            for _ in range(self.max_slices if command.reply_required else 1):
+                replies += self._step()
+                if console and any((f["id"] >> 8) & 0x7F == destination for _, f in replies):
+                    break
+            self.frames.append({"sent": {"id": arbitration_id, "data": sent.hex()},
+                                "replies": [{"board": name, **frame} for name, frame in replies]})
+            if not command.reply_required:
+                continue
+            for _, reply in replies:
+                if (reply["id"] >> 8) & 0x7F != destination:
+                    continue
+                frame = Frame(arbitration_id=reply["id"], data=bytes.fromhex(reply["data"]),
+                              dlc=len(reply["data"]) // 2, is_extended_id=reply["xtd"], is_fd=reply["fdf"],
+                              bitrate_switch=reply["brs"])
+                frame.bus = 1
+                results.append(command.parse(frame))
+        return results
+
+    async def write(self, command: Any, *args: Any, **kwargs: Any) -> None:
+        await self.cycle([command])
+
+    async def read(self) -> None:
+        import asyncio
+
+        await asyncio.Event().wait()
+
+    def close(self) -> None:
+        for board in self.boards:
+            board.close()
 
 
 def _demo() -> int:
