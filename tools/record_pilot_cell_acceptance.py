@@ -76,8 +76,12 @@ def main() -> int:
     args = parser.parse_args()
     if "robot_acceptance_twin" not in os.environ.get("ROBOT_ACCEPTANCE", ""):
         sys.exit("set ROBOT_ACCEPTANCE=~/.local/share/robot_acceptance_twin: a twin run never goes in the real root")
-    from robot_skills.tasks.acceptance import run_acceptance_test
+    from robot_skills.tasks.acceptance import gates, run_acceptance_test
     from robot_skills.tasks.acceptance.result import latest_path
+
+    # Older catalogs skip C1 before calling the bridge and then write an empty latest.json.
+    if not any(gate.id == "C1" and gate.check for gate in gates.CELL):
+        sys.exit(f"{gates.__file__} has no C1 check. Run with the robot_skills catalog from 256ea8b or later.")
 
     bridge = Bridge()
     data = run_acceptance_test((DEPLOYMENT, "pick_cell"), robot=bridge, only=("C1",)).to_json()
