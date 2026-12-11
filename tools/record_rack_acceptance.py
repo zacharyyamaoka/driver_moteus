@@ -8,12 +8,16 @@ Runs under robot_skills' python (robot_bt, the generated tree). Each RunGate ask
 unchanged: the measurement happens in driver_moteus at tick time, robot_skills only records it (the same two-process
 split as tools/record_bench_rotor_acceptance.py, for the same reason).
 
-Two partial runs (robot_skills ``only``), saved one after the other:
+Three partial runs (robot_skills ``only``), saved one after the other:
 
 1. identity: shoulder_pendulum.servo.S1/S2, wrist_pendulum.servo.S1/S2, R1;
-2. bringup + health: shoulder_pendulum.servo.S3/S5, wrist_pendulum.servo.S3/S5.
+2. bringup: shoulder_pendulum.servo.S3, wrist_pendulum.servo.S3;
+3. health: shoulder_pendulum.servo.S5, wrist_pendulum.servo.S5.
 
-WHY two (2026-12-10): S1 is ``partial`` on this twin by construction (the firmware of record, 1.1.2 / 657b5c5, is not the
+WHY S5 alone (2026-12-10, 9c7ec1b): wrist S3 is partial (its sign has no independent observation), so a stage holding
+S3 and S5 together stops before S5, exactly as S1 would stop S3.
+
+WHY split at all (2026-12-10): S1 is ``partial`` on this twin by construction (the firmware of record, 1.1.2 / 657b5c5, is not the
 twin's ported e158ce7: rack_acceptance's module docstring), and the tree stops at a stage that is not all pass, so a
 single run would never tick S3 or S5. Splitting by ``only`` is robot_skills' own partial-run mechanism; each run is never
 green by itself, and the roadmap reads the newest run that ran each gate. The empty slots' gates (shoulder_free,
@@ -40,8 +44,9 @@ DEPLOYMENT = "one-dof-test-rack"
 SLOT_UNITS = {"shoulder_pendulum": "moteus:e68d08fb", "wrist_pendulum": "moteus:3d5b7053"}  # = rack_acceptance.SLOT_UNITS
 IDENTITY = ("shoulder_pendulum.servo.S1", "wrist_pendulum.servo.S1", "shoulder_pendulum.servo.S2",
             "wrist_pendulum.servo.S2", "R1")
-MOTION = ("shoulder_pendulum.servo.S3", "wrist_pendulum.servo.S3", "shoulder_pendulum.servo.S5",
-          "wrist_pendulum.servo.S5")
+BRINGUP = ("shoulder_pendulum.servo.S3", "wrist_pendulum.servo.S3")
+HEALTH = ("shoulder_pendulum.servo.S5", "wrist_pendulum.servo.S5")
+MOTION = BRINGUP + HEALTH
 
 
 class Bridge:
@@ -103,7 +108,7 @@ def main() -> int:
 
     args.traces.mkdir(parents=True, exist_ok=True)
     runs = []
-    for only in (IDENTITY, MOTION):
+    for only in (IDENTITY, BRINGUP, HEALTH):
         data = run_acceptance_test(DEPLOYMENT, robot=Bridge(args.traces), only=only).to_json()
         runs.append(data)
         print(json.dumps({"stamp": data.get("stamp"), "mode": data["mode"], "verdict": data.get("verdict"),
