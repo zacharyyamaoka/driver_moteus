@@ -369,9 +369,9 @@ class SharedEmulatedBus:
             # WHY the full window for register queries (driver-moteus-29, 2026-12-10): stopping at the first matching
             # reply dropped a second board on the same id that answered one slice later, and its frame then leaked
             # into the next command's step. Every reply inside the window is collected, so S1's "replies on the shared
-            # bus" counts every answering board. Console stream frames (0x40 write / 0x42 poll, multiplex tunnel)
+            # bus" counts every answering board. Console stream frames (0x40 write / 0x42 poll / 0x44 flow-controlled poll)
             # still stop at the first answer: they are read by one board's stream, never counted.
-            console = bool(sent) and sent[0] in (0x40, 0x42)
+            console = bool(sent) and sent[0] in (0x40, 0x42, 0x44)
             for _ in range(self.max_slices if command.reply_required else 1):
                 replies += self._step()
                 if console and any((f["id"] >> 8) & 0x7F == destination for _, f in replies):

@@ -76,3 +76,15 @@ def test_a_free_id_is_silent_and_every_board_hears_every_frame(bridge):
     assert asyncio.run(bus.cycle([moteus.Controller(id=16).make_query()])) == []
     assert [r.id for r in asyncio.run(bus.cycle([moteus.Controller(id=11).make_query()]))] == [11]
     assert 0xB00 in b.heard  # the wrist board heard the shoulder's reply (relayed onto the bus)
+
+
+@pytest.mark.parametrize("read", ["make_diagnostic_read", "make_diagnostic_read_flow"])
+def test_console_poll_stops_when_the_board_answers(bridge, read):
+    import moteus
+
+    board = ScriptedBoard(1, 1)
+    bus = bridge.SharedEmulatedBus({"wrist": board})
+    command = getattr(moteus.Controller(id=1), read)()
+    command.parse = lambda frame: frame
+    assert len(asyncio.run(bus.cycle([command]))) == 1
+    assert board.steps == 2
