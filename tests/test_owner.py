@@ -349,3 +349,54 @@ def test_a_slow_adapter_line_does_not_slow_the_boards(tmp_path, no_tty, monkeypa
         deployment.stop()
     rates = {can_id: after[can_id] - before[can_id] for can_id in before}
     assert all(rate >= 45 for rate in rates.values()), rates
+
+
+# ------------------------------------------------------------------- utilities over the served socket (RobotDx, lane D)
+
+
+def test_owner_exposes_request_response_per_component(tmp_path, no_tty):
+    """Each child's ``request`` (In) and ``response`` (Out) are on the boundary as ``<child>__request`` /
+    ``<child>__response``, beside the three read ports, so ``lk call <addr> can11__request ...`` reaches a utility."""
+    fake = FakeMoteus()
+    deployment = adapter_deployment(SERIAL, layout_result=_scanned(tmp_path), seams=_seams(tmp_path, fake))
+    exposed = deployment.describe()["exposed"]
+    for component in ("self", "can11", "can12"):
+        assert exposed[f"{component}__request"] == f"{PREFIX}.{component}.request"
+        assert exposed[f"{component}__response"] == f"{PREFIX}.{component}.response"
+        for port in ("current_state", "current_config", "diagnostics"):
+            assert exposed[f"{component}__{port}"] == f"{PREFIX}.{component}.{port}"
+    from like_keras.attach import exposed_ports
+
+    directions = {name: port["dir"] for name, port in exposed_ports(deployment.describe()).items()}
+    assert directions["can11__request"] == "in" and directions["can11__response"] == "out"
+
+
+def test_lk_call_dry_run_reset_on_twin_board_answers_done(tmp_path, monkeypatch, no_tty):
+    """``lk call <addr> can11__request '{verb: reset, args: [1.0]}'`` dry-runs the board's reset through the served
+    socket: status done, dry_run true. The board is the firmware twin (no metal); the scan and the adapter are faked."""
+    import json
+    import subprocess
+    import sys
+
+    from driver_moteus.part import MoteusServoPart
+
+    _short_runtime(monkeypatch)
+    monkeypatch.setattr(owner, "_shared_board", lambda can_id, serial, shared: MoteusServoPart(f"CAN {can_id}",
+                                                                                                can_id=can_id))
+    fake = FakeMoteus(ids=(11,))
+    deployment = adapter_deployment(SERIAL, layout_result=_scanned(tmp_path, ids=(11,)), seams=_seams(tmp_path, fake))
+    address = deployment.describe()["attach"]["socket"]
+    deployment.start()
+    try:
+        ran = subprocess.run([sys.executable, "-m", "like_keras.cli", "call", address, "can11__request",
+                              "{verb: reset, args: [1.0]}", "--timeout", "10"],
+                             capture_output=True, text=True, timeout=60, stdin=subprocess.DEVNULL)
+    finally:
+        deployment.stop()
+    assert ran.returncode == 0, ran.stdout + ran.stderr
+    answer = json.loads(ran.stdout.strip().splitlines()[-1])
+    assert answer["ok"] is True and answer["reply_port"] == "can11__response", answer
+    reply = answer["reply"]
+    assert reply["status"] == "done", reply
+    meta = reply["header"]["meta"]
+    assert meta["utility"] == "reset" and json.loads(meta["dry_run"]) is True and json.loads(meta["ok"]) is True
