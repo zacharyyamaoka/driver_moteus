@@ -1,0 +1,38 @@
+// Stage 2 (c1): stage 1 + the GPIO ports A-G (RM0440 2.2.2 AHB2 @ 0x48000000 + 0x400 per port).
+// GPIOB carries this board's family straps (models/stm32g4_gpiob_c1.py; see make_gpio_models.py).
+using "stm32g474_stage1.repl"
+
+gpioa: Python.PythonPeripheral @ sysbus 0x48000000
+    size: 0x400
+    initable: true
+    filename: "models/stm32g4_gpioa.py"
+
+gpiob: Python.PythonPeripheral @ sysbus 0x48000400
+    size: 0x400
+    initable: true
+    filename: "models/stm32g4_gpiob_c1.py"
+
+gpioc: Python.PythonPeripheral @ sysbus 0x48000800
+    size: 0x400
+    initable: true
+    filename: "models/stm32g4_gpioc.py"
+
+gpiod: Python.PythonPeripheral @ sysbus 0x48000C00
+    size: 0x400
+    initable: true
+    filename: "models/stm32g4_gpiod.py"
+
+gpioe: Python.PythonPeripheral @ sysbus 0x48001000
+    size: 0x400
+    initable: true
+    filename: "models/stm32g4_gpioe.py"
+
+gpiof: Python.PythonPeripheral @ sysbus 0x48001400
+    size: 0x400
+    initable: true
+    filename: "models/stm32g4_gpiof.py"
+
+gpiog: Python.PythonPeripheral @ sysbus 0x48001800
+    size: 0x400
+    initable: true
+    filename: "models/stm32g4_gpiog.py"

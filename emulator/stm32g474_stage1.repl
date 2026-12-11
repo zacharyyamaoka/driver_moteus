@@ -1,0 +1,33 @@
+// Stage 1: bare core + the clock/power/flash-interface blocks and the HAL tick timer.
+// Every model cites RM0440 rev 8 register semantics; see models/*.py headers.
+using "stm32g474_bare.repl"
+
+// RM0440 2.2.2: RCC @ 0x40021000, PWR @ 0x40007000, FLASH interface @ 0x40022000.
+rcc: Python.PythonPeripheral @ sysbus 0x40021000
+    size: 0x400
+    initable: true
+    filename: "models/stm32g4_rcc.py"
+
+pwr: Python.PythonPeripheral @ sysbus 0x40007000
+    size: 0x400
+    initable: true
+    filename: "models/stm32g4_pwr.py"
+
+flashif: Python.PythonPeripheral @ sysbus 0x40022000
+    size: 0x400
+    initable: true
+    filename: "models/stm32g4_flash.py"
+
+// RM0440 2.2.2: TIM15 @ 0x40014000 (mbed-g4 HAL tick / us_ticker timer).
+// Stock Renode general-purpose STM32 timer model (CR1/DIER/SR/CNT/PSC/ARR/CCRx per RM0440 30.6).
+// Input clock fixed at 170 MHz (PCLK2 after SetSysClock); before the switch the real
+// clock is HSI 16 MHz, so pre-switch timeouts elapse ~10.6x faster than on silicon.
+// RM0440 table 97: TIM15 global + TIM1 break share NVIC line 24.
+tim15: Timers.STM32_Timer @ sysbus 0x40014000
+    frequency: 170000000
+    initialLimit: 0xFFFF
+    [UpdateInterrupt, CaptureCompareInterrupt] -> tim15irq@[0, 1]
+
+tim15irq: Miscellaneous.CombinedInput @ none
+    numberOfInputs: 2
+    -> nvic@24

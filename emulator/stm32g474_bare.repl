@@ -1,0 +1,31 @@
+// Minimal STM32G474 (moteus r4.x MCU) for running the vendor firmware ELF.
+// Memory map: RM0440 rev 8, section 2.2.2 "Memory map and register boundary addresses".
+// Stage 0: core + memories only; every peripheral access lands on an unmapped
+// address and Renode logs it (address, width, value, CPU PC).
+
+// RM0440 2.2: main flash bank, 512 KB on STM32G474xE.
+flash: Memory.MappedMemory @ sysbus 0x08000000
+    size: 0x80000
+
+// RM0440 2.3 / 2.4: system memory + OTP + option bytes are not modelled.
+
+// RM0440 2.3.1: SRAM1 80 KB @0x20000000, SRAM2 16 KB @0x20014000 (contiguous 96 KB).
+sram12: Memory.MappedMemory @ sysbus 0x20000000
+    size: 0x18000
+
+// RM0440 2.3.1: CCM SRAM 32 KB @0x10000000, aliased at 0x20018000 (contiguous with SRAM2).
+ccmsram: Memory.MappedMemory @ {
+        sysbus 0x10000000;
+        sysbus 0x20018000
+    }
+    size: 0x8000
+
+// STM32G474 datasheet DS12288: 102 maskable interrupt channels, 4 priority bits.
+nvic: IRQControllers.NVIC @ sysbus 0xE000E000
+    priorityMask: 0xF0
+    systickFrequency: 170000000
+    IRQ -> cpu@0
+
+cpu: CPU.CortexM @ sysbus
+    cpuType: "cortex-m4f"
+    nvic: nvic

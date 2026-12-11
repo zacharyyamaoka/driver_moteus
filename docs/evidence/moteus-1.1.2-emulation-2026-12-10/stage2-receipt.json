@@ -1,0 +1,85 @@
+{
+  "date": "2026-12-10",
+  "elf": {
+    "path": "/home/bam/.cache/moteus-firmware/releases/firmware_v1.1.2/moteus-fw-1.1.2+g657b5c5d1f.elf",
+    "sha256": "86445c7246020aa9884159b70ce561b4811055a543812d0f99102fdf0c104baa",
+    "embedded_git_hash": "657b5c5d1fdca6ceddd066752c2ba26f3d0b3629",
+    "release_tag": "firmware/v1.1.2"
+  },
+  "renode": {
+    "binary": "/archive/datasets/bam_rig/pendulum_m1_sim/renode/renode_1.17.1+20261211gitfcb1318b3-portable/renode",
+    "tarball": "/archive/datasets/bam_rig/pendulum_m1_sim/renode-check/renode.tar.gz",
+    "tarball_sha256": "2f6fb9ea1982153773ecec19c8f702bba5a30aa4ddc12bfe45971087303e3c20",
+    "version": "renode_1.17.1+20261211gitfcb1318b3-portable"
+  },
+  "platform": {
+    "stage": 2,
+    "repl": "/home/bam/driver_moteus/emulator/stm32g474_stage2_r4_11.repl",
+    "repl_sha256": "6e196acd022131027e369a7682320b1d29d884fbecde4ca5964d51483d8397c7",
+    "included": {
+      "stm32g474_bare.repl": "643291799775e071a7602a0b5e7488e0f7d039827db0d96ef19f61c15acb6565",
+      "stm32g474_stage1.repl": "5bbd520477f370e81f0ce25214c5777a02a3f9ce89974c7036d64b3c3611d205",
+      "stm32g474_stage2_c1.repl": "25a2b4509465bc6f6f0f12072d7cf91bb2798d63ca20555c94cec203d9699d90",
+      "stm32g474_stage2_r4_11.repl": "6e196acd022131027e369a7682320b1d29d884fbecde4ca5964d51483d8397c7"
+    },
+    "models": {
+      "stm32g4_flash.py": "ac878f32434a3077015d72b806ea7d55ca4fb13b3bf5cf0e4c9174ccaa4b2f10",
+      "stm32g4_gpioa.py": "2fa28fafcabd54042dd697e07b8a98345288fc0cccc628cb04bfcd45517e96de",
+      "stm32g4_gpiob_c1.py": "13bf4afbe1530e140645a745e648feb04d810e04199201cdc40efd8c5f0d6e20",
+      "stm32g4_gpiob_r4_11.py": "3c99fbd0aeb0ff6d0435a30cfe6c6c956776865882e18ebf099295e78dc77654",
+      "stm32g4_gpioc.py": "bf63276b7c343060a5621b8bd7d2cbd81d66ec0a4a1b8ed6cefd699b28026728",
+      "stm32g4_gpiod.py": "690054e8b48807ee64693f59c1699f68fe55df6fcf6f42fb16aede39596b805b",
+      "stm32g4_gpioe.py": "9109dee001db4e72cfe9053a577f38b1721d0eecf8359240a8cfdb074779aaa1",
+      "stm32g4_gpiof.py": "d24658e9422f5b26d1260038520f2a253fbed796a5ade95ab2f5c9c17c84c50f",
+      "stm32g4_gpiog.py": "aea6eef2c80589f99afdfe016d6c7b2e3e2cac3d7dabb627d4fe7cc524c0335e",
+      "stm32g4_pwr.py": "389102ac05241a434c9bc1e023a7501b19d59ef150ec050c93a122bd051cfb00",
+      "stm32g4_rcc.py": "b8e38ac834b6ef76bd3948f6f7df34cbcc38f4eea1719540d665b2902d01ae12"
+    }
+  },
+  "run_for_virtual_s": 0.05,
+  "wall_time_s": 7.13,
+  "renode_exit_code": 0,
+  "executed_instructions": 5000000,
+  "final_pc": "0x804aa12",
+  "final_function": "_ZN6moteus12_GLOBAL__N_1L16DetectGateDriverEPNS_16MillisecondTimerE7PinNameS3_S3_S3_S3_",
+  "final_source": "./fw/millisecond_timer.h:90",
+  "milestones_reached": [
+    "reset_handler",
+    "system_init",
+    "set_sys_clock",
+    "hal_rcc_clock_config",
+    "main",
+    "detect_moteus_family"
+  ],
+  "mmio_accesses": 110273,
+  "distinct_peripheral_regs_touched": 48,
+  "unmapped_by_block": {},
+  "stall": {
+    "period_accesses": 1,
+    "repetitions_seen": 926,
+    "first_loop_seq": 109347,
+    "polled_register": {
+      "addr": "0x40014024",
+      "reg": "TIM15+0x024",
+      "value": "0xBD25",
+      "pc": "0x0804AA12",
+      "function": "_ZN6moteus12_GLOBAL__N_1L16DetectGateDriverEPNS_16MillisecondTimerE7PinNameS3_S3_S3_S3_",
+      "source": "./fw/millisecond_timer.h:90"
+    },
+    "cycle": [
+      {
+        "op": "Read",
+        "addr": "0x40014024",
+        "reg": "TIM15+0x024",
+        "value": "0xBD25",
+        "pc": "0x0804AA12",
+        "function": "_ZN6moteus12_GLOBAL__N_1L16DetectGateDriverEPNS_16MillisecondTimerE7PinNameS3_S3_S3_S3_",
+        "source": "./fw/millisecond_timer.h:90"
+      }
+    ]
+  },
+  "trace": {
+    "path": "/archive/datasets/bam_rig/pendulum_m1_sim/emulator-657b5c5/stage2/trace.jsonl",
+    "sha256": "12ff544226f2fe34e51146d522c1dafccb3873ede83629ca5f675d9def955ea7"
+  }
+}

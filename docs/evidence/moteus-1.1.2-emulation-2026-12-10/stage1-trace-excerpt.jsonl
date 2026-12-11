@@ -1,0 +1,50 @@
+{"seq": 0, "milestone": "reset_handler"}
+{"seq": 0, "milestone": "system_init"}
+{"seq": 0, "op": "Read", "reg": "?", "value": "0x0", "pc": "0x08058D6A", "function": "SystemInit", "source": "external/com_github_ARMmbed_mbed-g4/targets/TARGET_STM/TARGET_STM32G4/device/system_stm32g4xx.c:166"}
+{"seq": 1, "op": "Write", "reg": "?", "value": "0xF00000", "pc": "0x08058D72", "function": "SystemInit", "source": "external/com_github_ARMmbed_mbed-g4/targets/TARGET_STM/TARGET_STM32G4/device/system_stm32g4xx.c:166"}
+{"seq": 2, "op": "Write", "reg": "?", "value": "0x8000000", "pc": "0x08058D7A", "function": "SystemInit", "source": "external/com_github_ARMmbed_mbed-g4/targets/TARGET_STM/TARGET_STM32G4/device/system_stm32g4xx.c:173"}
+{"seq": 3, "op": "Read", "reg": "?", "value": "0x8000000", "pc": "0x0805619C", "function": "mbed_copy_nvic", "source": "external/com_github_ARMmbed_mbed-g4/platform/mbed_sdk_boot.c:60"}
+{"seq": 4, "op": "Write", "reg": "?", "value": "0x20000000", "pc": "0x080561B8", "function": "mbed_copy_nvic", "source": "external/com_github_ARMmbed_mbed-g4/platform/mbed_sdk_boot.c:65"}
+{"seq": 5, "op": "Read", "reg": "RCC+0x008", "value": "0x5", "pc": "0x08058D86", "function": "SystemCoreClockUpdate", "source": "external/com_github_ARMmbed_mbed-g4/targets/TARGET_STM/TARGET_STM32G4/device/system_stm32g4xx.c:218"}
+{"seq": 6, "op": "Read", "reg": "RCC+0x008", "value": "0x5", "pc": "0x08058DA0", "function": "SystemCoreClockUpdate", "source": "external/com_github_ARMmbed_mbed-g4/targets/TARGET_STM/TARGET_STM32G4/device/system_stm32g4xx.c:252"}
+{"seq": 7, "op": "Read", "reg": "?", "value": "0xFA052000", "pc": "0x0805682E", "function": "HAL_NVIC_SetPriorityGrouping", "source": "external/com_github_ARMmbed_mbed-g4/targets/TARGET_STM/TARGET_STM32G4/device/stm32g4xx_hal_cortex.c:170"}
+{"seq": 8, "op": "Write", "reg": "?", "value": "0x5FA2300", "pc": "0x08056848", "function": "HAL_NVIC_SetPriorityGrouping", "source": "external/com_github_ARMmbed_mbed-g4/cmsis/TARGET_CORTEX_M/core_cm4.h:1658"}
+{"seq": 9, "op": "Read", "reg": "RCC+0x060", "value": "0x0", "pc": "0x08059CD8", "function": "init_16bit_timer", "source": "external/com_github_ARMmbed_mbed-g4/targets/TARGET_STM/us_ticker.c:75"}
+{"seq": 10, "op": "Write", "reg": "RCC+0x060", "value": "0x10000", "pc": "0x08059CE0", "function": "init_16bit_timer", "source": "external/com_github_ARMmbed_mbed-g4/targets/TARGET_STM/us_ticker.c:75"}
+{"seq": 11, "op": "Read", "reg": "RCC+0x060", "value": "0x10000", "pc": "0x08059CE2", "function": "init_16bit_timer", "source": "external/com_github_ARMmbed_mbed-g4/targets/TARGET_STM/us_ticker.c:75"}
+{"seq": 12, "op": "Read", "reg": "RCC+0x040", "value": "0x0", "pc": "0x08059CEC", "function": "init_16bit_timer", "source": "external/com_github_ARMmbed_mbed-g4/targets/TARGET_STM/us_ticker.c:78"}
+{"seq": 13, "op": "Write", "reg": "RCC+0x040", "value": "0x10000", "pc": "0x08059CF2", "function": "init_16bit_timer", "source": "external/com_github_ARMmbed_mbed-g4/targets/TARGET_STM/us_ticker.c:78"}
+{"seq": 14, "op": "Read", "reg": "RCC+0x040", "value": "0x10000", "pc": "0x08059CF4", "function": "init_16bit_timer", "source": "external/com_github_ARMmbed_mbed-g4/targets/TARGET_STM/us_ticker.c:79"}
+{"seq": 15, "op": "Write", "reg": "RCC+0x040", "value": "0x0", "pc": "0x08059CFA", "function": "init_16bit_timer", "source": "external/com_github_ARMmbed_mbed-g4/targets/TARGET_STM/us_ticker.c:79"}
+{"seq": 16, "op": "Read", "reg": "RCC+0x008", "value": "0x5", "pc": "0x08058D86", "function": "SystemCoreClockUpdate", "source": "external/com_github_ARMmbed_mbed-g4/targets/TARGET_STM/TARGET_STM32G4/device/system_stm32g4xx.c:218"}
+{"seq": 17, "op": "Read", "reg": "RCC+0x008", "value": "0x5", "pc": "0x08058DA0", "function": "SystemCoreClockUpdate", "source": "external/com_github_ARMmbed_mbed-g4/targets/TARGET_STM/TARGET_STM32G4/device/system_stm32g4xx.c:252"}
+{"seq": 410, "op": "Read", "reg": "TIM15+0x024", "value": "0x15", "pc": "0x0804AD50", "function": "_ZN6moteus18DetectMoteusFamilyEPNS_16MillisecondTimerE", "source": "./fw/millisecond_timer.h:90"}
+{"seq": 411, "op": "Read", "reg": "TIM15+0x024", "value": "0x15", "pc": "0x0804AD50", "function": "_ZN6moteus18DetectMoteusFamilyEPNS_16MillisecondTimerE", "source": "./fw/millisecond_timer.h:90"}
+{"seq": 412, "op": "Read", "reg": "TIM15+0x024", "value": "0x16", "pc": "0x0804AD50", "function": "_ZN6moteus18DetectMoteusFamilyEPNS_16MillisecondTimerE", "source": "./fw/millisecond_timer.h:90"}
+{"seq": 413, "op": "Read", "reg": "TIM15+0x024", "value": "0x16", "pc": "0x0804AD50", "function": "_ZN6moteus18DetectMoteusFamilyEPNS_16MillisecondTimerE", "source": "./fw/millisecond_timer.h:90"}
+{"seq": 414, "op": "Read", "reg": "TIM15+0x024", "value": "0x17", "pc": "0x0804AD50", "function": "_ZN6moteus18DetectMoteusFamilyEPNS_16MillisecondTimerE", "source": "./fw/millisecond_timer.h:90"}
+{"seq": 415, "op": "Read", "reg": "TIM15+0x024", "value": "0x17", "pc": "0x0804AD50", "function": "_ZN6moteus18DetectMoteusFamilyEPNS_16MillisecondTimerE", "source": "./fw/millisecond_timer.h:90"}
+{"seq": 416, "op": "Read", "reg": "TIM15+0x024", "value": "0x18", "pc": "0x0804AD50", "function": "_ZN6moteus18DetectMoteusFamilyEPNS_16MillisecondTimerE", "source": "./fw/millisecond_timer.h:90"}
+{"seq": 417, "op": "Read", "reg": "TIM15+0x024", "value": "0x18", "pc": "0x0804AD50", "function": "_ZN6moteus18DetectMoteusFamilyEPNS_16MillisecondTimerE", "source": "./fw/millisecond_timer.h:90"}
+{"seq": 418, "op": "Read", "reg": "TIM15+0x024", "value": "0x19", "pc": "0x0804AD50", "function": "_ZN6moteus18DetectMoteusFamilyEPNS_16MillisecondTimerE", "source": "./fw/millisecond_timer.h:90"}
+{"seq": 419, "op": "Read", "reg": "TIM15+0x024", "value": "0x19", "pc": "0x0804AD50", "function": "_ZN6moteus18DetectMoteusFamilyEPNS_16MillisecondTimerE", "source": "./fw/millisecond_timer.h:90"}
+{"seq": 420, "op": "Read", "reg": "TIM15+0x024", "value": "0x1A", "pc": "0x0804AD50", "function": "_ZN6moteus18DetectMoteusFamilyEPNS_16MillisecondTimerE", "source": "./fw/millisecond_timer.h:90"}
+{"seq": 421, "op": "Read", "reg": "TIM15+0x024", "value": "0x1A", "pc": "0x0804AD50", "function": "_ZN6moteus18DetectMoteusFamilyEPNS_16MillisecondTimerE", "source": "./fw/millisecond_timer.h:90"}
+{"seq": 422, "op": "Read", "reg": "TIM15+0x024", "value": "0x1B", "pc": "0x0804AD50", "function": "_ZN6moteus18DetectMoteusFamilyEPNS_16MillisecondTimerE", "source": "./fw/millisecond_timer.h:90"}
+{"seq": 423, "op": "Read", "reg": "TIM15+0x024", "value": "0x1B", "pc": "0x0804AD50", "function": "_ZN6moteus18DetectMoteusFamilyEPNS_16MillisecondTimerE", "source": "./fw/millisecond_timer.h:90"}
+{"seq": 424, "op": "Read", "reg": "TIM15+0x024", "value": "0x1C", "pc": "0x0804AD50", "function": "_ZN6moteus18DetectMoteusFamilyEPNS_16MillisecondTimerE", "source": "./fw/millisecond_timer.h:90"}
+{"seq": 425, "op": "Read", "reg": "TIM15+0x024", "value": "0x1C", "pc": "0x0804AD50", "function": "_ZN6moteus18DetectMoteusFamilyEPNS_16MillisecondTimerE", "source": "./fw/millisecond_timer.h:90"}
+{"seq": 426, "op": "Read", "reg": "TIM15+0x024", "value": "0x1D", "pc": "0x0804AD50", "function": "_ZN6moteus18DetectMoteusFamilyEPNS_16MillisecondTimerE", "source": "./fw/millisecond_timer.h:90"}
+{"seq": 427, "op": "Read", "reg": "TIM15+0x024", "value": "0x1D", "pc": "0x0804AD50", "function": "_ZN6moteus18DetectMoteusFamilyEPNS_16MillisecondTimerE", "source": "./fw/millisecond_timer.h:90"}
+{"seq": 428, "op": "Read", "reg": "TIM15+0x024", "value": "0x1E", "pc": "0x0804AD50", "function": "_ZN6moteus18DetectMoteusFamilyEPNS_16MillisecondTimerE", "source": "./fw/millisecond_timer.h:90"}
+{"seq": 429, "op": "Read", "reg": "TIM15+0x024", "value": "0x1E", "pc": "0x0804AD50", "function": "_ZN6moteus18DetectMoteusFamilyEPNS_16MillisecondTimerE", "source": "./fw/millisecond_timer.h:90"}
+{"seq": 430, "op": "Read", "reg": "TIM15+0x024", "value": "0x1F", "pc": "0x0804AD50", "function": "_ZN6moteus18DetectMoteusFamilyEPNS_16MillisecondTimerE", "source": "./fw/millisecond_timer.h:90"}
+{"seq": 431, "op": "Read", "reg": "TIM15+0x024", "value": "0x1F", "pc": "0x0804AD50", "function": "_ZN6moteus18DetectMoteusFamilyEPNS_16MillisecondTimerE", "source": "./fw/millisecond_timer.h:90"}
+{"seq": 432, "op": "Read", "reg": "TIM15+0x024", "value": "0x20", "pc": "0x0804AD50", "function": "_ZN6moteus18DetectMoteusFamilyEPNS_16MillisecondTimerE", "source": "./fw/millisecond_timer.h:90"}
+{"seq": 433, "op": "Read", "reg": "GPIOB+0x010", "value": "0x0 (unmapped)", "pc": "0x0804AD62", "function": "_ZN6moteus18DetectMoteusFamilyEPNS_16MillisecondTimerE", "source": "external/com_github_ARMmbed_mbed-g4/targets/TARGET_STM/gpio_object.h:73"}
+{"seq": 434, "op": "Read", "reg": "GPIOB+0x010", "value": "0x0 (unmapped)", "pc": "0x0804AD66", "function": "_ZN6moteus18DetectMoteusFamilyEPNS_16MillisecondTimerE", "source": "external/com_github_ARMmbed_mbed-g4/targets/TARGET_STM/gpio_object.h:73"}
+{"seq": 435, "op": "Write", "reg": "SCS+0x180", "value": "0x2000000", "pc": "0x0804B186", "function": "_ZN6moteus15MoteusEnsureOffEv", "source": "fw/moteus_hw.cc:411"}
+{"seq": 436, "op": "Write", "reg": "SCS+0x180", "value": "0x10000000", "pc": "0x0804B196", "function": "_ZN6moteus15MoteusEnsureOffEv", "source": "fw/moteus_hw.cc:412"}
+{"seq": 437, "op": "Write", "reg": "SCS+0x180", "value": "0x20000000", "pc": "0x0804B1A6", "function": "_ZN6moteus15MoteusEnsureOffEv", "source": "fw/moteus_hw.cc:413"}
+{"seq": 438, "op": "Write", "reg": "SCS+0x180", "value": "0x40000000", "pc": "0x0804B1B6", "function": "_ZN6moteus15MoteusEnsureOffEv", "source": "fw/moteus_hw.cc:414"}
+{"seq": 439, "op": "Write", "reg": "SCS+0x184", "value": "0x40000", "pc": "0x0804B1C6", "function": "_ZN6moteus15MoteusEnsureOffEv", "source": "fw/moteus_hw.cc:415"}
