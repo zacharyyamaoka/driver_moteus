@@ -5,7 +5,7 @@ tree.
         /home/bam/driver_moteus/tools/record_pilot_cell_acceptance.py [--controls-out DIR]
 
 Runs under robot_skills' python (robot_bt, the generated tree), with ``only=C1``. The tree's RunGate asks this bridge,
-which runs ``python -m driver_moteus.pilot_cell_acceptance gate C1`` and hands its answer back unchanged: driver_moteus
+which runs ``python -m bam_pilot_cell_acceptance gate C1`` and hands its answer back unchanged: the pilot app
 measures, robot_skills records (record_fivebar_acceptance.py's split, same reason).
 
 WHY robot_components' environment for the measurement, not driver_moteus's .venv: the cell needs every driver in one
@@ -32,7 +32,7 @@ DRIVER = Path(__file__).resolve().parents[1]
 DEPLOYMENT = "bam_fb_pilot_nov_28_2026"
 ROBOT_COMPONENTS = Path(os.environ.get("ROBOT_COMPONENTS_DIR", "/home/bam/robot_components"))
 MEASURE = ["uv", "run", "--no-sync", "--frozen", "--directory", str(ROBOT_COMPONENTS), "--with", "moteus",
-           "python", "-m", "driver_moteus.pilot_cell_acceptance"]
+           "python", "-m", "bam_pilot_cell_acceptance"]
 
 
 class Bridge:
@@ -76,8 +76,12 @@ def main() -> int:
     args = parser.parse_args()
     if "robot_acceptance_twin" not in os.environ.get("ROBOT_ACCEPTANCE", ""):
         sys.exit("set ROBOT_ACCEPTANCE=~/.local/share/robot_acceptance_twin: a twin run never goes in the real root")
-    from robot_skills.tasks.acceptance import run_acceptance_test
+    from robot_skills.tasks.acceptance import gates, run_acceptance_test
     from robot_skills.tasks.acceptance.result import latest_path
+
+    # Older catalogs skip C1 before calling the bridge and then write an empty latest.json.
+    if not any(gate.id == "C1" and gate.check for gate in gates.CELL):
+        sys.exit(f"{gates.__file__} has no C1 check. Run with the robot_skills catalog from 256ea8b or later.")
 
     bridge = Bridge()
     data = run_acceptance_test((DEPLOYMENT, "pick_cell"), robot=bridge, only=("C1",)).to_json()

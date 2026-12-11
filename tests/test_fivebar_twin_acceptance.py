@@ -37,6 +37,8 @@ def test_inventory_is_each_deployments_own():
     assert {b.adapter_serial for b in arm.values()} == {"0607623A"}
     # the post-swap (2026-11-22) boards: J2 is d9ec7ed3, C1 is 192551cb
     assert arm["j2"].uuid.startswith("d9ec7ed3") and arm["c1"].uuid.startswith("192551cb")
+    assert arm["j2"].measured_git == "6f063a9" and arm["c1"].measured_git == "657b5c5"
+    assert arm["claw"].measured_driver == "moteus-c1"
     assert {j: b.image for j, b in arm.items()} == {"j1": "r4.11", "j2": "r4.11", "c1": "r4.11", "w1": "c1",
                                                     "w2": "c1", "w3": "c1", "claw": "c1"}
 

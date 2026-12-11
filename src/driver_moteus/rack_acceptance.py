@@ -774,8 +774,9 @@ class RackTwinAcceptance:
         """S1 on the GENUINE release images (rack_release_image.py): every installed board on the adapter boots its
         measured release ELF with its measured UUID in OTP (simulation input) from the config page the image itself
         wrote, all on one simulated bus. Same questions as the twin's S1; the firmware of record is JUDGED here."""
-        from .hardware import MoteusCommunicationError
-        from .rack_release_image import RUNS, ReleaseMember, ReleaseUnavailable, measured_board, release_bus, release_elf
+        from .rack_release_image import (
+            RUNS, ReleaseMember, ReleaseUnavailable, measured_board, read_release_identity, release_bus, release_elf,
+        )
 
         members = []
         for member in self._bus_boards(board):
@@ -801,29 +802,28 @@ class RackTwinAcceptance:
             return {"status": "not_run", "evidence": {**self._evidence(board), "backend": BACKENDS["release"],
                                                       "reason": f"release backend unavailable: {error}"}}
         try:
-            servo = self.servo(bus, board)
-            try:
-                id_seen = servo._run(servo._conf_read(()))
-                state = servo.read()
-            except (MoteusCommunicationError, TimeoutError, asyncio.TimeoutError) as error:
-                # nothing answered on the board's id within the part's bounds: the image is not at that id
-                servo.close()
-                return {"status": "fail", "measurements": [measurement("answered_on_can_id", None, outcome="fail")],
-                        "evidence": {**self._evidence(board, error=f"{type(error).__name__}: {error}"),
-                                     "backend": BACKENDS["release"], "boards": booted,
-                                     "answering_ids_on_free_probe": _replies_to(bus, self._free_can_id(board))}}
-            try:
-                identity = servo.identity()
-            except Exception as error:  # noqa: BLE001
-                identity = {"error": f"{type(error).__name__}: {error}"}
-            # The board the IMAGE detected from its straps (stock `tel get firmware`: family, hwrev), independent of
-            # the OTP / config inputs. WHY (driver-moteus-d8, 2026-12-10): a c1 platform given the shoulder's OTP still
-            # reads family 2 hwrev 0, so this row catches a wrong board model in the slot that uuid and git cannot.
-            detected = _detected_board(servo)
-            answering = _replies_to(bus, board.can_id)
+            responses = _uuid_answers(bus, board.can_id)
+            answering = [address for address, _ in responses]
             free = self._free_can_id(board)
             stray = _replies_to(bus, free)
-            servo.close()
+            if len(responses) != 1:
+                return {"status": "fail", "measurements": [measurement("answered_on_can_id", None, outcome="fail")],
+                        "evidence": {**self._evidence(board), "backend": BACKENDS["release"], "boards": booted,
+                                     "answering_ids": answering, "answering_ids_on_free_probe": stray}}
+            servo = self.servo(bus, board)
+            try:
+                state = servo.read()
+            finally:
+                servo.close()
+            # Emulation advances on CAN exchanges. A host wall-clock timeout during a telemetry
+            # read cannot establish that the addressed board is absent: it already answered above.
+            try:
+                identity = asyncio.run(asyncio.wait_for(read_release_identity(bus, board.can_id), 180))
+            except Exception as error:
+                identity = {"error": f"{type(error).__name__}: {error}"}
+            identity["uuid"] = responses[0][1]
+            id_seen = identity.get("id_bracket")
+            detected = {k: identity.get(k) for k in ("model_id", "hw_version", "firmware_version")}
             self._clock_s = bus.clock.monotonic()
         finally:
             bus.close()
@@ -887,11 +887,11 @@ class RackTwinAcceptance:
         """S2 on the GENUINE release images: every installed board on the adapter cold-boots its measured release ELF
         from the page the IMAGE wrote when given the board's MEASURED config (rack_release_image.measured_config: base
         dump of that board's UUID -> logged writes -> 2026-12-11 readback); the same 16 keys and tolerances as the
-        twin's S2 are read back through the part and graded against the RECORD (conf get of 2026-11-17 / 11-30), which
+        twin's S2 are read over CAN and graded against the RECORD (conf get of 2026-11-17 / 11-30), which
         never feeds the image."""
         from .hardware import MoteusCommunicationError
         from .rack_release_image import (RUNS, ReleaseMember, ReleaseUnavailable, console_line, measured_board,
-                                         measured_config, release_bus, release_elf)
+                                         measured_config, read_release_config, release_bus, release_elf)
 
         names = {name: key for name, (key, _) in CONFIG_ROWS.items()}
         members, inputs = [], {}
@@ -923,12 +923,12 @@ class RackTwinAcceptance:
             if self._faulted(board.slot, "S2"):  # as the twin's fault: kp x1.5 set in RAM after boot, not written
                 kp = float(inputs[board.slot]["values"][CONFIG_ROWS["kp"][0]]) * 1.5
                 asyncio.run(console_line(bus, board.can_id, f"conf set {CONFIG_ROWS['kp'][0]} {kp:g}"))
-            servo = self.servo(bus, board)
             try:
-                live = servo._run(servo._conf_read(tuple(names.values())))
-            except (MoteusCommunicationError, TimeoutError, asyncio.TimeoutError) as error:
+                if len(_replies_to(bus, board.can_id)) != 1:
+                    raise MoteusCommunicationError(f"expected one reply at CAN {board.can_id}")
+                live = asyncio.run(asyncio.wait_for(read_release_config(bus, board.can_id, names.values()), 180))
+            except (MoteusCommunicationError, TimeoutError) as error:
                 live, error_text = None, f"{type(error).__name__}: {error}"
-            servo.close()
             self._clock_s = bus.clock.monotonic()
             answering_on_1 = _replies_to(bus, 1) if live is None else None
         finally:

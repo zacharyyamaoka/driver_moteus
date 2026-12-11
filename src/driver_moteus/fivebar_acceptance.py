@@ -6,6 +6,7 @@ servo.S3, servo.S5 and A1, every board of the deployment on ONE simulated CAN-FD
     arm.run_gate("servo.S3")                                       # {"status", "measurements", "evidence", ...}
     FiveBarTwinAcceptance("bam-fb-arm", faults=("j2.S3",)).run_gate("servo.S3")   # its control: J2's motor reversed
 
+    python -m driver_moteus.fivebar_acceptance gate bam-fb-arm servo.S1 --backend release
     python -m driver_moteus.fivebar_acceptance gate bam-fb-arm servo.S2 [--fault j2.S2]
     python -m driver_moteus.fivebar_acceptance controls fivebar-bench [--out FILE]   # every gate nominal + every fault
 
@@ -40,6 +41,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import hashlib
 import io
 import json
 import math
@@ -113,6 +115,8 @@ class ArmBoard:
     max_voltage: float
     plant: Mapping[str, float]
     sources: Mapping[str, str] = field(default_factory=dict)
+    measured_driver: str = ""
+    measured_git: str = ""
 
 
 # ---------------------------------------------------------------------------------------------------------- the record
@@ -177,13 +181,18 @@ def read_arm(deployment: str, rev: str = REV) -> tuple[dict[str, ArmBoard], str]
         driver = next(p.part_id for p in spec.parts if p.role == "driver")
         if driver not in TWIN_IMAGE:
             raise RecordMissing(f"{name}: no twin board image for driver part {driver!r}")
+        current_images = [entry["git"] for entry in comp.get("firmware_history", [])
+                          if entry.get("git") and not entry.get("until_utc")]
         boards[name] = ArmBoard(
+            measured_driver=comp.get("driver", ""),
+            measured_git=current_images[0] if len(current_images) == 1 else "",
             joint=name, can_id=int(spec.can_id), adapter_serial=adapter, driver_part=driver, image=TWIN_IMAGE[driver],
             uuid=str(comp["controller_uuid_full"]), firmware=str((spec.identity or {}).get("firmware") or "not on record"),
             config_of_record=declared, output_sign=int(declared["output_sign"]), description_sign=int(spec.sign),
             cap_nm=float(hw.settings["cap_nm"]), max_voltage=declared["max_voltage"],
             plant=JMC_PLANT if TWIN_IMAGE[driver] == "r4.11" else GIM_PLANT,
-            sources={"folder": f"bam_dev_pkgs {sha[:9]}:{FOLDER}/{name}", "record": f"bam_dev_pkgs {sha[:9]}:{path} "
+            sources={"record_sha256": hashlib.sha256((Path(root) / path).read_bytes()).hexdigest(),
+                     "folder": f"bam_dev_pkgs {sha[:9]}:{FOLDER}/{name}", "record": f"bam_dev_pkgs {sha[:9]}:{path} "
                      f"components[{comp.get('id')}] ({config.get('source', '')})"})
     if not boards:
         raise RecordMissing(f"{deployment}: no joint of the folder is in its inventory")
@@ -245,7 +254,10 @@ class FiveBarTwinAcceptance:
     acceptance_mode = "twin"
     motion_refused = ""
 
-    def __init__(self, deployment: str, faults: Iterable[str] = (), *, rev: str = REV) -> None:
+    def __init__(self, deployment: str, faults: Iterable[str] = (), *, rev: str = REV, backend: str = "twin") -> None:
+        if backend not in ("release", "twin"):
+            raise ValueError(f"unknown firmware backend {backend!r}")
+        self.backend = backend
         self.deployment, self.rev = deployment, rev
         self.boards, self.commit = read_arm(deployment, rev)
         self.period_s = 0.02  # bam_fb_v2 settings.period_s (the full arm's 50 Hz on one bus)
@@ -351,7 +363,14 @@ class FiveBarTwinAcceptance:
         if gate_id not in gates:
             return {"status": "not_run", "evidence": {"reason": f"{gate_id} is not a Five-bar M1 gate ({GATE_IDS})"}}
         try:
-            answer = gates[gate_id]()
+            if self.backend == "release":
+                from .fivebar_release import identity_gate
+
+                if gate_id != "servo.S1":
+                    raise RecordMissing("the release backend implements servo.S1")
+                answer = identity_gate(self)
+            else:
+                answer = gates[gate_id]()
         except RecordMissing as missing:
             answer = {"status": "not_run", "evidence": {"reason": str(missing)}}
         except Exception as error:  # noqa: BLE001 - a driver error is a failed gate, with its reason
@@ -633,6 +652,8 @@ def main(argv: list[str] | None = None) -> int:
     one = sub.add_parser("gate", help="run one gate, print one JSON line")
     one.add_argument("deployment", choices=DEPLOYMENTS)
     one.add_argument("gate")
+    one.add_argument("--backend", choices=("twin", "release"), default="twin")
+    one.add_argument("--rev", default=REV, help="deployment record revision")
     one.add_argument("--fault", action="append", default=[])
     warm = sub.add_parser("warmup", help="the PreflightCheck warm-up on the twin arm, one JSON line")
     warm.add_argument("deployment", choices=DEPLOYMENTS)
@@ -644,7 +665,8 @@ def main(argv: list[str] | None = None) -> int:
     both.add_argument("--out", type=Path)
     args = parser.parse_args(argv)
     if args.verb == "gate":
-        print(json.dumps(FiveBarTwinAcceptance(args.deployment, faults=args.fault).run_gate(args.gate), default=str))
+        driver = FiveBarTwinAcceptance(args.deployment, faults=args.fault, rev=args.rev, backend=args.backend)
+        print(json.dumps(driver.run_gate(args.gate), default=str))
         return 0
     if args.verb == "warmup":
         print(json.dumps(FiveBarTwinAcceptance(args.deployment).execute_joint_trajectory(args.name, args.time_factor),
