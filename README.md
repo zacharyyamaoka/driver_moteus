@@ -22,7 +22,7 @@ pip install "driver-moteus @ git+https://github.com/zacharyyamaoka/driver-moteus
 The same wheel includes the pilot C1 simulation application. Run `python -m bam_pilot_cell_acceptance gate C1`
 in the existing pilot environment to measure all devices and exercise the five fault controls.
 The historical command `python -m driver_moteus.pilot_cell_acceptance gate C1` uses the same implementation.
-[Recorder and pilot environment](tools/record_pilot_cell_acceptance.py) · [Application boundary](docs/peps/0004-keep-the-pilot-cell-acceptance-application-above-the.md)
+[Recorder and pilot environment](https://github.com/zacharyyamaoka/driver_moteus/blob/bcbe51c2b099e4b40ef719197b2d0e2d9a3c073f/tools/record_pilot_cell_acceptance.py) · [Application boundary](https://github.com/zacharyyamaoka/driver_moteus/blob/bcbe51c2b099e4b40ef719197b2d0e2d9a3c073f/docs/peps/0004-keep-the-pilot-cell-acceptance-application-above-the.md)
 <!-- --8<-- [end:install] -->
 
 ## Quick start

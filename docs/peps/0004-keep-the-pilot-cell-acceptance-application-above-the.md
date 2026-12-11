@@ -27,7 +27,7 @@ flowchart LR
 
 The current implementation ships both Python namespaces in the same wheel. The recorder calls the
 application directly. The historical Python import and module CLI forward to it so existing
-environments keep their entry points and dependencies. The [import boundary test](../../tests/test_pilot_application_boundary.py)
+environments keep their entry points and dependencies. The [import boundary test](https://github.com/zacharyyamaoka/driver_moteus/blob/bcbe51c2b099e4b40ef719197b2d0e2d9a3c073f/tests/test_pilot_application_boundary.py)
 checks each servo runtime module, including imports inside functions and imports through the historical entry point.
 
 Moving the application into the pilot deployment would give that checkout responsibility for delivery.
