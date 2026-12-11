@@ -59,6 +59,9 @@ class Bridge:
     def calibrate(self) -> bool:
         return True
 
+    def execute_joint_trajectory(self, name: str, time_factor: float) -> dict:  # robot_bt's robot protocol needs it
+        return {"ok": False, "reason": "C1 is read-only: the pilot cell twin flies no trajectory"}
+
     def unit(self) -> dict:
         return {"firmware": None, "config_hash": None, "station": f"{DEPLOYMENT} (whole-deployment twin)", "serial": None}
 

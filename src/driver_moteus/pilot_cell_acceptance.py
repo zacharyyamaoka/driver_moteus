@@ -502,6 +502,9 @@ class PilotCellTwinAcceptance:
     def calibrate(self) -> bool:
         return True
 
+    def execute_joint_trajectory(self, name: str, time_factor: float) -> dict:  # robot_bt's robot protocol needs it
+        return {"ok": False, "reason": "C1 is read-only: the pilot cell twin flies no trajectory"}
+
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m driver_moteus.pilot_cell_acceptance",
