@@ -887,11 +887,11 @@ class RackTwinAcceptance:
         """S2 on the GENUINE release images: every installed board on the adapter cold-boots its measured release ELF
         from the page the IMAGE wrote when given the board's MEASURED config (rack_release_image.measured_config: base
         dump of that board's UUID -> logged writes -> 2026-12-11 readback); the same 16 keys and tolerances as the
-        twin's S2 are read back through the part and graded against the RECORD (conf get of 2026-11-17 / 11-30), which
+        twin's S2 are read over CAN and graded against the RECORD (conf get of 2026-11-17 / 11-30), which
         never feeds the image."""
         from .hardware import MoteusCommunicationError
         from .rack_release_image import (RUNS, ReleaseMember, ReleaseUnavailable, console_line, measured_board,
-                                         measured_config, release_bus, release_elf)
+                                         measured_config, read_release_config, release_bus, release_elf)
 
         names = {name: key for name, (key, _) in CONFIG_ROWS.items()}
         members, inputs = [], {}
@@ -923,12 +923,12 @@ class RackTwinAcceptance:
             if self._faulted(board.slot, "S2"):  # as the twin's fault: kp x1.5 set in RAM after boot, not written
                 kp = float(inputs[board.slot]["values"][CONFIG_ROWS["kp"][0]]) * 1.5
                 asyncio.run(console_line(bus, board.can_id, f"conf set {CONFIG_ROWS['kp'][0]} {kp:g}"))
-            servo = self.servo(bus, board)
             try:
-                live = servo._run(servo._conf_read(tuple(names.values())))
-            except (MoteusCommunicationError, TimeoutError, asyncio.TimeoutError) as error:
+                if len(_replies_to(bus, board.can_id)) != 1:
+                    raise MoteusCommunicationError(f"expected one reply at CAN {board.can_id}")
+                live = asyncio.run(asyncio.wait_for(read_release_config(bus, board.can_id, names.values()), 180))
+            except (MoteusCommunicationError, TimeoutError) as error:
                 live, error_text = None, f"{type(error).__name__}: {error}"
-            servo.close()
             self._clock_s = bus.clock.monotonic()
             answering_on_1 = _replies_to(bus, 1) if live is None else None
         finally:

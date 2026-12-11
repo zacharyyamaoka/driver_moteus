@@ -43,6 +43,7 @@ import json
 import re
 import sys
 import uuid as uuid_module
+from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -126,31 +127,51 @@ def measured_board(adapter_serial: str, can_id: int, readback: Path = READBACK) 
     return MeasuredBoard(can_id, None, None, None, None, None, str(readback), _sha(raw) if raw else "")
 
 
-async def read_release_identity(bus: Any, address: int) -> dict:
-    """Read an emulated image through its stock console, bracketed by two matching ID responses."""
-    from .diagnostics import board_model_id
-    from .hardware import MoteusCommunicationError, _load_moteus
-    from .part import firmware_release
+@asynccontextmanager
+async def _release_console(bus: Any, address: int):
+    """Bracket one emulated console read with two independent queries for its assigned address."""
+    from .hardware import MoteusCommunicationError, _load_moteus, _parse_config_float
 
     moteus = _load_moteus()
     stream = moteus.Stream(moteus.Controller(id=address, transport=bus))
 
     async def check_id():
         raw = await stream.command(b"conf get id.id", allow_any_response=True)
-        actual = int(raw.strip())
+        actual = _parse_config_float(raw, "id.id")
         if actual != address:
             raise MoteusCommunicationError(f"conf get id.id answered {actual}, expected {address}")
-        return actual
+        return int(actual)
 
     await stream.write_message(b"tel stop")
     await stream.flush_read()
-    first = await check_id()
-    git = await stream.read_data("git")
-    firmware = await stream.read_data("firmware")
-    last = await check_id()
+    bracket = [await check_id()]
+    yield stream, bracket
+    bracket.append(await check_id())
+
+
+async def read_release_config(bus: Any, address: int, keys) -> dict[str, float]:
+    """Read the image-written configuration values over the emulator's CAN console."""
+    from .hardware import _parse_config_float
+
+    values = {}
+    async with _release_console(bus, address) as (stream, _):
+        for key in keys:
+            raw = await stream.command(f"conf get {key}".encode("ascii"), allow_any_response=True)
+            values[key] = _parse_config_float(raw, key)
+    return values
+
+
+async def read_release_identity(bus: Any, address: int) -> dict:
+    """Read the running git build and hardware straps from the release image."""
+    from .diagnostics import board_model_id
+    from .part import firmware_release
+
+    async with _release_console(bus, address) as (stream, bracket):
+        git = await stream.read_data("git")
+        firmware = await stream.read_data("firmware")
     git_hash = bytes(git.hash).hex()
     return {"git_hash": git_hash, "firmware": firmware_release(git_hash, RELEASES.parent),
-            "id_bracket": [first, last], "model_id": board_model_id(firmware.family, firmware.hwrev),
+            "id_bracket": bracket, "model_id": board_model_id(firmware.family, firmware.hwrev),
             "hw_version": f"family {firmware.family} hwrev {firmware.hwrev}",
             "firmware_version": f"0x{int(firmware.version):06x}"}
 
