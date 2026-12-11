@@ -8,7 +8,7 @@ on one adapter must never pick up what another adapter's deployment says about t
 (a) CAN 15 on 0607623A never gets the rack's wrist_pendulum rows, its uuid of record or an expected entry from the rack folder;
 (b) CAN 11 on 272813EF never gets bam_fb_v2's j1 rows;
 (c) CAN 51 on 0607623A or 272813EF is never taken as the conveyor;
-(d) a board whose uuid a folder pins on ANOTHER adapter is flagged, not silently shown as an ordinary board here.
+(d) a board whose uuid does not match the folder entry its (adapter, CAN id) matched is flagged and gets none of its rows.
 
 The folders are the REAL ones, exported read-only with ``git archive`` from bam_dev_pkgs at pinned commits (as
 driver_moteus.fivebar_acceptance reads bam_fb_v2): bam_fb_v2 @ 20202ff94, one_dof_test_rack @ 8259aa9da. Fake bus of
@@ -54,6 +54,7 @@ FIVEBAR_REV, RACK_REV = "20202ff94", "8259aa9da"
 RACK, FIVEBAR, BELT = "272813EF", "0607623A", "12038DC8"
 assert SERIAL == RACK  # the shared rig fixture is the rack's adapter
 WRIST_PENDULUM_UUID = uuid.UUID("3d5b7053-3d4b-4ec5-82a6-5e78b8e27973")  # rack CAN 15 (wrist_pendulum's uuid_prefix 3d5b7053)
+W2_UUID = uuid.UUID("d28a8925-3400-494f-a931-5627e12d9ee4")  # bam_fb_v2 w2 (CAN 15 on 0607623A), uuid_prefix d28a8925
 J1_UUID_PREFIX = "e00da862"  # bam_fb_v2 j1 (CAN 11 on 0607623A)
 
 
@@ -131,8 +132,9 @@ def test_a_can15_on_the_fivebar_adapter_never_takes_the_racks_wrist_pendulum(rig
     rack, fivebar = folders
     bus_path = as_adapter(rig, FIVEBAR)
     chosen = (rack,) if which == "rack folder only" else (rack, fivebar)
-    records = diagnostics.diagnose(FIVEBAR, options_for(rig, hardware_folder=chosen, inventory=None),
-                                   seams_for(rig, motion_bus(15)))
+    bus = motion_bus(15)
+    bus.boards[15].uuid = W2_UUID.bytes  # the arm's own w2 board answers CAN 15 here
+    records = diagnostics.diagnose(FIVEBAR, options_for(rig, hardware_folder=chosen, inventory=None), seams_for(rig, bus))
     conform(contract, records)
     paths = {record["path"] for record in by_kind(records, "entity")}
     assert f"{bus_path}/15" in paths  # the board itself is shown
@@ -161,7 +163,10 @@ def test_a_the_rack_folder_wires_nothing_to_the_fivebar_adapter(folders):
 def test_b_can11_on_the_rack_adapter_never_takes_the_fivebars_j1(rig, contract, folders):
     rack, fivebar = folders
     bus_path = f"fdcanusb-{RACK}/can"
-    records = diagnostics.diagnose(RACK, options_for(rig, hardware_folder=(fivebar, rack)), seams_for(rig, motion_bus(1, 11, 15)))
+    bus = motion_bus(1, 11, 15)
+    bus.boards[1].uuid = bytes.fromhex("32bb145a" + "00" * 12)  # the rack's own wrist_hardstop and wrist_pendulum boards
+    bus.boards[15].uuid = WRIST_PENDULUM_UUID.bytes
+    records = diagnostics.diagnose(RACK, options_for(rig, hardware_folder=(fivebar, rack)), seams_for(rig, bus))
     conform(contract, records)
     entities = {record["path"]: record for record in by_kind(records, "entity")}
     assert f"{bus_path}/11" in entities
@@ -170,6 +175,7 @@ def test_b_can11_on_the_rack_adapter_never_takes_the_fivebars_j1(rig, contract, 
     assert '"j1"' not in text and J1_UUID_PREFIX not in text and "jmc-60asm400-5-1024c" not in text
     assert str(fivebar) not in declared(records) and "bam_fb_v2" not in text
     assert declared(records) == {str(rack)}  # the control: the rack's own stations still apply (CAN 1, 15)
+    assert {f"{bus_path}/1/motor", f"{bus_path}/15/motor"} <= set(entities)
 
 
 def test_b_the_fivebar_folder_wires_nothing_to_the_rack_adapter(folders):
@@ -206,17 +212,43 @@ def test_c_the_belt_spec_scopes_to_its_adapter_only(serial):
 # =========================================================================== (d) one uuid, two adapters
 
 
-@pytest.mark.xfail(strict=True, reason="FINDING: diagnose never compares a board's uuid with a folder's identity.uuid_prefix, "
-                                       "so a rack board answering on the five-bar's adapter is shown as an ordinary board")
-def test_d_a_board_whose_uuid_a_folder_pins_on_another_adapter_is_flagged(rig, contract, folders):
+def uuid_checks(records):
+    return [record for record in by_kind(records, "status") if record["name"].endswith(": uuid")]
+
+
+def run_fivebar_can15(rig, contract, folders, board_uuid, read_identity=True, **board):
     rack, fivebar = folders
-    as_adapter(rig, FIVEBAR)
+    bus_path = as_adapter(rig, FIVEBAR)
     other_adapter(rig, RACK)
     bus = motion_bus(15)
-    bus.boards[15].uuid = WRIST_PENDULUM_UUID.bytes  # the rack's wrist_pendulum board, now answering on 0607623A
-    records = diagnostics.diagnose(FIVEBAR, options_for(rig, hardware_folder=(rack, fivebar), inventory=None),
-                                   seams_for(rig, bus))
+    bus.boards[15].uuid = board_uuid
+    for key, value in board.items():
+        setattr(bus.boards[15], key, value)
+    records = diagnostics.diagnose(FIVEBAR, options_for(rig, hardware_folder=(rack, fivebar), inventory=None,
+                                                        read_identity=read_identity), seams_for(rig, bus))
     conform(contract, records)
-    flagged = [record for record in by_kind(records, "status")
-               if "3d5b7053" in json.dumps(record) and RACK in json.dumps(record)]
-    assert flagged, "the same board uuid on two adapters was silently accepted"
+    return bus_path, records
+
+
+def test_d_a_rack_board_answering_as_the_arms_w2_is_flagged_and_gets_no_w2_rows(rig, contract, folders):
+    bus_path, records = run_fivebar_can15(rig, contract, folders, WRIST_PENDULUM_UUID.bytes)
+    (check,) = uuid_checks(records)
+    assert check["level"] == "warn" and check["code"] == "BoardUuidMismatch" and check["path"] == f"{bus_path}/15"
+    assert check["message"] == ("uuid 3d5b7053… doesn't match the folder's d28a8925 for w2: wrong board or a stale record")
+    paths = {record["path"] for record in by_kind(records, "entity")}
+    assert f"{bus_path}/15" in paths
+    assert not [path for path in paths if path.startswith(f"{bus_path}/15/")], "the folder's rows went onto another unit"
+
+
+def test_d_control_the_matching_uuid_still_attaches_w2(rig, contract, folders):
+    bus_path, records = run_fivebar_can15(rig, contract, folders, W2_UUID.bytes)
+    assert not uuid_checks(records)
+    paths = {record["path"] for record in by_kind(records, "entity")}
+    assert f"{bus_path}/15/motor" in paths and declared(records) == {str(folders[1])}
+
+
+def test_d_a_board_whose_uuid_cannot_be_read_says_so_and_keeps_its_rows(rig, contract, folders):
+    bus_path, records = run_fivebar_can15(rig, contract, folders, W2_UUID.bytes, uuid_registers=False, read_identity=False)
+    (check,) = uuid_checks(records)
+    assert check["code"] == "BoardUuidUnread" and check["message"].startswith("uuid unread")
+    assert f"{bus_path}/15/motor" in {record["path"] for record in by_kind(records, "entity")}

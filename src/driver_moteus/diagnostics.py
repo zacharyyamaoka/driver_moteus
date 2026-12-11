@@ -3052,6 +3052,8 @@ def build_records(
                 )
             )
         found = {can_id: spec for can_id, spec in found.items() if can_id not in joints}  # the first folder to name a board wins
+        checks, found = folder_uuid_checks(found, {can_id: nodes[can_id][0] for can_id in board_ids}, adapter.name, bus_path)
+        records += [status(**check, **common) for check in checks]
         if not found:
             continue
         joints.update(found)
@@ -3406,6 +3408,38 @@ def hardware_joints(folder: Path | None, adapter_serial: str) -> tuple[dict[int,
     if hardware.bus.lower() != f"fdcanusb:{adapter_serial}".lower():
         return {}, ""
     return {component.can_id: component for component in hardware.components}, ""
+
+
+def folder_uuid_checks(
+    found: Mapping[int, Any], boards: Mapping[int, BoardReading], adapter_name: str, bus_path: str
+) -> tuple[list[dict], dict[int, Any]]:
+    """``(status fields, the joints still attached)``: each answering board a folder matched by (adapter, CAN id) whose joint
+    pins ``identity["uuid_prefix"]``, against the uuid the board itself gave (its console, else its UUID registers).
+
+    WHY (2026-12-11, wrong-adapter aliases): three rigs reuse CAN 11-17 on different fdcanusbs, so (adapter, CAN id) alone can
+    put a folder's motor and joint on another unit (a rack board moved to the arm's adapter). A mismatch warns on the board and
+    drops that joint for it (it is not that unit); an unread uuid says so and keeps the joint (nothing contradicts it)."""
+
+    checks: list[dict] = []
+    kept = dict(found)
+    for can_id, spec in found.items():
+        board = boards.get(can_id)
+        expected = str((getattr(spec, "identity", None) or {}).get("uuid_prefix") or "").lower()
+        if not expected or board is None or not board.answered:
+            continue
+        read = board.uuid or next((answer for answer in board.uuid_answers if answer), "")
+        joint = getattr(spec, "name", "") or f"CAN {can_id}"
+        common = dict(name=f"{adapter_name} CAN {can_id}: uuid", path=f"{bus_path}/{can_id}",
+                      values=[("uuid", read or "unread"), ("folder_uuid_prefix", expected), ("joint", joint)])
+        if not read:
+            checks.append(dict(level="unknown", code="BoardUuidUnread", message=f"uuid unread: cannot confirm it is {joint}",
+                               **common))
+        elif not read.lower().replace("-", "").startswith(expected.replace("-", "")):
+            checks.append(dict(level="warn", code="BoardUuidMismatch",
+                               message=f"uuid {read[:8]}… doesn't match the folder's {expected} for {joint}: wrong board or a "
+                               "stale record", **common))
+            del kept[can_id]
+    return checks, kept
 
 
 def motor_entities(
