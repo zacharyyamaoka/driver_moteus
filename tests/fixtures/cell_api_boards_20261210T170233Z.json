@@ -1,0 +1,959 @@
+{
+ "schema": "bam-cell/boards/1",
+ "time": 1796922153.0,
+ "time_utc": "2026-12-10T17:02:33.000Z",
+ "boards_live": 7,
+ "boards_count": 7,
+ "stale": false,
+ "health_stale_after_s": 5.0,
+ "boards": {
+  "11": {
+   "label": "J1",
+   "identity": {
+    "can_id": 11,
+    "uuid": null,
+    "board_family": null,
+    "not_read": [
+     "board_family",
+     "uuid"
+    ],
+    "firmware_git_prefix": "657b5c5",
+    "firmware_of_arm_record": "657b5c5",
+    "sample_time": 1796921553,
+    "age_s": 600.0,
+    "source": "/arm-data/root/home/bam/bam_rig_runs/pick_loop_full_arm_repick_real_20261210T165233Z.log"
+   },
+   "config": {
+    "verdict": "OK",
+    "keys": {
+     "kp": {
+      "record": 200.0,
+      "live": 200.0,
+      "tolerance": "rel 1e-3",
+      "verdict": "ok"
+     },
+     "ki": {
+      "record": 0.0,
+      "live": 0.0,
+      "tolerance": "rel 1e-3",
+      "verdict": "ok"
+     },
+     "kd": {
+      "record": 4.0,
+      "live": 4.0,
+      "tolerance": "rel 1e-3",
+      "verdict": "ok"
+     },
+     "rotor_to_output_ratio": {
+      "record": 0.1,
+      "live": 0.1,
+      "tolerance": "rel 1e-3",
+      "verdict": "ok"
+     },
+     "max_current_A": {
+      "record": 24.776,
+      "live": 24.776,
+      "tolerance": "rel 1e-3",
+      "verdict": "ok"
+     },
+     "default_timeout_s": {
+      "record": 0.2,
+      "live": 0.2,
+      "tolerance": "rel 1e-3",
+      "verdict": "ok"
+     },
+     "timeout_mode": {
+      "record": 10.0,
+      "live": 10.0,
+      "tolerance": "exact",
+      "verdict": "ok"
+     },
+     "output_sign": {
+      "record": -1.0,
+      "live": -1.0,
+      "tolerance": "exact",
+      "verdict": "ok"
+     },
+     "position_min": {
+      "record": -1.0,
+      "live": -1.0,
+      "tolerance": "rel 1e-3",
+      "verdict": "ok"
+     },
+     "position_max": {
+      "record": 1.0,
+      "live": 1.0,
+      "tolerance": "rel 1e-3",
+      "verdict": "ok"
+     },
+     "Kv": {
+      "record": 113.834,
+      "live": 113.834,
+      "tolerance": "+-10 %",
+      "verdict": "ok"
+     },
+     "resistance_ohm": {
+      "record": 0.0871016,
+      "live": 0.0871016,
+      "tolerance": "+-10 %",
+      "verdict": "ok"
+     },
+     "poles": {
+      "record": 10.0,
+      "live": 10.0,
+      "tolerance": "exact",
+      "verdict": "ok"
+     },
+     "max_voltage": {
+      "record": 44.0,
+      "live": 44.0,
+      "tolerance": "rel 1e-3",
+      "verdict": "ok"
+     },
+     "voltage_mode_control": {
+      "record": 0.0,
+      "live": 0.0,
+      "tolerance": "exact",
+      "verdict": "ok"
+     },
+     "ilimit": {
+      "record": 0.0,
+      "live": 0.0,
+      "tolerance": "rel 1e-3",
+      "verdict": "ok"
+     }
+    },
+    "sample_time": 1796921553,
+    "age_s": 600.0,
+    "source": "/arm-data/root/home/bam/bam_rig_runs/pick_loop_full_arm_repick_real_20261210T165233Z.log",
+    "record": "the arm's pinned deployment record (configcheck's 'record' column)"
+   },
+   "health": {
+    "fault": 0,
+    "mode": 10,
+    "voltage": 36.5,
+    "temp_c": 27.0,
+    "qd": 0.008124194131009592,
+    "sample_time": 1796922152.95,
+    "stamp_utc": "2026-12-10T17:02:32.950Z",
+    "age_s": 0.05,
+    "stale": false,
+    "source": "/arm-data/root/home/bam/.local/state/bam_viewer/joints.json (arm_hold --full-arm, 2026-12-04 21:22:17Z values, restamped)"
+   }
+  },
+  "12": {
+   "label": "J2",
+   "identity": {
+    "can_id": 12,
+    "uuid": null,
+    "board_family": null,
+    "not_read": [
+     "board_family",
+     "uuid"
+    ],
+    "firmware_git_prefix": "657b5c5",
+    "firmware_of_arm_record": "6f063a9",
+    "sample_time": 1796921553,
+    "age_s": 600.0,
+    "source": "/arm-data/root/home/bam/bam_rig_runs/pick_loop_full_arm_repick_real_20261210T165233Z.log"
+   },
+   "config": {
+    "verdict": "OK (informational: firmware differ)",
+    "keys": {
+     "kp": {
+      "record": 144.0,
+      "live": 144.0,
+      "tolerance": "rel 1e-3",
+      "verdict": "ok"
+     },
+     "ki": {
+      "record": 0.0,
+      "live": 0.0,
+      "tolerance": "rel 1e-3",
+      "verdict": "ok"
+     },
+     "kd": {
+      "record": 8.0,
+      "live": 8.0,
+      "tolerance": "rel 1e-3",
+      "verdict": "ok"
+     },
+     "rotor_to_output_ratio": {
+      "record": 0.1,
+      "live": 0.1,
+      "tolerance": "rel 1e-3",
+      "verdict": "ok"
+     },
+     "max_current_A": {
+      "record": 22.768,
+      "live": 22.768,
+      "tolerance": "rel 1e-3",
+      "verdict": "ok"
+     },
+     "default_timeout_s": {
+      "record": 0.2,
+      "live": 0.2,
+      "tolerance": "rel 1e-3",
+      "verdict": "ok"
+     },
+     "timeout_mode": {
+      "record": 10.0,
+      "live": 10.0,
+      "tolerance": "exact",
+      "verdict": "ok"
+     },
+     "output_sign": {
+      "record": 1.0,
+      "live": 1.0,
+      "tolerance": "exact",
+      "verdict": "ok"
+     },
+     "position_min": {
+      "record": -1.0,
+      "live": -1.0,
+      "tolerance": "rel 1e-3",
+      "verdict": "ok"
+     },
+     "position_max": {
+      "record": 1.0,
+      "live": 1.0,
+      "tolerance": "rel 1e-3",
+      "verdict": "ok"
+     },
+     "Kv": {
+      "record": 104.607,
+      "live": 104.607,
+      "tolerance": "+-10 %",
+      "verdict": "ok"
+     },
+     "resistance_ohm": {
+      "record": 0.086851,
+      "live": 0.086851,
+      "tolerance": "+-10 %",
+      "verdict": "ok"
+     },
+     "poles": {
+      "record": 10.0,
+      "live": 10.0,
+      "tolerance": "exact",
+      "verdict": "ok"
+     },
+     "max_voltage": {
+      "record": 44.0,
+      "live": 44.0,
+      "tolerance": "rel 1e-3",
+      "verdict": "ok"
+     },
+     "voltage_mode_control": {
+      "record": 0.0,
+      "live": 0.0,
+      "tolerance": "exact",
+      "verdict": "ok"
+     },
+     "ilimit": {
+      "record": 0.0,
+      "live": 0.0,
+      "tolerance": "rel 1e-3",
+      "verdict": "ok"
+     }
+    },
+    "sample_time": 1796921553,
+    "age_s": 600.0,
+    "source": "/arm-data/root/home/bam/bam_rig_runs/pick_loop_full_arm_repick_real_20261210T165233Z.log",
+    "record": "the arm's pinned deployment record (configcheck's 'record' column)"
+   },
+   "health": {
+    "fault": 104,
+    "mode": 10,
+    "voltage": 36.5,
+    "temp_c": 45.0,
+    "qd": 0.0005674613513287335,
+    "sample_time": 1796922152.95,
+    "stamp_utc": "2026-12-10T17:02:32.950Z",
+    "age_s": 0.05,
+    "stale": false,
+    "source": "/arm-data/root/home/bam/.local/state/bam_viewer/joints.json (arm_hold --full-arm, 2026-12-04 21:22:17Z values, restamped)"
+   }
+  },
+  "13": {
+   "label": "C1 (five-bar)",
+   "identity": {
+    "can_id": 13,
+    "uuid": null,
+    "board_family": null,
+    "not_read": [
+     "board_family",
+     "uuid"
+    ],
+    "firmware_git_prefix": "6f063a9",
+    "firmware_of_arm_record": "657b5c5",
+    "sample_time": 1796921553,
+    "age_s": 600.0,
+    "source": "/arm-data/root/home/bam/bam_rig_runs/pick_loop_full_arm_repick_real_20261210T165233Z.log"
+   },
+   "config": {
+    "verdict": "OK (informational: firmware differ)",
+    "keys": {
+     "kp": {
+      "record": 200.0,
+      "live": 200.0,
+      "tolerance": "rel 1e-3",
+      "verdict": "ok"
+     },
+     "ki": {
+      "record": 0.0,
+      "live": 0.0,
+      "tolerance": "rel 1e-3",
+      "verdict": "ok"
+     },
+     "kd": {
+      "record": 4.0,
+      "live": 4.0,
+      "tolerance": "rel 1e-3",
+      "verdict": "ok"
+     },
+     "rotor_to_output_ratio": {
+      "record": 0.1,
+      "live": 0.1,
+      "tolerance": "rel 1e-3",
+      "verdict": "ok"
+     },
+     "max_current_A": {
+      "record": 24.338,
+      "live": 24.338,
+      "tolerance": "rel 1e-3",
+      "verdict": "ok"
+     },
+     "default_timeout_s": {
+      "record": 0.2,
+      "live": 0.2,
+      "tolerance": "rel 1e-3",
+      "verdict": "ok"
+     },
+     "timeout_mode": {
+      "record": 10.0,
+      "live": 10.0,
+      "tolerance": "exact",
+      "verdict": "ok"
+     },
+     "output_sign": {
+      "record": -1.0,
+      "live": -1.0,
+      "tolerance": "exact",
+      "verdict": "ok"
+     },
+     "position_min": {
+      "record": -1.0,
+      "live": -1.0,
+      "tolerance": "rel 1e-3",
+      "verdict": "ok"
+     },
+     "position_max": {
+      "record": 1.0,
+      "live": 1.0,
+      "tolerance": "rel 1e-3",
+      "verdict": "ok"
+     },
+     "Kv": {
+      "record": 111.824,
+      "live": 111.824,
+      "tolerance": "+-10 %",
+      "verdict": "ok"
+     },
+     "resistance_ohm": {
+      "record": 0.080294,
+      "live": 0.080294,
+      "tolerance": "+-10 %",
+      "verdict": "ok"
+     },
+     "poles": {
+      "record": 10.0,
+      "live": 10.0,
+      "tolerance": "exact",
+      "verdict": "ok"
+     },
+     "max_voltage": {
+      "record": 44.0,
+      "live": 44.0,
+      "tolerance": "rel 1e-3",
+      "verdict": "ok"
+     },
+     "voltage_mode_control": {
+      "record": 0.0,
+      "live": 0.0,
+      "tolerance": "exact",
+      "verdict": "ok"
+     },
+     "ilimit": {
+      "record": 0.0,
+      "live": 0.0,
+      "tolerance": "rel 1e-3",
+      "verdict": "ok"
+     }
+    },
+    "sample_time": 1796921553,
+    "age_s": 600.0,
+    "source": "/arm-data/root/home/bam/bam_rig_runs/pick_loop_full_arm_repick_real_20261210T165233Z.log",
+    "record": "the arm's pinned deployment record (configcheck's 'record' column)"
+   },
+   "health": {
+    "fault": 0,
+    "mode": 10,
+    "voltage": 36.5,
+    "temp_c": 45.0,
+    "qd": -0.0013567633489251173,
+    "sample_time": 1796922152.95,
+    "stamp_utc": "2026-12-10T17:02:32.950Z",
+    "age_s": 0.05,
+    "stale": false,
+    "source": "/arm-data/root/home/bam/.local/state/bam_viewer/joints.json (arm_hold --full-arm, 2026-12-04 21:22:17Z values, restamped)"
+   }
+  },
+  "14": {
+   "label": "wrist W1",
+   "identity": {
+    "can_id": 14,
+    "uuid": null,
+    "board_family": null,
+    "not_read": [
+     "board_family",
+     "uuid"
+    ],
+    "firmware_git_prefix": "6f063a9",
+    "firmware_of_arm_record": "6f063a9",
+    "sample_time": 1796921553,
+    "age_s": 600.0,
+    "source": "/arm-data/root/home/bam/bam_rig_runs/pick_loop_full_arm_repick_real_20261210T165233Z.log"
+   },
+   "config": {
+    "verdict": "OK",
+    "keys": {
+     "kp": {
+      "record": 75.0,
+      "live": 75.0,
+      "tolerance": "rel 1e-3",
+      "verdict": "ok"
+     },
+     "ki": {
+      "record": 0.0,
+      "live": 0.0,
+      "tolerance": "rel 1e-3",
+      "verdict": "ok"
+     },
+     "kd": {
+      "record": 0.75,
+      "live": 0.75,
+      "tolerance": "rel 1e-3",
+      "verdict": "ok"
+     },
+     "rotor_to_output_ratio": {
+      "record": 0.1,
+      "live": 0.1,
+      "tolerance": "rel 1e-3",
+      "verdict": "ok"
+     },
+     "max_current_A": {
+      "record": 4.0,
+      "live": 4.0,
+      "tolerance": "rel 1e-3",
+      "verdict": "ok"
+     },
+     "default_timeout_s": {
+      "record": 0.2,
+      "live": 0.2,
+      "tolerance": "rel 1e-3",
+      "verdict": "ok"
+     },
+     "timeout_mode": {
+      "record": 10.0,
+      "live": 10.0,
+      "tolerance": "exact",
+      "verdict": "ok"
+     },
+     "output_sign": {
+      "record": -1.0,
+      "live": -1.0,
+      "tolerance": "exact",
+      "verdict": "ok"
+     },
+     "position_min": {
+      "record": null,
+      "live": "nan",
+      "tolerance": "rel 1e-3",
+      "verdict": "ok"
+     },
+     "position_max": {
+      "record": null,
+      "live": "nan",
+      "tolerance": "rel 1e-3",
+      "verdict": "ok"
+     },
+     "Kv": {
+      "record": 157.474,
+      "live": 157.474,
+      "tolerance": "+-10 %",
+      "verdict": "ok"
+     },
+     "resistance_ohm": {
+      "record": 0.630497,
+      "live": 0.630497,
+      "tolerance": "+-10 %",
+      "verdict": "ok"
+     },
+     "poles": {
+      "record": 28.0,
+      "live": 28.0,
+      "tolerance": "exact",
+      "verdict": "ok"
+     },
+     "max_voltage": {
+      "record": 44.0,
+      "live": 44.0,
+      "tolerance": "rel 1e-3",
+      "verdict": "ok"
+     },
+     "voltage_mode_control": {
+      "record": 0.0,
+      "live": 0.0,
+      "tolerance": "exact",
+      "verdict": "ok"
+     },
+     "ilimit": {
+      "record": 0.0,
+      "live": 0.0,
+      "tolerance": "rel 1e-3",
+      "verdict": "ok"
+     }
+    },
+    "sample_time": 1796921553,
+    "age_s": 600.0,
+    "source": "/arm-data/root/home/bam/bam_rig_runs/pick_loop_full_arm_repick_real_20261210T165233Z.log",
+    "record": "the arm's pinned deployment record (configcheck's 'record' column)"
+   },
+   "health": {
+    "fault": 104,
+    "mode": 10,
+    "voltage": 36.5,
+    "temp_c": 36.0,
+    "qd": 0.005866129604986997,
+    "sample_time": 1796922152.95,
+    "stamp_utc": "2026-12-10T17:02:32.950Z",
+    "age_s": 0.05,
+    "stale": false,
+    "source": "/arm-data/root/home/bam/.local/state/bam_viewer/joints.json (arm_hold --full-arm, 2026-12-04 21:22:17Z values, restamped)"
+   }
+  },
+  "15": {
+   "label": "wrist W2",
+   "identity": {
+    "can_id": 15,
+    "uuid": null,
+    "board_family": null,
+    "not_read": [
+     "board_family",
+     "uuid"
+    ],
+    "firmware_git_prefix": "6f063a9",
+    "firmware_of_arm_record": "6f063a9",
+    "sample_time": 1796921553,
+    "age_s": 600.0,
+    "source": "/arm-data/root/home/bam/bam_rig_runs/pick_loop_full_arm_repick_real_20261210T165233Z.log"
+   },
+   "config": {
+    "verdict": "OK",
+    "keys": {
+     "kp": {
+      "record": 75.0,
+      "live": 75.0,
+      "tolerance": "rel 1e-3",
+      "verdict": "ok"
+     },
+     "ki": {
+      "record": 0.0,
+      "live": 0.0,
+      "tolerance": "rel 1e-3",
+      "verdict": "ok"
+     },
+     "kd": {
+      "record": 0.75,
+      "live": 0.75,
+      "tolerance": "rel 1e-3",
+      "verdict": "ok"
+     },
+     "rotor_to_output_ratio": {
+      "record": 0.1,
+      "live": 0.1,
+      "tolerance": "rel 1e-3",
+      "verdict": "ok"
+     },
+     "max_current_A": {
+      "record": 4.0,
+      "live": 4.0,
+      "tolerance": "rel 1e-3",
+      "verdict": "ok"
+     },
+     "default_timeout_s": {
+      "record": 0.2,
+      "live": 0.2,
+      "tolerance": "rel 1e-3",
+      "verdict": "ok"
+     },
+     "timeout_mode": {
+      "record": 10.0,
+      "live": 10.0,
+      "tolerance": "exact",
+      "verdict": "ok"
+     },
+     "output_sign": {
+      "record": -1.0,
+      "live": -1.0,
+      "tolerance": "exact",
+      "verdict": "ok"
+     },
+     "position_min": {
+      "record": null,
+      "live": "nan",
+      "tolerance": "rel 1e-3",
+      "verdict": "ok"
+     },
+     "position_max": {
+      "record": null,
+      "live": "nan",
+      "tolerance": "rel 1e-3",
+      "verdict": "ok"
+     },
+     "Kv": {
+      "record": 163.385,
+      "live": 163.385,
+      "tolerance": "+-10 %",
+      "verdict": "ok"
+     },
+     "resistance_ohm": {
+      "record": 0.625413,
+      "live": 0.625413,
+      "tolerance": "+-10 %",
+      "verdict": "ok"
+     },
+     "poles": {
+      "record": 28.0,
+      "live": 28.0,
+      "tolerance": "exact",
+      "verdict": "ok"
+     },
+     "max_voltage": {
+      "record": 44.0,
+      "live": 44.0,
+      "tolerance": "rel 1e-3",
+      "verdict": "ok"
+     },
+     "voltage_mode_control": {
+      "record": 0.0,
+      "live": 0.0,
+      "tolerance": "exact",
+      "verdict": "ok"
+     },
+     "ilimit": {
+      "record": 0.0,
+      "live": 0.0,
+      "tolerance": "rel 1e-3",
+      "verdict": "ok"
+     }
+    },
+    "sample_time": 1796921553,
+    "age_s": 600.0,
+    "source": "/arm-data/root/home/bam/bam_rig_runs/pick_loop_full_arm_repick_real_20261210T165233Z.log",
+    "record": "the arm's pinned deployment record (configcheck's 'record' column)"
+   },
+   "health": {
+    "fault": 0,
+    "mode": 10,
+    "voltage": 36.5,
+    "temp_c": 38.0,
+    "qd": -0.005462472836776646,
+    "sample_time": 1796922152.95,
+    "stamp_utc": "2026-12-10T17:02:32.950Z",
+    "age_s": 0.05,
+    "stale": false,
+    "source": "/arm-data/root/home/bam/.local/state/bam_viewer/joints.json (arm_hold --full-arm, 2026-12-04 21:22:17Z values, restamped)"
+   }
+  },
+  "16": {
+   "label": "wrist W3",
+   "identity": {
+    "can_id": 16,
+    "uuid": null,
+    "board_family": null,
+    "not_read": [
+     "board_family",
+     "uuid"
+    ],
+    "firmware_git_prefix": "6f063a9",
+    "firmware_of_arm_record": "6f063a9",
+    "sample_time": 1796921553,
+    "age_s": 600.0,
+    "source": "/arm-data/root/home/bam/bam_rig_runs/pick_loop_full_arm_repick_real_20261210T165233Z.log"
+   },
+   "config": {
+    "verdict": "OK",
+    "keys": {
+     "kp": {
+      "record": 75.0,
+      "live": 75.0,
+      "tolerance": "rel 1e-3",
+      "verdict": "ok"
+     },
+     "ki": {
+      "record": 0.0,
+      "live": 0.0,
+      "tolerance": "rel 1e-3",
+      "verdict": "ok"
+     },
+     "kd": {
+      "record": 0.75,
+      "live": 0.75,
+      "tolerance": "rel 1e-3",
+      "verdict": "ok"
+     },
+     "rotor_to_output_ratio": {
+      "record": 0.1,
+      "live": 0.1,
+      "tolerance": "rel 1e-3",
+      "verdict": "ok"
+     },
+     "max_current_A": {
+      "record": 4.0,
+      "live": 4.0,
+      "tolerance": "rel 1e-3",
+      "verdict": "ok"
+     },
+     "default_timeout_s": {
+      "record": 0.2,
+      "live": 0.2,
+      "tolerance": "rel 1e-3",
+      "verdict": "ok"
+     },
+     "timeout_mode": {
+      "record": 10.0,
+      "live": 10.0,
+      "tolerance": "exact",
+      "verdict": "ok"
+     },
+     "output_sign": {
+      "record": -1.0,
+      "live": -1.0,
+      "tolerance": "exact",
+      "verdict": "ok"
+     },
+     "position_min": {
+      "record": null,
+      "live": "nan",
+      "tolerance": "rel 1e-3",
+      "verdict": "ok"
+     },
+     "position_max": {
+      "record": null,
+      "live": "nan",
+      "tolerance": "rel 1e-3",
+      "verdict": "ok"
+     },
+     "Kv": {
+      "record": 160.055,
+      "live": 160.055,
+      "tolerance": "+-10 %",
+      "verdict": "ok"
+     },
+     "resistance_ohm": {
+      "record": 0.641741,
+      "live": 0.641741,
+      "tolerance": "+-10 %",
+      "verdict": "ok"
+     },
+     "poles": {
+      "record": 28.0,
+      "live": 28.0,
+      "tolerance": "exact",
+      "verdict": "ok"
+     },
+     "max_voltage": {
+      "record": 44.0,
+      "live": 44.0,
+      "tolerance": "rel 1e-3",
+      "verdict": "ok"
+     },
+     "voltage_mode_control": {
+      "record": 0.0,
+      "live": 0.0,
+      "tolerance": "exact",
+      "verdict": "ok"
+     },
+     "ilimit": {
+      "record": 0.0,
+      "live": 0.0,
+      "tolerance": "rel 1e-3",
+      "verdict": "ok"
+     }
+    },
+    "sample_time": 1796921553,
+    "age_s": 600.0,
+    "source": "/arm-data/root/home/bam/bam_rig_runs/pick_loop_full_arm_repick_real_20261210T165233Z.log",
+    "record": "the arm's pinned deployment record (configcheck's 'record' column)"
+   },
+   "health": {
+    "fault": 0,
+    "mode": 10,
+    "voltage": 36.5,
+    "temp_c": 38.0,
+    "qd": 0.004534739564390588,
+    "sample_time": 1796922152.95,
+    "stamp_utc": "2026-12-10T17:02:32.950Z",
+    "age_s": 0.05,
+    "stale": false,
+    "source": "/arm-data/root/home/bam/.local/state/bam_viewer/joints.json (arm_hold --full-arm, 2026-12-04 21:22:17Z values, restamped)"
+   }
+  },
+  "17": {
+   "label": "claw",
+   "identity": {
+    "can_id": 17,
+    "uuid": null,
+    "board_family": null,
+    "not_read": [
+     "board_family",
+     "uuid"
+    ],
+    "firmware_git_prefix": "6f063a9",
+    "firmware_of_arm_record": "6f063a9",
+    "sample_time": 1796921553,
+    "age_s": 600.0,
+    "source": "/arm-data/root/home/bam/bam_rig_runs/pick_loop_full_arm_repick_real_20261210T165233Z.log"
+   },
+   "config": {
+    "verdict": "OK",
+    "keys": {
+     "kp": {
+      "record": 75.0,
+      "live": 75.0,
+      "tolerance": "rel 1e-3",
+      "verdict": "ok"
+     },
+     "ki": {
+      "record": 0.0,
+      "live": 0.0,
+      "tolerance": "rel 1e-3",
+      "verdict": "ok"
+     },
+     "kd": {
+      "record": 0.75,
+      "live": 0.75,
+      "tolerance": "rel 1e-3",
+      "verdict": "ok"
+     },
+     "rotor_to_output_ratio": {
+      "record": 0.1,
+      "live": 0.1,
+      "tolerance": "rel 1e-3",
+      "verdict": "ok"
+     },
+     "max_current_A": {
+      "record": 3.5,
+      "live": 3.5,
+      "tolerance": "rel 1e-3",
+      "verdict": "ok"
+     },
+     "default_timeout_s": {
+      "record": 0.2,
+      "live": 0.2,
+      "tolerance": "rel 1e-3",
+      "verdict": "ok"
+     },
+     "timeout_mode": {
+      "record": 10.0,
+      "live": 10.0,
+      "tolerance": "exact",
+      "verdict": "ok"
+     },
+     "output_sign": {
+      "record": -1.0,
+      "live": -1.0,
+      "tolerance": "exact",
+      "verdict": "ok"
+     },
+     "position_min": {
+      "record": null,
+      "live": "nan",
+      "tolerance": "rel 1e-3",
+      "verdict": "ok"
+     },
+     "position_max": {
+      "record": null,
+      "live": "nan",
+      "tolerance": "rel 1e-3",
+      "verdict": "ok"
+     },
+     "Kv": {
+      "record": 160.251,
+      "live": 160.251,
+      "tolerance": "+-10 %",
+      "verdict": "ok"
+     },
+     "resistance_ohm": {
+      "record": 0.669335,
+      "live": 0.669335,
+      "tolerance": "+-10 %",
+      "verdict": "ok"
+     },
+     "poles": {
+      "record": 28.0,
+      "live": 28.0,
+      "tolerance": "exact",
+      "verdict": "ok"
+     },
+     "max_voltage": {
+      "record": 44.0,
+      "live": 44.0,
+      "tolerance": "rel 1e-3",
+      "verdict": "ok"
+     },
+     "voltage_mode_control": {
+      "record": 0.0,
+      "live": 0.0,
+      "tolerance": "exact",
+      "verdict": "ok"
+     },
+     "ilimit": {
+      "record": 0.0,
+      "live": 0.0,
+      "tolerance": "rel 1e-3",
+      "verdict": "ok"
+     }
+    },
+    "sample_time": 1796921553,
+    "age_s": 600.0,
+    "source": "/arm-data/root/home/bam/bam_rig_runs/pick_loop_full_arm_repick_real_20261210T165233Z.log",
+    "record": "the arm's pinned deployment record (configcheck's 'record' column)"
+   },
+   "health": {
+    "fault": 0,
+    "mode": 10,
+    "voltage": 36.5,
+    "temp_c": 38.0,
+    "qd": 0.0004920281749484413,
+    "sample_time": 1796922152.95,
+    "stamp_utc": "2026-12-10T17:02:32.950Z",
+    "age_s": 0.05,
+    "stale": false,
+    "source": "/arm-data/root/home/bam/.local/state/bam_viewer/joints.json (arm_hold --full-arm, 2026-12-04 21:22:17Z values, restamped)"
+   }
+  }
+ },
+ "not_read": {
+  "uuid": "the arm's path never reads a board's uuid. Safe place: once per BusPlant.open, inside configcheck.read_live_configs' own transport (already opened and closed before the session's transport, under the bus lock): the moteus uuid query that driver_moteus.diagnostics._uuid_query sends, printed as a 'uuid' row of the same table. One frame per board per session, never in the tick loop.",
+  "board_family": "never read. Safe place: the same open-time read, one `tel get firmware` per board beside the existing `tel get git` (configcheck._firmware), printed as a 'family' row; or derived on the workstation from the uuid once that row exists."
+ },
+ "sources": {
+  "health": "/arm-data/root/home/bam/.local/state/bam_viewer/joints.json (arm_hold --full-arm, 2026-12-04 21:22:17Z values, restamped)",
+  "config_and_identity": "/arm-data/root/home/bam/bam_rig_runs/pick_loop_full_arm_repick_real_*.log (configcheck tables, log head only)"
+ },
+ "available": true,
+ "file_age_s": 1.2
+}
