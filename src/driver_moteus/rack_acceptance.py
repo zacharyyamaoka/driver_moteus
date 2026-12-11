@@ -146,6 +146,11 @@ class RackBoard:
     assumed: Mapping[str, str] = field(default_factory=dict)  # undeclared values the twin needed: a pass reads partial
     caveats: Mapping[str, Any] = field(default_factory=dict)  # what the record says that limits the scenario
     twin_only: Mapping[str, str] = field(default_factory=dict)
+    # WHY (2026-12-10, after the twin began honouring motor_position.output.sign): S3 judges the joint/encoder sign only
+    # against a description sign backed by an INDEPENDENT physical observation (CAN 11: the D405 camera sign of record).
+    # A nominal +1 backed only by the record's output_sign is the twin's own sign handling read back: circular, so the
+    # observed sign is reported unjudged (S3 partial), never passed and never failed against an assumption.
+    sign_evidenced: bool = False
 
 
 def _need(component: Mapping[str, Any], key: str) -> Any:
@@ -208,7 +213,7 @@ def _board(slot: str, comp: Mapping[str, Any], record: Mapping[str, Any], record
         host_max_torque_nm=plant.get("cap"), host_max_torque_source=str(plant.get("cap_source") or "not declared"),
         description_sign=1, description_sign_source=str(plant["sign_source"]),
         other_uuid=others[0] if others else None, assumed=assumed, caveats=dict(plant.get("caveats") or {}),
-        twin_only={})
+        twin_only={}, sign_evidenced=bool(plant.get("sign_evidenced")))
     return RackBoard(**{**board.__dict__, "twin_only": _twin_only(board, comp, image_source)})
 
 
@@ -234,7 +239,8 @@ def read_rack(record_path: Path = RACK_RECORD) -> dict[str, RackBoard]:
                                                 "REAL_COMMAND.txt)",
                      "sign_source": ("nominal +1: the rack description is a bare hinge (axis 0 0 1); the record's "
                                      "output_sign is +1 and the D405 camera sign of record is +1 (sim2real "
-                                     "pendulum_acceptance camera_sign_of_record)")}
+                                     "pendulum_acceptance camera_sign_of_record)"),
+                     "sign_evidenced": True}
         else:
             # WHY from the 11-15 bringup: the GIM43 joint is not in the v1 CAD export, so no CAD mass exists; the only
             # stated link numbers are the bringup's gravity torque and COM radius. inertia = point mass m r^2 = G r / g.
@@ -755,11 +761,16 @@ class RackTwinAcceptance:
         measurements = [measurement("encoder_delta_deg", round(encoder_deg, 4), "deg", MOVED_DEG, None),
                         measurement("joint_delta_deg", round(abs(truth_deg), 4), "deg", MOVED_DEG, None),
                         measurement("sign_joint_over_encoder", seen_sign, "", board.description_sign,
-                                    board.description_sign)]
+                                    board.description_sign,
+                                    outcome=None if board.sign_evidenced else "not_run")]
         return {"status": _status(measurements, board), "measurements": measurements, "evidence": self._evidence(
             board, commanded_deg=5.0, encoder_deg=round(encoder_deg, 4), joint_deg=round(truth_deg, 4),
             joint_state="the plant's own position (RigidJointModel with gravity, read live), never through the board",
             description_sign=board.description_sign, description_sign_source=board.description_sign_source,
+            sign_judged=board.sign_evidenced,
+            sign_not_judged_because=None if board.sign_evidenced else (
+                "no independent physical observation of this joint's + direction (no camera sign of record); the "
+                "nominal +1 rests only on the record's output_sign, which the twin itself applies: circular"),
             limits={"max_effort_nm": board.host_max_torque_nm, "max_effort_source": board.host_max_torque_source,
                     "max_velocity_rad_s": 0.5, "window_deg": [-10, 10]})}
 
@@ -869,10 +880,15 @@ def controls(record_path: Path = RACK_RECORD, *, hypothetical: bool = False) -> 
             faulted = RackTwinAcceptance(faults=(fault,), record_path=record_path, hypothetical=hypothetical).run_gate(gate)
             rows.append({"gate": gate, "nominal": nominal["status"], "fault": FAULTS[_fault_kind(fault)],
                          "fault_id": fault, "under_fault": faulted["status"],
-                         "control_red": faulted["status"] == "fail", "nominal_answer": nominal, "fault_answer": faulted})
+                         "control_red": faulted["status"] == "fail",
+                         "control_judgeable": (faulted.get("evidence") or {}).get("sign_judged", True),
+                         "nominal_answer": nominal, "fault_answer": faulted})
     # WHY a not_run control is allowed only in the hypothetical scenario: there a fault can need an input the record
     # lacks (no uuid for S1.uuid, no inertia for S3/S5); each such row is reported as not_run, never counted red
-    ok = all(r["nominal"] != "fail" and (r["control_red"] or (hypothetical and r["under_fault"] == "not_run"))
+    # WHY an S3 control on a board whose sign is not independently evidenced is not counted red: the reversed motor
+    # shows only as a sign flip, which that board cannot judge; it must merely never read pass (reported as such)
+    ok = all(r["nominal"] != "fail" and (r["control_red"] or (hypothetical and r["under_fault"] == "not_run")
+                                         or (not r["control_judgeable"] and r["under_fault"] != "pass"))
              for r in rows)
     return {"schema": "driver_moteus/rack-twin-controls/1", "deployment": DEPLOYMENT,
             "scenario": SCENARIO if hypothetical else "installed", "ok": ok, "rows": rows}

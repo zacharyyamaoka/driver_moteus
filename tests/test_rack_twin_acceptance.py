@@ -17,7 +17,10 @@ from driver_moteus.rack_acceptance import (  # noqa: E402
 
 pytestmark = pytest.mark.skipif(not RACK_RECORD.exists(), reason=f"rack record of record not on this machine: {RACK_RECORD}")
 
-PASSING = [g for g in GATE_IDS if not g.endswith(".S1")]
+# WHY wrist S3 is not here: CAN 15 has no independent observation of its joint's + direction, so its sign is
+# reported unjudged (partial); see test_s3_judges_the_sign_only_where_an_independent_observation_backs_it
+SIGN_UNEVIDENCED = ["wrist_pendulum.servo.S3"]
+PASSING = [g for g in GATE_IDS if not g.endswith(".S1") and g not in SIGN_UNEVIDENCED]
 
 
 def test_the_record_gives_two_boards_on_one_adapter():
@@ -47,12 +50,28 @@ def test_s1_is_partial_never_pass_the_twin_does_not_run_the_firmware_of_record(s
     assert by_name["firmware_of_record_1.1.2_657b5c5"]["outcome"] == "not_run"
 
 
-@pytest.mark.parametrize("fault", [*GATE_IDS, "shoulder_pendulum.servo.S1.image", "wrist_pendulum.servo.S1.image",
+@pytest.mark.parametrize("fault", [*(g for g in GATE_IDS if g not in SIGN_UNEVIDENCED), "shoulder_pendulum.servo.S1.image", "wrist_pendulum.servo.S1.image",
                                    "shoulder_pendulum.servo.S1.uuid", "wrist_pendulum.servo.S1.uuid"])
 def test_each_gates_own_physical_fault_turns_it_red(fault):
     gate = fault if fault == "R1" else fault.rsplit(".", 1)[0] if fault.endswith((".image", ".uuid")) else fault
     answer = RackTwinAcceptance(faults=(fault,)).run_gate(gate)
     assert answer["status"] == "fail", answer
+
+
+def test_s3_judges_the_sign_only_where_an_independent_observation_backs_it():
+    shoulder = RackTwinAcceptance().run_gate("shoulder_pendulum.servo.S3")
+    assert shoulder["status"] == "pass" and shoulder["evidence"]["sign_judged"] is True  # D405 camera sign of record
+    wrist = RackTwinAcceptance().run_gate("wrist_pendulum.servo.S3")
+    by_name = {m["name"]: m for m in wrist["measurements"]}
+    assert wrist["status"] == "partial" and wrist["evidence"]["sign_judged"] is False
+    assert by_name["sign_joint_over_encoder"]["outcome"] == "not_run"
+    assert by_name["encoder_delta_deg"]["outcome"] == by_name["joint_delta_deg"]["outcome"] == "pass"
+
+
+def test_an_unjudgeable_sign_fault_never_reads_pass():
+    """The reversed motor on CAN 15 shows only as a sign flip it cannot judge: never green, reported as unjudged."""
+    answer = RackTwinAcceptance(faults=("wrist_pendulum.servo.S3",)).run_gate("wrist_pendulum.servo.S3")
+    assert answer["status"] != "pass" and answer["evidence"]["sign_judged"] is False
 
 
 def test_a_fault_in_one_slot_leaves_the_other_slot_green():
@@ -130,11 +149,22 @@ def test_an_empty_slot_with_no_uuid_on_record_cannot_take_the_uuid_fault():
         "shoulder_free.S1")["status"] == "not_run"
 
 
-@pytest.mark.parametrize("fault", ["shoulder_free.S1", "shoulder_hardstop.S2", "shoulder_free.S3", "shoulder_hardstop.S5",
+@pytest.mark.parametrize("fault", ["shoulder_free.S1", "shoulder_hardstop.S2", "shoulder_hardstop.S5",
                                    "wrist_free.S1.uuid", "wrist_hardstop.S2"])
 def test_hypothetical_faults_turn_red(fault):
     gate = fault.rsplit(".", 1)[0] if fault.endswith(".uuid") else fault
     assert RackTwinAcceptance(faults=(fault,), hypothetical=True).run_gate(gate)["status"] == "fail"
+
+
+def test_a_hypothetical_s3_reports_the_observed_sign_unjudged():
+    """CAN 13 is output_sign -1 by record: with the twin honouring it the encoder reads +5 deg while the joint turns
+    -5 deg. No joint description backs either sign, so the sign is reported, never judged (partial, not fail)."""
+    answer = RackTwinAcceptance(hypothetical=True).run_gate("shoulder_hardstop.S3")
+    by_name = {m["name"]: m for m in answer["measurements"]}
+    assert answer["status"] == "partial" and answer["evidence"]["sign_judged"] is False
+    assert by_name["sign_joint_over_encoder"]["outcome"] == "not_run"
+    reversed_ = RackTwinAcceptance(faults=("shoulder_free.S3",), hypothetical=True).run_gate("shoulder_free.S3")
+    assert reversed_["status"] != "pass"
 
 
 def test_the_hypothetical_receipts_refuse_a_scored_root(tmp_path):
