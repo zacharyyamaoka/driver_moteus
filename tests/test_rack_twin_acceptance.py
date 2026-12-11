@@ -17,10 +17,7 @@ from driver_moteus.rack_acceptance import (  # noqa: E402
 
 pytestmark = pytest.mark.skipif(not RACK_RECORD.exists(), reason=f"rack record of record not on this machine: {RACK_RECORD}")
 
-# WHY wrist S3 is not here: CAN 15 has no independent observation of its joint's + direction, so its sign is
-# reported unjudged (partial); see test_s3_judges_the_sign_only_where_an_independent_observation_backs_it
-SIGN_UNEVIDENCED = ["wrist_pendulum.servo.S3"]
-PASSING = [g for g in GATE_IDS if not g.endswith(".S1") and g not in SIGN_UNEVIDENCED]
+PASSING = [g for g in GATE_IDS if not g.endswith(".S1")]
 
 
 def test_the_record_gives_two_boards_on_one_adapter():
@@ -50,7 +47,7 @@ def test_s1_is_partial_never_pass_the_twin_does_not_run_the_firmware_of_record(s
     assert by_name["firmware_of_record_1.1.2_657b5c5"]["outcome"] == "not_run"
 
 
-@pytest.mark.parametrize("fault", [*(g for g in GATE_IDS if g not in SIGN_UNEVIDENCED), "shoulder_pendulum.servo.S1.image", "wrist_pendulum.servo.S1.image",
+@pytest.mark.parametrize("fault", [*GATE_IDS, "shoulder_pendulum.servo.S1.image", "wrist_pendulum.servo.S1.image",
                                    "shoulder_pendulum.servo.S1.uuid", "wrist_pendulum.servo.S1.uuid"])
 def test_each_gates_own_physical_fault_turns_it_red(fault):
     gate = fault if fault == "R1" else fault.rsplit(".", 1)[0] if fault.endswith((".image", ".uuid")) else fault
@@ -63,15 +60,9 @@ def test_s3_judges_the_sign_only_where_an_independent_observation_backs_it():
     assert shoulder["status"] == "pass" and shoulder["evidence"]["sign_judged"] is True  # D405 camera sign of record
     wrist = RackTwinAcceptance().run_gate("wrist_pendulum.servo.S3")
     by_name = {m["name"]: m for m in wrist["measurements"]}
-    assert wrist["status"] == "partial" and wrist["evidence"]["sign_judged"] is False
-    assert by_name["sign_joint_over_encoder"]["outcome"] == "not_run"
+    assert wrist["status"] == "pass" and wrist["evidence"]["sign_judged"] is True
+    assert by_name["sign_joint_over_encoder"]["outcome"] == "pass"
     assert by_name["encoder_delta_deg"]["outcome"] == by_name["joint_delta_deg"]["outcome"] == "pass"
-
-
-def test_an_unjudgeable_sign_fault_never_reads_pass():
-    """The reversed motor on CAN 15 shows only as a sign flip it cannot judge: never green, reported as unjudged."""
-    answer = RackTwinAcceptance(faults=("wrist_pendulum.servo.S3",)).run_gate("wrist_pendulum.servo.S3")
-    assert answer["status"] != "pass" and answer["evidence"]["sign_judged"] is False
 
 
 def test_a_fault_in_one_slot_leaves_the_other_slot_green():

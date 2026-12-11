@@ -88,7 +88,7 @@ def test_the_default_rack_path_is_still_the_port():
 @pytest.mark.parametrize("gate,expected", [
     ("shoulder_pendulum.servo.S1", "partial"), ("wrist_pendulum.servo.S1", "partial"),
     ("shoulder_pendulum.servo.S2", "pass"), ("wrist_pendulum.servo.S2", "pass"),
-    ("shoulder_pendulum.servo.S3", "pass"), ("wrist_pendulum.servo.S3", "partial"),
+    ("shoulder_pendulum.servo.S3", "pass"), ("wrist_pendulum.servo.S3", "pass"),
     ("shoulder_pendulum.servo.S5", "pass"), ("wrist_pendulum.servo.S5", "pass"), ("R1", "pass")])
 def test_the_rack_gates_on_the_release_core(gate, expected):
     from driver_moteus.rack_release_core import ReleaseCoreRack

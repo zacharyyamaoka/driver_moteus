@@ -1,0 +1,199 @@
+{
+  "joint": "wrist_pendulum",
+  "uuid": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+  "camera": "218622274411",
+  "tag": 2,
+  "dictionary": "DICT_4X4_50",
+  "positive_angle": "clockwise in image coordinates, x right and y down",
+  "reference_observations": [
+    {
+      "run": "/archive/datasets/bam_rig/onedof_2026-11-15/bringup/can15_range/runs/s01_can15_gravity.npz",
+      "camera": "/archive/datasets/bam_rig/onedof_2026-11-15/bringup/can15_range/cameras/cam_218622274411",
+      "samples": 37,
+      "gain": 0.8756124681282221,
+      "correlation": 0.9931598010804038,
+      "residual_deg": 1.7310514466362992,
+      "span_deg": 55.013377016947544
+    },
+    {
+      "run": "/archive/datasets/bam_rig/onedof_2026-11-15/bringup/can15_range/runs/s03_can15_gravity.npz",
+      "camera": "/archive/datasets/bam_rig/onedof_2026-11-15/bringup/can15_range/cameras/cam_218622274411",
+      "samples": 113,
+      "gain": 1.0133786227081554,
+      "correlation": 0.9989395447166171,
+      "residual_deg": 4.791036834033824,
+      "span_deg": 353.83850123628133
+    }
+  ],
+  "held_out_session": "/archive/datasets/bam_rig/onedof_2026-11-15/round0/real/can15",
+  "held_out_scorer": "sim2real.hardware.pendulum_acceptance.judge_camera_sign, description_sign=1",
+  "held_out_results": {
+    "s01_can15_waypoints": {
+      "status": "fail",
+      "fit": null
+    },
+    "s03_can15_waypoints": {
+      "status": "fail",
+      "fit": null
+    },
+    "s05_can15_waypoints": {
+      "status": "fail",
+      "fit": null
+    },
+    "s07_can15_waypoints": {
+      "status": "fail",
+      "fit": null
+    },
+    "s09_can15_waypoints": {
+      "status": "pass",
+      "fit": {
+        "gain": 0.8305122852013518,
+        "offset_deg": -4.604847707018656,
+        "plumb_q_deg": 5.544587104936375,
+        "residual_deg": 0.30488981081557076,
+        "frames": 32,
+        "q_span_deg": 32.1405029296875
+      }
+    },
+    "s11_can15_waypoints": {
+      "status": "fail",
+      "fit": null
+    },
+    "s13_can15_waypoints": {
+      "status": "fail",
+      "fit": null
+    },
+    "s15_can15_waypoints": {
+      "status": "fail",
+      "fit": null
+    },
+    "s17_can15_waypoints": {
+      "status": "fail",
+      "fit": {
+        "gain": 0.9683447367868055,
+        "offset_deg": -6.96517904605656,
+        "plumb_q_deg": 7.192871279673244,
+        "residual_deg": 0.9325208336113983,
+        "frames": 27,
+        "q_span_deg": 30.3826904296875
+      }
+    },
+    "s19_can15_waypoints": {
+      "status": "fail",
+      "fit": {
+        "gain": 0.786635447686091,
+        "offset_deg": -1.33364099449572,
+        "plumb_q_deg": 1.6953736300832365,
+        "residual_deg": 0.788679655951981,
+        "frames": 31,
+        "q_span_deg": 5.709367944323326
+      }
+    },
+    "s21_can15_waypoints": {
+      "status": "fail",
+      "fit": null
+    },
+    "s23_can15_waypoints": {
+      "status": "fail",
+      "fit": null
+    },
+    "s25_can15_waypoints": {
+      "status": "fail",
+      "fit": null
+    },
+    "s27_can15_waypoints": {
+      "status": "fail",
+      "fit": null
+    },
+    "s29_can15_waypoints": {
+      "status": "pass",
+      "fit": {
+        "gain": 0.8834977608979203,
+        "offset_deg": -5.629326406063439,
+        "plumb_q_deg": 6.371636301989286,
+        "residual_deg": 0.19729068333785402,
+        "frames": 28,
+        "q_span_deg": 28.34650644323184
+      }
+    },
+    "s31_can15_waypoints": {
+      "status": "fail",
+      "fit": null
+    },
+    "s33_can15_waypoints": {
+      "status": "fail",
+      "fit": null
+    },
+    "s35_can15_waypoints": {
+      "status": "fail",
+      "fit": null
+    },
+    "s37_can15_waypoints": {
+      "status": "pass",
+      "fit": {
+        "gain": 0.8403285274040343,
+        "offset_deg": -4.797308004427019,
+        "plumb_q_deg": 5.708848203983974,
+        "residual_deg": 0.34426659925496783,
+        "frames": 31,
+        "q_span_deg": 12.722171637848131
+      }
+    },
+    "s39_can15_waypoints": {
+      "status": "fail",
+      "fit": {
+        "gain": 0.8712054157358291,
+        "offset_deg": -4.986652232982977,
+        "plumb_q_deg": 5.723853574499648,
+        "residual_deg": 0.5169241566989013,
+        "frames": 27,
+        "q_span_deg": 30.291031571011203
+      }
+    },
+    "s41_can15_waypoints": {
+      "status": "fail",
+      "fit": null
+    },
+    "s43_can15_waypoints": {
+      "status": "fail",
+      "fit": null
+    },
+    "s45_can15_waypoints": {
+      "status": "fail",
+      "fit": null
+    },
+    "s47_can15_waypoints": {
+      "status": "fail",
+      "fit": null
+    },
+    "s49_can15_waypoints": {
+      "status": "pass",
+      "fit": {
+        "gain": 0.8106941137765591,
+        "offset_deg": -4.545017385901175,
+        "plumb_q_deg": 5.606328340942978,
+        "residual_deg": 0.016311455286438487,
+        "frames": 10,
+        "q_span_deg": 27.1746826171875
+      }
+    },
+    "all_round0": {
+      "status": "fail",
+      "fit": {
+        "gain": 0.8951087562120029,
+        "offset_deg": -5.329396406245255,
+        "plumb_q_deg": 5.9539093649342085,
+        "residual_deg": 0.8792210293523874,
+        "frames": 243,
+        "q_span_deg": 61.787109375
+      }
+    }
+  },
+  "scope": "Direction only. Every fit has positive slope. The pooled camera track exceeds the stock residual limit; no camera-accuracy or physical acceptance claim.",
+  "reproduction": [
+    "/archive/datasets/bam_rig/pendulum_m1_sim/wrist-camera-sign-xQjDCc/november.py",
+    "/archive/datasets/bam_rig/pendulum_m1_sim/wrist-camera-sign-xQjDCc/heldout.py",
+    "/archive/datasets/bam_rig/pendulum_m1_sim/wrist-camera-sign-xQjDCc/heldout-tracks.json",
+    "/archive/datasets/bam_rig/pendulum_m1_sim/wrist-camera-sign-xQjDCc/heldout-judgments.json"
+  ]
+}

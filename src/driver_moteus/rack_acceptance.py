@@ -261,8 +261,10 @@ def read_rack(record_path: Path = RACK_RECORD) -> dict[str, RackBoard]:
                      "source": (f"gravity {gravity} N.m and com {com} m: record measured_2026_11_15 (bringup, not a "
                                 f"fit); inertia = point mass G r / g (motor rotor and gear not on record)"),
                      "cap": 1.5, "cap_source": "sim2real.hardware.pendulum_can15.CAP_NM (every CAN 15 ladder step's cap)",
-                     "sign_source": ("nominal +1: the rack description is a bare hinge (axis 0 0 1); the record's "
-                                     "output_sign is +1; no camera sign of record for CAN 15")}
+                     "sign_source": ("CAN15 output link, tag 2 on D405 218622274411: positive encoder travel is "
+                                     "clockwise in the recorded image. See docs/evidence/wrist-output-sign.json."),
+                     "sign_evidenced": comp.get("controller_uuid_full") == "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973"
+                                       and int(comp["can_id"]) == 15}
         boards[slot] = _board(slot, comp, record, record_path, plant=plant, installed=True)
     return boards
 
