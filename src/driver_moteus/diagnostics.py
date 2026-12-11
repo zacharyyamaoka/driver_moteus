@@ -1008,21 +1008,44 @@ def expected_from_env(text: str | None) -> tuple[tuple[int, ...] | None, str]:
 
 
 def expected_boards(
-    options: DiagnoseOptions, last_known: Mapping[int, Any]
+    options: DiagnoseOptions, last_known: Mapping[int, Any], folder_boards: Mapping[int, tuple[str, str]] | None = None
 ) -> tuple[list[int], str]:
     """``(ids, source)`` of the boards this adapter should have. WHY the host's expected setup wins
     over the inventory when given: it is what the person said the rig is (Zach, 2026-10-23: "easily
     configure expected number of things"); the inventory only says what was last read, and stays
-    the fallback. ``--expect-ids`` adds to either."""
+    the fallback. ``--expect-ids`` adds to either.
 
-    if options.expected_nodes is not None:
+    ``folder_boards`` ({CAN id: (folder name, citation)}, ``folder_boards``): the boards the deployment's hardware folders wire to
+    this adapter. They add to the host's setup and replace the inventory. WHY (2026-12-11, one-DOF rack, Pendulum M1 criterion 3):
+    the inventory's newest read of 272813EF was 2026-10-23 (CAN 1 and 14), so CAN 11-13 and 15 were never asked for by name; the
+    folder is the deployment's record of what is wired, the inventory only what a past run happened to read."""
+
+    folder_boards = folder_boards or {}
+    if options.expected_nodes is not None or folder_boards:
+        by = [options.expected_by or "io-diagnostics expected setup"] if options.expected_nodes is not None else []
+        if folder_boards:
+            by.append("hardware folder " + ", ".join(dict.fromkeys(name for name, _ in folder_boards.values())))
         return (
-            sorted(set(options.expect_ids) | set(options.expected_nodes)),
-            options.expected_by or "io-diagnostics expected setup",
+            sorted(set(options.expect_ids) | set(options.expected_nodes or ()) | set(folder_boards)),
+            " + ".join(by),
         )
     if last_known:
         return sorted(set(options.expect_ids) | set(last_known)), "rack inventory"
     return sorted(options.expect_ids), "--expect-ids" if options.expect_ids else ""
+
+
+def folder_boards(options: DiagnoseOptions, adapter_serial: str) -> dict[int, tuple[str, str]]:
+    """``{CAN id: (folder name, citation)}`` for every board a ``--hardware-folder`` puts on this adapter's bus (the first folder
+    to name a board wins, as for its joint). The citation is the folder's own ``sources["name/can_id"]`` (or ``"can_id"``), ""
+    when it gives none. A folder that does not load expects nothing (its warning is the joint pass's)."""
+
+    out: dict[int, tuple[str, str]] = {}
+    for folder in hardware_folders_of(options.hardware_folder):
+        found, _ = hardware_joints(folder, adapter_serial)
+        for can_id, spec in found.items():
+            sources = getattr(spec, "sources", {}) or {}
+            out.setdefault(can_id, (folder.name, str(sources.get("name/can_id") or sources.get("can_id") or "")))
+    return out
 
 
 def last_known_boards(
@@ -2633,19 +2656,25 @@ FDCANUSB_MODEL_ID = "mjbots-fdcanusb"
 # of the driver (it loads the driver, never the reverse), and its two catalogs spell one motor under two ids (bam_fb_v2's
 # steadywin-gim4305-10 is the datasheet id of catalog part aifitlab-8541438771336). WHY (2026-12-10): the five-bar's motor rows
 # read "motor aifitlab-8541438771336". Anything else keeps its id as its name.
-MOTOR_NAMES = {
+MOTOR_NAMES: dict[str, tuple[str, str | None]] = {
     "aifitlab-8541438771336": ("SteadyWin", "GIM4305-10"),
     "steadywin-gim4305-10": ("SteadyWin", "GIM4305-10"),
     "jmc-60asm400-5-1024c": ("JMC", "60ASM400-5-1024C"),
     "jmc-60asm200-5-1024c": ("JMC", "60ASM200-5-1024C"),
+    # WHY model None (2026-12-11, one-DOF rack CAN 15): robotparts states brand SteadyWin, model None ("nothing on the motor says
+    # which GIM it is"; seller asked 2026-11-16). Its row says that in words (UNIDENTIFIED_MOTOR_NAMES) and its identity carries
+    # no model: a made-up one would read as fact. Reading its label settles it: then robotparts renames the part and this line goes.
+    "steadywin-gim-unidentified": ("SteadyWin", None),
 }
+# A motor robotparts knows only by family: its row name, said honestly.
+UNIDENTIFIED_MOTOR_NAMES = {"steadywin-gim-unidentified": "SteadyWin GIM motor (model unidentified)"}
 
 
 def motor_name(part_id: str) -> str:
     """``"<brand> <model>"`` of a motor robotparts names (MOTOR_NAMES); "" for any other id."""
 
     known = MOTOR_NAMES.get(part_id)
-    return f"{known[0]} {known[1]}" if known else ""
+    return " ".join(item for item in known if item) if known else ""
 
 
 def board_model_id(family: int | None, hw_rev: int | None) -> str:
@@ -2696,8 +2725,10 @@ def build_records(
     tools: Any | None,
     seams: Seams | None = None,
     expected_by: str = "",
+    wired: Mapping[int, tuple[str, str]] | None = None,
 ) -> list[dict]:
     seams = seams or Seams()
+    wired = wired or {}
     root = options.path_root or f"fdcanusb-{adapter.serial}"
     bus_path = f"{root}/can"
     common = {"stamp": findings.stamp, "expected_period_s": options.expected_period_s}
@@ -2898,11 +2929,18 @@ def build_records(
             board, findings, last_known_stamp if can_id in last_known else "", tools
         )
         values = []
-        if code == "BoardNotAnswering" and options.expected_nodes is not None and can_id in expected:
+        if code == "BoardNotAnswering" and options.expected_nodes is not None and can_id in options.expected_nodes:
             # WHY said in its own words: the person listed it in the expected setup, so a silent board is
             # theirs to look for, not a guess from an old inventory snapshot
-            message += f"; expected by {expected_by}"
-            values.append(("expected_by", expected_by))
+            host = options.expected_by or "io-diagnostics expected setup"
+            message += f"; expected by {host}"
+            values.append(("expected_by", host))
+        elif code == "BoardNotAnswering" and can_id in wired:
+            # WHY the folder and its citation: the deployment wrote this board down as wired here, and says from what record
+            folder_name, citation = wired[can_id]
+            by = f"hardware folder {folder_name}" + (f" ({citation})" if citation else "")
+            message += f"; expected by {by}"
+            values.append(("expected_by", by))
         if board.answered:
             values += [("mode", _mode_text(board.mode, tools)), ("fault", _fault_text(board.fault))]
             if board.fault in LIMITER_CODES:
@@ -3299,8 +3337,17 @@ def servo_readings(
                   "value": value}
         # WHY sources (io-diagnostics record 0.2 addendum, Reading.sources): the page's Settings form reads its "settings"
         # source; without it the form listed the ServoSettings fields with their types and no value
+        sources = {}
         if board.config_state in ("read", "partial"):
-            record["sources"] = {"settings": servo_settings_of(board.config)}
+            sources["settings"] = servo_settings_of(board.config)
+        if spec is not None:
+            # WHY a page source and not a ServoState field: robot_msgs ServoState has no sign; the board page reads which way its
+            # joint turns (and how that is known) from the folder, beside the state (io-diagnostics record 0.2, Reading.sources)
+            sign = joint_sign(spec)
+            sources["joint"] = {"name": spec.name, "sign": sign["value"], "sign_provenance": sign["provenance"],
+                                "sign_source": sign["source"]}
+        if sources:
+            record["sources"] = sources
         out.append({key: item for key, item in record.items() if item is not None})
     return out
 
@@ -3378,11 +3425,37 @@ def motor_entities(
                 continue
             board_path = f"{bus_path}/{can_id}"
             known = MOTOR_NAMES.get(part.part_id)
-            identity = {"model_id": part.part_id, **({"manufacturer": known[0], "model": known[1]} if known else {})}
-            name = f"{motor_name(part.part_id)} motor" if known else f"motor {part.part_id}"
+            identity = {"model_id": part.part_id}
+            if known:
+                identity["manufacturer"] = known[0]
+                if known[1]:
+                    identity["model"] = known[1]
+            if part.part_id in UNIDENTIFIED_MOTOR_NAMES:
+                name = UNIDENTIFIED_MOTOR_NAMES[part.part_id]
+            else:
+                name = f"{motor_name(part.part_id)} motor" if known else f"motor {part.part_id}"
             out.append(entity(path=f"{board_path}/motor", name=name, kind="part", via=board_path,
                               identity=identity, declared_by=declared_by))
     return out
+
+
+# WHY only these two words (2026-12-11, one-DOF rack, Pendulum M1 criterion 3): a sign is either measured on this unit (a dated
+# calibration the folder cites) or the nominal of record; the folder says which in sources["sign_provenance"]. Anything else,
+# or nothing, is "unstated": shown as such, never inferred from the citation's prose.
+SIGN_PROVENANCES = ("measured", "nominal")
+
+
+def joint_sign(spec: Any) -> dict[str, Any]:
+    """``{"value": +1|-1, "provenance": measured|nominal|unstated, "source": <the folder's citation>}`` of a folder joint:
+    ``ComponentSpec.sign`` (joint = sign x servo + offset), its ``sources["sign_provenance"]`` and ``sources["sign"]`` (else the
+    combined ``"sign/offset_rad"`` citation some folders write). WHY (2026-12-11): CAN 12 / 14's -1, measured from camera
+    evidence (bam_dev_pkgs 6b41bc35a), reached no record, so no RobotDx page could show which way the joint turns."""
+
+    sources = getattr(spec, "sources", {}) or {}
+    provenance = str(sources.get("sign_provenance") or "")
+    return {"value": int(getattr(spec, "sign", 1)),
+            "provenance": provenance if provenance in SIGN_PROVENANCES else "unstated",
+            "source": str(sources.get("sign") or sources.get("sign/offset_rad") or "")}
 
 
 # WHY these roles get a row path: a driver IS the board row, a motor is wired to it (its own row, PEP 0007). Every other role the
@@ -3395,7 +3468,7 @@ def joint_entities(
     board_ids: Iterable[int],
     joints: Mapping[int, Any],
     declared_by: str,
-    described: tuple[tuple[str, str, str], ...] = (),
+    described: tuple[tuple[str, str, str], ...] | Mapping[str, tuple[tuple[str, str, str], ...]] = (),
     adapter_path: str = "",
 ) -> list[dict]:
     """The joint each board the folder names drives: ``<board>/<joint name>``, reached via the board (the board is how the joint
@@ -3427,7 +3500,9 @@ def joint_entities(
                 row_of_part[part.part_id] = item["path"]
             assembly.append(item)
         listed = {item["model_id"] for item in assembly}
-        for part_id, role, source in described:
+        # a mapping names each joint's own lines (description_parts): a joint it does not name gets none
+        lines = described.get(spec.name, ()) if isinstance(described, Mapping) else described
+        for part_id, role, source in lines:
             if part_id in listed:
                 continue
             listed.add(part_id)
@@ -3436,12 +3511,16 @@ def joint_entities(
                 item["path"] = row_of_part[part_id]
             item["declared_by"] = source
             assembly.append(item)
+        # WHY no sign here: the record contract's Entity has no field for it (identity keys are fixed) and the host round-trips
+        # every entity through it, so an extra key would be dropped; the sign rides the board's reading (servo_readings, "joint")
         out.append(entity(path=f"{board_path}/{spec.name}", name=spec.name, kind="joint", via=board_path,
                           assembly=assembly, declared_by=declared_by))
     return out
 
 
-def description_parts(spec: str, path: Path | None = None) -> tuple[tuple[tuple[str, str, str], ...], str]:
+def description_parts(
+    spec: str, path: Path | None = None
+) -> tuple[tuple[tuple[str, str, str], ...] | dict[str, tuple[tuple[str, str, str], ...]], str]:
     """``(((part_id, role, source), ...), problem)``: the robot description's parts list named ``MODULE:ATTRIBUTE``, imported
     lazily from ``path`` (first on sys.path) when given. Each entry needs only ``.part_id`` and ``.role`` (robot_msgs
     ``PartRef``); ``source`` is ``"MODULE:ATTRIBUTE (<file>)"``, the line's ``declared_by``. Anything that cannot be read (the
@@ -3467,14 +3546,28 @@ def description_parts(spec: str, path: Path | None = None) -> tuple[tuple[tuple[
     if not hasattr(module, attribute):
         return (), f"the robot description {module_name}{where} has no {attribute}"
     parts = getattr(module, attribute)
-    if isinstance(parts, (str, bytes, Mapping)) or not isinstance(parts, Iterable):
-        return (), f"the robot description's {module_name}:{attribute} is a {type(parts).__name__}, not a list of parts"
     source = f"{module_name}:{attribute} ({getattr(module, '__file__', '') or module_name})"
+    if isinstance(parts, Mapping):
+        # WHY a mapping {joint name: parts} (2026-12-11, one-DOF rack): one description module declares each station's bolted body
+        # (a hub, a stop plate, a disc) on its own joint, and a joint it does not name gets nothing, so no --description-for is needed
+        out: dict[str, tuple[tuple[str, str, str], ...]] = {}
+        for joint, joint_parts in parts.items():
+            lines, problem = _part_lines(joint_parts, f"{module_name}:{attribute}[{joint!r}]", source)
+            if problem:
+                return (), problem
+            out[str(joint)] = lines
+        return out, ""
+    return _part_lines(parts, f"{module_name}:{attribute}", source)
+
+
+def _part_lines(parts: Any, where: str, source: str) -> tuple[tuple[tuple[str, str, str], ...], str]:
+    if isinstance(parts, (str, bytes, Mapping)) or not isinstance(parts, Iterable):
+        return (), f"the robot description's {where} is a {type(parts).__name__}, not a list of parts"
     lines = []
     for index, part in enumerate(parts):
         part_id, role = getattr(part, "part_id", None), getattr(part, "role", None)
         if not (isinstance(part_id, str) and part_id and isinstance(role, str) and role):
-            return (), (f"the robot description's {module_name}:{attribute}[{index}] is not a part with a robotparts id and a role "
+            return (), (f"the robot description's {where}[{index}] is not a part with a robotparts id and a role "
                         f"(part_id={part_id!r}, role={role!r})")
         lines.append((part_id, role, source))
     return tuple(lines), ""
@@ -3652,7 +3745,8 @@ def diagnose(
     seams = seams or Seams()
     adapter = resolve(device, seams)
     last_known, last_known_stamp = last_known_boards(options.inventory, adapter.serial)
-    expected, expected_by = expected_boards(options, last_known)
+    wired = folder_boards(options, adapter.serial)
+    expected, expected_by = expected_boards(options, last_known, wired)
     belts = conveyor_probe_ids(options.conveyors, adapter.serial, len(glob.glob(seams.by_id_glob))) - set(expected)
     if belts:
         expected = sorted(set(expected) | belts)
@@ -3671,6 +3765,7 @@ def diagnose(
             tools=None,
             seams=seams,
             expected_by=expected_by,
+            wired=wired,
         )
     findings = check_bus(adapter, options, seams, expected)
     records = build_records(
@@ -3684,6 +3779,7 @@ def diagnose(
         tools=_driver_tools(),
         seams=seams,
         expected_by=expected_by,
+        wired=wired,
     )
     # WHY a pass after build_records: the conveyor's reading is derived from the board's servo reading, adds lines only,
     # and leaves every other record as it was
@@ -3944,7 +4040,9 @@ def _command_of(steps: Iterable[Step]) -> list[str]:
 
 
 def _expected_ids(options: DiagnoseOptions, adapter: Adapter) -> list[int]:
-    return expected_boards(options, last_known_boards(options.inventory, adapter.serial)[0])[0]
+    return expected_boards(
+        options, last_known_boards(options.inventory, adapter.serial)[0], folder_boards(options, adapter.serial)
+    )[0]
 
 
 def _confirm_text(

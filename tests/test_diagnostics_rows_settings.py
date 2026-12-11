@@ -98,7 +98,8 @@ def test_the_names_are_robotparts_own_brand_and_model():
                 continue
         if part is None:
             continue
-        assert (str(part.brand).lower(), str(part.model)) == (brand.lower(), model), part_id
+        # a part robotparts knows only by family (model None) has no model here either: its row says so in words
+        assert (str(part.brand).lower(), part.model) == (brand.lower(), model), part_id
         checked += 1
     assert checked >= 3
 
