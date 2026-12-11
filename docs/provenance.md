@@ -55,6 +55,12 @@ The twin's key table is a real board's dump, never read from a device for this p
   the JMC pendulum station) on 2026-11-15. `--dump-config` prints `conf enumerate`.
 - **Shipped as** `src/driver_moteus/data/r4_11_can11_2026-11-15.cfg`, identical except the 16 `uuid.uuid.N` values,
   zeroed (a board's identity, not its behaviour).
+- **The c1 image** (`BOARD_IMAGES["c1"]`, `image_for_model("mjbots-moteus-c1")`, 2026-12-10): `/archive/datasets/bam_rig/rack_2026-11-22/config_backups/can14-20261122T162830Z-before.cfg`
+  (sha256 `0383649259eb8e5a2eaa910a8758342390776a0fc2384c289251167a6677605e`, 2116 lines), the same guarded write's backup of the five-bar's W1
+  (moteus-c1, SteadyWin GIM4305-10, CAN 14 on fdcanusb 0607623A). Shipped as `src/driver_moteus/data/c1_can14_2026-11-22.cfg`,
+  the `uuid.uuid.N` values zeroed the same way. Same keys as the r4.11 dump (one firmware ABI); the values that differ are the board's
+  and its motor's: `servo.current_sense_ohm` 0.002 (the r4.11's 0.0005), so the sensable-current clamp is 33.25 A, `motor.Kv`,
+  `motor.poles` 28, the gate-drive currents, the calibration tables.
 - **Types:** `servo.*`, `servopos.*`, `motor.*` scalars and arrays, and `motor_position`'s top level are the firmware's
   C types at moteus `e158ce7e84b9e514611bdaa63b5e59a3aa8da01e` (`fw/bldc_servo_structs.h`, `fw/pid.h`,
   `fw/motor_position.h`; the commit `types.MOTEUS_FIRMWARE_REFERENCE` pins), read from the local cache

@@ -1256,11 +1256,14 @@ class DiagnoseOptions:
     config_dir: Path = DEFAULT_CONFIG_DIR
     loaded_ids: tuple[int, ...] = ()  # boards whose joint has a hard stop or a gravity load
     # a deployment's hardware folder (robot_msgs hwc/1): the motor wired to each board it names, and its joint's name
-    hardware_folder: Path | None = None
+    hardware_folder: Path | tuple[Path, ...] | None = None
     # the robot description's parts list, "MODULE:ATTRIBUTE" (each entry has .part_id and .role), and the directory that module
     # is imported from: the joint's bolted parts and the adapter, which the hardware folder does not name (io-diagnostics PEP 0009)
     description_parts: str = ""
     description_path: Path | None = None
+    # the hardware folder (its directory name) the description's parts belong to; "" = every folder's joints. WHY (2026-12-10): with
+    # a second folder (the five-bar arm beside the pendulum) the pendulum's parts list must not be listed on the arm's joints
+    description_for: str = ""
 
 
 def moteus_tool_of(options: DiagnoseOptions) -> str:
@@ -2968,39 +2971,47 @@ def build_records(
                     **common,
                 )
             )
-    joints, folder_problem = hardware_joints(options.hardware_folder, adapter.serial)
-    if folder_problem:
-        records.append(
-            status(
-                level="warn",
-                name=f"{adapter.name}: hardware folder",
-                path=root,
-                code="HardwareFolderUnreadable",
-                hardware_id=adapter.hardware_id,
-                message=folder_problem,
-                **common,
+    folders = hardware_folders_of(options.hardware_folder)
+    joints: dict[int, Any] = {}
+    for folder in folders:
+        found, folder_problem = hardware_joints(folder, adapter.serial)
+        if folder_problem:
+            records.append(
+                status(
+                    level="warn",
+                    # WHY the folder's name only when there are several: one folder keeps the name its warning always had
+                    name=f"{adapter.name}: hardware folder" + (f" {folder.name}" if len(folders) > 1 else ""),
+                    path=root,
+                    code="HardwareFolderUnreadable",
+                    hardware_id=adapter.hardware_id,
+                    message=folder_problem,
+                    **common,
+                )
             )
+        found = {can_id: spec for can_id, spec in found.items() if can_id not in joints}  # the first folder to name a board wins
+        if not found:
+            continue
+        joints.update(found)
+        declared_by = str(folder)
+        # WHY only when this adapter has a joint of the folder it belongs to: another adapter's run never imports the description
+        described, description_problem = (
+            description_parts(options.description_parts, options.description_path)
+            if options.description_parts and options.description_for in ("", folder.name) else ((), "")
         )
-    declared_by = str(options.hardware_folder) if options.hardware_folder is not None else ""
-    # WHY only when this adapter has a joint: another adapter's run never imports the description (no cost, no warning)
-    described, description_problem = (
-        description_parts(options.description_parts, options.description_path)
-        if joints and options.description_parts else ((), "")
-    )
-    records += motor_entities(bus_path, board_ids, joints, declared_by)
-    joint_records = joint_entities(bus_path, board_ids, joints, declared_by, described, adapter_path=root)
-    records += joint_records
-    for joint in joint_records if description_problem else ():
-        records.append(
-            status(
-                level="warn",
-                name=f"{joint['name']}: robot description",
-                path=joint["path"],
-                code="DescriptionPartsUnreadable",
-                message=description_problem,
-                **common,
+        records += motor_entities(bus_path, board_ids, found, declared_by)
+        joint_records = joint_entities(bus_path, board_ids, found, declared_by, described, adapter_path=root)
+        records += joint_records
+        for joint in joint_records if description_problem else ():
+            records.append(
+                status(
+                    level="warn",
+                    name=f"{joint['name']}: robot description",
+                    path=joint["path"],
+                    code="DescriptionPartsUnreadable",
+                    message=description_problem,
+                    **common,
+                )
             )
-        )
     records += servo_readings(bus_path, [nodes[can_id][0] for can_id in board_ids], joints, common)
     records += can_bus_reading(root, adapter, findings, common)
     return records
@@ -3243,6 +3254,17 @@ def servo_readings(
 
 
 # ================================================================ the deployment's hardware folder (wired parts)
+
+
+def hardware_folders_of(value: Path | Iterable[Path] | None) -> tuple[Path, ...]:
+    """The ``--hardware-folder`` option as a tuple: none, one (a Path, as it always was) or several (the flag repeated: one
+    folder per deployment whose boards may be plugged in here, e.g. the pendulum and the five-bar arm)."""
+
+    if value is None:
+        return ()
+    if isinstance(value, (str, Path)):
+        return (Path(value),)
+    return tuple(Path(item) for item in value)
 
 
 def hardware_joints(folder: Path | None, adapter_serial: str) -> tuple[dict[int, Any], str]:
@@ -4603,7 +4625,14 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--hardware-folder",
         type=Path,
-        help="a deployment's hardware folder (robot_msgs hwc/1): the motor wired to each board it names on this adapter",
+        action="append",
+        help="a deployment's hardware folder (robot_msgs hwc/1): the motor wired to each board it names on this adapter; "
+        "repeat it for several deployments (each applies only to the adapter its bus names)",
+    )
+    parser.add_argument(
+        "--description-for",
+        metavar="FOLDER_NAME",
+        help="the hardware folder (directory name) --description-parts belongs to; without it, every folder's joints",
     )
     parser.add_argument(
         "--description-parts",
@@ -4673,6 +4702,9 @@ def _options(args: argparse.Namespace, environment: Mapping[str, str]) -> Diagno
     chosen = {
         name: value for name, value in vars(args).items() if name in names and value is not None
     }
+    folders = chosen.get("hardware_folder")
+    if isinstance(folders, list):  # one flag stays a Path, as before; several are a tuple
+        chosen["hardware_folder"] = folders[0] if len(folders) == 1 else tuple(folders)
     if "scan_range" in chosen:
         chosen["scan_range"] = tuple(chosen["scan_range"])
     if not chosen.get("path_root") and environment.get("IO_DIAGNOSTICS_DEVICE_PATH"):

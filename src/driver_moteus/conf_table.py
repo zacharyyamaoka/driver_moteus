@@ -37,6 +37,26 @@ from importlib import resources
 from pathlib import Path
 
 DEFAULT_IMAGE = "r4_11_can11_2026-11-15.cfg"
+# A board image by board type: the twin impersonates THAT board's config table (its motor, gate drive and current-sense shunt).
+# WHY (2026-12-10, five-bar Milestone 1 + io-diagnostics lane moteus-parts): a moteus c1 is not an r4.11 with another name. Same
+# firmware schema (the two dumps have the same 2116 keys), different board: current_sense_ohm 0.002 vs 0.0005, so the firmware's
+# sensable-current clamp (moteus e158ce7 fw/bldc_servo.cc UpdateConfig) keeps 33.25 A where the r4.11 keeps 133 A; max_voltage 44
+# vs 46; and the five-bar's c1s drive a 28-pole GIM4305-10SHS (Kv 157.5), not a 10-pole JMC. A c1 twin seeded from the r4.11 dump
+# answers conf get with another board's numbers. The c1 image is the five-bar's W1 (CAN 14, c1, firmware 6f063a9) as
+# `moteus_tool --dump-config` saved it before a write on 2026-11-22 (/archive/datasets/bam_rig/rack_2026-11-22/config_backups/
+# can14-20261122T162830Z-before.cfg), its uuid.uuid.N zeroed as the r4.11's are (docs/provenance.md).
+C1_IMAGE = "c1_can14_2026-11-22.cfg"
+BOARD_IMAGES = {"r4.11": DEFAULT_IMAGE, "c1": C1_IMAGE}  # read_image("c1") / FirmwareTwin(image="c1")
+# robotparts id (what diagnostics.board_model_id reads off the board's own family / hwrev) -> the shipped dump of that board type
+IMAGE_OF_MODEL = {"mjbots-moteus-r4-11": DEFAULT_IMAGE, "mjbots-moteus-c1": C1_IMAGE}
+
+
+def image_for_model(model_id: str | None) -> Path:
+    """The shipped dump a twin of this board type starts from: ``IMAGE_OF_MODEL[model_id]``, else the r4.11 default (a board
+    whose type is unknown gets the image the twin always had)."""
+
+    name = IMAGE_OF_MODEL.get(model_id or "", DEFAULT_IMAGE)
+    return Path(str(resources.files("driver_moteus.data").joinpath(name)))
 
 # C types the console can set. ``bool`` parses like an unsigned integer (mjlib has no bool branch) and keeps "!= 0".
 FLOAT, BOOL, U8, U16, U32, I8, I16, I32, I64 = "float", "bool", "u8", "u16", "u32", "i8", "i16", "i32", "i64"
@@ -192,10 +212,12 @@ def _source_type(key: str) -> tuple[str, float | None] | None:
 
 
 def read_image(source: str | Path | None = None) -> list[tuple[str, str]]:
-    """``key value`` lines of a dump (``moteus_tool --dump-config`` / ``conf enumerate``), in order."""
+    """``key value`` lines of a dump (``moteus_tool --dump-config`` / ``conf enumerate``), in order. ``source`` is a dump's
+    path, a board type in ``BOARD_IMAGES`` (``"r4.11"``, ``"c1"``) or None (the r4.11)."""
 
-    if source is None:
-        text = resources.files("driver_moteus.data").joinpath(DEFAULT_IMAGE).read_text(encoding="utf-8")
+    if source is None or (isinstance(source, str) and source in BOARD_IMAGES):
+        name = DEFAULT_IMAGE if source is None else BOARD_IMAGES[source]
+        text = resources.files("driver_moteus.data").joinpath(name).read_text(encoding="utf-8")
     else:
         text = Path(source).read_text(encoding="utf-8")
     rows = []
