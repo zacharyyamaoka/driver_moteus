@@ -199,9 +199,9 @@ One record per real decision, in [`docs/peps/`](docs/peps/) (newest first; all o
 [docs site](https://zacharyyamaoka.github.io/driver_moteus/peps/)).
 
 <!-- package-graph:decisions — generated from docs/peps frontmatter by tools/package_graph.py -->
+- [0004 · Keep the pilot cell acceptance application above the servo driver](docs/peps/0004-keep-the-pilot-cell-acceptance-application-above-the.md) — proposed, 2026-12-11
 - [0003 · The twin is a firmware twin with a pure core over data, and its physics is a model plugged in from robot_models](docs/peps/0003-the-twin-is-a-firmware-twin-with-a.md) — accepted, 2026-12-10
 - [0002 · The twin's board answers conf exactly as the firmware does, and board limits stay off unless a command asks](docs/peps/0002-the-twin-s-board-answers-conf-exactly-as.md) — accepted, 2026-12-10
-- [0001 · driver-moteus follows the package standard (package_template)](docs/peps/0001-adopt-the-package-standard.md) — accepted, 2026-12-10
 <!-- /package-graph:decisions -->
 
 ## Built on

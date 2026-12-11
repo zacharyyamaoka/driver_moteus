@@ -65,8 +65,7 @@ plugins:
       gallery_dirs: docs/gallery
       # WHY not 00_vendor_only.py (rung D0): it needs the real device, so the docs never run it and its card could only
       # be a placeholder (Zach, /rate bad 2026-12-10: "ensure that all the gallery thumbnails show something sensible").
-      # GALLERY_IGNORE: docs.yml leaves the D3 examples out too when CI cannot fetch the private robot_components.
-      ignore_pattern: !ENV [GALLERY_IGNORE, '(__init__|00_vendor_only)\.py']
+      ignore_pattern: '(__init__|00_vendor_only)\.py'
       within_subsection_order: FileNameSortKey   # plot_01, plot_02, … : easiest first, as numbered
       thumbnail_size: [800, 500]     # crisp cards (the default 400x280 letterboxes wide figures)
       download_all_examples: false   # WHY: mkdocs-gallery 0.10.4 zips notebooks it never wrote and the build dies
