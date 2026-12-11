@@ -17,6 +17,18 @@ apart from the deployment record (which stays the grading oracle):
 
 A board with no readback row gets an erased OTP (no measured identity): its uuid row must then fail, never pass.
 
+S2 adds a fourth input, the board's MEASURED CONFIG (``measured_config``), also kept apart from the record:
+
+- **base**: the newest whole config dump on the archive (``moteus_tool --dump-config`` backups, the commissioning
+  ``*-before-whole.cfg``, the bring-up ``board_configs``) whose ``uuid.uuid.*`` bytes are the board's measured UUID,
+  taken at or before the readback (so a dump of another board that once sat on that id is never used);
+- **logged writes** between that dump and the readback on the same adapter (``bam-rack-twin/config-write-1``), each
+  write's "after" values in time order;
+- **readback overlay**: the config rows the 2026-12-11 readback measured on the board itself (newest; wins).
+
+The S2 keys of that config are set by the IMAGE (``conf set`` + ``conf write`` over the tunnel) on a fresh page and the
+board cold-boots from what it programmed. The other ~2100 keys stay at the image's defaults: S2 reads only its 16.
+
 Needs Renode, the ELFs and pyelftools: run the CLI with
 ``uv run --project /home/bam/driver_moteus --with pyelftools python -m driver_moteus.rack_acceptance gate <id>
 --backend release``. Simulation only: no adapter, no hardware.
@@ -25,8 +37,10 @@ Needs Renode, the ELFs and pyelftools: run the CLI with
 from __future__ import annotations
 
 import asyncio
+import datetime
 import hashlib
 import json
+import re
 import sys
 import uuid as uuid_module
 from dataclasses import dataclass
@@ -40,6 +54,13 @@ READBACK = Path("/archive/datasets/bam_rig/rack_2026-12-11/m2w4_bringup/acceptan
 PAGES = SIM_ROOT / "release-rack" / "config-pages"
 RUNS = SIM_ROOT / "release-rack" / "runs"
 RELEASES = Path.home() / ".cache" / "moteus-firmware" / "releases"
+ARCHIVE = Path("/archive/datasets/bam_rig")
+# Where the rig's measured whole-config dumps and logged config writes live ({id}: the CAN id). Globbed, not listed:
+# a new dump on the archive is picked up by the selection rule, never by editing this file.
+DUMP_GLOBS = ("rack_*/config_backups/can{id}-*Z-before.cfg", "rack_*/*/config_writes/can{id}-*Z-before-whole.cfg",
+              "onedof_*/bringup/*/board_configs/can{id}.cfg")
+WRITE_GLOBS = ("rack_*/config_backups/can{id}-*Z-write.json", "rack_*/*/config_writes/can{id}-*Z-write.json")
+_STAMP = re.compile(r"(\d{8}T\d{6}Z)")
 # measured model -> (platform .repl in emulator/, FDCAN instance). r4.x (family 0) talks on FDCAN1, the c1 on FDCAN2
 # (fw/moteus_hw.cc pin tables). r4.11: stage 16 -- DRV8353S on the schematic nets (hw/controller/r4.11, TI SLVSDY6A),
 # the PA10 hw-rev strap (the image then detects family 0 hwrev 8, = the measured CAN 11), FDCAN/ADC/LPTIM as the c1.
@@ -105,41 +126,157 @@ def measured_board(adapter_serial: str, can_id: int, readback: Path = READBACK) 
     return MeasuredBoard(can_id, None, None, None, None, None, str(readback), _sha(raw) if raw else "")
 
 
+def _stamp(path: Path) -> str:
+    """UTC stamp of a measurement file: from its name, else its mtime (the bring-up board_configs carry none)."""
+    found = _STAMP.search(path.name)
+    if found:
+        return found.group(1)
+    return datetime.datetime.fromtimestamp(path.stat().st_mtime, datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+
+
+def _read_dump(path: Path) -> dict[str, str]:
+    return {parts[0]: parts[1] for parts in (line.split() for line in path.read_text().splitlines()) if len(parts) == 2}
+
+
+def _dump_uuid(values: dict[str, str]) -> str | None:
+    try:
+        return str(uuid_module.UUID(bytes=bytes(int(values[f"uuid.uuid.{i}"]) for i in range(16))))
+    except (KeyError, ValueError):
+        return None
+
+
+def _conf_text(value: Any) -> str:
+    if isinstance(value, float) and value.is_integer():
+        return str(int(value))
+    return str(value)
+
+
+@dataclass(frozen=True)
+class MeasuredConfig:
+    """One board's config as measured (base dump -> logged writes -> readback overlay), each key with its source.
+
+    ``values`` / ``stale``: board key -> the text ``conf set`` gets; ``stale`` is the base dump alone (no later writes,
+    no readback), the S2.stale control. ``sources``: board key -> where its value came from."""
+
+    can_id: int
+    uuid: str
+    base: str
+    base_sha256: str
+    base_stamp: str
+    writes: tuple[dict, ...]
+    overlay: tuple[str, ...]
+    values: dict[str, str]
+    stale: dict[str, str]
+    sources: dict[str, str]
+    readback: str
+
+
+def measured_config(adapter_serial: str, can_id: int, board_uuid: str, keys: dict[str, str],
+                    readback: Path = READBACK, archive: Path = ARCHIVE) -> MeasuredConfig:
+    """The board's measured config for ``keys`` (record name -> board key, rack_acceptance.CONFIG_ROWS' keys).
+
+    Raises ReleaseUnavailable when no whole dump of THIS board (by UUID) exists at or before the readback, or a key is
+    in none of the sources (never a default or a record value in its place)."""
+    readback = Path(readback)
+    until = _stamp(readback)
+    dumps = []
+    for pattern in DUMP_GLOBS:
+        for path in archive.glob(pattern.format(id=can_id)):
+            if _stamp(path) <= until:
+                dumps.append((_stamp(path), str(path)))
+    base = None
+    for stamp, name in sorted(dumps, reverse=True):
+        values = _read_dump(Path(name))
+        if _dump_uuid(values) == board_uuid:
+            base = (stamp, Path(name), values)
+            break
+    if base is None:
+        raise ReleaseUnavailable(f"CAN {can_id}: no whole config dump of board {board_uuid} at or before {until} "
+                                 f"under {archive}")
+    stamp, path, dump = base
+    board_keys = list(keys.values())
+    missing = [key for key in board_keys if key not in dump]
+    if missing:
+        raise ReleaseUnavailable(f"CAN {can_id}: {path} lacks {missing}")
+    values = {key: dump[key] for key in board_keys}
+    stale = dict(values)
+    sources = {key: f"dump {path.name}" for key in board_keys}
+    writes = []
+    for pattern in WRITE_GLOBS:
+        for log in archive.glob(pattern.format(id=can_id)):
+            entry = json.loads(log.read_text())
+            if (entry.get("schema") == "bam-rack-twin/config-write-1" and entry.get("can_id") == can_id
+                    and adapter_serial in str(entry.get("port", "")) and stamp < str(entry.get("utc")) <= until):
+                writes.append((str(entry["utc"]), log, entry))
+    applied = []
+    for utc, log, entry in sorted(writes, key=lambda w: w[0]):
+        changed = {}
+        for key, change in (entry.get("changed") or {}).items():
+            if key in values:
+                values[key] = _conf_text(change["after"])
+                sources[key] = f"write {log.name}"
+            changed[key] = change.get("after")
+        applied.append({"log": str(log), "utc": utc, "flashed": entry.get("flashed"), "after": changed})
+    overlay = []
+    for line in readback.read_text().splitlines():
+        row = json.loads(line)
+        if (row.get("path") == f"fdcanusb-{adapter_serial}/can/{can_id}"
+                and str(row.get("name", "")).endswith(": config")):
+            for item in row.get("measurements") or ():
+                if item.get("key") in keys and item.get("value") is not None:
+                    key = keys[item["key"]]
+                    values[key] = _conf_text(item["value"])
+                    sources[key] = f"readback {readback.name}"
+                    overlay.append(key)
+    return MeasuredConfig(can_id, board_uuid, str(path), _sha(path.read_bytes()), stamp, tuple(applied),
+                          tuple(overlay), values, stale, sources, str(readback))
+
+
+async def console_line(transport: Any, address: int, line: str, polls: int = 6) -> None:
+    """One console line to the image at ``address`` over the multiplex tunnel, then a FIXED number of polls."""
+    import moteus  # noqa: PLC0415
+
+    controller = moteus.Controller(id=address, transport=transport)
+    await moteus.Stream(controller).write_message(line.encode())
+    for _ in range(polls):  # deterministic: the console takes a line once polled; never a wall-clock wait
+        await transport.cycle([controller.make_diagnostic_read()])
+
+
 def _otp(board_uuid: str | None) -> bytes:
     return uuid_module.UUID(board_uuid).bytes if board_uuid else b"\xff" * 16
 
 
-def provision_config_page(model: str, can_id: int, otp: bytes, elf: Path) -> tuple[bytes, dict]:
-    """The persistent-config page the IMAGE writes when told ``conf set id.id <can_id>`` + ``conf write`` (cached)."""
+def provision_config_page(model: str, can_id: int, otp: bytes, elf: Path,
+                          config: dict[str, str] | None = None) -> tuple[bytes, dict]:
+    """The persistent-config page the IMAGE writes when told ``conf set id.id <can_id>``, then ``conf set <key>
+    <value>`` for each of ``config``, then ``conf write`` (cached by every input)."""
     can_bridge = _emulator()
     repl, can = PLATFORMS[model]
-    key = _sha(json.dumps([can_bridge.emu.sha256(elf), repl, can_id, _sha(otp)]).encode())[:16]
+    config = dict(config or {})
+    inputs = [can_bridge.emu.sha256(elf), repl, can_id, _sha(otp)]
+    if config:  # WHY only when present: the S1 (address-only) pages keep their existing cache keys
+        inputs.append(sorted(config.items()))
+    key = _sha(json.dumps(inputs).encode())[:16]
     page_path, receipt_path = PAGES / f"{key}.bin", PAGES / f"{key}.json"
     if page_path.exists() and receipt_path.exists():
         return page_path.read_bytes(), json.loads(receipt_path.read_text())
-    import moteus  # noqa: PLC0415
-
     PAGES.mkdir(parents=True, exist_ok=True)
     out = PAGES / f"{key}-run"
     with can_bridge.EmulatedC1Board(out, repl=EMULATOR / repl, can=can, otp=otp, config_page=b"\xff" * 4096,
                                     control_elf=None if elf == can_bridge.emu.ELF else elf) as board:
         transport = can_bridge.EmulatedImageTransport(board)
-
-        async def console(address: int, line: str) -> None:
-            controller = moteus.Controller(id=address, transport=transport)
-            await moteus.Stream(controller).write_message(line.encode())
-            for _ in range(6):  # a fixed number of tunnel polls (deterministic; the console takes a line once polled)
-                await transport.cycle([controller.make_diagnostic_read()])
-
-        asyncio.run(console(1, f"conf set id.id {can_id}"))
-        asyncio.run(console(can_id, "conf write"))
+        asyncio.run(console_line(transport, 1, f"conf set id.id {can_id}"))
+        for name, value in config.items():
+            asyncio.run(console_line(transport, can_id, f"conf set {name} {value}"))
+        asyncio.run(console_line(transport, can_id, "conf write"))
         board.run(0.125)
         page = board.save_config_page()
     if page == b"\xff" * 4096:
         raise ReleaseUnavailable(f"the image did not program its config page (see {out})")
-    receipt = {"what": f"conf set id.id {can_id}; conf write -- by the image, from an erased page", "model": model,
+    receipt = {"what": f"conf set id.id {can_id}; " + "".join(f"conf set {k} {v}; " for k, v in config.items())
+               + "conf write -- by the image, from an erased page", "model": model,
                "platform": repl, "elf": str(elf), "elf_sha256": can_bridge.emu.sha256(elf), "otp_sha256": _sha(otp),
-               "page_sha256": _sha(page), "run": str(out)}
+               "config": config, "page_sha256": _sha(page), "run": str(out)}
     page_path.write_bytes(page)
     receipt_path.write_text(json.dumps(receipt, indent=2) + "\n")
     return page, receipt
@@ -152,6 +289,8 @@ class ReleaseMember:
     measured: MeasuredBoard
     otp_uuid: str | None  # what goes into OTP (a fault may swap it)
     elf: Path
+    config: dict[str, str] | None = None  # S2: the measured keys the image sets before ``conf write``
+    erased_page: bool = False             # S2.erased: cold-boot from an erased page (the image then answers id 1)
 
 
 def release_bus(members: list[ReleaseMember], run_dir: Path) -> tuple[Any, dict]:
@@ -165,7 +304,10 @@ def release_bus(members: list[ReleaseMember], run_dir: Path) -> tuple[Any, dict]
                 raise ReleaseUnavailable(f"{member.slot}: no emulated platform for measured model {model!r}")
             repl, can = PLATFORMS[model]
             otp = _otp(member.otp_uuid)
-            page, provisioning = provision_config_page(model, member.can_id, otp, member.elf)
+            if member.erased_page:
+                page, provisioning = b"\xff" * 4096, {"what": "erased page: nothing provisioned (S2.erased control)"}
+            else:
+                page, provisioning = provision_config_page(model, member.can_id, otp, member.elf, member.config)
             boards[member.slot] = can_bridge.EmulatedC1Board(
                 run_dir / member.slot, repl=EMULATOR / repl, can=can, otp=otp, config_page=page,
                 control_elf=None if member.elf == can_bridge.emu.ELF else member.elf)

@@ -72,11 +72,12 @@ HYPOTHETICAL_ROOT = Path.home() / ".local/share/robot_acceptance_hypothetical"
 SCENARIO = "hypothetical: declared parts, no unit installed"
 GRAVITY_M_S2 = 9.81
 SERVO_GATES = ("S1", "S2", "S3", "S5")
-# "twin": every gate on the firmware twin (a port of e158ce7). "release": S1 only, on the installed boards' GENUINE
-# release images in Renode on one simulated bus (rack_release_image.py); the other gates need a motor model and stay
-# on the twin.
+# "twin": every gate on the firmware twin (a port of e158ce7). "release": S1 and S2 only, on the installed boards'
+# GENUINE release images in Renode on one simulated bus (rack_release_image.py); S3/S5 need a motor model and stay on
+# the twin.
 BACKENDS = {"twin": "firmware twin (port of e158ce7)",
-            "release": "genuine release images in Renode on one simulated CAN-FD bus (S1 only)"}
+            "release": "genuine release images in Renode on one simulated CAN-FD bus (S1, S2 only)"}
+RELEASE_GATES = ("S1", "S2")
 # WHY these units in these slots: robot_skills Linked Deployments (links.py installs.jsonl) installs moteus:e68d08fb in
 # shoulder_pendulum and moteus:3d5b7053 in wrist_pendulum; the bridge re-checks that against links.unit_in before a run.
 SLOT_UNITS = {"shoulder_pendulum": "e68d08fb", "wrist_pendulum": "3d5b7053"}
@@ -114,7 +115,12 @@ FAULTS = {
     "S1.image": "the slot's twin board runs another image (git telemetry reports moteus 1.0.0, 6f063a9)",
     "S1.uuid": ("another board in the slot: a real board of the record installed in no rack slot (the slot's own "
                 "previous_boards first, else the first other component with a uuid of record)"),
-    "S2": "servo.pid_position.kp x1.5 on the slot's twin board",
+    "S2": "servo.pid_position.kp x1.5 on the slot's board (conf set after boot, not written)",
+    # release backend only: the wrist S2 experiments' controls (wrist-config-9fH7UL, wrist-coldboot-ri4wgI)
+    "S2.stale": ("the slot's page provisioned from its base config dump alone (no later logged write, no readback): "
+                 "CAN 11 20261211T022558Z kp 1600 / kd 39.3144, CAN 15 2026-11-15 kp 75 / kd 1 / timeout 0.1"),
+    "S2.address_only": "the slot's page holds only its address (the S1 page): every other key at image defaults",
+    "S2.erased": "the slot's board cold-boots from an erased config page (the image answers id 1, not its id)",
     "S3": "the slot's motor turns its joint backwards (plant torque and encoder both negated)",
     "S5": "the bus's shared supply stepped above the slot board's servo.max_voltage mid-run (the firmware faults)",
     "R1": "another board in the wrist_pendulum slot (uuid of CAN 15's previous board 22fb62f0, record previous_boards)",
@@ -444,6 +450,23 @@ def _close_enough(want: float, got: float | None, tolerance: str) -> bool:
     return math.isclose(got, want, rel_tol=1e-3, abs_tol=1e-9)
 
 
+def _grade_config(board: RackBoard, live: Mapping[str, Any]) -> tuple[list[dict], dict, str]:
+    """config-check's 16 rows: the board's live values against the record's, with its tolerances (S2, both backends)."""
+    measurements, diff = [], {}
+    for name, (key, tolerance) in CONFIG_ROWS.items():
+        got = live.get(key)
+        if name not in board.config_of_record:
+            measurements.append(measurement(key, got, "", outcome="not_run"))
+            continue
+        want = board.config_of_record[name]
+        ok = _close_enough(want, got, tolerance)
+        measurements.append(measurement(key, got, "", want, want, outcome="pass" if ok else "fail"))
+        if not ok:
+            diff[key] = {"record": want, "live": got, "tolerance": tolerance}
+    # WHY S2 ignores RackBoard.assumed (motion-only values: cap, sign, gravity, fixture): S2 reads only the board
+    return measurements, diff, _status(measurements)
+
+
 def _status(measurements: list[dict], board: RackBoard | None = None) -> str:
     """fail on any failed measurement; partial when a measurement was not run or the pass leaned on an assumed value."""
     if any(m["outcome"] == "fail" for m in measurements):
@@ -597,13 +620,13 @@ class RackTwinAcceptance:
             if gate_id == "R1":
                 answer = self._gate_R1() if not self.hypothetical else {"status": "not_run", "evidence": {
                     "reason": "R1 is the installed rack's gate; the hypothetical scenario does not answer it"}}
-            elif self.backend == "release" and not (slot in SLOT_UNITS and rest == "S1"):
+            elif self.backend == "release" and not (slot in SLOT_UNITS and rest in RELEASE_GATES):
                 answer = {"status": "not_run", "evidence": {
-                    "reason": f"{gate_id}: the release backend answers the installed slots' S1 only; "
-                              "motion and config gates run on the twin backend"}}
+                    "reason": f"{gate_id}: the release backend answers the installed slots' S1 and S2 only; "
+                              "motion gates run on the twin backend"}}
             elif slot in SLOT_UNITS and rest in SERVO_GATES and not self.hypothetical:
                 board = self.boards[slot]
-                answer = (self._gate_S1_release(board) if self.backend == "release" and rest == "S1"
+                answer = (getattr(self, f"_gate_{rest}_release")(board) if self.backend == "release"
                           else getattr(self, f"_gate_{rest}")(board))
             elif head in EMPTY_SLOTS and tail in SERVO_GATES:
                 if not self.hypothetical:
@@ -851,19 +874,7 @@ class RackTwinAcceptance:
         live = servo._run(servo._conf_read(keys))
         servo.close()
         self._clock_s = bus.clock.monotonic()
-        measurements, diff = [], {}
-        for name, (key, tolerance) in CONFIG_ROWS.items():
-            got = live.get(key)
-            if name not in board.config_of_record:
-                measurements.append(measurement(key, got, "", outcome="not_run"))
-                continue
-            want = board.config_of_record[name]
-            ok = _close_enough(want, got, tolerance)
-            measurements.append(measurement(key, got, "", want, want, outcome="pass" if ok else "fail"))
-            if not ok:
-                diff[key] = {"record": want, "live": got, "tolerance": tolerance}
-        # WHY S2 ignores RackBoard.assumed (motion-only values: cap, sign, gravity, fixture): S2 reads only the board
-        status = _status(measurements)
+        measurements, diff, status = _grade_config(board, live)
         return {"status": status, "measurements": measurements, "evidence": self._evidence(
             board, diff=diff, config_source=board.config_source, keys_on_record=len(board.config_of_record),
             keys_not_declared=sorted(set(CONFIG_ROWS) - set(board.config_of_record)),
@@ -871,6 +882,78 @@ class RackTwinAcceptance:
                           + ", ".join(sorted(set(CONFIG_ROWS) - set(board.config_of_record)))}
                if status == "partial" else {}),
             scope="config-check's 16 keys and tolerances; its firmware row is S1's (twin_only.firmware)")}
+
+    def _gate_S2_release(self, board: RackBoard) -> dict:
+        """S2 on the GENUINE release images: every installed board on the adapter cold-boots its measured release ELF
+        from the page the IMAGE wrote when given the board's MEASURED config (rack_release_image.measured_config: base
+        dump of that board's UUID -> logged writes -> 2026-12-11 readback); the same 16 keys and tolerances as the
+        twin's S2 are read back through the part and graded against the RECORD (conf get of 2026-11-17 / 11-30), which
+        never feeds the image."""
+        from .hardware import MoteusCommunicationError
+        from .rack_release_image import (RUNS, ReleaseMember, ReleaseUnavailable, console_line, measured_board,
+                                         measured_config, release_bus, release_elf)
+
+        names = {name: key for name, (key, _) in CONFIG_ROWS.items()}
+        members, inputs = [], {}
+        for member in self._bus_boards(board):
+            measured = measured_board(member.adapter_serial, member.can_id)
+            if measured.sw_version is None or measured.uuid is None:
+                raise RecordMissing(f"{member.slot}: CAN {member.can_id} has no measured identity in the readback")
+            try:
+                config = measured_config(member.adapter_serial, member.can_id, measured.uuid, names)
+                elf = release_elf(measured.sw_version)
+            except ReleaseUnavailable as error:
+                raise RecordMissing(str(error)) from None
+            values = config.values
+            if self._faulted(member.slot, "S2.stale"):
+                values = config.stale
+            if self._faulted(member.slot, "S2.address_only"):
+                values = {}
+            members.append(ReleaseMember(member.slot, member.can_id, measured, measured.uuid, elf, config=values,
+                                         erased_page=self._faulted(member.slot, "S2.erased")))
+            inputs[member.slot] = {**config.__dict__, "provisioned": values}
+        run_dir = RUNS / f"{time.strftime('%Y-%m-%dT%H-%M-%SZ', time.gmtime())}-{board.slot}-S2-{os.getpid()}"
+        try:
+            bus, booted = release_bus(members, run_dir)
+        except ReleaseUnavailable as error:
+            return {"status": "not_run", "evidence": {**self._evidence(board), "backend": BACKENDS["release"],
+                                                      "reason": f"release backend unavailable: {error}"}}
+        error_text = None
+        try:
+            if self._faulted(board.slot, "S2"):  # as the twin's fault: kp x1.5 set in RAM after boot, not written
+                kp = float(inputs[board.slot]["values"][CONFIG_ROWS["kp"][0]]) * 1.5
+                asyncio.run(console_line(bus, board.can_id, f"conf set {CONFIG_ROWS['kp'][0]} {kp:g}"))
+            servo = self.servo(bus, board)
+            try:
+                live = servo._run(servo._conf_read(tuple(names.values())))
+            except (MoteusCommunicationError, TimeoutError, asyncio.TimeoutError) as error:
+                live, error_text = None, f"{type(error).__name__}: {error}"
+            servo.close()
+            self._clock_s = bus.clock.monotonic()
+            answering_on_1 = _replies_to(bus, 1) if live is None else None
+        finally:
+            bus.close()
+        common = {"backend": BACKENDS["release"], "boards": booted, "config_inputs": inputs,
+                  "bus_frames": len(bus.frames), "virtual_s": round(self._clock_s, 6)}
+        if live is None:  # nothing answered on the board's id: its config cannot be read, so it is not the record's
+            evidence = {**self._evidence(board, error=error_text), **common, "answering_on_can_1": answering_on_1}
+            evidence.pop("twin_image", None)
+            evidence.pop("twin_only", None)
+            return {"status": "fail", "measurements": [measurement(f"config_read_on_can_{board.can_id}", None,
+                                                                   outcome="fail")], "evidence": evidence}
+        measurements, diff, status = _grade_config(board, live)
+        sources = inputs[board.slot]["sources"]
+        evidence = {**self._evidence(board, diff=diff, config_source=board.config_source,
+                                     keys_on_record=len(board.config_of_record),
+                                     scope="config-check's 16 keys and tolerances, on the genuine image after a cold "
+                                           "boot from the page it wrote; the image's other keys stay at its defaults"),
+                    **common, "value_sources": {key: sources[key] for key in names.values()}}
+        evidence.pop("twin_image", None)
+        evidence.pop("twin_only", None)
+        if status != "fail":
+            evidence["reason"] = ("the board's measured config, written and cold-booted by its genuine release image, "
+                                  "reads back equal to the config of record on all 16 keys")
+        return {"status": status, "measurements": measurements, "evidence": evidence}
 
     def _move(self, servo: Any, bus: Any, board: RackBoard, target_rad: float, seconds: float, on_tick=None) -> list[dict]:
         from robot_msgs.control import ServoCommand
@@ -1013,8 +1096,11 @@ def _fault_kind(fault: str) -> str:
     return tail if head in EMPTY_SLOTS else f"?{fault}"
 
 
-def _variants(gate: str) -> list[str]:
-    return [gate] + ([f"{gate}.image", f"{gate}.uuid"] if gate.endswith(".S1") else [])
+def _variants(gate: str, backend: str = "twin") -> list[str]:
+    extra = [f"{gate}.image", f"{gate}.uuid"] if gate.endswith(".S1") else []
+    if backend == "release" and gate.endswith(".S2"):  # the wrist S2 experiments' cold-boot / erased controls
+        extra = [f"{gate}.stale", f"{gate}.address_only", f"{gate}.erased"]
+    return [gate] + extra
 
 
 # ---------------------------------------------------------------------------------------------------------- the CLI
@@ -1027,10 +1113,10 @@ def controls(record_path: Path = RACK_RECORD, *, hypothetical: bool = False, bac
     rows = []
     gates = HYPOTHETICAL_GATE_IDS if hypothetical else GATE_IDS
     if backend == "release":
-        gates = tuple(g for g in gates if g.endswith(".servo.S1"))
+        gates = tuple(g for g in gates if g.rpartition(".")[2] in RELEASE_GATES)
     for gate in gates:
         nominal = RackTwinAcceptance(record_path=record_path, hypothetical=hypothetical, backend=backend).run_gate(gate)
-        for fault in _variants(gate):
+        for fault in _variants(gate, backend):
             faulted = RackTwinAcceptance(faults=(fault,), record_path=record_path, hypothetical=hypothetical,
                                          backend=backend).run_gate(gate)
             rows.append({"gate": gate, "nominal": nominal["status"], "fault": FAULTS[_fault_kind(fault)],

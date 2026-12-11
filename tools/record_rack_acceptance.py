@@ -50,6 +50,7 @@ MOTION = BRINGUP + HEALTH
 
 
 S1_PAIR = ("shoulder_pendulum.servo.S1", "wrist_pendulum.servo.S1")
+S2_PAIR = ("shoulder_pendulum.servo.S2", "wrist_pendulum.servo.S2")
 # WHY uv for the release backend: it needs pyelftools (the emulator's symboliser), which driver_moteus's own .venv does
 # not carry; `uv run --with` adds it for the run without changing the project's dependencies.
 RELEASE_CMD = ["uv", "run", "--project", str(DRIVER), "--with", "pyelftools", "python"]
@@ -102,7 +103,7 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--controls-out", type=Path, help="receipts + negative controls (the committed evidence folder)")
     parser.add_argument("--backend", choices=("twin", "release"), default="twin",
-                        help="release: the installed slots' S1 on their genuine release images in Renode (one run)")
+                        help="release: the installed slots' S1 + S2 on their genuine release images in Renode (one run)")
     parser.add_argument("--traces", type=Path, default=Path("/archive/datasets/bam_rig/pendulum_m1_sim/one-dof-test-rack")
                         / time.strftime("%Y-%m-%dT%H-%M-%SZ", time.gmtime()),
                         help="the warm-up traces (raw evidence: kept out of git)")
@@ -120,7 +121,7 @@ def main() -> int:
 
     args.traces.mkdir(parents=True, exist_ok=True)
     runs = []
-    for only in ((S1_PAIR,) if args.backend == "release" else (IDENTITY, BRINGUP, HEALTH)):
+    for only in ((S1_PAIR + S2_PAIR,) if args.backend == "release" else (IDENTITY, BRINGUP, HEALTH)):
         data = run_acceptance_test(DEPLOYMENT, robot=Bridge(args.traces, args.backend), only=only).to_json()
         runs.append(data)
         print(json.dumps({"stamp": data.get("stamp"), "mode": data["mode"], "verdict": data.get("verdict"),

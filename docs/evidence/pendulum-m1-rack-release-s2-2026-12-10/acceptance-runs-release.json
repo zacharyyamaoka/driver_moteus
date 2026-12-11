@@ -1,0 +1,2697 @@
+[
+ {
+  "schema": "robot_acceptance/1",
+  "deployment": "one-dof-test-rack",
+  "rung": "pendulum",
+  "model": "pendulum_rack",
+  "stamp": "2026-12-11T06-52-54.514231Z",
+  "mode": "twin",
+  "verdict": "amber",
+  "duration_s": 57.912,
+  "budget_s": 50.0,
+  "counts": {
+   "pass": 10,
+   "fail": 0,
+   "partial": 1,
+   "not_run": 68
+  },
+  "gates": [
+   {
+    "id": "shoulder_pendulum.servo.S1",
+    "subject": "pendulum_can11/servo",
+    "title": "Answers on its CAN id with the firmware of record",
+    "stage": "identity",
+    "status": "pass",
+    "evidence": {
+     "backend": "genuine release images in Renode on one simulated CAN-FD bus (S1, S2 only)",
+     "record": "/archive/datasets/bam_rig/rack_2026-12-02/acceptance_laned/record/deployment_origin_main_da4b6c24a.json",
+     "faults": [],
+     "injected": [],
+     "slot": "shoulder_pendulum",
+     "component": "can11",
+     "can_id": 11,
+     "adapter_serial": "272813EF",
+     "record_uuid": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+     "record_board": "moteus-r4.11",
+     "record_motor": "JMC 60ASM200 (inferred) + StepperOnline AD60-G10-D14 10:1",
+     "id_bracket": {},
+     "answering_ids": [
+      11
+     ],
+     "stray_reply_ids": [],
+     "identity_reported": {
+      "uuid": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+      "git_hash": "657b5c5d1fdca6ceddd066752c2ba26f3d0b3629",
+      "release": "1.1.2",
+      "error": null
+     },
+     "record_firmware": "1.1.2",
+     "record_firmware_git": "657b5c5",
+     "boards": {
+      "shoulder_pendulum": {
+       "elf": "/home/bam/.cache/moteus-firmware/releases/firmware_v1.1.2/moteus-fw-1.1.2+g657b5c5d1f.elf",
+       "elf_sha256": "86445c7246020aa9884159b70ce561b4811055a543812d0f99102fdf0c104baa",
+       "platform": "stm32g474_r4_11_fdcan1_bridge.repl",
+       "can": "fdcan1",
+       "measured": {
+        "can_id": 11,
+        "uuid": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+        "model": "moteus-r4.11",
+        "hw_version": "family 0 hwrev 8",
+        "sw_version": "1.1.2",
+        "serial": "AD4AOEYwUBkgMTFN",
+        "source": "/archive/datasets/bam_rig/rack_2026-12-11/m2w4_bringup/acceptance_restored/2026-12-11/20261211T022652Z-diagnose-identity.jsonl",
+        "source_sha256": "b0400002250b26a5325802cd026cfd6ea097f2a71e934e2d2d0bd642247318cc"
+       },
+       "otp_uuid": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+       "otp_label": "SIMULATION INPUT: the UUID the board reported over CAN (register readback), placed at 0x1FFF7000; not a raw OTP dump",
+       "config_page": {
+        "what": "conf set id.id 11; conf write -- by the image, from an erased page",
+        "model": "moteus-r4.11",
+        "platform": "stm32g474_r4_11_fdcan1_bridge.repl",
+        "elf": "/home/bam/.cache/moteus-firmware/releases/firmware_v1.1.2/moteus-fw-1.1.2+g657b5c5d1f.elf",
+        "elf_sha256": "86445c7246020aa9884159b70ce561b4811055a543812d0f99102fdf0c104baa",
+        "otp_sha256": "8ae17593657102b8e0b1005294731ae1ad228eb9b4078d79d04abd10f8b6ceb0",
+        "page_sha256": "5e5cf06c162e7712a24b375a4b20dbbf64822214d98f8d34fd6dc6352aaa957e",
+        "run": "/archive/datasets/bam_rig/pendulum_m1_sim/release-rack/config-pages/6f74214b2cb574cd-run"
+       },
+       "run": "/archive/datasets/bam_rig/pendulum_m1_sim/release-rack/runs/2026-12-11T06-51-56Z-shoulder_pendulum-S1-4101071/shoulder_pendulum"
+      },
+      "wrist_pendulum": {
+       "elf": "/home/bam/.cache/moteus-firmware/releases/firmware_v1.1.2/moteus-fw-1.1.2+g657b5c5d1f.elf",
+       "elf_sha256": "86445c7246020aa9884159b70ce561b4811055a543812d0f99102fdf0c104baa",
+       "platform": "stm32g474_stage9_c1_fdcan_bridge.repl",
+       "can": "fdcan2",
+       "measured": {
+        "can_id": 15,
+        "uuid": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+        "model": "moteus-c1",
+        "hw_version": "family 2 hwrev 0",
+        "sw_version": "1.1.2",
+        "serial": "AE4AJjgwUAUgOTdX",
+        "source": "/archive/datasets/bam_rig/rack_2026-12-11/m2w4_bringup/acceptance_restored/2026-12-11/20261211T022652Z-diagnose-identity.jsonl",
+        "source_sha256": "b0400002250b26a5325802cd026cfd6ea097f2a71e934e2d2d0bd642247318cc"
+       },
+       "otp_uuid": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+       "otp_label": "SIMULATION INPUT: the UUID the board reported over CAN (register readback), placed at 0x1FFF7000; not a raw OTP dump",
+       "config_page": {
+        "what": "conf set id.id 15; conf write -- by the image, from an erased page",
+        "model": "moteus-c1",
+        "platform": "stm32g474_stage9_c1_fdcan_bridge.repl",
+        "elf": "/home/bam/.cache/moteus-firmware/releases/firmware_v1.1.2/moteus-fw-1.1.2+g657b5c5d1f.elf",
+        "elf_sha256": "86445c7246020aa9884159b70ce561b4811055a543812d0f99102fdf0c104baa",
+        "otp_sha256": "bcfc63514090457522f09a7c1ba3a096909109b217404caf6236d4778c8be54b",
+        "page_sha256": "931f70654ebf0d2aa9015e3502cb2fc50954ae4470b4365933b644436b358952",
+        "run": "/archive/datasets/bam_rig/pendulum_m1_sim/release-rack/config-pages/652db3084c573cce-run"
+       },
+       "run": "/archive/datasets/bam_rig/pendulum_m1_sim/release-rack/runs/2026-12-11T06-51-56Z-shoulder_pendulum-S1-4101071/wrist_pendulum"
+      }
+     },
+     "bus_frames": 68,
+     "detected_board": {
+      "hw_version": "family 0 hwrev 8",
+      "model_id": "mjbots-moteus-r4-11",
+      "firmware_version": "0x010100"
+     },
+     "measured_board": "family 0 hwrev 8",
+     "virtual_s": 0.258,
+     "reason": "CAN id, routing, uuid and the firmware of record answered by the genuine release images on one simulated bus (inputs: measured UUID as OTP, image-written config page)"
+    },
+    "duration_s": 16.0648,
+    "budget_s": 10.0,
+    "measurements": [
+     {
+      "name": "answered_on_can_id",
+      "value": 11,
+      "unit": "",
+      "low": 11,
+      "high": 11,
+      "outcome": "pass"
+     },
+     {
+      "name": "query_reply_position_rad",
+      "value": 0.0,
+      "unit": "rad",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "replies_to_can_11_on_the_shared_bus",
+      "value": 1,
+      "unit": "",
+      "low": 1,
+      "high": 1,
+      "outcome": "pass"
+     },
+     {
+      "name": "replies_to_free_can_12",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "board_uuid_vs_record",
+      "value": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "image_git_hash_vs_its_elf",
+      "value": "657b5c5d1fdca6ceddd066752c2ba26f3d0b3629",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "detected_board_vs_readback",
+      "value": "family 0 hwrev 8",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "firmware_of_record_1.1.2_657b5c5",
+      "value": "657b5c5d1fdca6ceddd066752c2ba26f3d0b3629",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     }
+    ]
+   },
+   {
+    "id": "wrist_pendulum.servo.S1",
+    "subject": "pendulum_can15/servo",
+    "title": "Answers on its CAN id with the firmware of record",
+    "stage": "identity",
+    "status": "pass",
+    "evidence": {
+     "backend": "genuine release images in Renode on one simulated CAN-FD bus (S1, S2 only)",
+     "record": "/archive/datasets/bam_rig/rack_2026-12-02/acceptance_laned/record/deployment_origin_main_da4b6c24a.json",
+     "faults": [],
+     "injected": [],
+     "slot": "wrist_pendulum",
+     "component": "can15",
+     "can_id": 15,
+     "adapter_serial": "272813EF",
+     "record_uuid": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+     "record_board": "moteus",
+     "record_motor": "unknown GIM-family (Kv 98.9, R 0.983 ohm, 28 poles: not the GIM4305 of CAN 1/14)",
+     "id_bracket": {},
+     "answering_ids": [
+      15
+     ],
+     "stray_reply_ids": [],
+     "identity_reported": {
+      "uuid": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+      "git_hash": "657b5c5d1fdca6ceddd066752c2ba26f3d0b3629",
+      "release": "1.1.2",
+      "error": null
+     },
+     "record_firmware": "1.1.2",
+     "record_firmware_git": "657b5c5",
+     "boards": {
+      "shoulder_pendulum": {
+       "elf": "/home/bam/.cache/moteus-firmware/releases/firmware_v1.1.2/moteus-fw-1.1.2+g657b5c5d1f.elf",
+       "elf_sha256": "86445c7246020aa9884159b70ce561b4811055a543812d0f99102fdf0c104baa",
+       "platform": "stm32g474_r4_11_fdcan1_bridge.repl",
+       "can": "fdcan1",
+       "measured": {
+        "can_id": 11,
+        "uuid": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+        "model": "moteus-r4.11",
+        "hw_version": "family 0 hwrev 8",
+        "sw_version": "1.1.2",
+        "serial": "AD4AOEYwUBkgMTFN",
+        "source": "/archive/datasets/bam_rig/rack_2026-12-11/m2w4_bringup/acceptance_restored/2026-12-11/20261211T022652Z-diagnose-identity.jsonl",
+        "source_sha256": "b0400002250b26a5325802cd026cfd6ea097f2a71e934e2d2d0bd642247318cc"
+       },
+       "otp_uuid": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+       "otp_label": "SIMULATION INPUT: the UUID the board reported over CAN (register readback), placed at 0x1FFF7000; not a raw OTP dump",
+       "config_page": {
+        "what": "conf set id.id 11; conf write -- by the image, from an erased page",
+        "model": "moteus-r4.11",
+        "platform": "stm32g474_r4_11_fdcan1_bridge.repl",
+        "elf": "/home/bam/.cache/moteus-firmware/releases/firmware_v1.1.2/moteus-fw-1.1.2+g657b5c5d1f.elf",
+        "elf_sha256": "86445c7246020aa9884159b70ce561b4811055a543812d0f99102fdf0c104baa",
+        "otp_sha256": "8ae17593657102b8e0b1005294731ae1ad228eb9b4078d79d04abd10f8b6ceb0",
+        "page_sha256": "5e5cf06c162e7712a24b375a4b20dbbf64822214d98f8d34fd6dc6352aaa957e",
+        "run": "/archive/datasets/bam_rig/pendulum_m1_sim/release-rack/config-pages/6f74214b2cb574cd-run"
+       },
+       "run": "/archive/datasets/bam_rig/pendulum_m1_sim/release-rack/runs/2026-12-11T06-52-12Z-wrist_pendulum-S1-4104355/shoulder_pendulum"
+      },
+      "wrist_pendulum": {
+       "elf": "/home/bam/.cache/moteus-firmware/releases/firmware_v1.1.2/moteus-fw-1.1.2+g657b5c5d1f.elf",
+       "elf_sha256": "86445c7246020aa9884159b70ce561b4811055a543812d0f99102fdf0c104baa",
+       "platform": "stm32g474_stage9_c1_fdcan_bridge.repl",
+       "can": "fdcan2",
+       "measured": {
+        "can_id": 15,
+        "uuid": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+        "model": "moteus-c1",
+        "hw_version": "family 2 hwrev 0",
+        "sw_version": "1.1.2",
+        "serial": "AE4AJjgwUAUgOTdX",
+        "source": "/archive/datasets/bam_rig/rack_2026-12-11/m2w4_bringup/acceptance_restored/2026-12-11/20261211T022652Z-diagnose-identity.jsonl",
+        "source_sha256": "b0400002250b26a5325802cd026cfd6ea097f2a71e934e2d2d0bd642247318cc"
+       },
+       "otp_uuid": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+       "otp_label": "SIMULATION INPUT: the UUID the board reported over CAN (register readback), placed at 0x1FFF7000; not a raw OTP dump",
+       "config_page": {
+        "what": "conf set id.id 15; conf write -- by the image, from an erased page",
+        "model": "moteus-c1",
+        "platform": "stm32g474_stage9_c1_fdcan_bridge.repl",
+        "elf": "/home/bam/.cache/moteus-firmware/releases/firmware_v1.1.2/moteus-fw-1.1.2+g657b5c5d1f.elf",
+        "elf_sha256": "86445c7246020aa9884159b70ce561b4811055a543812d0f99102fdf0c104baa",
+        "otp_sha256": "bcfc63514090457522f09a7c1ba3a096909109b217404caf6236d4778c8be54b",
+        "page_sha256": "931f70654ebf0d2aa9015e3502cb2fc50954ae4470b4365933b644436b358952",
+        "run": "/archive/datasets/bam_rig/pendulum_m1_sim/release-rack/config-pages/652db3084c573cce-run"
+       },
+       "run": "/archive/datasets/bam_rig/pendulum_m1_sim/release-rack/runs/2026-12-11T06-52-12Z-wrist_pendulum-S1-4104355/wrist_pendulum"
+      }
+     },
+     "bus_frames": 72,
+     "detected_board": {
+      "hw_version": "family 2 hwrev 0",
+      "model_id": "mjbots-moteus-c1",
+      "firmware_version": "0x010100"
+     },
+     "measured_board": "family 2 hwrev 0",
+     "virtual_s": 0.266,
+     "reason": "CAN id, routing, uuid and the firmware of record answered by the genuine release images on one simulated bus (inputs: measured UUID as OTP, image-written config page)"
+    },
+    "duration_s": 14.3514,
+    "budget_s": 10.0,
+    "measurements": [
+     {
+      "name": "answered_on_can_id",
+      "value": 15,
+      "unit": "",
+      "low": 15,
+      "high": 15,
+      "outcome": "pass"
+     },
+     {
+      "name": "query_reply_position_rad",
+      "value": 0.0,
+      "unit": "rad",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "replies_to_can_15_on_the_shared_bus",
+      "value": 1,
+      "unit": "",
+      "low": 1,
+      "high": 1,
+      "outcome": "pass"
+     },
+     {
+      "name": "replies_to_free_can_16",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "board_uuid_vs_record",
+      "value": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "image_git_hash_vs_its_elf",
+      "value": "657b5c5d1fdca6ceddd066752c2ba26f3d0b3629",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "detected_board_vs_readback",
+      "value": "family 2 hwrev 0",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "firmware_of_record_1.1.2_657b5c5",
+      "value": "657b5c5d1fdca6ceddd066752c2ba26f3d0b3629",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     }
+    ]
+   },
+   {
+    "id": "shoulder_free.S1",
+    "subject": "one-dof-test-rack/shoulder_free",
+    "title": "Answers on its CAN id with the firmware of record",
+    "stage": "identity",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: shoulder_pendulum.servo.S1, wrist_pendulum.servo.S1, shoulder_pendulum.servo.S2, wrist_pendulum.servo.S2)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 10.0
+   },
+   {
+    "id": "shoulder_hardstop.S1",
+    "subject": "one-dof-test-rack/shoulder_hardstop",
+    "title": "Answers on its CAN id with the firmware of record",
+    "stage": "identity",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: shoulder_pendulum.servo.S1, wrist_pendulum.servo.S1, shoulder_pendulum.servo.S2, wrist_pendulum.servo.S2)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 10.0
+   },
+   {
+    "id": "wrist_free.S1",
+    "subject": "one-dof-test-rack/wrist_free",
+    "title": "Answers on its CAN id with the firmware of record",
+    "stage": "identity",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: shoulder_pendulum.servo.S1, wrist_pendulum.servo.S1, shoulder_pendulum.servo.S2, wrist_pendulum.servo.S2)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 10.0
+   },
+   {
+    "id": "wrist_hardstop.S1",
+    "subject": "one-dof-test-rack/wrist_hardstop",
+    "title": "Answers on its CAN id with the firmware of record",
+    "stage": "identity",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: shoulder_pendulum.servo.S1, wrist_pendulum.servo.S1, shoulder_pendulum.servo.S2, wrist_pendulum.servo.S2)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 10.0
+   },
+   {
+    "id": "shoulder_pendulum.servo.S2",
+    "subject": "pendulum_can11/servo",
+    "title": "Board config equals the config of record",
+    "stage": "identity",
+    "status": "pass",
+    "evidence": {
+     "backend": "genuine release images in Renode on one simulated CAN-FD bus (S1, S2 only)",
+     "record": "/archive/datasets/bam_rig/rack_2026-12-02/acceptance_laned/record/deployment_origin_main_da4b6c24a.json",
+     "faults": [],
+     "injected": [],
+     "slot": "shoulder_pendulum",
+     "component": "can11",
+     "can_id": 11,
+     "adapter_serial": "272813EF",
+     "record_uuid": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+     "record_board": "moteus-r4.11",
+     "record_motor": "JMC 60ASM200 (inferred) + StepperOnline AD60-G10-D14 10:1",
+     "diff": {},
+     "config_source": "/archive/datasets/bam_rig/rack_2026-12-02/acceptance_laned/record/deployment_origin_main_da4b6c24a.json components[can11].moteus_config (conf get, read-only, 2026-11-30T08:54:32Z (python -m bam_rack_twin.hardware config-record), after the flash at 2026-11-30T09:22:59Z of servo.pid_position kp 400 -> 800, kd 8 -> 12, ilimit 0.5 -> 1.0 (ki 16000 unchanged); won the real G3 ladder v2, worst stop 0.149 mm, worst full RMS 0.858 mm, 0 aborts)",
+     "keys_on_record": 16,
+     "scope": "config-check's 16 keys and tolerances, on the genuine image after a cold boot from the page it wrote; the image's other keys stay at its defaults",
+     "boards": {
+      "shoulder_pendulum": {
+       "elf": "/home/bam/.cache/moteus-firmware/releases/firmware_v1.1.2/moteus-fw-1.1.2+g657b5c5d1f.elf",
+       "elf_sha256": "86445c7246020aa9884159b70ce561b4811055a543812d0f99102fdf0c104baa",
+       "platform": "stm32g474_r4_11_fdcan1_bridge.repl",
+       "can": "fdcan1",
+       "measured": {
+        "can_id": 11,
+        "uuid": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+        "model": "moteus-r4.11",
+        "hw_version": "family 0 hwrev 8",
+        "sw_version": "1.1.2",
+        "serial": "AD4AOEYwUBkgMTFN",
+        "source": "/archive/datasets/bam_rig/rack_2026-12-11/m2w4_bringup/acceptance_restored/2026-12-11/20261211T022652Z-diagnose-identity.jsonl",
+        "source_sha256": "b0400002250b26a5325802cd026cfd6ea097f2a71e934e2d2d0bd642247318cc"
+       },
+       "otp_uuid": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+       "otp_label": "SIMULATION INPUT: the UUID the board reported over CAN (register readback), placed at 0x1FFF7000; not a raw OTP dump",
+       "config_page": {
+        "what": "conf set id.id 11; conf set servo.pid_position.kp 800; conf set servo.pid_position.ki 16000; conf set servo.pid_position.kd 12; conf set motor_position.rotor_to_output_ratio 0.1; conf set servo.max_current_A 20; conf set servo.default_timeout_s 0.5; conf set servo.timeout_mode 12; conf set motor_position.output.sign 1; conf set servopos.position_min -1; conf set servopos.position_max 1; conf set motor.Kv 112.982; conf set motor.resistance_ohm 0.211417; conf set motor.poles 10; conf set servo.max_voltage 46; conf set servo.voltage_mode_control 0; conf set servo.pid_position.ilimit 1; conf write -- by the image, from an erased page",
+        "model": "moteus-r4.11",
+        "platform": "stm32g474_r4_11_fdcan1_bridge.repl",
+        "elf": "/home/bam/.cache/moteus-firmware/releases/firmware_v1.1.2/moteus-fw-1.1.2+g657b5c5d1f.elf",
+        "elf_sha256": "86445c7246020aa9884159b70ce561b4811055a543812d0f99102fdf0c104baa",
+        "otp_sha256": "8ae17593657102b8e0b1005294731ae1ad228eb9b4078d79d04abd10f8b6ceb0",
+        "config": {
+         "servo.pid_position.kp": "800",
+         "servo.pid_position.ki": "16000",
+         "servo.pid_position.kd": "12",
+         "motor_position.rotor_to_output_ratio": "0.1",
+         "servo.max_current_A": "20",
+         "servo.default_timeout_s": "0.5",
+         "servo.timeout_mode": "12",
+         "motor_position.output.sign": "1",
+         "servopos.position_min": "-1",
+         "servopos.position_max": "1",
+         "motor.Kv": "112.982",
+         "motor.resistance_ohm": "0.211417",
+         "motor.poles": "10",
+         "servo.max_voltage": "46",
+         "servo.voltage_mode_control": "0",
+         "servo.pid_position.ilimit": "1"
+        },
+        "page_sha256": "3cd68d46f9b93d6fa914170e12555bf283c9611e903ed9bf68c328d59fa4a9a7",
+        "run": "/archive/datasets/bam_rig/pendulum_m1_sim/release-rack/config-pages/4df16ded4150cb19-run"
+       },
+       "run": "/archive/datasets/bam_rig/pendulum_m1_sim/release-rack/runs/2026-12-11T06-52-27Z-shoulder_pendulum-S2-4107228/shoulder_pendulum"
+      },
+      "wrist_pendulum": {
+       "elf": "/home/bam/.cache/moteus-firmware/releases/firmware_v1.1.2/moteus-fw-1.1.2+g657b5c5d1f.elf",
+       "elf_sha256": "86445c7246020aa9884159b70ce561b4811055a543812d0f99102fdf0c104baa",
+       "platform": "stm32g474_stage9_c1_fdcan_bridge.repl",
+       "can": "fdcan2",
+       "measured": {
+        "can_id": 15,
+        "uuid": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+        "model": "moteus-c1",
+        "hw_version": "family 2 hwrev 0",
+        "sw_version": "1.1.2",
+        "serial": "AE4AJjgwUAUgOTdX",
+        "source": "/archive/datasets/bam_rig/rack_2026-12-11/m2w4_bringup/acceptance_restored/2026-12-11/20261211T022652Z-diagnose-identity.jsonl",
+        "source_sha256": "b0400002250b26a5325802cd026cfd6ea097f2a71e934e2d2d0bd642247318cc"
+       },
+       "otp_uuid": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+       "otp_label": "SIMULATION INPUT: the UUID the board reported over CAN (register readback), placed at 0x1FFF7000; not a raw OTP dump",
+       "config_page": {
+        "what": "conf set id.id 15; conf set servo.pid_position.kp 150; conf set servo.pid_position.ki 0; conf set servo.pid_position.kd 2; conf set motor_position.rotor_to_output_ratio 0.1; conf set servo.max_current_A 6; conf set servo.default_timeout_s 0.5; conf set servo.timeout_mode 12; conf set motor_position.output.sign 1; conf set servopos.position_min -100; conf set servopos.position_max 100; conf set motor.Kv 98.9053; conf set motor.resistance_ohm 0.982769; conf set motor.poles 28; conf set servo.max_voltage 54; conf set servo.voltage_mode_control 0; conf set servo.pid_position.ilimit 0; conf write -- by the image, from an erased page",
+        "model": "moteus-c1",
+        "platform": "stm32g474_stage9_c1_fdcan_bridge.repl",
+        "elf": "/home/bam/.cache/moteus-firmware/releases/firmware_v1.1.2/moteus-fw-1.1.2+g657b5c5d1f.elf",
+        "elf_sha256": "86445c7246020aa9884159b70ce561b4811055a543812d0f99102fdf0c104baa",
+        "otp_sha256": "bcfc63514090457522f09a7c1ba3a096909109b217404caf6236d4778c8be54b",
+        "config": {
+         "servo.pid_position.kp": "150",
+         "servo.pid_position.ki": "0",
+         "servo.pid_position.kd": "2",
+         "motor_position.rotor_to_output_ratio": "0.1",
+         "servo.max_current_A": "6",
+         "servo.default_timeout_s": "0.5",
+         "servo.timeout_mode": "12",
+         "motor_position.output.sign": "1",
+         "servopos.position_min": "-100",
+         "servopos.position_max": "100",
+         "motor.Kv": "98.9053",
+         "motor.resistance_ohm": "0.982769",
+         "motor.poles": "28",
+         "servo.max_voltage": "54",
+         "servo.voltage_mode_control": "0",
+         "servo.pid_position.ilimit": "0"
+        },
+        "page_sha256": "8a376f9c3fb4455ca34f5d7feee34d1d1f706395c913b7f191bc161f222b17b0",
+        "run": "/archive/datasets/bam_rig/pendulum_m1_sim/release-rack/config-pages/276683be9f79a067-run"
+       },
+       "run": "/archive/datasets/bam_rig/pendulum_m1_sim/release-rack/runs/2026-12-11T06-52-27Z-shoulder_pendulum-S2-4107228/wrist_pendulum"
+      }
+     },
+     "config_inputs": {
+      "shoulder_pendulum": {
+       "can_id": 11,
+       "uuid": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+       "base": "/archive/datasets/bam_rig/rack_2026-12-11/m2w4_bringup/config_writes/can11-20261211T022558Z-before-whole.cfg",
+       "base_sha256": "6905b04f611ff0932fd1e81e0ca54042a2f3d0bad4abb9659d961bb66a93e45b",
+       "base_stamp": "20261211T022558Z",
+       "writes": [
+        {
+         "log": "/archive/datasets/bam_rig/rack_2026-12-11/m2w4_bringup/config_writes/can11-20261211T022635Z-write.json",
+         "utc": "20261211T022635Z",
+         "flashed": false,
+         "after": {
+          "servo.pid_position.kp": 800.0,
+          "servo.pid_position.kd": 12.0
+         }
+        }
+       ],
+       "overlay": [
+        "motor_position.rotor_to_output_ratio",
+        "servo.pid_position.kp",
+        "servo.pid_position.ki",
+        "servo.pid_position.kd",
+        "servo.max_current_A",
+        "motor_position.output.sign",
+        "servo.default_timeout_s",
+        "servo.timeout_mode",
+        "servo.max_voltage"
+       ],
+       "values": {
+        "servo.pid_position.kp": "800",
+        "servo.pid_position.ki": "16000",
+        "servo.pid_position.kd": "12",
+        "motor_position.rotor_to_output_ratio": "0.1",
+        "servo.max_current_A": "20",
+        "servo.default_timeout_s": "0.5",
+        "servo.timeout_mode": "12",
+        "motor_position.output.sign": "1",
+        "servopos.position_min": "-1",
+        "servopos.position_max": "1",
+        "motor.Kv": "112.982",
+        "motor.resistance_ohm": "0.211417",
+        "motor.poles": "10",
+        "servo.max_voltage": "46",
+        "servo.voltage_mode_control": "0",
+        "servo.pid_position.ilimit": "1"
+       },
+       "stale": {
+        "servo.pid_position.kp": "1600",
+        "servo.pid_position.ki": "16000",
+        "servo.pid_position.kd": "39.3144",
+        "motor_position.rotor_to_output_ratio": "0.1",
+        "servo.max_current_A": "20",
+        "servo.default_timeout_s": "0.5",
+        "servo.timeout_mode": "12",
+        "motor_position.output.sign": "1",
+        "servopos.position_min": "-1",
+        "servopos.position_max": "1",
+        "motor.Kv": "112.982",
+        "motor.resistance_ohm": "0.211417",
+        "motor.poles": "10",
+        "servo.max_voltage": "46",
+        "servo.voltage_mode_control": "0",
+        "servo.pid_position.ilimit": "1"
+       },
+       "sources": {
+        "servo.pid_position.kp": "readback 20261211T022652Z-diagnose-identity.jsonl",
+        "servo.pid_position.ki": "readback 20261211T022652Z-diagnose-identity.jsonl",
+        "servo.pid_position.kd": "readback 20261211T022652Z-diagnose-identity.jsonl",
+        "motor_position.rotor_to_output_ratio": "readback 20261211T022652Z-diagnose-identity.jsonl",
+        "servo.max_current_A": "readback 20261211T022652Z-diagnose-identity.jsonl",
+        "servo.default_timeout_s": "readback 20261211T022652Z-diagnose-identity.jsonl",
+        "servo.timeout_mode": "readback 20261211T022652Z-diagnose-identity.jsonl",
+        "motor_position.output.sign": "readback 20261211T022652Z-diagnose-identity.jsonl",
+        "servopos.position_min": "dump can11-20261211T022558Z-before-whole.cfg",
+        "servopos.position_max": "dump can11-20261211T022558Z-before-whole.cfg",
+        "motor.Kv": "dump can11-20261211T022558Z-before-whole.cfg",
+        "motor.resistance_ohm": "dump can11-20261211T022558Z-before-whole.cfg",
+        "motor.poles": "dump can11-20261211T022558Z-before-whole.cfg",
+        "servo.max_voltage": "readback 20261211T022652Z-diagnose-identity.jsonl",
+        "servo.voltage_mode_control": "dump can11-20261211T022558Z-before-whole.cfg",
+        "servo.pid_position.ilimit": "dump can11-20261211T022558Z-before-whole.cfg"
+       },
+       "readback": "/archive/datasets/bam_rig/rack_2026-12-11/m2w4_bringup/acceptance_restored/2026-12-11/20261211T022652Z-diagnose-identity.jsonl",
+       "provisioned": {
+        "servo.pid_position.kp": "800",
+        "servo.pid_position.ki": "16000",
+        "servo.pid_position.kd": "12",
+        "motor_position.rotor_to_output_ratio": "0.1",
+        "servo.max_current_A": "20",
+        "servo.default_timeout_s": "0.5",
+        "servo.timeout_mode": "12",
+        "motor_position.output.sign": "1",
+        "servopos.position_min": "-1",
+        "servopos.position_max": "1",
+        "motor.Kv": "112.982",
+        "motor.resistance_ohm": "0.211417",
+        "motor.poles": "10",
+        "servo.max_voltage": "46",
+        "servo.voltage_mode_control": "0",
+        "servo.pid_position.ilimit": "1"
+       }
+      },
+      "wrist_pendulum": {
+       "can_id": 15,
+       "uuid": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+       "base": "/archive/datasets/bam_rig/onedof_2026-11-15/bringup/can12_speed/board_configs/can15.cfg",
+       "base_sha256": "eb95a75a08af4d0b4c9a892f30b76bac252d2f99f664c4d14fb8aab316ab591a",
+       "base_stamp": "20261115T165156Z",
+       "writes": [],
+       "overlay": [
+        "motor_position.rotor_to_output_ratio",
+        "servo.pid_position.kp",
+        "servo.pid_position.ki",
+        "servo.pid_position.kd",
+        "servo.max_current_A",
+        "motor_position.output.sign",
+        "servo.default_timeout_s",
+        "servo.timeout_mode",
+        "servo.max_voltage"
+       ],
+       "values": {
+        "servo.pid_position.kp": "150",
+        "servo.pid_position.ki": "0",
+        "servo.pid_position.kd": "2",
+        "motor_position.rotor_to_output_ratio": "0.1",
+        "servo.max_current_A": "6",
+        "servo.default_timeout_s": "0.5",
+        "servo.timeout_mode": "12",
+        "motor_position.output.sign": "1",
+        "servopos.position_min": "-100",
+        "servopos.position_max": "100",
+        "motor.Kv": "98.9053",
+        "motor.resistance_ohm": "0.982769",
+        "motor.poles": "28",
+        "servo.max_voltage": "54",
+        "servo.voltage_mode_control": "0",
+        "servo.pid_position.ilimit": "0"
+       },
+       "stale": {
+        "servo.pid_position.kp": "75",
+        "servo.pid_position.ki": "0",
+        "servo.pid_position.kd": "1",
+        "motor_position.rotor_to_output_ratio": "0.1",
+        "servo.max_current_A": "6",
+        "servo.default_timeout_s": "0.1",
+        "servo.timeout_mode": "12",
+        "motor_position.output.sign": "1",
+        "servopos.position_min": "-100",
+        "servopos.position_max": "100",
+        "motor.Kv": "98.9053",
+        "motor.resistance_ohm": "0.982769",
+        "motor.poles": "28",
+        "servo.max_voltage": "54",
+        "servo.voltage_mode_control": "0",
+        "servo.pid_position.ilimit": "0"
+       },
+       "sources": {
+        "servo.pid_position.kp": "readback 20261211T022652Z-diagnose-identity.jsonl",
+        "servo.pid_position.ki": "readback 20261211T022652Z-diagnose-identity.jsonl",
+        "servo.pid_position.kd": "readback 20261211T022652Z-diagnose-identity.jsonl",
+        "motor_position.rotor_to_output_ratio": "readback 20261211T022652Z-diagnose-identity.jsonl",
+        "servo.max_current_A": "readback 20261211T022652Z-diagnose-identity.jsonl",
+        "servo.default_timeout_s": "readback 20261211T022652Z-diagnose-identity.jsonl",
+        "servo.timeout_mode": "readback 20261211T022652Z-diagnose-identity.jsonl",
+        "motor_position.output.sign": "readback 20261211T022652Z-diagnose-identity.jsonl",
+        "servopos.position_min": "dump can15.cfg",
+        "servopos.position_max": "dump can15.cfg",
+        "motor.Kv": "dump can15.cfg",
+        "motor.resistance_ohm": "dump can15.cfg",
+        "motor.poles": "dump can15.cfg",
+        "servo.max_voltage": "readback 20261211T022652Z-diagnose-identity.jsonl",
+        "servo.voltage_mode_control": "dump can15.cfg",
+        "servo.pid_position.ilimit": "dump can15.cfg"
+       },
+       "readback": "/archive/datasets/bam_rig/rack_2026-12-11/m2w4_bringup/acceptance_restored/2026-12-11/20261211T022652Z-diagnose-identity.jsonl",
+       "provisioned": {
+        "servo.pid_position.kp": "150",
+        "servo.pid_position.ki": "0",
+        "servo.pid_position.kd": "2",
+        "motor_position.rotor_to_output_ratio": "0.1",
+        "servo.max_current_A": "6",
+        "servo.default_timeout_s": "0.5",
+        "servo.timeout_mode": "12",
+        "motor_position.output.sign": "1",
+        "servopos.position_min": "-100",
+        "servopos.position_max": "100",
+        "motor.Kv": "98.9053",
+        "motor.resistance_ohm": "0.982769",
+        "motor.poles": "28",
+        "servo.max_voltage": "54",
+        "servo.voltage_mode_control": "0",
+        "servo.pid_position.ilimit": "0"
+       }
+      }
+     },
+     "bus_frames": 77,
+     "virtual_s": 0.204,
+     "value_sources": {
+      "servo.pid_position.kp": "readback 20261211T022652Z-diagnose-identity.jsonl",
+      "servo.pid_position.ki": "readback 20261211T022652Z-diagnose-identity.jsonl",
+      "servo.pid_position.kd": "readback 20261211T022652Z-diagnose-identity.jsonl",
+      "motor_position.rotor_to_output_ratio": "readback 20261211T022652Z-diagnose-identity.jsonl",
+      "servo.max_current_A": "readback 20261211T022652Z-diagnose-identity.jsonl",
+      "servo.default_timeout_s": "readback 20261211T022652Z-diagnose-identity.jsonl",
+      "servo.timeout_mode": "readback 20261211T022652Z-diagnose-identity.jsonl",
+      "motor_position.output.sign": "readback 20261211T022652Z-diagnose-identity.jsonl",
+      "servopos.position_min": "dump can11-20261211T022558Z-before-whole.cfg",
+      "servopos.position_max": "dump can11-20261211T022558Z-before-whole.cfg",
+      "motor.Kv": "dump can11-20261211T022558Z-before-whole.cfg",
+      "motor.resistance_ohm": "dump can11-20261211T022558Z-before-whole.cfg",
+      "motor.poles": "dump can11-20261211T022558Z-before-whole.cfg",
+      "servo.max_voltage": "readback 20261211T022652Z-diagnose-identity.jsonl",
+      "servo.voltage_mode_control": "dump can11-20261211T022558Z-before-whole.cfg",
+      "servo.pid_position.ilimit": "dump can11-20261211T022558Z-before-whole.cfg"
+     },
+     "reason": "the board's measured config, written and cold-booted by its genuine release image, reads back equal to the config of record on all 16 keys"
+    },
+    "duration_s": 13.207,
+    "budget_s": 15.0,
+    "measurements": [
+     {
+      "name": "servo.pid_position.kp",
+      "value": 800.0,
+      "unit": "",
+      "low": 800.0,
+      "high": 800.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "servo.pid_position.ki",
+      "value": 16000.0,
+      "unit": "",
+      "low": 16000.0,
+      "high": 16000.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "servo.pid_position.kd",
+      "value": 12.0,
+      "unit": "",
+      "low": 12.0,
+      "high": 12.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "motor_position.rotor_to_output_ratio",
+      "value": 0.1,
+      "unit": "",
+      "low": 0.1,
+      "high": 0.1,
+      "outcome": "pass"
+     },
+     {
+      "name": "servo.max_current_A",
+      "value": 20.0,
+      "unit": "",
+      "low": 20.0,
+      "high": 20.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "servo.default_timeout_s",
+      "value": 0.5,
+      "unit": "",
+      "low": 0.5,
+      "high": 0.5,
+      "outcome": "pass"
+     },
+     {
+      "name": "servo.timeout_mode",
+      "value": 12.0,
+      "unit": "",
+      "low": 12.0,
+      "high": 12.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "motor_position.output.sign",
+      "value": 1.0,
+      "unit": "",
+      "low": 1.0,
+      "high": 1.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "servopos.position_min",
+      "value": -1.0,
+      "unit": "",
+      "low": -1.0,
+      "high": -1.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "servopos.position_max",
+      "value": 1.0,
+      "unit": "",
+      "low": 1.0,
+      "high": 1.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "motor.Kv",
+      "value": 112.982,
+      "unit": "",
+      "low": 112.982,
+      "high": 112.982,
+      "outcome": "pass"
+     },
+     {
+      "name": "motor.resistance_ohm",
+      "value": 0.211417,
+      "unit": "",
+      "low": 0.211417,
+      "high": 0.211417,
+      "outcome": "pass"
+     },
+     {
+      "name": "motor.poles",
+      "value": 10.0,
+      "unit": "",
+      "low": 10.0,
+      "high": 10.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "servo.max_voltage",
+      "value": 46.0,
+      "unit": "",
+      "low": 46.0,
+      "high": 46.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "servo.voltage_mode_control",
+      "value": 0.0,
+      "unit": "",
+      "low": 0.0,
+      "high": 0.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "servo.pid_position.ilimit",
+      "value": 1.0,
+      "unit": "",
+      "low": 1.0,
+      "high": 1.0,
+      "outcome": "pass"
+     }
+    ]
+   },
+   {
+    "id": "wrist_pendulum.servo.S2",
+    "subject": "pendulum_can15/servo",
+    "title": "Board config equals the config of record",
+    "stage": "identity",
+    "status": "pass",
+    "evidence": {
+     "backend": "genuine release images in Renode on one simulated CAN-FD bus (S1, S2 only)",
+     "record": "/archive/datasets/bam_rig/rack_2026-12-02/acceptance_laned/record/deployment_origin_main_da4b6c24a.json",
+     "faults": [],
+     "injected": [],
+     "slot": "wrist_pendulum",
+     "component": "can15",
+     "can_id": 15,
+     "adapter_serial": "272813EF",
+     "record_uuid": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+     "record_board": "moteus",
+     "record_motor": "unknown GIM-family (Kv 98.9, R 0.983 ohm, 28 poles: not the GIM4305 of CAN 1/14)",
+     "diff": {},
+     "config_source": "/archive/datasets/bam_rig/rack_2026-12-02/acceptance_laned/record/deployment_origin_main_da4b6c24a.json components[can15].moteus_config (conf get, read-only, 2026-11-17T05:09:41Z (python -m bam_rack_twin.hardware config-record))",
+     "keys_on_record": 16,
+     "scope": "config-check's 16 keys and tolerances, on the genuine image after a cold boot from the page it wrote; the image's other keys stay at its defaults",
+     "boards": {
+      "shoulder_pendulum": {
+       "elf": "/home/bam/.cache/moteus-firmware/releases/firmware_v1.1.2/moteus-fw-1.1.2+g657b5c5d1f.elf",
+       "elf_sha256": "86445c7246020aa9884159b70ce561b4811055a543812d0f99102fdf0c104baa",
+       "platform": "stm32g474_r4_11_fdcan1_bridge.repl",
+       "can": "fdcan1",
+       "measured": {
+        "can_id": 11,
+        "uuid": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+        "model": "moteus-r4.11",
+        "hw_version": "family 0 hwrev 8",
+        "sw_version": "1.1.2",
+        "serial": "AD4AOEYwUBkgMTFN",
+        "source": "/archive/datasets/bam_rig/rack_2026-12-11/m2w4_bringup/acceptance_restored/2026-12-11/20261211T022652Z-diagnose-identity.jsonl",
+        "source_sha256": "b0400002250b26a5325802cd026cfd6ea097f2a71e934e2d2d0bd642247318cc"
+       },
+       "otp_uuid": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+       "otp_label": "SIMULATION INPUT: the UUID the board reported over CAN (register readback), placed at 0x1FFF7000; not a raw OTP dump",
+       "config_page": {
+        "what": "conf set id.id 11; conf set servo.pid_position.kp 800; conf set servo.pid_position.ki 16000; conf set servo.pid_position.kd 12; conf set motor_position.rotor_to_output_ratio 0.1; conf set servo.max_current_A 20; conf set servo.default_timeout_s 0.5; conf set servo.timeout_mode 12; conf set motor_position.output.sign 1; conf set servopos.position_min -1; conf set servopos.position_max 1; conf set motor.Kv 112.982; conf set motor.resistance_ohm 0.211417; conf set motor.poles 10; conf set servo.max_voltage 46; conf set servo.voltage_mode_control 0; conf set servo.pid_position.ilimit 1; conf write -- by the image, from an erased page",
+        "model": "moteus-r4.11",
+        "platform": "stm32g474_r4_11_fdcan1_bridge.repl",
+        "elf": "/home/bam/.cache/moteus-firmware/releases/firmware_v1.1.2/moteus-fw-1.1.2+g657b5c5d1f.elf",
+        "elf_sha256": "86445c7246020aa9884159b70ce561b4811055a543812d0f99102fdf0c104baa",
+        "otp_sha256": "8ae17593657102b8e0b1005294731ae1ad228eb9b4078d79d04abd10f8b6ceb0",
+        "config": {
+         "servo.pid_position.kp": "800",
+         "servo.pid_position.ki": "16000",
+         "servo.pid_position.kd": "12",
+         "motor_position.rotor_to_output_ratio": "0.1",
+         "servo.max_current_A": "20",
+         "servo.default_timeout_s": "0.5",
+         "servo.timeout_mode": "12",
+         "motor_position.output.sign": "1",
+         "servopos.position_min": "-1",
+         "servopos.position_max": "1",
+         "motor.Kv": "112.982",
+         "motor.resistance_ohm": "0.211417",
+         "motor.poles": "10",
+         "servo.max_voltage": "46",
+         "servo.voltage_mode_control": "0",
+         "servo.pid_position.ilimit": "1"
+        },
+        "page_sha256": "3cd68d46f9b93d6fa914170e12555bf283c9611e903ed9bf68c328d59fa4a9a7",
+        "run": "/archive/datasets/bam_rig/pendulum_m1_sim/release-rack/config-pages/4df16ded4150cb19-run"
+       },
+       "run": "/archive/datasets/bam_rig/pendulum_m1_sim/release-rack/runs/2026-12-11T06-52-40Z-wrist_pendulum-S2-4109842/shoulder_pendulum"
+      },
+      "wrist_pendulum": {
+       "elf": "/home/bam/.cache/moteus-firmware/releases/firmware_v1.1.2/moteus-fw-1.1.2+g657b5c5d1f.elf",
+       "elf_sha256": "86445c7246020aa9884159b70ce561b4811055a543812d0f99102fdf0c104baa",
+       "platform": "stm32g474_stage9_c1_fdcan_bridge.repl",
+       "can": "fdcan2",
+       "measured": {
+        "can_id": 15,
+        "uuid": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+        "model": "moteus-c1",
+        "hw_version": "family 2 hwrev 0",
+        "sw_version": "1.1.2",
+        "serial": "AE4AJjgwUAUgOTdX",
+        "source": "/archive/datasets/bam_rig/rack_2026-12-11/m2w4_bringup/acceptance_restored/2026-12-11/20261211T022652Z-diagnose-identity.jsonl",
+        "source_sha256": "b0400002250b26a5325802cd026cfd6ea097f2a71e934e2d2d0bd642247318cc"
+       },
+       "otp_uuid": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+       "otp_label": "SIMULATION INPUT: the UUID the board reported over CAN (register readback), placed at 0x1FFF7000; not a raw OTP dump",
+       "config_page": {
+        "what": "conf set id.id 15; conf set servo.pid_position.kp 150; conf set servo.pid_position.ki 0; conf set servo.pid_position.kd 2; conf set motor_position.rotor_to_output_ratio 0.1; conf set servo.max_current_A 6; conf set servo.default_timeout_s 0.5; conf set servo.timeout_mode 12; conf set motor_position.output.sign 1; conf set servopos.position_min -100; conf set servopos.position_max 100; conf set motor.Kv 98.9053; conf set motor.resistance_ohm 0.982769; conf set motor.poles 28; conf set servo.max_voltage 54; conf set servo.voltage_mode_control 0; conf set servo.pid_position.ilimit 0; conf write -- by the image, from an erased page",
+        "model": "moteus-c1",
+        "platform": "stm32g474_stage9_c1_fdcan_bridge.repl",
+        "elf": "/home/bam/.cache/moteus-firmware/releases/firmware_v1.1.2/moteus-fw-1.1.2+g657b5c5d1f.elf",
+        "elf_sha256": "86445c7246020aa9884159b70ce561b4811055a543812d0f99102fdf0c104baa",
+        "otp_sha256": "bcfc63514090457522f09a7c1ba3a096909109b217404caf6236d4778c8be54b",
+        "config": {
+         "servo.pid_position.kp": "150",
+         "servo.pid_position.ki": "0",
+         "servo.pid_position.kd": "2",
+         "motor_position.rotor_to_output_ratio": "0.1",
+         "servo.max_current_A": "6",
+         "servo.default_timeout_s": "0.5",
+         "servo.timeout_mode": "12",
+         "motor_position.output.sign": "1",
+         "servopos.position_min": "-100",
+         "servopos.position_max": "100",
+         "motor.Kv": "98.9053",
+         "motor.resistance_ohm": "0.982769",
+         "motor.poles": "28",
+         "servo.max_voltage": "54",
+         "servo.voltage_mode_control": "0",
+         "servo.pid_position.ilimit": "0"
+        },
+        "page_sha256": "8a376f9c3fb4455ca34f5d7feee34d1d1f706395c913b7f191bc161f222b17b0",
+        "run": "/archive/datasets/bam_rig/pendulum_m1_sim/release-rack/config-pages/276683be9f79a067-run"
+       },
+       "run": "/archive/datasets/bam_rig/pendulum_m1_sim/release-rack/runs/2026-12-11T06-52-40Z-wrist_pendulum-S2-4109842/wrist_pendulum"
+      }
+     },
+     "config_inputs": {
+      "shoulder_pendulum": {
+       "can_id": 11,
+       "uuid": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+       "base": "/archive/datasets/bam_rig/rack_2026-12-11/m2w4_bringup/config_writes/can11-20261211T022558Z-before-whole.cfg",
+       "base_sha256": "6905b04f611ff0932fd1e81e0ca54042a2f3d0bad4abb9659d961bb66a93e45b",
+       "base_stamp": "20261211T022558Z",
+       "writes": [
+        {
+         "log": "/archive/datasets/bam_rig/rack_2026-12-11/m2w4_bringup/config_writes/can11-20261211T022635Z-write.json",
+         "utc": "20261211T022635Z",
+         "flashed": false,
+         "after": {
+          "servo.pid_position.kp": 800.0,
+          "servo.pid_position.kd": 12.0
+         }
+        }
+       ],
+       "overlay": [
+        "motor_position.rotor_to_output_ratio",
+        "servo.pid_position.kp",
+        "servo.pid_position.ki",
+        "servo.pid_position.kd",
+        "servo.max_current_A",
+        "motor_position.output.sign",
+        "servo.default_timeout_s",
+        "servo.timeout_mode",
+        "servo.max_voltage"
+       ],
+       "values": {
+        "servo.pid_position.kp": "800",
+        "servo.pid_position.ki": "16000",
+        "servo.pid_position.kd": "12",
+        "motor_position.rotor_to_output_ratio": "0.1",
+        "servo.max_current_A": "20",
+        "servo.default_timeout_s": "0.5",
+        "servo.timeout_mode": "12",
+        "motor_position.output.sign": "1",
+        "servopos.position_min": "-1",
+        "servopos.position_max": "1",
+        "motor.Kv": "112.982",
+        "motor.resistance_ohm": "0.211417",
+        "motor.poles": "10",
+        "servo.max_voltage": "46",
+        "servo.voltage_mode_control": "0",
+        "servo.pid_position.ilimit": "1"
+       },
+       "stale": {
+        "servo.pid_position.kp": "1600",
+        "servo.pid_position.ki": "16000",
+        "servo.pid_position.kd": "39.3144",
+        "motor_position.rotor_to_output_ratio": "0.1",
+        "servo.max_current_A": "20",
+        "servo.default_timeout_s": "0.5",
+        "servo.timeout_mode": "12",
+        "motor_position.output.sign": "1",
+        "servopos.position_min": "-1",
+        "servopos.position_max": "1",
+        "motor.Kv": "112.982",
+        "motor.resistance_ohm": "0.211417",
+        "motor.poles": "10",
+        "servo.max_voltage": "46",
+        "servo.voltage_mode_control": "0",
+        "servo.pid_position.ilimit": "1"
+       },
+       "sources": {
+        "servo.pid_position.kp": "readback 20261211T022652Z-diagnose-identity.jsonl",
+        "servo.pid_position.ki": "readback 20261211T022652Z-diagnose-identity.jsonl",
+        "servo.pid_position.kd": "readback 20261211T022652Z-diagnose-identity.jsonl",
+        "motor_position.rotor_to_output_ratio": "readback 20261211T022652Z-diagnose-identity.jsonl",
+        "servo.max_current_A": "readback 20261211T022652Z-diagnose-identity.jsonl",
+        "servo.default_timeout_s": "readback 20261211T022652Z-diagnose-identity.jsonl",
+        "servo.timeout_mode": "readback 20261211T022652Z-diagnose-identity.jsonl",
+        "motor_position.output.sign": "readback 20261211T022652Z-diagnose-identity.jsonl",
+        "servopos.position_min": "dump can11-20261211T022558Z-before-whole.cfg",
+        "servopos.position_max": "dump can11-20261211T022558Z-before-whole.cfg",
+        "motor.Kv": "dump can11-20261211T022558Z-before-whole.cfg",
+        "motor.resistance_ohm": "dump can11-20261211T022558Z-before-whole.cfg",
+        "motor.poles": "dump can11-20261211T022558Z-before-whole.cfg",
+        "servo.max_voltage": "readback 20261211T022652Z-diagnose-identity.jsonl",
+        "servo.voltage_mode_control": "dump can11-20261211T022558Z-before-whole.cfg",
+        "servo.pid_position.ilimit": "dump can11-20261211T022558Z-before-whole.cfg"
+       },
+       "readback": "/archive/datasets/bam_rig/rack_2026-12-11/m2w4_bringup/acceptance_restored/2026-12-11/20261211T022652Z-diagnose-identity.jsonl",
+       "provisioned": {
+        "servo.pid_position.kp": "800",
+        "servo.pid_position.ki": "16000",
+        "servo.pid_position.kd": "12",
+        "motor_position.rotor_to_output_ratio": "0.1",
+        "servo.max_current_A": "20",
+        "servo.default_timeout_s": "0.5",
+        "servo.timeout_mode": "12",
+        "motor_position.output.sign": "1",
+        "servopos.position_min": "-1",
+        "servopos.position_max": "1",
+        "motor.Kv": "112.982",
+        "motor.resistance_ohm": "0.211417",
+        "motor.poles": "10",
+        "servo.max_voltage": "46",
+        "servo.voltage_mode_control": "0",
+        "servo.pid_position.ilimit": "1"
+       }
+      },
+      "wrist_pendulum": {
+       "can_id": 15,
+       "uuid": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+       "base": "/archive/datasets/bam_rig/onedof_2026-11-15/bringup/can12_speed/board_configs/can15.cfg",
+       "base_sha256": "eb95a75a08af4d0b4c9a892f30b76bac252d2f99f664c4d14fb8aab316ab591a",
+       "base_stamp": "20261115T165156Z",
+       "writes": [],
+       "overlay": [
+        "motor_position.rotor_to_output_ratio",
+        "servo.pid_position.kp",
+        "servo.pid_position.ki",
+        "servo.pid_position.kd",
+        "servo.max_current_A",
+        "motor_position.output.sign",
+        "servo.default_timeout_s",
+        "servo.timeout_mode",
+        "servo.max_voltage"
+       ],
+       "values": {
+        "servo.pid_position.kp": "150",
+        "servo.pid_position.ki": "0",
+        "servo.pid_position.kd": "2",
+        "motor_position.rotor_to_output_ratio": "0.1",
+        "servo.max_current_A": "6",
+        "servo.default_timeout_s": "0.5",
+        "servo.timeout_mode": "12",
+        "motor_position.output.sign": "1",
+        "servopos.position_min": "-100",
+        "servopos.position_max": "100",
+        "motor.Kv": "98.9053",
+        "motor.resistance_ohm": "0.982769",
+        "motor.poles": "28",
+        "servo.max_voltage": "54",
+        "servo.voltage_mode_control": "0",
+        "servo.pid_position.ilimit": "0"
+       },
+       "stale": {
+        "servo.pid_position.kp": "75",
+        "servo.pid_position.ki": "0",
+        "servo.pid_position.kd": "1",
+        "motor_position.rotor_to_output_ratio": "0.1",
+        "servo.max_current_A": "6",
+        "servo.default_timeout_s": "0.1",
+        "servo.timeout_mode": "12",
+        "motor_position.output.sign": "1",
+        "servopos.position_min": "-100",
+        "servopos.position_max": "100",
+        "motor.Kv": "98.9053",
+        "motor.resistance_ohm": "0.982769",
+        "motor.poles": "28",
+        "servo.max_voltage": "54",
+        "servo.voltage_mode_control": "0",
+        "servo.pid_position.ilimit": "0"
+       },
+       "sources": {
+        "servo.pid_position.kp": "readback 20261211T022652Z-diagnose-identity.jsonl",
+        "servo.pid_position.ki": "readback 20261211T022652Z-diagnose-identity.jsonl",
+        "servo.pid_position.kd": "readback 20261211T022652Z-diagnose-identity.jsonl",
+        "motor_position.rotor_to_output_ratio": "readback 20261211T022652Z-diagnose-identity.jsonl",
+        "servo.max_current_A": "readback 20261211T022652Z-diagnose-identity.jsonl",
+        "servo.default_timeout_s": "readback 20261211T022652Z-diagnose-identity.jsonl",
+        "servo.timeout_mode": "readback 20261211T022652Z-diagnose-identity.jsonl",
+        "motor_position.output.sign": "readback 20261211T022652Z-diagnose-identity.jsonl",
+        "servopos.position_min": "dump can15.cfg",
+        "servopos.position_max": "dump can15.cfg",
+        "motor.Kv": "dump can15.cfg",
+        "motor.resistance_ohm": "dump can15.cfg",
+        "motor.poles": "dump can15.cfg",
+        "servo.max_voltage": "readback 20261211T022652Z-diagnose-identity.jsonl",
+        "servo.voltage_mode_control": "dump can15.cfg",
+        "servo.pid_position.ilimit": "dump can15.cfg"
+       },
+       "readback": "/archive/datasets/bam_rig/rack_2026-12-11/m2w4_bringup/acceptance_restored/2026-12-11/20261211T022652Z-diagnose-identity.jsonl",
+       "provisioned": {
+        "servo.pid_position.kp": "150",
+        "servo.pid_position.ki": "0",
+        "servo.pid_position.kd": "2",
+        "motor_position.rotor_to_output_ratio": "0.1",
+        "servo.max_current_A": "6",
+        "servo.default_timeout_s": "0.5",
+        "servo.timeout_mode": "12",
+        "motor_position.output.sign": "1",
+        "servopos.position_min": "-100",
+        "servopos.position_max": "100",
+        "motor.Kv": "98.9053",
+        "motor.resistance_ohm": "0.982769",
+        "motor.poles": "28",
+        "servo.max_voltage": "54",
+        "servo.voltage_mode_control": "0",
+        "servo.pid_position.ilimit": "0"
+       }
+      }
+     },
+     "bus_frames": 77,
+     "virtual_s": 0.204,
+     "value_sources": {
+      "servo.pid_position.kp": "readback 20261211T022652Z-diagnose-identity.jsonl",
+      "servo.pid_position.ki": "readback 20261211T022652Z-diagnose-identity.jsonl",
+      "servo.pid_position.kd": "readback 20261211T022652Z-diagnose-identity.jsonl",
+      "motor_position.rotor_to_output_ratio": "readback 20261211T022652Z-diagnose-identity.jsonl",
+      "servo.max_current_A": "readback 20261211T022652Z-diagnose-identity.jsonl",
+      "servo.default_timeout_s": "readback 20261211T022652Z-diagnose-identity.jsonl",
+      "servo.timeout_mode": "readback 20261211T022652Z-diagnose-identity.jsonl",
+      "motor_position.output.sign": "readback 20261211T022652Z-diagnose-identity.jsonl",
+      "servopos.position_min": "dump can15.cfg",
+      "servopos.position_max": "dump can15.cfg",
+      "motor.Kv": "dump can15.cfg",
+      "motor.resistance_ohm": "dump can15.cfg",
+      "motor.poles": "dump can15.cfg",
+      "servo.max_voltage": "readback 20261211T022652Z-diagnose-identity.jsonl",
+      "servo.voltage_mode_control": "dump can15.cfg",
+      "servo.pid_position.ilimit": "dump can15.cfg"
+     },
+     "reason": "the board's measured config, written and cold-booted by its genuine release image, reads back equal to the config of record on all 16 keys"
+    },
+    "duration_s": 13.5322,
+    "budget_s": 15.0,
+    "measurements": [
+     {
+      "name": "servo.pid_position.kp",
+      "value": 150.0,
+      "unit": "",
+      "low": 150.0,
+      "high": 150.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "servo.pid_position.ki",
+      "value": 0.0,
+      "unit": "",
+      "low": 0.0,
+      "high": 0.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "servo.pid_position.kd",
+      "value": 2.0,
+      "unit": "",
+      "low": 2.0,
+      "high": 2.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "motor_position.rotor_to_output_ratio",
+      "value": 0.1,
+      "unit": "",
+      "low": 0.1,
+      "high": 0.1,
+      "outcome": "pass"
+     },
+     {
+      "name": "servo.max_current_A",
+      "value": 6.0,
+      "unit": "",
+      "low": 6.0,
+      "high": 6.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "servo.default_timeout_s",
+      "value": 0.5,
+      "unit": "",
+      "low": 0.5,
+      "high": 0.5,
+      "outcome": "pass"
+     },
+     {
+      "name": "servo.timeout_mode",
+      "value": 12.0,
+      "unit": "",
+      "low": 12.0,
+      "high": 12.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "motor_position.output.sign",
+      "value": 1.0,
+      "unit": "",
+      "low": 1.0,
+      "high": 1.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "servopos.position_min",
+      "value": -100.0,
+      "unit": "",
+      "low": -100.0,
+      "high": -100.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "servopos.position_max",
+      "value": 100.0,
+      "unit": "",
+      "low": 100.0,
+      "high": 100.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "motor.Kv",
+      "value": 98.9053,
+      "unit": "",
+      "low": 98.9053,
+      "high": 98.9053,
+      "outcome": "pass"
+     },
+     {
+      "name": "motor.resistance_ohm",
+      "value": 0.982769,
+      "unit": "",
+      "low": 0.982769,
+      "high": 0.982769,
+      "outcome": "pass"
+     },
+     {
+      "name": "motor.poles",
+      "value": 28.0,
+      "unit": "",
+      "low": 28.0,
+      "high": 28.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "servo.max_voltage",
+      "value": 54.0,
+      "unit": "",
+      "low": 54.0,
+      "high": 54.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "servo.voltage_mode_control",
+      "value": 0.0,
+      "unit": "",
+      "low": 0.0,
+      "high": 0.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "servo.pid_position.ilimit",
+      "value": 0.0,
+      "unit": "",
+      "low": 0.0,
+      "high": 0.0,
+      "outcome": "pass"
+     }
+    ]
+   },
+   {
+    "id": "shoulder_free.S2",
+    "subject": "one-dof-test-rack/shoulder_free",
+    "title": "Board config equals the config of record",
+    "stage": "identity",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: shoulder_pendulum.servo.S1, wrist_pendulum.servo.S1, shoulder_pendulum.servo.S2, wrist_pendulum.servo.S2)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 15.0
+   },
+   {
+    "id": "shoulder_hardstop.S2",
+    "subject": "one-dof-test-rack/shoulder_hardstop",
+    "title": "Board config equals the config of record",
+    "stage": "identity",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: shoulder_pendulum.servo.S1, wrist_pendulum.servo.S1, shoulder_pendulum.servo.S2, wrist_pendulum.servo.S2)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 15.0
+   },
+   {
+    "id": "wrist_free.S2",
+    "subject": "one-dof-test-rack/wrist_free",
+    "title": "Board config equals the config of record",
+    "stage": "identity",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: shoulder_pendulum.servo.S1, wrist_pendulum.servo.S1, shoulder_pendulum.servo.S2, wrist_pendulum.servo.S2)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 15.0
+   },
+   {
+    "id": "wrist_hardstop.S2",
+    "subject": "one-dof-test-rack/wrist_hardstop",
+    "title": "Board config equals the config of record",
+    "stage": "identity",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: shoulder_pendulum.servo.S1, wrist_pendulum.servo.S1, shoulder_pendulum.servo.S2, wrist_pendulum.servo.S2)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 15.0
+   },
+   {
+    "id": "R1",
+    "subject": "one-dof-test-rack",
+    "title": "Every slot's board answers on the shared bus with its uuid of record",
+    "stage": "identity",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: shoulder_pendulum.servo.S1, wrist_pendulum.servo.S1, shoulder_pendulum.servo.S2, wrist_pendulum.servo.S2)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 30.0
+   },
+   {
+    "id": "shoulder_pendulum.P1",
+    "subject": "pendulum_can11",
+    "title": "Gravity torque m*g*r within 5 % of the description",
+    "stage": "identity",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: shoulder_pendulum.servo.S1, wrist_pendulum.servo.S1, shoulder_pendulum.servo.S2, wrist_pendulum.servo.S2)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 120.0
+   },
+   {
+    "id": "wrist_pendulum.P1",
+    "subject": "pendulum_can15",
+    "title": "Gravity torque m*g*r within 5 % of the description",
+    "stage": "identity",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: shoulder_pendulum.servo.S1, wrist_pendulum.servo.S1, shoulder_pendulum.servo.S2, wrist_pendulum.servo.S2)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 120.0
+   },
+   {
+    "id": "shoulder_pendulum.servo.S3",
+    "subject": "pendulum_can11/servo",
+    "title": "Encoder reads and the direction sign matches the description",
+    "stage": "bringup",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: shoulder_pendulum.servo.S1, wrist_pendulum.servo.S1, shoulder_pendulum.servo.S2, wrist_pendulum.servo.S2)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 30.0
+   },
+   {
+    "id": "wrist_pendulum.servo.S3",
+    "subject": "pendulum_can15/servo",
+    "title": "Encoder reads and the direction sign matches the description",
+    "stage": "bringup",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: shoulder_pendulum.servo.S1, wrist_pendulum.servo.S1, shoulder_pendulum.servo.S2, wrist_pendulum.servo.S2)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 30.0
+   },
+   {
+    "id": "shoulder_free.S3",
+    "subject": "one-dof-test-rack/shoulder_free",
+    "title": "Encoder reads and the direction sign matches the description",
+    "stage": "bringup",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: shoulder_pendulum.servo.S1, wrist_pendulum.servo.S1, shoulder_pendulum.servo.S2, wrist_pendulum.servo.S2)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 30.0
+   },
+   {
+    "id": "shoulder_hardstop.S3",
+    "subject": "one-dof-test-rack/shoulder_hardstop",
+    "title": "Encoder reads and the direction sign matches the description",
+    "stage": "bringup",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: shoulder_pendulum.servo.S1, wrist_pendulum.servo.S1, shoulder_pendulum.servo.S2, wrist_pendulum.servo.S2)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 30.0
+   },
+   {
+    "id": "wrist_free.S3",
+    "subject": "one-dof-test-rack/wrist_free",
+    "title": "Encoder reads and the direction sign matches the description",
+    "stage": "bringup",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: shoulder_pendulum.servo.S1, wrist_pendulum.servo.S1, shoulder_pendulum.servo.S2, wrist_pendulum.servo.S2)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 30.0
+   },
+   {
+    "id": "wrist_hardstop.S3",
+    "subject": "one-dof-test-rack/wrist_hardstop",
+    "title": "Encoder reads and the direction sign matches the description",
+    "stage": "bringup",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: shoulder_pendulum.servo.S1, wrist_pendulum.servo.S1, shoulder_pendulum.servo.S2, wrist_pendulum.servo.S2)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 30.0
+   },
+   {
+    "id": "shoulder_pendulum.P3",
+    "subject": "pendulum_can11",
+    "title": "Hanging zero camera-checked against the ArUco tags",
+    "stage": "bringup",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: shoulder_pendulum.servo.S1, wrist_pendulum.servo.S1, shoulder_pendulum.servo.S2, wrist_pendulum.servo.S2)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 60.0
+   },
+   {
+    "id": "wrist_pendulum.P3",
+    "subject": "pendulum_can15",
+    "title": "Hanging zero camera-checked against the ArUco tags",
+    "stage": "bringup",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: shoulder_pendulum.servo.S1, wrist_pendulum.servo.S1, shoulder_pendulum.servo.S2, wrist_pendulum.servo.S2)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 60.0
+   },
+   {
+    "id": "shoulder_pendulum.P2",
+    "subject": "pendulum_can11",
+    "title": "Comes up from cold on its own",
+    "stage": "bringup",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: shoulder_pendulum.servo.S1, wrist_pendulum.servo.S1, shoulder_pendulum.servo.S2, wrist_pendulum.servo.S2)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 120.0
+   },
+   {
+    "id": "wrist_pendulum.P2",
+    "subject": "pendulum_can15",
+    "title": "Comes up from cold on its own",
+    "stage": "bringup",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: shoulder_pendulum.servo.S1, wrist_pendulum.servo.S1, shoulder_pendulum.servo.S2, wrist_pendulum.servo.S2)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 120.0
+   },
+   {
+    "id": "shoulder_pendulum.servo.S4",
+    "subject": "pendulum_can11/servo",
+    "title": "Homes repeatably: spread of 5 homes within its stop allocation",
+    "stage": "bringup",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: shoulder_pendulum.servo.S1, wrist_pendulum.servo.S1, shoulder_pendulum.servo.S2, wrist_pendulum.servo.S2)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 150.0
+   },
+   {
+    "id": "wrist_pendulum.servo.S4",
+    "subject": "pendulum_can15/servo",
+    "title": "Homes repeatably: spread of 5 homes within its stop allocation",
+    "stage": "bringup",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: shoulder_pendulum.servo.S1, wrist_pendulum.servo.S1, shoulder_pendulum.servo.S2, wrist_pendulum.servo.S2)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 150.0
+   },
+   {
+    "id": "shoulder_free.S4",
+    "subject": "one-dof-test-rack/shoulder_free",
+    "title": "Homes repeatably: spread of 5 homes within its stop allocation",
+    "stage": "bringup",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: shoulder_pendulum.servo.S1, wrist_pendulum.servo.S1, shoulder_pendulum.servo.S2, wrist_pendulum.servo.S2)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 150.0
+   },
+   {
+    "id": "shoulder_hardstop.S4",
+    "subject": "one-dof-test-rack/shoulder_hardstop",
+    "title": "Homes repeatably: spread of 5 homes within its stop allocation",
+    "stage": "bringup",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: shoulder_pendulum.servo.S1, wrist_pendulum.servo.S1, shoulder_pendulum.servo.S2, wrist_pendulum.servo.S2)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 150.0
+   },
+   {
+    "id": "wrist_free.S4",
+    "subject": "one-dof-test-rack/wrist_free",
+    "title": "Homes repeatably: spread of 5 homes within its stop allocation",
+    "stage": "bringup",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: shoulder_pendulum.servo.S1, wrist_pendulum.servo.S1, shoulder_pendulum.servo.S2, wrist_pendulum.servo.S2)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 150.0
+   },
+   {
+    "id": "wrist_hardstop.S4",
+    "subject": "one-dof-test-rack/wrist_hardstop",
+    "title": "Homes repeatably: spread of 5 homes within its stop allocation",
+    "stage": "bringup",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: shoulder_pendulum.servo.S1, wrist_pendulum.servo.S1, shoulder_pendulum.servo.S2, wrist_pendulum.servo.S2)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 150.0
+   },
+   {
+    "id": "R2",
+    "subject": "one-dof-test-rack",
+    "title": "Every station to READY from cold, one at a time",
+    "stage": "bringup",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: shoulder_pendulum.servo.S1, wrist_pendulum.servo.S1, shoulder_pendulum.servo.S2, wrist_pendulum.servo.S2)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 600.0
+   },
+   {
+    "id": "shoulder_pendulum.servo.S5",
+    "subject": "pendulum_can11/servo",
+    "title": "Diagnostics stay clean over the run",
+    "stage": "health",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: shoulder_pendulum.servo.S1, wrist_pendulum.servo.S1, shoulder_pendulum.servo.S2, wrist_pendulum.servo.S2)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 20.0
+   },
+   {
+    "id": "wrist_pendulum.servo.S5",
+    "subject": "pendulum_can15/servo",
+    "title": "Diagnostics stay clean over the run",
+    "stage": "health",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: shoulder_pendulum.servo.S1, wrist_pendulum.servo.S1, shoulder_pendulum.servo.S2, wrist_pendulum.servo.S2)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 20.0
+   },
+   {
+    "id": "shoulder_free.S5",
+    "subject": "one-dof-test-rack/shoulder_free",
+    "title": "Diagnostics stay clean over the run",
+    "stage": "health",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: shoulder_pendulum.servo.S1, wrist_pendulum.servo.S1, shoulder_pendulum.servo.S2, wrist_pendulum.servo.S2)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 20.0
+   },
+   {
+    "id": "shoulder_hardstop.S5",
+    "subject": "one-dof-test-rack/shoulder_hardstop",
+    "title": "Diagnostics stay clean over the run",
+    "stage": "health",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: shoulder_pendulum.servo.S1, wrist_pendulum.servo.S1, shoulder_pendulum.servo.S2, wrist_pendulum.servo.S2)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 20.0
+   },
+   {
+    "id": "wrist_free.S5",
+    "subject": "one-dof-test-rack/wrist_free",
+    "title": "Diagnostics stay clean over the run",
+    "stage": "health",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: shoulder_pendulum.servo.S1, wrist_pendulum.servo.S1, shoulder_pendulum.servo.S2, wrist_pendulum.servo.S2)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 20.0
+   },
+   {
+    "id": "wrist_hardstop.S5",
+    "subject": "one-dof-test-rack/wrist_hardstop",
+    "title": "Diagnostics stay clean over the run",
+    "stage": "health",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: shoulder_pendulum.servo.S1, wrist_pendulum.servo.S1, shoulder_pendulum.servo.S2, wrist_pendulum.servo.S2)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 20.0
+   },
+   {
+    "id": "shoulder_pendulum.P4",
+    "subject": "pendulum_can11",
+    "title": "Tracks at time factor 1.0",
+    "stage": "performance",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: shoulder_pendulum.servo.S1, wrist_pendulum.servo.S1, shoulder_pendulum.servo.S2, wrist_pendulum.servo.S2)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 120.0
+   },
+   {
+    "id": "wrist_pendulum.P4",
+    "subject": "pendulum_can15",
+    "title": "Tracks at time factor 1.0",
+    "stage": "performance",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: shoulder_pendulum.servo.S1, wrist_pendulum.servo.S1, shoulder_pendulum.servo.S2, wrist_pendulum.servo.S2)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 120.0
+   },
+   {
+    "id": "shoulder_pendulum.P5",
+    "subject": "pendulum_can11",
+    "title": "Speed ladder 0.1 -> 1.0 completes, bus voltage under max",
+    "stage": "performance",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: shoulder_pendulum.servo.S1, wrist_pendulum.servo.S1, shoulder_pendulum.servo.S2, wrist_pendulum.servo.S2)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 300.0
+   },
+   {
+    "id": "wrist_pendulum.P5",
+    "subject": "pendulum_can15",
+    "title": "Speed ladder 0.1 -> 1.0 completes, bus voltage under max",
+    "stage": "performance",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: shoulder_pendulum.servo.S1, wrist_pendulum.servo.S1, shoulder_pendulum.servo.S2, wrist_pendulum.servo.S2)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 300.0
+   },
+   {
+    "id": "R3",
+    "subject": "one-dof-test-rack",
+    "title": "Shared bus voltage stays under max with all stations moving",
+    "stage": "performance",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: shoulder_pendulum.servo.S1, wrist_pendulum.servo.S1, shoulder_pendulum.servo.S2, wrist_pendulum.servo.S2)"
+    },
+    "duration_s": 0.0,
+    "budget_s": 300.0
+   },
+   {
+    "id": "shoulder_pendulum.servo.S7",
+    "subject": "pendulum_can11/servo",
+    "title": "Unloaded thermal burst stays under the winding cap; thermistor plausible",
+    "stage": "performance",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: S1, S2, S3, S4, S5, S9)",
+     "from": "pendulum_can11",
+     "from_stamp": "2026-12-10T18-22-43.302480Z",
+     "from_mode": "twin",
+     "slot": "one-dof-test-rack:shoulder_pendulum",
+     "serial": "moteus:e68d08fb",
+     "installed_at": "2026-11-15T00:00:00Z",
+     "carried": "survives install"
+    },
+    "duration_s": 0.0,
+    "budget_s": 900.0
+   },
+   {
+    "id": "wrist_pendulum.servo.S7",
+    "subject": "pendulum_can15/servo",
+    "title": "Unloaded thermal burst stays under the winding cap; thermistor plausible",
+    "stage": "performance",
+    "status": "not_run",
+    "evidence": {
+     "reason": "isolated: no stored result for pendulum_can15/servo",
+     "from": "pendulum_can15",
+     "slot": "one-dof-test-rack:wrist_pendulum",
+     "serial": "moteus:3d5b7053",
+     "installed_at": "2026-12-02T18:30:00Z",
+     "from_stamp": "2026-12-02T20-06-41.821963Z",
+     "from_mode": "twin",
+     "carried": "survives install"
+    },
+    "duration_s": 0.0,
+    "budget_s": 900.0
+   },
+   {
+    "id": "shoulder_free.S7",
+    "subject": "one-dof-test-rack/shoulder_free",
+    "title": "Unloaded thermal burst stays under the winding cap; thermistor plausible",
+    "stage": "performance",
+    "status": "not_run",
+    "evidence": {
+     "slot": "one-dof-test-rack:shoulder_free",
+     "serial": "moteus:3beb3655",
+     "installed_at": "2026-11-15T16:04:52Z",
+     "reason": "isolated: no stored twin result for unit moteus:3beb3655"
+    },
+    "duration_s": 0.0,
+    "budget_s": 900.0
+   },
+   {
+    "id": "shoulder_hardstop.S7",
+    "subject": "one-dof-test-rack/shoulder_hardstop",
+    "title": "Unloaded thermal burst stays under the winding cap; thermistor plausible",
+    "stage": "performance",
+    "status": "not_run",
+    "evidence": {
+     "slot": "one-dof-test-rack:shoulder_hardstop",
+     "serial": "moteus:2c4971e7",
+     "installed_at": "2026-11-15T16:04:55Z",
+     "reason": "isolated: no stored twin result for unit moteus:2c4971e7"
+    },
+    "duration_s": 0.0,
+    "budget_s": 900.0
+   },
+   {
+    "id": "wrist_free.S7",
+    "subject": "one-dof-test-rack/wrist_free",
+    "title": "Unloaded thermal burst stays under the winding cap; thermistor plausible",
+    "stage": "performance",
+    "status": "not_run",
+    "evidence": {
+     "slot": "one-dof-test-rack:wrist_free",
+     "serial": "moteus:c3414184",
+     "installed_at": "2026-11-15T16:05:00Z",
+     "reason": "isolated: no stored twin result for unit moteus:c3414184"
+    },
+    "duration_s": 0.0,
+    "budget_s": 900.0
+   },
+   {
+    "id": "wrist_hardstop.S7",
+    "subject": "one-dof-test-rack/wrist_hardstop",
+    "title": "Unloaded thermal burst stays under the winding cap; thermistor plausible",
+    "stage": "performance",
+    "status": "not_run",
+    "evidence": {
+     "slot": "one-dof-test-rack:wrist_hardstop",
+     "serial": "moteus:32bb145a",
+     "installed_at": "2026-11-15T16:04:42Z",
+     "reason": "isolated: no stored twin result for unit moteus:32bb145a"
+    },
+    "duration_s": 0.0,
+    "budget_s": 900.0
+   },
+   {
+    "id": "shoulder_pendulum.servo.S6",
+    "subject": "pendulum_can11/servo",
+    "title": "Unit twin gates T1 T2 T5 T6 pass",
+    "stage": "performance",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: S1, S2, S3, S4, S5, S9)",
+     "from": "pendulum_can11",
+     "from_stamp": "2026-12-10T18-22-43.302480Z",
+     "from_mode": "twin",
+     "slot": "one-dof-test-rack:shoulder_pendulum",
+     "serial": "moteus:e68d08fb",
+     "installed_at": "2026-11-15T00:00:00Z",
+     "carried": "survives install"
+    },
+    "duration_s": 0.0,
+    "budget_s": 1800.0
+   },
+   {
+    "id": "shoulder_pendulum.P6",
+    "subject": "pendulum_can11",
+    "title": "Twin fidelity T2 split on the station",
+    "stage": "performance",
+    "status": "pass",
+    "evidence": {
+     "T2": {
+      "status": "pass",
+      "detail": "worst dataset class None",
+      "target": "<= 1.5 (tapes), <= 2.0 per class"
+     },
+     "slot": "one-dof-test-rack:shoulder_pendulum",
+     "serial": "moteus:e68d08fb",
+     "installed_at": "2026-11-15T00:00:00Z",
+     "from": "pendulum_can11",
+     "from_stamp": "2026-12-10T18-22-43.302480Z",
+     "from_mode": "twin",
+     "carried": "measured after this install"
+    },
+    "duration_s": 3.0,
+    "budget_s": 1800.0,
+    "measurements": [
+     {
+      "name": "T2 fidelity",
+      "value": 0.838,
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     }
+    ]
+   },
+   {
+    "id": "wrist_pendulum.servo.S6",
+    "subject": "pendulum_can15/servo",
+    "title": "Unit twin gates T1 T2 T5 T6 pass",
+    "stage": "performance",
+    "status": "not_run",
+    "evidence": {
+     "reason": "isolated: no stored result for pendulum_can15/servo",
+     "from": "pendulum_can15",
+     "slot": "one-dof-test-rack:wrist_pendulum",
+     "serial": "moteus:3d5b7053",
+     "installed_at": "2026-12-02T18:30:00Z",
+     "from_stamp": "2026-12-02T20-06-41.821963Z",
+     "from_mode": "twin",
+     "carried": "survives install"
+    },
+    "duration_s": 0.0,
+    "budget_s": 1800.0
+   },
+   {
+    "id": "wrist_pendulum.P6",
+    "subject": "pendulum_can15",
+    "title": "Twin fidelity T2 split on the station",
+    "stage": "performance",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: P4)",
+     "slot": "one-dof-test-rack:wrist_pendulum",
+     "serial": "moteus:3d5b7053",
+     "installed_at": "2026-12-02T18:30:00Z",
+     "from": "pendulum_can15",
+     "from_stamp": "2026-12-02T20-06-41.821963Z",
+     "from_mode": "twin",
+     "carried": "measured after this install"
+    },
+    "duration_s": 0.0,
+    "budget_s": 1800.0
+   },
+   {
+    "id": "shoulder_free.S6",
+    "subject": "one-dof-test-rack/shoulder_free",
+    "title": "Unit twin gates T1 T2 T5 T6 pass",
+    "stage": "performance",
+    "status": "not_run",
+    "evidence": {
+     "slot": "one-dof-test-rack:shoulder_free",
+     "serial": "moteus:3beb3655",
+     "installed_at": "2026-11-15T16:04:52Z",
+     "reason": "isolated: no stored twin result for unit moteus:3beb3655"
+    },
+    "duration_s": 0.0,
+    "budget_s": 1800.0
+   },
+   {
+    "id": "shoulder_hardstop.S6",
+    "subject": "one-dof-test-rack/shoulder_hardstop",
+    "title": "Unit twin gates T1 T2 T5 T6 pass",
+    "stage": "performance",
+    "status": "not_run",
+    "evidence": {
+     "slot": "one-dof-test-rack:shoulder_hardstop",
+     "serial": "moteus:2c4971e7",
+     "installed_at": "2026-11-15T16:04:55Z",
+     "reason": "isolated: no stored twin result for unit moteus:2c4971e7"
+    },
+    "duration_s": 0.0,
+    "budget_s": 1800.0
+   },
+   {
+    "id": "wrist_free.S6",
+    "subject": "one-dof-test-rack/wrist_free",
+    "title": "Unit twin gates T1 T2 T5 T6 pass",
+    "stage": "performance",
+    "status": "not_run",
+    "evidence": {
+     "slot": "one-dof-test-rack:wrist_free",
+     "serial": "moteus:c3414184",
+     "installed_at": "2026-11-15T16:05:00Z",
+     "reason": "isolated: no stored twin result for unit moteus:c3414184"
+    },
+    "duration_s": 0.0,
+    "budget_s": 1800.0
+   },
+   {
+    "id": "wrist_hardstop.S6",
+    "subject": "one-dof-test-rack/wrist_hardstop",
+    "title": "Unit twin gates T1 T2 T5 T6 pass",
+    "stage": "performance",
+    "status": "not_run",
+    "evidence": {
+     "slot": "one-dof-test-rack:wrist_hardstop",
+     "serial": "moteus:32bb145a",
+     "installed_at": "2026-11-15T16:04:42Z",
+     "reason": "isolated: no stored twin result for unit moteus:32bb145a"
+    },
+    "duration_s": 0.0,
+    "budget_s": 1800.0
+   },
+   {
+    "id": "shoulder_pendulum.servo.S8",
+    "subject": "pendulum_can11/servo",
+    "title": "Power cycle: reboot detected, re-homed to READY",
+    "stage": "lifecycle",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: S1, S2, S3, S4, S5, S9)",
+     "from": "pendulum_can11",
+     "from_stamp": "2026-12-10T18-22-43.302480Z",
+     "from_mode": "twin",
+     "slot": "one-dof-test-rack:shoulder_pendulum",
+     "serial": "moteus:e68d08fb",
+     "installed_at": "2026-11-15T00:00:00Z",
+     "carried": "survives install"
+    },
+    "duration_s": 0.0,
+    "budget_s": 120.0
+   },
+   {
+    "id": "wrist_pendulum.servo.S8",
+    "subject": "pendulum_can15/servo",
+    "title": "Power cycle: reboot detected, re-homed to READY",
+    "stage": "lifecycle",
+    "status": "not_run",
+    "evidence": {
+     "reason": "isolated: no stored result for pendulum_can15/servo",
+     "from": "pendulum_can15",
+     "slot": "one-dof-test-rack:wrist_pendulum",
+     "serial": "moteus:3d5b7053",
+     "installed_at": "2026-12-02T18:30:00Z",
+     "from_stamp": "2026-12-02T20-06-41.821963Z",
+     "from_mode": "twin",
+     "carried": "survives install"
+    },
+    "duration_s": 0.0,
+    "budget_s": 120.0
+   },
+   {
+    "id": "shoulder_free.S8",
+    "subject": "one-dof-test-rack/shoulder_free",
+    "title": "Power cycle: reboot detected, re-homed to READY",
+    "stage": "lifecycle",
+    "status": "not_run",
+    "evidence": {
+     "slot": "one-dof-test-rack:shoulder_free",
+     "serial": "moteus:3beb3655",
+     "installed_at": "2026-11-15T16:04:52Z",
+     "reason": "isolated: no stored twin result for unit moteus:3beb3655"
+    },
+    "duration_s": 0.0,
+    "budget_s": 120.0
+   },
+   {
+    "id": "shoulder_hardstop.S8",
+    "subject": "one-dof-test-rack/shoulder_hardstop",
+    "title": "Power cycle: reboot detected, re-homed to READY",
+    "stage": "lifecycle",
+    "status": "not_run",
+    "evidence": {
+     "slot": "one-dof-test-rack:shoulder_hardstop",
+     "serial": "moteus:2c4971e7",
+     "installed_at": "2026-11-15T16:04:55Z",
+     "reason": "isolated: no stored twin result for unit moteus:2c4971e7"
+    },
+    "duration_s": 0.0,
+    "budget_s": 120.0
+   },
+   {
+    "id": "wrist_free.S8",
+    "subject": "one-dof-test-rack/wrist_free",
+    "title": "Power cycle: reboot detected, re-homed to READY",
+    "stage": "lifecycle",
+    "status": "not_run",
+    "evidence": {
+     "slot": "one-dof-test-rack:wrist_free",
+     "serial": "moteus:c3414184",
+     "installed_at": "2026-11-15T16:05:00Z",
+     "reason": "isolated: no stored twin result for unit moteus:c3414184"
+    },
+    "duration_s": 0.0,
+    "budget_s": 120.0
+   },
+   {
+    "id": "wrist_hardstop.S8",
+    "subject": "one-dof-test-rack/wrist_hardstop",
+    "title": "Power cycle: reboot detected, re-homed to READY",
+    "stage": "lifecycle",
+    "status": "not_run",
+    "evidence": {
+     "slot": "one-dof-test-rack:wrist_hardstop",
+     "serial": "moteus:32bb145a",
+     "installed_at": "2026-11-15T16:04:42Z",
+     "reason": "isolated: no stored twin result for unit moteus:32bb145a"
+    },
+    "duration_s": 0.0,
+    "budget_s": 120.0
+   },
+   {
+    "id": "shoulder_pendulum.P7",
+    "subject": "pendulum_can11",
+    "title": "Unplug + replug: READY within 120 s, no human",
+    "stage": "lifecycle",
+    "status": "pass",
+    "evidence": {
+     "preflight": "SUCCESS",
+     "elapsed_s": 32.785,
+     "homed": true,
+     "boot": "REBOOTED",
+     "slot": "one-dof-test-rack:shoulder_pendulum",
+     "serial": "moteus:e68d08fb",
+     "installed_at": "2026-11-15T00:00:00Z",
+     "from": "pendulum_can11",
+     "from_stamp": "2026-12-10T18-22-43.302480Z",
+     "from_mode": "twin",
+     "carried": "survives install"
+    },
+    "duration_s": 32.785,
+    "budget_s": 180.0,
+    "measurements": [
+     {
+      "name": "reboot detected",
+      "value": true,
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "PreflightCheck",
+      "value": true,
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "|joint - camera| after bring-up",
+      "value": 0.171462,
+      "unit": "deg",
+      "low": null,
+      "high": 1.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "time to READY",
+      "value": 32.785,
+      "unit": "s",
+      "low": null,
+      "high": 120.0,
+      "outcome": "pass"
+     }
+    ]
+   },
+   {
+    "id": "wrist_pendulum.P7",
+    "subject": "pendulum_can15",
+    "title": "Unplug + replug: READY within 120 s, no human",
+    "stage": "lifecycle",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: P4)",
+     "slot": "one-dof-test-rack:wrist_pendulum",
+     "serial": "moteus:3d5b7053",
+     "installed_at": "2026-12-02T18:30:00Z",
+     "from": "pendulum_can15",
+     "from_stamp": "2026-12-02T20-06-41.821963Z",
+     "from_mode": "twin",
+     "carried": "survives install"
+    },
+    "duration_s": 0.0,
+    "budget_s": 180.0
+   },
+   {
+    "id": "shoulder_pendulum.P9",
+    "subject": "pendulum_can11",
+    "title": "Injected faults (script crash, guard trip) recover on the next preflight",
+    "stage": "lifecycle",
+    "status": "pass",
+    "evidence": {
+     "script crash": {
+      "preflight": "SUCCESS",
+      "elapsed_s": 1.3,
+      "homed": true
+     },
+     "guard trip": {
+      "preflight": "SUCCESS",
+      "elapsed_s": 1.3,
+      "homed": true
+     },
+     "check": "robot_skills.skills.recover.recovery.recover_to_ready via PreflightCheck's RecoverToReady",
+     "slot": "one-dof-test-rack:shoulder_pendulum",
+     "serial": "moteus:e68d08fb",
+     "installed_at": "2026-11-15T00:00:00Z",
+     "from": "pendulum_can11",
+     "from_stamp": "2026-12-10T18-22-43.302480Z",
+     "from_mode": "twin",
+     "carried": "survives install"
+    },
+    "duration_s": 2.7,
+    "budget_s": 300.0,
+    "measurements": [
+     {
+      "name": "script crash: PreflightCheck",
+      "value": true,
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "script crash: |joint - camera| after bring-up",
+      "value": 0.169837,
+      "unit": "deg",
+      "low": null,
+      "high": 1.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "guard trip: PreflightCheck",
+      "value": true,
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "guard trip: |joint - camera| after bring-up",
+      "value": 0.169903,
+      "unit": "deg",
+      "low": null,
+      "high": 1.0,
+      "outcome": "pass"
+     }
+    ]
+   },
+   {
+    "id": "wrist_pendulum.P9",
+    "subject": "pendulum_can15",
+    "title": "Injected faults (script crash, guard trip) recover on the next preflight",
+    "stage": "lifecycle",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: P4)",
+     "slot": "one-dof-test-rack:wrist_pendulum",
+     "serial": "moteus:3d5b7053",
+     "installed_at": "2026-12-02T18:30:00Z",
+     "from": "pendulum_can15",
+     "from_stamp": "2026-12-02T20-06-41.821963Z",
+     "from_mode": "twin",
+     "carried": "survives install"
+    },
+    "duration_s": 0.0,
+    "budget_s": 300.0
+   },
+   {
+    "id": "shoulder_pendulum.P8",
+    "subject": "pendulum_can11",
+    "title": "Software update then rollback, P2 passes after each",
+    "stage": "lifecycle",
+    "status": "pass",
+    "evidence": {
+     "after the update": {
+      "preflight": "SUCCESS",
+      "elapsed_s": 32.785,
+      "homed": true
+     },
+     "after the rollback": {
+      "preflight": "SUCCESS",
+      "elapsed_s": 32.785,
+      "homed": true
+     },
+     "slot": "one-dof-test-rack:shoulder_pendulum",
+     "serial": "moteus:e68d08fb",
+     "installed_at": "2026-11-15T00:00:00Z",
+     "from": "pendulum_can11",
+     "from_stamp": "2026-12-10T18-22-43.302480Z",
+     "from_mode": "twin",
+     "carried": "survives install"
+    },
+    "duration_s": 65.57,
+    "budget_s": 600.0,
+    "measurements": [
+     {
+      "name": "after the update: PreflightCheck",
+      "value": true,
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "after the update: |joint - camera| after bring-up",
+      "value": 0.197887,
+      "unit": "deg",
+      "low": null,
+      "high": 1.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "after the rollback: PreflightCheck",
+      "value": true,
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "after the rollback: |joint - camera| after bring-up",
+      "value": 0.138116,
+      "unit": "deg",
+      "low": null,
+      "high": 1.0,
+      "outcome": "pass"
+     }
+    ]
+   },
+   {
+    "id": "wrist_pendulum.P8",
+    "subject": "pendulum_can15",
+    "title": "Software update then rollback, P2 passes after each",
+    "stage": "lifecycle",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: P4)",
+     "slot": "one-dof-test-rack:wrist_pendulum",
+     "serial": "moteus:3d5b7053",
+     "installed_at": "2026-12-02T18:30:00Z",
+     "from": "pendulum_can15",
+     "from_stamp": "2026-12-02T20-06-41.821963Z",
+     "from_mode": "twin",
+     "carried": "survives install"
+    },
+    "duration_s": 0.0,
+    "budget_s": 600.0
+   },
+   {
+    "id": "shoulder_pendulum.servo.S9",
+    "subject": "pendulum_can11/servo",
+    "title": "30 min sweep: no faults, under the cap, homing drift within S4",
+    "stage": "wear_in",
+    "status": "pass",
+    "evidence": {
+     "sampled": "one tape every 5 min over 30 min of twin time",
+     "check": "robot_diagnostics.stock.health.fault_codes",
+     "verdict": "pass",
+     "message": "0 hard fault(s), 0 watchdog timeout(s) over 7 runs; limiters: none",
+     "rows": 2170,
+     "runs": [
+      "duty 0 min",
+      "duty 5 min",
+      "duty 10 min",
+      "duty 15 min",
+      "duty 20 min",
+      "duty 25 min",
+      "duty 30 min"
+     ],
+     "from": "pendulum_can11",
+     "from_stamp": "2026-12-10T18-22-43.302480Z",
+     "from_mode": "twin",
+     "slot": "one-dof-test-rack:shoulder_pendulum",
+     "serial": "moteus:e68d08fb",
+     "installed_at": "2026-11-15T00:00:00Z",
+     "carried": "survives install"
+    },
+    "duration_s": 1823.55,
+    "budget_s": 1800.0,
+    "measurements": [
+     {
+      "name": "hard faults and watchdog timeouts",
+      "value": 0,
+      "unit": "1",
+      "low": null,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "peak winding temperature",
+      "value": 23.246681,
+      "unit": "degC",
+      "low": null,
+      "high": 120.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "homing drift",
+      "value": 0.973725,
+      "unit": "mrad",
+      "low": null,
+      "high": 3.6,
+      "outcome": "pass"
+     }
+    ]
+   },
+   {
+    "id": "wrist_pendulum.servo.S9",
+    "subject": "pendulum_can15/servo",
+    "title": "30 min sweep: no faults, under the cap, homing drift within S4",
+    "stage": "wear_in",
+    "status": "not_run",
+    "evidence": {
+     "reason": "isolated: no stored result for pendulum_can15/servo",
+     "from": "pendulum_can15",
+     "slot": "one-dof-test-rack:wrist_pendulum",
+     "serial": "moteus:3d5b7053",
+     "installed_at": "2026-12-02T18:30:00Z",
+     "from_stamp": "2026-12-02T20-06-41.821963Z",
+     "from_mode": "twin",
+     "carried": "survives install"
+    },
+    "duration_s": 0.0,
+    "budget_s": 1800.0
+   },
+   {
+    "id": "shoulder_free.S9",
+    "subject": "one-dof-test-rack/shoulder_free",
+    "title": "30 min sweep: no faults, under the cap, homing drift within S4",
+    "stage": "wear_in",
+    "status": "not_run",
+    "evidence": {
+     "slot": "one-dof-test-rack:shoulder_free",
+     "serial": "moteus:3beb3655",
+     "installed_at": "2026-11-15T16:04:52Z",
+     "reason": "isolated: no stored twin result for unit moteus:3beb3655"
+    },
+    "duration_s": 0.0,
+    "budget_s": 1800.0
+   },
+   {
+    "id": "shoulder_hardstop.S9",
+    "subject": "one-dof-test-rack/shoulder_hardstop",
+    "title": "30 min sweep: no faults, under the cap, homing drift within S4",
+    "stage": "wear_in",
+    "status": "not_run",
+    "evidence": {
+     "slot": "one-dof-test-rack:shoulder_hardstop",
+     "serial": "moteus:2c4971e7",
+     "installed_at": "2026-11-15T16:04:55Z",
+     "reason": "isolated: no stored twin result for unit moteus:2c4971e7"
+    },
+    "duration_s": 0.0,
+    "budget_s": 1800.0
+   },
+   {
+    "id": "wrist_free.S9",
+    "subject": "one-dof-test-rack/wrist_free",
+    "title": "30 min sweep: no faults, under the cap, homing drift within S4",
+    "stage": "wear_in",
+    "status": "not_run",
+    "evidence": {
+     "slot": "one-dof-test-rack:wrist_free",
+     "serial": "moteus:c3414184",
+     "installed_at": "2026-11-15T16:05:00Z",
+     "reason": "isolated: no stored twin result for unit moteus:c3414184"
+    },
+    "duration_s": 0.0,
+    "budget_s": 1800.0
+   },
+   {
+    "id": "wrist_hardstop.S9",
+    "subject": "one-dof-test-rack/wrist_hardstop",
+    "title": "30 min sweep: no faults, under the cap, homing drift within S4",
+    "stage": "wear_in",
+    "status": "not_run",
+    "evidence": {
+     "slot": "one-dof-test-rack:wrist_hardstop",
+     "serial": "moteus:32bb145a",
+     "installed_at": "2026-11-15T16:04:42Z",
+     "reason": "isolated: no stored twin result for unit moteus:32bb145a"
+    },
+    "duration_s": 0.0,
+    "budget_s": 1800.0
+   },
+   {
+    "id": "shoulder_pendulum.P10",
+    "subject": "pendulum_can11",
+    "title": "2 h duty cycle: zero faults, tracking drift <= 20 %",
+    "stage": "wear_in",
+    "status": "pass",
+    "evidence": {
+     "sampled": "one tape every 15 min over 120 min of twin time",
+     "check": "robot_diagnostics.stock.health.fault_codes",
+     "verdict": "pass",
+     "message": "0 hard fault(s), 0 watchdog timeout(s) over 9 runs; limiters: none",
+     "rows": 2790,
+     "runs": [
+      "duty 0 min",
+      "duty 15 min",
+      "duty 30 min",
+      "duty 45 min",
+      "duty 60 min",
+      "duty 75 min",
+      "duty 90 min",
+      "duty 105 min",
+      "duty 120 min"
+     ],
+     "slot": "one-dof-test-rack:shoulder_pendulum",
+     "serial": "moteus:e68d08fb",
+     "installed_at": "2026-11-15T00:00:00Z",
+     "from": "pendulum_can11",
+     "from_stamp": "2026-12-10T18-22-43.302480Z",
+     "from_mode": "twin",
+     "carried": "survives install"
+    },
+    "duration_s": 7227.65,
+    "budget_s": 7200.0,
+    "measurements": [
+     {
+      "name": "hard faults and watchdog timeouts",
+      "value": 0,
+      "unit": "1",
+      "low": null,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "peak winding temperature",
+      "value": 26.801114,
+      "unit": "degC",
+      "low": null,
+      "high": 120.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "tracking drift",
+      "value": 0.203054,
+      "unit": "%",
+      "low": null,
+      "high": 20.0,
+      "outcome": "pass"
+     }
+    ]
+   },
+   {
+    "id": "wrist_pendulum.P10",
+    "subject": "pendulum_can15",
+    "title": "2 h duty cycle: zero faults, tracking drift <= 20 %",
+    "stage": "wear_in",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: P4)",
+     "slot": "one-dof-test-rack:wrist_pendulum",
+     "serial": "moteus:3d5b7053",
+     "installed_at": "2026-12-02T18:30:00Z",
+     "from": "pendulum_can15",
+     "from_stamp": "2026-12-02T20-06-41.821963Z",
+     "from_mode": "twin",
+     "carried": "survives install"
+    },
+    "duration_s": 0.0,
+    "budget_s": 7200.0
+   },
+   {
+    "id": "shoulder_pendulum.P11",
+    "subject": "pendulum_can11",
+    "title": "Own computer, in the fleet viewer, remote control, stamped state saved",
+    "stage": "operations",
+    "status": "partial",
+    "evidence": {
+     "loads": true,
+     "stamp": null,
+     "age_s": 0.001,
+     "name": "pendulum_can11@twin",
+     "not_measured": "remote control: nothing commands a pendulum station remotely (Robot Activity's runner and rackq serve the arm; a station runs as a hand-launched rack-session unit); own computer and fleet view are read on the rack only (Robot Activity)",
+     "slot": "one-dof-test-rack:shoulder_pendulum",
+     "serial": "moteus:e68d08fb",
+     "installed_at": "2026-11-15T00:00:00Z",
+     "from": "pendulum_can11",
+     "from_stamp": "2026-12-10T18-22-43.302480Z",
+     "from_mode": "twin",
+     "carried": "survives install"
+    },
+    "duration_s": 0.0,
+    "budget_s": 300.0,
+    "measurements": [
+     {
+      "name": "stamped state saved and loads",
+      "value": true,
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "state age",
+      "value": 0.001,
+      "unit": "s",
+      "low": null,
+      "high": 600.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "own computer",
+      "value": null,
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "not_run"
+     },
+     {
+      "name": "in the fleet viewer",
+      "value": null,
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "not_run"
+     },
+     {
+      "name": "remote control",
+      "value": null,
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "not_run"
+     }
+    ]
+   },
+   {
+    "id": "wrist_pendulum.P11",
+    "subject": "pendulum_can15",
+    "title": "Own computer, in the fleet viewer, remote control, stamped state saved",
+    "stage": "operations",
+    "status": "not_run",
+    "evidence": {
+     "reason": "not selected in this partial run (only: P4)",
+     "slot": "one-dof-test-rack:wrist_pendulum",
+     "serial": "moteus:3d5b7053",
+     "installed_at": "2026-12-02T18:30:00Z",
+     "from": "pendulum_can15",
+     "from_stamp": "2026-12-02T20-06-41.821963Z",
+     "from_mode": "twin",
+     "carried": "survives install"
+    },
+    "duration_s": 0.0,
+    "budget_s": 300.0
+   }
+  ],
+  "children": [
+   {
+    "deployment": "pendulum_can11",
+    "rung": "pendulum",
+    "verdict": "amber"
+   },
+   {
+    "deployment": "pendulum_can15",
+    "rung": "pendulum",
+    "verdict": "amber"
+   },
+   {
+    "deployment": "one-dof-test-rack/shoulder_free",
+    "rung": "servo",
+    "verdict": "amber"
+   },
+   {
+    "deployment": "one-dof-test-rack/shoulder_hardstop",
+    "rung": "servo",
+    "verdict": "amber"
+   },
+   {
+    "deployment": "one-dof-test-rack/wrist_free",
+    "rung": "servo",
+    "verdict": "amber"
+   },
+   {
+    "deployment": "one-dof-test-rack/wrist_hardstop",
+    "rung": "servo",
+    "verdict": "amber"
+   }
+  ],
+  "injected": [],
+  "unit": {
+   "firmware": null,
+   "config_hash": null,
+   "station": "rack:one-dof-test-rack (release images in Renode)",
+   "serial": null
+  },
+  "verdict_reason": "1 partial; 68 not run",
+  "only": [
+   "shoulder_pendulum.servo.S1",
+   "wrist_pendulum.servo.S1",
+   "shoulder_pendulum.servo.S2",
+   "wrist_pendulum.servo.S2"
+  ]
+ }
+]

@@ -64,9 +64,9 @@ def test_each_s1_fault_turns_its_row_red(acceptance, kind, row):
     assert {m["name"]: m["outcome"] for m in answer["measurements"]}[row] == "fail"
 
 
-def test_release_backend_answers_only_s1(acceptance):
-    answer = acceptance.RackTwinAcceptance(backend="release").run_gate("wrist_pendulum.servo.S2")
-    assert answer["status"] == "not_run" and "S1 only" in answer["evidence"]["reason"]
+def test_release_backend_answers_only_s1_and_s2(acceptance):
+    answer = acceptance.RackTwinAcceptance(backend="release").run_gate("wrist_pendulum.servo.S3")
+    assert answer["status"] == "not_run" and "S1 and S2 only" in answer["evidence"]["reason"]
 
 
 @SLOW

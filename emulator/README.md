@@ -88,7 +88,7 @@ uv run --project /home/bam/driver_moteus --with pyelftools python /home/bam/driv
 - **SPI is bit-banged on GPIO**, so there's no SPI1 model.
 - **Driver config is untested.** After boot the firmware drives ENABLE low, so the chip sleeps and its config read-back fails (`tel get drv8323` fault_config 0xFC). A sleeping real chip would read the same way. The firmware re-checks the config when it enables the motor, but that path runs off the PWM interrupt, which isn't modelled.
 
-## The rack's S1 on the genuine images (`--backend release`)
+## The rack's S1 (and S2) on the genuine images (`--backend release`)
 
 ```bash
 ROBOT_ACCEPTANCE=~/.local/share/robot_acceptance_twin /home/bam/robot_skills/.venv/bin/python /home/bam/driver_moteus/tools/record_rack_acceptance.py --backend release --controls-out /home/bam/driver_moteus/docs/evidence/pendulum-m1-rack-release-s1-2026-12-10
@@ -109,6 +109,21 @@ S1 asks the same questions as on the twin, plus `detected_board_vs_readback` (th
 - another board's UUID in OTP;
 - the genuine 1.0.0 image;
 - the r4.11 on c1 straps (fails the detected-board row, in the tests).
+
+## The rack's S2 on the genuine images (same command; evidence `docs/evidence/pendulum-m1-rack-release-s2-2026-12-10`)
+
+Each board's page is written by its image from the board's **measured** config (`measured_config`), never the record's:
+- **Base:** the newest whole dump on the archive whose `uuid.uuid.*` is the board's measured UUID, at or before the readback. CAN 11: `rack_2026-12-11/.../can11-20261211T022558Z-before-whole.cfg`. CAN 15: `onedof_2026-11-15/.../can15.cfg`. The 11-13 "can15" dump is board d28a8925 and is skipped.
+- **Then** logged writes (`config-write-1`) on the same adapter between that dump and the readback (CAN 11: 022635Z, kp/kd back to 800/12).
+- **Then** the 2026-12-11 readback's config rows (9 of the 16 keys). The other 7 (position limits, Kv, R, poles, voltage mode, ilimit) come from the dump.
+
+The image then sets the 16 S2 keys plus `id.id`, runs `conf write`, and the board cold-boots from that page. Its other ~2100 keys stay at the image's defaults: S2 reads only its 16. The grading oracle stays the record (conf get, 2026-11-17 for CAN 15 and 2026-11-30 for CAN 11). That makes the measured/record agreement real evidence (different dates and sources). What the simulation adds is that the genuine image accepts, persists, reloads and reports those values across a cold boot.
+
+**Controls, each red on exactly its rows:**
+- `S2`: kp ×1.5 set after boot. Fails kp.
+- `S2.stale`: the base dump alone. CAN 11 fails kp and kd (driver-moteus-f2's measured negative); CAN 15 fails kp, kd and default_timeout.
+- `S2.address_only`: the page holds only the address (wrist-coldboot-ri4wgI's page); fails on image defaults.
+- `S2.erased`: an erased page; the image answers id 1, not the slot's id, so `config_read_on_can_N` fails.
 
 Models cite RM0440 rev 8 in their headers. Board straps come from the release source's own comments
 (`make_gpio_models.py`). What full emulation through FDCAN would still take:
