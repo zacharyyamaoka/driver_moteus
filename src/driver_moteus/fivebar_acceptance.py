@@ -166,6 +166,11 @@ def read_arm(deployment: str, rev: str = REV) -> tuple[dict[str, ArmBoard], str]
         declared = {key: float(config[key]) for key in CONFIG_ROWS if config.get(key) is not None}
         # WHY a missing key is not fatal: it reads not_run in S2/A1 (the gate is then partial), as on the rack; the
         # wrist boards' record (bam-fb-arm can14-16) declares no position_min/max. The uuid, sign and voltage are needed.
+        # configcheck._record_config writes an explicitly unbounded servopos limit as JSON null.
+        # An absent key has no reading of record and must remain absent.
+        for bound in ("position_min", "position_max"):
+            if bound in config and config[bound] is None:
+                declared[bound] = math.nan
         needed = [k for k in ("output_sign", "max_voltage") if k not in declared]
         if needed or not comp.get("controller_uuid_full"):
             raise RecordMissing(f"{name}: {path} {comp.get('id')} lacks a full uuid or {needed}")
@@ -461,14 +466,21 @@ class FiveBarTwinAcceptance:
         rows, diff = [], {}
         for name, (key, tolerance) in CONFIG_ROWS.items():
             got = live.get(key)
+            is_bound = name in ("position_min", "position_max")
+            live_unbounded = is_bound and got is not None and math.isnan(got)
+            reading = "unbounded" if live_unbounded else got
+            if got is not None and not math.isfinite(got) and not live_unbounded:
+                reading = str(got)
             if name not in board.config_of_record:
-                rows.append(measurement(f"{board.joint}: {key}", got, "", outcome="not_run"))
+                rows.append(measurement(f"{board.joint}: {key}", reading, "", outcome="not_run"))
                 continue
             want = board.config_of_record[name]
-            ok = _close_enough(want, got, tolerance)
-            rows.append(measurement(f"{board.joint}: {key}", got, "", want, want, outcome="pass" if ok else "fail"))
+            unbounded = is_bound and math.isnan(want)
+            ok = live_unbounded if unbounded else _close_enough(want, got, tolerance)
+            limit = want if math.isfinite(want) else None
+            rows.append(measurement(f"{board.joint}: {key}", reading, "", limit, limit, outcome="pass" if ok else "fail"))
             if not ok:
-                diff[key] = {"record": want, "live": got, "tolerance": tolerance}
+                diff[key] = {"record": "unbounded" if unbounded else want, "live": reading, "tolerance": tolerance}
         return rows, diff
 
     def _gate_S2(self) -> dict:

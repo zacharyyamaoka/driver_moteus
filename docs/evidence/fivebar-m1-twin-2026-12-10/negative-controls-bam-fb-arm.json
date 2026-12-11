@@ -300,7 +300,7 @@
   },
   {
    "gate": "servo.S2",
-   "nominal": "partial",
+   "nominal": "pass",
    "fault_id": "j1.S2",
    "fault": "servo.pid_position.kp x1.5 on the joint's twin board",
    "under_fault": "fail",
@@ -311,7 +311,7 @@
   },
   {
    "gate": "servo.S2",
-   "nominal": "partial",
+   "nominal": "pass",
    "fault_id": "j2.S2",
    "fault": "servo.pid_position.kp x1.5 on the joint's twin board",
    "under_fault": "fail",
@@ -322,7 +322,7 @@
   },
   {
    "gate": "servo.S2",
-   "nominal": "partial",
+   "nominal": "pass",
    "fault_id": "c1.S2",
    "fault": "servo.pid_position.kp x1.5 on the joint's twin board",
    "under_fault": "fail",
@@ -333,7 +333,7 @@
   },
   {
    "gate": "servo.S2",
-   "nominal": "partial",
+   "nominal": "pass",
    "fault_id": "w1.S2",
    "fault": "servo.pid_position.kp x1.5 on the joint's twin board",
    "under_fault": "fail",
@@ -344,7 +344,7 @@
   },
   {
    "gate": "servo.S2",
-   "nominal": "partial",
+   "nominal": "pass",
    "fault_id": "w2.S2",
    "fault": "servo.pid_position.kp x1.5 on the joint's twin board",
    "under_fault": "fail",
@@ -355,7 +355,7 @@
   },
   {
    "gate": "servo.S2",
-   "nominal": "partial",
+   "nominal": "pass",
    "fault_id": "w3.S2",
    "fault": "servo.pid_position.kp x1.5 on the joint's twin board",
    "under_fault": "fail",
@@ -366,7 +366,7 @@
   },
   {
    "gate": "servo.S2",
-   "nominal": "partial",
+   "nominal": "pass",
    "fault_id": "claw.S2",
    "fault": "servo.pid_position.kp x1.5 on the joint's twin board",
    "under_fault": "fail",
@@ -377,7 +377,7 @@
   },
   {
    "gate": "A1",
-   "nominal": "partial",
+   "nominal": "pass",
    "fault_id": "A1",
    "fault": "J2's and C1's boards answer on each other's CAN ids (the 2026-11-22 reassembly mistake)",
    "under_fault": "fail",

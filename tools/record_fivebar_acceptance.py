@@ -7,11 +7,9 @@ Runs under robot_skills' python (robot_bt, the generated tree). Each RunGate ask
 ``python -m driver_moteus.fivebar_acceptance gate <deployment> <id>`` in driver_moteus's own environment and hands its
 answer back unchanged: driver_moteus measures, robot_skills records (tools/record_rack_acceptance.py's split, same reason).
 
-Three partial runs per deployment (robot_skills ``only``): identity (servo.S1, servo.S2, A1), bringup (servo.S3), health
-(servo.S5). WHY three: the tree stops at a stage that is not all pass, and on the twin S1 is partial by construction (the
-firmware of record is not the twin's port) and S3 partial (the twin does not apply output_sign -1), so a joint run would
-never tick the next stage (measured: S5 read not_run behind S3 in the 04-39-59Z run). Neither run is green
-by itself; the roadmap reads the newest run that ran each gate.
+Three runs per deployment (robot_skills ``only``): identity (servo.S1, servo.S2, A1), bringup (servo.S3), health
+(servo.S5). The tree stops at a stage with an incomplete gate. Separate runs let bringup and health collect their
+own evidence while the exact firmware image is still unverified. The roadmap scores the latest measurement per gate.
 
 The negative controls are NOT saved under the acceptance root; they go to ``--controls-out`` (the committed evidence).
 """

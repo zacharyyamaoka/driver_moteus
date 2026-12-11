@@ -1,6 +1,6 @@
 """Five-bar M1 gates on the firmware twin (driver_moteus.fivebar_acceptance): each deployment's boards of record (folder +
 records at bam_dev_pkgs origin/main) on one shared twin bus, no nominal gate fails, every gate's own physical fault turns
-it red, and what the twin cannot show (firmware of record, undeclared config keys, output_sign -1) is never a pass.
+it red, and what the twin cannot show (firmware of record, undeclared config keys) is never a pass.
 """
 
 from __future__ import annotations
@@ -58,10 +58,43 @@ def test_no_nominal_gate_fails_and_none_overclaims(gate):
         assert signs["j1"] == -1 and signs["j2"] == 1
 
 
-def test_the_wrist_boards_undeclared_limits_read_not_run():
+def test_wrist_and_claw_bounds_are_explicitly_unbounded():
     answer = FiveBarTwinAcceptance("bam-fb-arm").run_gate("servo.S2")
-    assert answer["status"] == "partial"
-    assert set(answer["evidence"]["keys_not_declared"]) == {"w1", "w2", "w3", "claw"}
+    assert answer["status"] == "pass"
+    bounds = [r for r in answer["measurements"] if r["name"].split(":")[0] in {"w1", "w2", "w3", "claw"}
+              and "servopos.position_" in r["name"]]
+    assert len(bounds) == 8
+    assert all(r["value"] == "unbounded" and r["outcome"] == "pass" for r in bounds)
+
+
+def test_omitted_limit_and_wrong_live_bound_remain_distinct(monkeypatch):
+    import asyncio
+    from dataclasses import replace
+
+    harness = FiveBarTwinAcceptance("fivebar-bench")
+    board = harness.boards["claw"]
+    bus, twins = harness.arm()
+    asyncio.run(twins["claw"].conf_set("servopos.position_min", -0.25))
+    declared = dict(board.config_of_record)
+    del declared["position_max"]
+    rows, diff = harness._config_rows(bus, replace(board, config_of_record=declared))
+    outcomes = {row["name"]: row["outcome"] for row in rows}
+    assert outcomes["claw: servopos.position_min"] == "fail"
+    assert outcomes["claw: servopos.position_max"] == "not_run"
+    assert diff["servopos.position_min"]["live"] == -0.25
+
+    # A missing reply cannot establish a declared unbounded limit.
+    from driver_moteus.part import RealMoteusServoPart
+    original_read = RealMoteusServoPart._conf_read
+
+    async def drop_reading(servo, keys):
+        live = await original_read(servo, keys)
+        del live["servopos.position_max"]
+        return live
+
+    monkeypatch.setattr(RealMoteusServoPart, "_conf_read", drop_reading)
+    rows, diff = harness._config_rows(bus, board)
+    assert diff["servopos.position_max"] == {"record": "unbounded", "live": None, "tolerance": "rel 1e-3"}
 
 
 @pytest.mark.parametrize("gate", ["servo.S1", "servo.S2", "A1"])

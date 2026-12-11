@@ -4,15 +4,15 @@
   "deployment": "bam-fb-arm",
   "rung": "arm",
   "model": "arm",
-  "stamp": "2026-12-11T04-48-31.444507Z",
+  "stamp": "2026-12-11T05-04-48.555954Z",
   "mode": "twin",
   "verdict": "amber",
-  "duration_s": 9.683,
+  "duration_s": 9.135,
   "budget_s": 55.0,
   "counts": {
-   "pass": 0,
+   "pass": 2,
    "fail": 0,
-   "partial": 3,
+   "partial": 1,
    "not_run": 18
   },
   "gates": [
@@ -25,7 +25,7 @@
     "evidence": {
      "backend": "driver_moteus SharedTwinBus of FirmwareTwinWire boards under MoteusServoPart(backend='real')",
      "deployment": "bam-fb-arm",
-     "facts": "bam_dev_pkgs 20202ff9408554400752aabbf8b9253c66fc91c6 (origin/main): src/core/bam_robot_descriptions/hardware/bam_fb_v2 + src/dev/bam_rack_twin/records/fivebar-bench/deployment.json, src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json",
+     "facts": "bam_dev_pkgs 75cbc8f189267c3cf51aa427d8bf4e601225d0b0 (origin/main): src/core/bam_robot_descriptions/hardware/bam_fb_v2 + src/dev/bam_rack_twin/records/fivebar-bench/deployment.json, src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json",
      "faults": [],
      "injected": [],
      "boards": {
@@ -35,8 +35,8 @@
        "driver": "mjbots-moteus-r4-11",
        "twin_image": "r4.11",
        "firmware_of_record": "1.1.2",
-       "folder": "bam_dev_pkgs 20202ff94:src/core/bam_robot_descriptions/hardware/bam_fb_v2/j1",
-       "record": "bam_dev_pkgs 20202ff94:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can11] (conf get, read-only, 2026-11-21T03:44:21Z (python -m bam_rack_twin.hardware config-record))"
+       "folder": "bam_dev_pkgs 75cbc8f18:src/core/bam_robot_descriptions/hardware/bam_fb_v2/j1",
+       "record": "bam_dev_pkgs 75cbc8f18:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can11] (conf get, read-only, 2026-11-21T03:44:21Z (python -m bam_rack_twin.hardware config-record))"
       },
       "j2": {
        "can_id": 12,
@@ -44,8 +44,8 @@
        "driver": "mjbots-moteus-r4-11",
        "twin_image": "r4.11",
        "firmware_of_record": "1.0.0",
-       "folder": "bam_dev_pkgs 20202ff94:src/core/bam_robot_descriptions/hardware/bam_fb_v2/j2",
-       "record": "bam_dev_pkgs 20202ff94:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can12] (conf get, read-only, 2026-11-22T17:04:48Z (python -m bam_rack_twin.hardware config-record))"
+       "folder": "bam_dev_pkgs 75cbc8f18:src/core/bam_robot_descriptions/hardware/bam_fb_v2/j2",
+       "record": "bam_dev_pkgs 75cbc8f18:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can12] (conf get, read-only, 2026-11-22T17:04:48Z (python -m bam_rack_twin.hardware config-record))"
       },
       "c1": {
        "can_id": 13,
@@ -53,8 +53,8 @@
        "driver": "mjbots-moteus-r4-11",
        "twin_image": "r4.11",
        "firmware_of_record": "1.1.2",
-       "folder": "bam_dev_pkgs 20202ff94:src/core/bam_robot_descriptions/hardware/bam_fb_v2/c1",
-       "record": "bam_dev_pkgs 20202ff94:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can13] (conf get, read-only, 2026-11-22T17:04:50Z (python -m bam_rack_twin.hardware config-record))"
+       "folder": "bam_dev_pkgs 75cbc8f18:src/core/bam_robot_descriptions/hardware/bam_fb_v2/c1",
+       "record": "bam_dev_pkgs 75cbc8f18:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can13] (conf get, read-only, 2026-11-22T17:04:50Z (python -m bam_rack_twin.hardware config-record))"
       },
       "w1": {
        "can_id": 14,
@@ -62,8 +62,8 @@
        "driver": "mjbots-moteus-c1",
        "twin_image": "c1",
        "firmware_of_record": "1.0.0",
-       "folder": "bam_dev_pkgs 20202ff94:src/core/bam_robot_descriptions/hardware/bam_fb_v2/w1",
-       "record": "bam_dev_pkgs 20202ff94:src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json components[can14] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
+       "folder": "bam_dev_pkgs 75cbc8f18:src/core/bam_robot_descriptions/hardware/bam_fb_v2/w1",
+       "record": "bam_dev_pkgs 75cbc8f18:src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json components[can14] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
       },
       "w2": {
        "can_id": 15,
@@ -71,8 +71,8 @@
        "driver": "mjbots-moteus-c1",
        "twin_image": "c1",
        "firmware_of_record": "1.0.0",
-       "folder": "bam_dev_pkgs 20202ff94:src/core/bam_robot_descriptions/hardware/bam_fb_v2/w2",
-       "record": "bam_dev_pkgs 20202ff94:src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json components[can15] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
+       "folder": "bam_dev_pkgs 75cbc8f18:src/core/bam_robot_descriptions/hardware/bam_fb_v2/w2",
+       "record": "bam_dev_pkgs 75cbc8f18:src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json components[can15] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
       },
       "w3": {
        "can_id": 16,
@@ -80,8 +80,8 @@
        "driver": "mjbots-moteus-c1",
        "twin_image": "c1",
        "firmware_of_record": "1.0.0",
-       "folder": "bam_dev_pkgs 20202ff94:src/core/bam_robot_descriptions/hardware/bam_fb_v2/w3",
-       "record": "bam_dev_pkgs 20202ff94:src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json components[can16] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
+       "folder": "bam_dev_pkgs 75cbc8f18:src/core/bam_robot_descriptions/hardware/bam_fb_v2/w3",
+       "record": "bam_dev_pkgs 75cbc8f18:src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json components[can16] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
       },
       "claw": {
        "can_id": 17,
@@ -89,8 +89,8 @@
        "driver": "mjbots-moteus-c1",
        "twin_image": "c1",
        "firmware_of_record": "1.0.0",
-       "folder": "bam_dev_pkgs 20202ff94:src/core/bam_robot_descriptions/hardware/bam_fb_v2/claw",
-       "record": "bam_dev_pkgs 20202ff94:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can17] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
+       "folder": "bam_dev_pkgs 75cbc8f18:src/core/bam_robot_descriptions/hardware/bam_fb_v2/claw",
+       "record": "bam_dev_pkgs 75cbc8f18:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can17] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
       }
      },
      "twin_only": {
@@ -162,7 +162,7 @@
      "expected_ported_commit": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e",
      "reason": "CAN id, routing and uuid measured on the shared bus for every board, the twin's image matches its profile; the firmware of record (folder identity.firmware) is NOT shown: the twin runs a port of e158ce7. Partial until a twin of the record's image exists."
     },
-    "duration_s": 4.8347,
+    "duration_s": 4.8147,
     "budget_s": 10.0,
     "measurements": [
      {
@@ -452,11 +452,11 @@
     "subject": "bam-fb-arm/servo",
     "title": "Board config equals the config of record",
     "stage": "identity",
-    "status": "partial",
+    "status": "pass",
     "evidence": {
      "backend": "driver_moteus SharedTwinBus of FirmwareTwinWire boards under MoteusServoPart(backend='real')",
      "deployment": "bam-fb-arm",
-     "facts": "bam_dev_pkgs 20202ff9408554400752aabbf8b9253c66fc91c6 (origin/main): src/core/bam_robot_descriptions/hardware/bam_fb_v2 + src/dev/bam_rack_twin/records/fivebar-bench/deployment.json, src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json",
+     "facts": "bam_dev_pkgs 75cbc8f189267c3cf51aa427d8bf4e601225d0b0 (origin/main): src/core/bam_robot_descriptions/hardware/bam_fb_v2 + src/dev/bam_rack_twin/records/fivebar-bench/deployment.json, src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json",
      "faults": [],
      "injected": [],
      "boards": {
@@ -466,8 +466,8 @@
        "driver": "mjbots-moteus-r4-11",
        "twin_image": "r4.11",
        "firmware_of_record": "1.1.2",
-       "folder": "bam_dev_pkgs 20202ff94:src/core/bam_robot_descriptions/hardware/bam_fb_v2/j1",
-       "record": "bam_dev_pkgs 20202ff94:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can11] (conf get, read-only, 2026-11-21T03:44:21Z (python -m bam_rack_twin.hardware config-record))"
+       "folder": "bam_dev_pkgs 75cbc8f18:src/core/bam_robot_descriptions/hardware/bam_fb_v2/j1",
+       "record": "bam_dev_pkgs 75cbc8f18:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can11] (conf get, read-only, 2026-11-21T03:44:21Z (python -m bam_rack_twin.hardware config-record))"
       },
       "j2": {
        "can_id": 12,
@@ -475,8 +475,8 @@
        "driver": "mjbots-moteus-r4-11",
        "twin_image": "r4.11",
        "firmware_of_record": "1.0.0",
-       "folder": "bam_dev_pkgs 20202ff94:src/core/bam_robot_descriptions/hardware/bam_fb_v2/j2",
-       "record": "bam_dev_pkgs 20202ff94:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can12] (conf get, read-only, 2026-11-22T17:04:48Z (python -m bam_rack_twin.hardware config-record))"
+       "folder": "bam_dev_pkgs 75cbc8f18:src/core/bam_robot_descriptions/hardware/bam_fb_v2/j2",
+       "record": "bam_dev_pkgs 75cbc8f18:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can12] (conf get, read-only, 2026-11-22T17:04:48Z (python -m bam_rack_twin.hardware config-record))"
       },
       "c1": {
        "can_id": 13,
@@ -484,8 +484,8 @@
        "driver": "mjbots-moteus-r4-11",
        "twin_image": "r4.11",
        "firmware_of_record": "1.1.2",
-       "folder": "bam_dev_pkgs 20202ff94:src/core/bam_robot_descriptions/hardware/bam_fb_v2/c1",
-       "record": "bam_dev_pkgs 20202ff94:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can13] (conf get, read-only, 2026-11-22T17:04:50Z (python -m bam_rack_twin.hardware config-record))"
+       "folder": "bam_dev_pkgs 75cbc8f18:src/core/bam_robot_descriptions/hardware/bam_fb_v2/c1",
+       "record": "bam_dev_pkgs 75cbc8f18:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can13] (conf get, read-only, 2026-11-22T17:04:50Z (python -m bam_rack_twin.hardware config-record))"
       },
       "w1": {
        "can_id": 14,
@@ -493,8 +493,8 @@
        "driver": "mjbots-moteus-c1",
        "twin_image": "c1",
        "firmware_of_record": "1.0.0",
-       "folder": "bam_dev_pkgs 20202ff94:src/core/bam_robot_descriptions/hardware/bam_fb_v2/w1",
-       "record": "bam_dev_pkgs 20202ff94:src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json components[can14] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
+       "folder": "bam_dev_pkgs 75cbc8f18:src/core/bam_robot_descriptions/hardware/bam_fb_v2/w1",
+       "record": "bam_dev_pkgs 75cbc8f18:src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json components[can14] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
       },
       "w2": {
        "can_id": 15,
@@ -502,8 +502,8 @@
        "driver": "mjbots-moteus-c1",
        "twin_image": "c1",
        "firmware_of_record": "1.0.0",
-       "folder": "bam_dev_pkgs 20202ff94:src/core/bam_robot_descriptions/hardware/bam_fb_v2/w2",
-       "record": "bam_dev_pkgs 20202ff94:src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json components[can15] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
+       "folder": "bam_dev_pkgs 75cbc8f18:src/core/bam_robot_descriptions/hardware/bam_fb_v2/w2",
+       "record": "bam_dev_pkgs 75cbc8f18:src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json components[can15] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
       },
       "w3": {
        "can_id": 16,
@@ -511,8 +511,8 @@
        "driver": "mjbots-moteus-c1",
        "twin_image": "c1",
        "firmware_of_record": "1.0.0",
-       "folder": "bam_dev_pkgs 20202ff94:src/core/bam_robot_descriptions/hardware/bam_fb_v2/w3",
-       "record": "bam_dev_pkgs 20202ff94:src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json components[can16] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
+       "folder": "bam_dev_pkgs 75cbc8f18:src/core/bam_robot_descriptions/hardware/bam_fb_v2/w3",
+       "record": "bam_dev_pkgs 75cbc8f18:src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json components[can16] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
       },
       "claw": {
        "can_id": 17,
@@ -520,8 +520,8 @@
        "driver": "mjbots-moteus-c1",
        "twin_image": "c1",
        "firmware_of_record": "1.0.0",
-       "folder": "bam_dev_pkgs 20202ff94:src/core/bam_robot_descriptions/hardware/bam_fb_v2/claw",
-       "record": "bam_dev_pkgs 20202ff94:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can17] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
+       "folder": "bam_dev_pkgs 75cbc8f18:src/core/bam_robot_descriptions/hardware/bam_fb_v2/claw",
+       "record": "bam_dev_pkgs 75cbc8f18:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can17] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
       }
      },
      "twin_only": {
@@ -533,28 +533,10 @@
       "adapter": "the boards' frames travel on SharedTwinBus; the fdcanusb itself is not twinned here"
      },
      "diff": {},
-     "keys_not_declared": {
-      "w1": [
-       "position_max",
-       "position_min"
-      ],
-      "w2": [
-       "position_max",
-       "position_min"
-      ],
-      "w3": [
-       "position_max",
-       "position_min"
-      ],
-      "claw": [
-       "position_max",
-       "position_min"
-      ]
-     },
-     "scope": "config-check's 16 keys per board; firmware is S1's",
-     "reason": "the records do not declare: {'w1': ['position_max', 'position_min'], 'w2': ['position_max', 'position_min'], 'w3': ['position_max', 'position_min'], 'claw': ['position_max', 'position_min']}"
+     "keys_not_declared": {},
+     "scope": "config-check's 16 keys per board; firmware is S1's"
     },
-    "duration_s": 1.8413,
+    "duration_s": 1.7222,
     "budget_s": 15.0,
     "measurements": [
      {
@@ -1007,19 +989,19 @@
      },
      {
       "name": "w1: servopos.position_min",
-      "value": NaN,
+      "value": "unbounded",
       "unit": "",
       "low": null,
       "high": null,
-      "outcome": "not_run"
+      "outcome": "pass"
      },
      {
       "name": "w1: servopos.position_max",
-      "value": NaN,
+      "value": "unbounded",
       "unit": "",
       "low": null,
       "high": null,
-      "outcome": "not_run"
+      "outcome": "pass"
      },
      {
       "name": "w1: motor.Kv",
@@ -1135,19 +1117,19 @@
      },
      {
       "name": "w2: servopos.position_min",
-      "value": NaN,
+      "value": "unbounded",
       "unit": "",
       "low": null,
       "high": null,
-      "outcome": "not_run"
+      "outcome": "pass"
      },
      {
       "name": "w2: servopos.position_max",
-      "value": NaN,
+      "value": "unbounded",
       "unit": "",
       "low": null,
       "high": null,
-      "outcome": "not_run"
+      "outcome": "pass"
      },
      {
       "name": "w2: motor.Kv",
@@ -1263,19 +1245,19 @@
      },
      {
       "name": "w3: servopos.position_min",
-      "value": NaN,
+      "value": "unbounded",
       "unit": "",
       "low": null,
       "high": null,
-      "outcome": "not_run"
+      "outcome": "pass"
      },
      {
       "name": "w3: servopos.position_max",
-      "value": NaN,
+      "value": "unbounded",
       "unit": "",
       "low": null,
       "high": null,
-      "outcome": "not_run"
+      "outcome": "pass"
      },
      {
       "name": "w3: motor.Kv",
@@ -1391,19 +1373,19 @@
      },
      {
       "name": "claw: servopos.position_min",
-      "value": NaN,
+      "value": "unbounded",
       "unit": "",
       "low": null,
       "high": null,
-      "outcome": "not_run"
+      "outcome": "pass"
      },
      {
       "name": "claw: servopos.position_max",
-      "value": NaN,
+      "value": "unbounded",
       "unit": "",
       "low": null,
       "high": null,
-      "outcome": "not_run"
+      "outcome": "pass"
      },
      {
       "name": "claw: motor.Kv",
@@ -1460,11 +1442,11 @@
     "subject": "bam-fb-arm",
     "title": "Every board on its bus id with the config of record",
     "stage": "identity",
-    "status": "partial",
+    "status": "pass",
     "evidence": {
      "backend": "driver_moteus SharedTwinBus of FirmwareTwinWire boards under MoteusServoPart(backend='real')",
      "deployment": "bam-fb-arm",
-     "facts": "bam_dev_pkgs 20202ff9408554400752aabbf8b9253c66fc91c6 (origin/main): src/core/bam_robot_descriptions/hardware/bam_fb_v2 + src/dev/bam_rack_twin/records/fivebar-bench/deployment.json, src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json",
+     "facts": "bam_dev_pkgs 75cbc8f189267c3cf51aa427d8bf4e601225d0b0 (origin/main): src/core/bam_robot_descriptions/hardware/bam_fb_v2 + src/dev/bam_rack_twin/records/fivebar-bench/deployment.json, src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json",
      "faults": [],
      "injected": [],
      "boards": {
@@ -1474,8 +1456,8 @@
        "driver": "mjbots-moteus-r4-11",
        "twin_image": "r4.11",
        "firmware_of_record": "1.1.2",
-       "folder": "bam_dev_pkgs 20202ff94:src/core/bam_robot_descriptions/hardware/bam_fb_v2/j1",
-       "record": "bam_dev_pkgs 20202ff94:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can11] (conf get, read-only, 2026-11-21T03:44:21Z (python -m bam_rack_twin.hardware config-record))"
+       "folder": "bam_dev_pkgs 75cbc8f18:src/core/bam_robot_descriptions/hardware/bam_fb_v2/j1",
+       "record": "bam_dev_pkgs 75cbc8f18:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can11] (conf get, read-only, 2026-11-21T03:44:21Z (python -m bam_rack_twin.hardware config-record))"
       },
       "j2": {
        "can_id": 12,
@@ -1483,8 +1465,8 @@
        "driver": "mjbots-moteus-r4-11",
        "twin_image": "r4.11",
        "firmware_of_record": "1.0.0",
-       "folder": "bam_dev_pkgs 20202ff94:src/core/bam_robot_descriptions/hardware/bam_fb_v2/j2",
-       "record": "bam_dev_pkgs 20202ff94:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can12] (conf get, read-only, 2026-11-22T17:04:48Z (python -m bam_rack_twin.hardware config-record))"
+       "folder": "bam_dev_pkgs 75cbc8f18:src/core/bam_robot_descriptions/hardware/bam_fb_v2/j2",
+       "record": "bam_dev_pkgs 75cbc8f18:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can12] (conf get, read-only, 2026-11-22T17:04:48Z (python -m bam_rack_twin.hardware config-record))"
       },
       "c1": {
        "can_id": 13,
@@ -1492,8 +1474,8 @@
        "driver": "mjbots-moteus-r4-11",
        "twin_image": "r4.11",
        "firmware_of_record": "1.1.2",
-       "folder": "bam_dev_pkgs 20202ff94:src/core/bam_robot_descriptions/hardware/bam_fb_v2/c1",
-       "record": "bam_dev_pkgs 20202ff94:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can13] (conf get, read-only, 2026-11-22T17:04:50Z (python -m bam_rack_twin.hardware config-record))"
+       "folder": "bam_dev_pkgs 75cbc8f18:src/core/bam_robot_descriptions/hardware/bam_fb_v2/c1",
+       "record": "bam_dev_pkgs 75cbc8f18:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can13] (conf get, read-only, 2026-11-22T17:04:50Z (python -m bam_rack_twin.hardware config-record))"
       },
       "w1": {
        "can_id": 14,
@@ -1501,8 +1483,8 @@
        "driver": "mjbots-moteus-c1",
        "twin_image": "c1",
        "firmware_of_record": "1.0.0",
-       "folder": "bam_dev_pkgs 20202ff94:src/core/bam_robot_descriptions/hardware/bam_fb_v2/w1",
-       "record": "bam_dev_pkgs 20202ff94:src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json components[can14] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
+       "folder": "bam_dev_pkgs 75cbc8f18:src/core/bam_robot_descriptions/hardware/bam_fb_v2/w1",
+       "record": "bam_dev_pkgs 75cbc8f18:src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json components[can14] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
       },
       "w2": {
        "can_id": 15,
@@ -1510,8 +1492,8 @@
        "driver": "mjbots-moteus-c1",
        "twin_image": "c1",
        "firmware_of_record": "1.0.0",
-       "folder": "bam_dev_pkgs 20202ff94:src/core/bam_robot_descriptions/hardware/bam_fb_v2/w2",
-       "record": "bam_dev_pkgs 20202ff94:src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json components[can15] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
+       "folder": "bam_dev_pkgs 75cbc8f18:src/core/bam_robot_descriptions/hardware/bam_fb_v2/w2",
+       "record": "bam_dev_pkgs 75cbc8f18:src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json components[can15] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
       },
       "w3": {
        "can_id": 16,
@@ -1519,8 +1501,8 @@
        "driver": "mjbots-moteus-c1",
        "twin_image": "c1",
        "firmware_of_record": "1.0.0",
-       "folder": "bam_dev_pkgs 20202ff94:src/core/bam_robot_descriptions/hardware/bam_fb_v2/w3",
-       "record": "bam_dev_pkgs 20202ff94:src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json components[can16] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
+       "folder": "bam_dev_pkgs 75cbc8f18:src/core/bam_robot_descriptions/hardware/bam_fb_v2/w3",
+       "record": "bam_dev_pkgs 75cbc8f18:src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json components[can16] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
       },
       "claw": {
        "can_id": 17,
@@ -1528,8 +1510,8 @@
        "driver": "mjbots-moteus-c1",
        "twin_image": "c1",
        "firmware_of_record": "1.0.0",
-       "folder": "bam_dev_pkgs 20202ff94:src/core/bam_robot_descriptions/hardware/bam_fb_v2/claw",
-       "record": "bam_dev_pkgs 20202ff94:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can17] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
+       "folder": "bam_dev_pkgs 75cbc8f18:src/core/bam_robot_descriptions/hardware/bam_fb_v2/claw",
+       "record": "bam_dev_pkgs 75cbc8f18:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can17] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
       }
      },
      "twin_only": {
@@ -1584,10 +1566,9 @@
        }
       ]
      },
-     "diff": {},
-     "reason": "every board answers its CAN id alone with its uuid of record; no config diff, but the records do not declare: {'w1': ['position_max', 'position_min'], 'w2': ['position_max', 'position_min'], 'w3': ['position_max', 'position_min'], 'claw': ['position_max', 'position_min']}"
+     "diff": {}
     },
-    "duration_s": 1.8139,
+    "duration_s": 1.7273,
     "budget_s": 30.0,
     "measurements": [
      {
@@ -1676,7 +1657,7 @@
       "unit": "",
       "low": 0,
       "high": 0,
-      "outcome": "not_run"
+      "outcome": "pass"
      },
      {
       "name": "w2: config diff empty",
@@ -1684,7 +1665,7 @@
       "unit": "",
       "low": 0,
       "high": 0,
-      "outcome": "not_run"
+      "outcome": "pass"
      },
      {
       "name": "w3: config diff empty",
@@ -1692,7 +1673,7 @@
       "unit": "",
       "low": 0,
       "high": 0,
-      "outcome": "not_run"
+      "outcome": "pass"
      },
      {
       "name": "claw: config diff empty",
@@ -1700,7 +1681,7 @@
       "unit": "",
       "low": 0,
       "high": 0,
-      "outcome": "not_run"
+      "outcome": "pass"
      }
     ]
    },
@@ -1939,7 +1920,7 @@
    "station": "bam-fb-arm (twin)",
    "serial": null
   },
-  "verdict_reason": "3 partial; 18 not run",
+  "verdict_reason": "1 partial; 18 not run",
   "only": [
    "servo.S1",
    "servo.S2",
@@ -1951,10 +1932,10 @@
   "deployment": "bam-fb-arm",
   "rung": "arm",
   "model": "arm",
-  "stamp": "2026-12-11T04-50-39.356120Z",
+  "stamp": "2026-12-11T05-06-00.146890Z",
   "mode": "twin",
   "verdict": "amber",
-  "duration_s": 127.865,
+  "duration_s": 71.562,
   "budget_s": 30.0,
   "counts": {
    "pass": 1,
@@ -2008,7 +1989,7 @@
     "evidence": {
      "backend": "driver_moteus SharedTwinBus of FirmwareTwinWire boards under MoteusServoPart(backend='real')",
      "deployment": "bam-fb-arm",
-     "facts": "bam_dev_pkgs 5919280782d174506cc869ee53f95d10f7b6e906 (origin/main): src/core/bam_robot_descriptions/hardware/bam_fb_v2 + src/dev/bam_rack_twin/records/fivebar-bench/deployment.json, src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json",
+     "facts": "bam_dev_pkgs 75cbc8f189267c3cf51aa427d8bf4e601225d0b0 (origin/main): src/core/bam_robot_descriptions/hardware/bam_fb_v2 + src/dev/bam_rack_twin/records/fivebar-bench/deployment.json, src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json",
      "faults": [],
      "injected": [],
      "boards": {
@@ -2018,8 +1999,8 @@
        "driver": "mjbots-moteus-r4-11",
        "twin_image": "r4.11",
        "firmware_of_record": "1.1.2",
-       "folder": "bam_dev_pkgs 591928078:src/core/bam_robot_descriptions/hardware/bam_fb_v2/j1",
-       "record": "bam_dev_pkgs 591928078:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can11] (conf get, read-only, 2026-11-21T03:44:21Z (python -m bam_rack_twin.hardware config-record))"
+       "folder": "bam_dev_pkgs 75cbc8f18:src/core/bam_robot_descriptions/hardware/bam_fb_v2/j1",
+       "record": "bam_dev_pkgs 75cbc8f18:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can11] (conf get, read-only, 2026-11-21T03:44:21Z (python -m bam_rack_twin.hardware config-record))"
       },
       "j2": {
        "can_id": 12,
@@ -2027,8 +2008,8 @@
        "driver": "mjbots-moteus-r4-11",
        "twin_image": "r4.11",
        "firmware_of_record": "1.0.0",
-       "folder": "bam_dev_pkgs 591928078:src/core/bam_robot_descriptions/hardware/bam_fb_v2/j2",
-       "record": "bam_dev_pkgs 591928078:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can12] (conf get, read-only, 2026-11-22T17:04:48Z (python -m bam_rack_twin.hardware config-record))"
+       "folder": "bam_dev_pkgs 75cbc8f18:src/core/bam_robot_descriptions/hardware/bam_fb_v2/j2",
+       "record": "bam_dev_pkgs 75cbc8f18:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can12] (conf get, read-only, 2026-11-22T17:04:48Z (python -m bam_rack_twin.hardware config-record))"
       },
       "c1": {
        "can_id": 13,
@@ -2036,8 +2017,8 @@
        "driver": "mjbots-moteus-r4-11",
        "twin_image": "r4.11",
        "firmware_of_record": "1.1.2",
-       "folder": "bam_dev_pkgs 591928078:src/core/bam_robot_descriptions/hardware/bam_fb_v2/c1",
-       "record": "bam_dev_pkgs 591928078:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can13] (conf get, read-only, 2026-11-22T17:04:50Z (python -m bam_rack_twin.hardware config-record))"
+       "folder": "bam_dev_pkgs 75cbc8f18:src/core/bam_robot_descriptions/hardware/bam_fb_v2/c1",
+       "record": "bam_dev_pkgs 75cbc8f18:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can13] (conf get, read-only, 2026-11-22T17:04:50Z (python -m bam_rack_twin.hardware config-record))"
       },
       "w1": {
        "can_id": 14,
@@ -2045,8 +2026,8 @@
        "driver": "mjbots-moteus-c1",
        "twin_image": "c1",
        "firmware_of_record": "1.0.0",
-       "folder": "bam_dev_pkgs 591928078:src/core/bam_robot_descriptions/hardware/bam_fb_v2/w1",
-       "record": "bam_dev_pkgs 591928078:src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json components[can14] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
+       "folder": "bam_dev_pkgs 75cbc8f18:src/core/bam_robot_descriptions/hardware/bam_fb_v2/w1",
+       "record": "bam_dev_pkgs 75cbc8f18:src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json components[can14] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
       },
       "w2": {
        "can_id": 15,
@@ -2054,8 +2035,8 @@
        "driver": "mjbots-moteus-c1",
        "twin_image": "c1",
        "firmware_of_record": "1.0.0",
-       "folder": "bam_dev_pkgs 591928078:src/core/bam_robot_descriptions/hardware/bam_fb_v2/w2",
-       "record": "bam_dev_pkgs 591928078:src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json components[can15] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
+       "folder": "bam_dev_pkgs 75cbc8f18:src/core/bam_robot_descriptions/hardware/bam_fb_v2/w2",
+       "record": "bam_dev_pkgs 75cbc8f18:src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json components[can15] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
       },
       "w3": {
        "can_id": 16,
@@ -2063,8 +2044,8 @@
        "driver": "mjbots-moteus-c1",
        "twin_image": "c1",
        "firmware_of_record": "1.0.0",
-       "folder": "bam_dev_pkgs 591928078:src/core/bam_robot_descriptions/hardware/bam_fb_v2/w3",
-       "record": "bam_dev_pkgs 591928078:src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json components[can16] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
+       "folder": "bam_dev_pkgs 75cbc8f18:src/core/bam_robot_descriptions/hardware/bam_fb_v2/w3",
+       "record": "bam_dev_pkgs 75cbc8f18:src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json components[can16] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
       },
       "claw": {
        "can_id": 17,
@@ -2072,8 +2053,8 @@
        "driver": "mjbots-moteus-c1",
        "twin_image": "c1",
        "firmware_of_record": "1.0.0",
-       "folder": "bam_dev_pkgs 591928078:src/core/bam_robot_descriptions/hardware/bam_fb_v2/claw",
-       "record": "bam_dev_pkgs 591928078:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can17] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
+       "folder": "bam_dev_pkgs 75cbc8f18:src/core/bam_robot_descriptions/hardware/bam_fb_v2/claw",
+       "record": "bam_dev_pkgs 75cbc8f18:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can17] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
       }
      },
      "twin_only": {
@@ -2130,7 +2111,7 @@
      },
      "scope": "each board's encoder against its own plant, expected the record's output_sign (+1 and -1 boards both present); the description's board-to-joint sign is the host's map and is reported, not judged, on a one-joint plant"
     },
-    "duration_s": 9.4698,
+    "duration_s": 7.7469,
     "budget_s": 30.0,
     "measurements": [
      {
@@ -2536,10 +2517,10 @@
   "deployment": "bam-fb-arm",
   "rung": "arm",
   "model": "arm",
-  "stamp": "2026-12-11T04-50-57.325191Z",
+  "stamp": "2026-12-11T05-06-12.981067Z",
   "mode": "twin",
   "verdict": "amber",
-  "duration_s": 17.922,
+  "duration_s": 12.811,
   "budget_s": 20.0,
   "counts": {
    "pass": 1,
@@ -2629,7 +2610,7 @@
     "evidence": {
      "backend": "driver_moteus SharedTwinBus of FirmwareTwinWire boards under MoteusServoPart(backend='real')",
      "deployment": "bam-fb-arm",
-     "facts": "bam_dev_pkgs 5919280782d174506cc869ee53f95d10f7b6e906 (origin/main): src/core/bam_robot_descriptions/hardware/bam_fb_v2 + src/dev/bam_rack_twin/records/fivebar-bench/deployment.json, src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json",
+     "facts": "bam_dev_pkgs 75cbc8f189267c3cf51aa427d8bf4e601225d0b0 (origin/main): src/core/bam_robot_descriptions/hardware/bam_fb_v2 + src/dev/bam_rack_twin/records/fivebar-bench/deployment.json, src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json",
      "faults": [],
      "injected": [],
      "boards": {
@@ -2639,8 +2620,8 @@
        "driver": "mjbots-moteus-r4-11",
        "twin_image": "r4.11",
        "firmware_of_record": "1.1.2",
-       "folder": "bam_dev_pkgs 591928078:src/core/bam_robot_descriptions/hardware/bam_fb_v2/j1",
-       "record": "bam_dev_pkgs 591928078:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can11] (conf get, read-only, 2026-11-21T03:44:21Z (python -m bam_rack_twin.hardware config-record))"
+       "folder": "bam_dev_pkgs 75cbc8f18:src/core/bam_robot_descriptions/hardware/bam_fb_v2/j1",
+       "record": "bam_dev_pkgs 75cbc8f18:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can11] (conf get, read-only, 2026-11-21T03:44:21Z (python -m bam_rack_twin.hardware config-record))"
       },
       "j2": {
        "can_id": 12,
@@ -2648,8 +2629,8 @@
        "driver": "mjbots-moteus-r4-11",
        "twin_image": "r4.11",
        "firmware_of_record": "1.0.0",
-       "folder": "bam_dev_pkgs 591928078:src/core/bam_robot_descriptions/hardware/bam_fb_v2/j2",
-       "record": "bam_dev_pkgs 591928078:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can12] (conf get, read-only, 2026-11-22T17:04:48Z (python -m bam_rack_twin.hardware config-record))"
+       "folder": "bam_dev_pkgs 75cbc8f18:src/core/bam_robot_descriptions/hardware/bam_fb_v2/j2",
+       "record": "bam_dev_pkgs 75cbc8f18:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can12] (conf get, read-only, 2026-11-22T17:04:48Z (python -m bam_rack_twin.hardware config-record))"
       },
       "c1": {
        "can_id": 13,
@@ -2657,8 +2638,8 @@
        "driver": "mjbots-moteus-r4-11",
        "twin_image": "r4.11",
        "firmware_of_record": "1.1.2",
-       "folder": "bam_dev_pkgs 591928078:src/core/bam_robot_descriptions/hardware/bam_fb_v2/c1",
-       "record": "bam_dev_pkgs 591928078:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can13] (conf get, read-only, 2026-11-22T17:04:50Z (python -m bam_rack_twin.hardware config-record))"
+       "folder": "bam_dev_pkgs 75cbc8f18:src/core/bam_robot_descriptions/hardware/bam_fb_v2/c1",
+       "record": "bam_dev_pkgs 75cbc8f18:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can13] (conf get, read-only, 2026-11-22T17:04:50Z (python -m bam_rack_twin.hardware config-record))"
       },
       "w1": {
        "can_id": 14,
@@ -2666,8 +2647,8 @@
        "driver": "mjbots-moteus-c1",
        "twin_image": "c1",
        "firmware_of_record": "1.0.0",
-       "folder": "bam_dev_pkgs 591928078:src/core/bam_robot_descriptions/hardware/bam_fb_v2/w1",
-       "record": "bam_dev_pkgs 591928078:src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json components[can14] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
+       "folder": "bam_dev_pkgs 75cbc8f18:src/core/bam_robot_descriptions/hardware/bam_fb_v2/w1",
+       "record": "bam_dev_pkgs 75cbc8f18:src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json components[can14] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
       },
       "w2": {
        "can_id": 15,
@@ -2675,8 +2656,8 @@
        "driver": "mjbots-moteus-c1",
        "twin_image": "c1",
        "firmware_of_record": "1.0.0",
-       "folder": "bam_dev_pkgs 591928078:src/core/bam_robot_descriptions/hardware/bam_fb_v2/w2",
-       "record": "bam_dev_pkgs 591928078:src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json components[can15] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
+       "folder": "bam_dev_pkgs 75cbc8f18:src/core/bam_robot_descriptions/hardware/bam_fb_v2/w2",
+       "record": "bam_dev_pkgs 75cbc8f18:src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json components[can15] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
       },
       "w3": {
        "can_id": 16,
@@ -2684,8 +2665,8 @@
        "driver": "mjbots-moteus-c1",
        "twin_image": "c1",
        "firmware_of_record": "1.0.0",
-       "folder": "bam_dev_pkgs 591928078:src/core/bam_robot_descriptions/hardware/bam_fb_v2/w3",
-       "record": "bam_dev_pkgs 591928078:src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json components[can16] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
+       "folder": "bam_dev_pkgs 75cbc8f18:src/core/bam_robot_descriptions/hardware/bam_fb_v2/w3",
+       "record": "bam_dev_pkgs 75cbc8f18:src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json components[can16] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
       },
       "claw": {
        "can_id": 17,
@@ -2693,8 +2674,8 @@
        "driver": "mjbots-moteus-c1",
        "twin_image": "c1",
        "firmware_of_record": "1.0.0",
-       "folder": "bam_dev_pkgs 591928078:src/core/bam_robot_descriptions/hardware/bam_fb_v2/claw",
-       "record": "bam_dev_pkgs 591928078:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can17] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
+       "folder": "bam_dev_pkgs 75cbc8f18:src/core/bam_robot_descriptions/hardware/bam_fb_v2/claw",
+       "record": "bam_dev_pkgs 75cbc8f18:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can17] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
       }
      },
      "twin_only": {
@@ -2751,7 +2732,7 @@
      },
      "rule": "a fault code outside 96-105 or mode 1/11, a lost reply or a refused command fails"
     },
-    "duration_s": 17.5801,
+    "duration_s": 12.529,
     "budget_s": 20.0,
     "measurements": [
      {
@@ -3345,15 +3326,15 @@
   "deployment": "fivebar-bench",
   "rung": "arm",
   "model": "arm",
-  "stamp": "2026-12-11T04-51-03.648264Z",
+  "stamp": "2026-12-11T05-06-18.622474Z",
   "mode": "twin",
   "verdict": "amber",
-  "duration_s": 6.278,
+  "duration_s": 5.62,
   "budget_s": 55.0,
   "counts": {
-   "pass": 0,
+   "pass": 2,
    "fail": 0,
-   "partial": 3,
+   "partial": 1,
    "not_run": 18
   },
   "gates": [
@@ -3366,7 +3347,7 @@
     "evidence": {
      "backend": "driver_moteus SharedTwinBus of FirmwareTwinWire boards under MoteusServoPart(backend='real')",
      "deployment": "fivebar-bench",
-     "facts": "bam_dev_pkgs 5919280782d174506cc869ee53f95d10f7b6e906 (origin/main): src/core/bam_robot_descriptions/hardware/bam_fb_v2 + src/dev/bam_rack_twin/records/fivebar-bench/deployment.json, src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json",
+     "facts": "bam_dev_pkgs 75cbc8f189267c3cf51aa427d8bf4e601225d0b0 (origin/main): src/core/bam_robot_descriptions/hardware/bam_fb_v2 + src/dev/bam_rack_twin/records/fivebar-bench/deployment.json, src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json",
      "faults": [],
      "injected": [],
      "boards": {
@@ -3376,8 +3357,8 @@
        "driver": "mjbots-moteus-r4-11",
        "twin_image": "r4.11",
        "firmware_of_record": "1.1.2",
-       "folder": "bam_dev_pkgs 591928078:src/core/bam_robot_descriptions/hardware/bam_fb_v2/j1",
-       "record": "bam_dev_pkgs 591928078:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can11] (conf get, read-only, 2026-11-21T03:44:21Z (python -m bam_rack_twin.hardware config-record))"
+       "folder": "bam_dev_pkgs 75cbc8f18:src/core/bam_robot_descriptions/hardware/bam_fb_v2/j1",
+       "record": "bam_dev_pkgs 75cbc8f18:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can11] (conf get, read-only, 2026-11-21T03:44:21Z (python -m bam_rack_twin.hardware config-record))"
       },
       "j2": {
        "can_id": 12,
@@ -3385,8 +3366,8 @@
        "driver": "mjbots-moteus-r4-11",
        "twin_image": "r4.11",
        "firmware_of_record": "1.0.0",
-       "folder": "bam_dev_pkgs 591928078:src/core/bam_robot_descriptions/hardware/bam_fb_v2/j2",
-       "record": "bam_dev_pkgs 591928078:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can12] (conf get, read-only, 2026-11-22T17:04:48Z (python -m bam_rack_twin.hardware config-record))"
+       "folder": "bam_dev_pkgs 75cbc8f18:src/core/bam_robot_descriptions/hardware/bam_fb_v2/j2",
+       "record": "bam_dev_pkgs 75cbc8f18:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can12] (conf get, read-only, 2026-11-22T17:04:48Z (python -m bam_rack_twin.hardware config-record))"
       },
       "c1": {
        "can_id": 13,
@@ -3394,8 +3375,8 @@
        "driver": "mjbots-moteus-r4-11",
        "twin_image": "r4.11",
        "firmware_of_record": "1.1.2",
-       "folder": "bam_dev_pkgs 591928078:src/core/bam_robot_descriptions/hardware/bam_fb_v2/c1",
-       "record": "bam_dev_pkgs 591928078:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can13] (conf get, read-only, 2026-11-22T17:04:50Z (python -m bam_rack_twin.hardware config-record))"
+       "folder": "bam_dev_pkgs 75cbc8f18:src/core/bam_robot_descriptions/hardware/bam_fb_v2/c1",
+       "record": "bam_dev_pkgs 75cbc8f18:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can13] (conf get, read-only, 2026-11-22T17:04:50Z (python -m bam_rack_twin.hardware config-record))"
       },
       "claw": {
        "can_id": 17,
@@ -3403,8 +3384,8 @@
        "driver": "mjbots-moteus-c1",
        "twin_image": "c1",
        "firmware_of_record": "1.0.0",
-       "folder": "bam_dev_pkgs 591928078:src/core/bam_robot_descriptions/hardware/bam_fb_v2/claw",
-       "record": "bam_dev_pkgs 591928078:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can17] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
+       "folder": "bam_dev_pkgs 75cbc8f18:src/core/bam_robot_descriptions/hardware/bam_fb_v2/claw",
+       "record": "bam_dev_pkgs 75cbc8f18:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can17] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
       }
      },
      "twin_only": {
@@ -3452,7 +3433,7 @@
      "expected_ported_commit": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e",
      "reason": "CAN id, routing and uuid measured on the shared bus for every board, the twin's image matches its profile; the firmware of record (folder identity.firmware) is NOT shown: the twin runs a port of e158ce7. Partial until a twin of the record's image exists."
     },
-    "duration_s": 2.8868,
+    "duration_s": 2.771,
     "budget_s": 10.0,
     "measurements": [
      {
@@ -3622,11 +3603,11 @@
     "subject": "fivebar-bench/servo",
     "title": "Board config equals the config of record",
     "stage": "identity",
-    "status": "partial",
+    "status": "pass",
     "evidence": {
      "backend": "driver_moteus SharedTwinBus of FirmwareTwinWire boards under MoteusServoPart(backend='real')",
      "deployment": "fivebar-bench",
-     "facts": "bam_dev_pkgs 5919280782d174506cc869ee53f95d10f7b6e906 (origin/main): src/core/bam_robot_descriptions/hardware/bam_fb_v2 + src/dev/bam_rack_twin/records/fivebar-bench/deployment.json, src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json",
+     "facts": "bam_dev_pkgs 75cbc8f189267c3cf51aa427d8bf4e601225d0b0 (origin/main): src/core/bam_robot_descriptions/hardware/bam_fb_v2 + src/dev/bam_rack_twin/records/fivebar-bench/deployment.json, src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json",
      "faults": [],
      "injected": [],
      "boards": {
@@ -3636,8 +3617,8 @@
        "driver": "mjbots-moteus-r4-11",
        "twin_image": "r4.11",
        "firmware_of_record": "1.1.2",
-       "folder": "bam_dev_pkgs 591928078:src/core/bam_robot_descriptions/hardware/bam_fb_v2/j1",
-       "record": "bam_dev_pkgs 591928078:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can11] (conf get, read-only, 2026-11-21T03:44:21Z (python -m bam_rack_twin.hardware config-record))"
+       "folder": "bam_dev_pkgs 75cbc8f18:src/core/bam_robot_descriptions/hardware/bam_fb_v2/j1",
+       "record": "bam_dev_pkgs 75cbc8f18:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can11] (conf get, read-only, 2026-11-21T03:44:21Z (python -m bam_rack_twin.hardware config-record))"
       },
       "j2": {
        "can_id": 12,
@@ -3645,8 +3626,8 @@
        "driver": "mjbots-moteus-r4-11",
        "twin_image": "r4.11",
        "firmware_of_record": "1.0.0",
-       "folder": "bam_dev_pkgs 591928078:src/core/bam_robot_descriptions/hardware/bam_fb_v2/j2",
-       "record": "bam_dev_pkgs 591928078:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can12] (conf get, read-only, 2026-11-22T17:04:48Z (python -m bam_rack_twin.hardware config-record))"
+       "folder": "bam_dev_pkgs 75cbc8f18:src/core/bam_robot_descriptions/hardware/bam_fb_v2/j2",
+       "record": "bam_dev_pkgs 75cbc8f18:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can12] (conf get, read-only, 2026-11-22T17:04:48Z (python -m bam_rack_twin.hardware config-record))"
       },
       "c1": {
        "can_id": 13,
@@ -3654,8 +3635,8 @@
        "driver": "mjbots-moteus-r4-11",
        "twin_image": "r4.11",
        "firmware_of_record": "1.1.2",
-       "folder": "bam_dev_pkgs 591928078:src/core/bam_robot_descriptions/hardware/bam_fb_v2/c1",
-       "record": "bam_dev_pkgs 591928078:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can13] (conf get, read-only, 2026-11-22T17:04:50Z (python -m bam_rack_twin.hardware config-record))"
+       "folder": "bam_dev_pkgs 75cbc8f18:src/core/bam_robot_descriptions/hardware/bam_fb_v2/c1",
+       "record": "bam_dev_pkgs 75cbc8f18:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can13] (conf get, read-only, 2026-11-22T17:04:50Z (python -m bam_rack_twin.hardware config-record))"
       },
       "claw": {
        "can_id": 17,
@@ -3663,8 +3644,8 @@
        "driver": "mjbots-moteus-c1",
        "twin_image": "c1",
        "firmware_of_record": "1.0.0",
-       "folder": "bam_dev_pkgs 591928078:src/core/bam_robot_descriptions/hardware/bam_fb_v2/claw",
-       "record": "bam_dev_pkgs 591928078:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can17] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
+       "folder": "bam_dev_pkgs 75cbc8f18:src/core/bam_robot_descriptions/hardware/bam_fb_v2/claw",
+       "record": "bam_dev_pkgs 75cbc8f18:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can17] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
       }
      },
      "twin_only": {
@@ -3676,16 +3657,10 @@
       "adapter": "the boards' frames travel on SharedTwinBus; the fdcanusb itself is not twinned here"
      },
      "diff": {},
-     "keys_not_declared": {
-      "claw": [
-       "position_max",
-       "position_min"
-      ]
-     },
-     "scope": "config-check's 16 keys per board; firmware is S1's",
-     "reason": "the records do not declare: {'claw': ['position_max', 'position_min']}"
+     "keys_not_declared": {},
+     "scope": "config-check's 16 keys per board; firmware is S1's"
     },
-    "duration_s": 1.0279,
+    "duration_s": 1.0096,
     "budget_s": 15.0,
     "measurements": [
      {
@@ -4138,19 +4113,19 @@
      },
      {
       "name": "claw: servopos.position_min",
-      "value": NaN,
+      "value": "unbounded",
       "unit": "",
       "low": null,
       "high": null,
-      "outcome": "not_run"
+      "outcome": "pass"
      },
      {
       "name": "claw: servopos.position_max",
-      "value": NaN,
+      "value": "unbounded",
       "unit": "",
       "low": null,
       "high": null,
-      "outcome": "not_run"
+      "outcome": "pass"
      },
      {
       "name": "claw: motor.Kv",
@@ -4207,11 +4182,11 @@
     "subject": "fivebar-bench",
     "title": "Every board on its bus id with the config of record",
     "stage": "identity",
-    "status": "partial",
+    "status": "pass",
     "evidence": {
      "backend": "driver_moteus SharedTwinBus of FirmwareTwinWire boards under MoteusServoPart(backend='real')",
      "deployment": "fivebar-bench",
-     "facts": "bam_dev_pkgs 5919280782d174506cc869ee53f95d10f7b6e906 (origin/main): src/core/bam_robot_descriptions/hardware/bam_fb_v2 + src/dev/bam_rack_twin/records/fivebar-bench/deployment.json, src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json",
+     "facts": "bam_dev_pkgs 75cbc8f189267c3cf51aa427d8bf4e601225d0b0 (origin/main): src/core/bam_robot_descriptions/hardware/bam_fb_v2 + src/dev/bam_rack_twin/records/fivebar-bench/deployment.json, src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json",
      "faults": [],
      "injected": [],
      "boards": {
@@ -4221,8 +4196,8 @@
        "driver": "mjbots-moteus-r4-11",
        "twin_image": "r4.11",
        "firmware_of_record": "1.1.2",
-       "folder": "bam_dev_pkgs 591928078:src/core/bam_robot_descriptions/hardware/bam_fb_v2/j1",
-       "record": "bam_dev_pkgs 591928078:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can11] (conf get, read-only, 2026-11-21T03:44:21Z (python -m bam_rack_twin.hardware config-record))"
+       "folder": "bam_dev_pkgs 75cbc8f18:src/core/bam_robot_descriptions/hardware/bam_fb_v2/j1",
+       "record": "bam_dev_pkgs 75cbc8f18:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can11] (conf get, read-only, 2026-11-21T03:44:21Z (python -m bam_rack_twin.hardware config-record))"
       },
       "j2": {
        "can_id": 12,
@@ -4230,8 +4205,8 @@
        "driver": "mjbots-moteus-r4-11",
        "twin_image": "r4.11",
        "firmware_of_record": "1.0.0",
-       "folder": "bam_dev_pkgs 591928078:src/core/bam_robot_descriptions/hardware/bam_fb_v2/j2",
-       "record": "bam_dev_pkgs 591928078:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can12] (conf get, read-only, 2026-11-22T17:04:48Z (python -m bam_rack_twin.hardware config-record))"
+       "folder": "bam_dev_pkgs 75cbc8f18:src/core/bam_robot_descriptions/hardware/bam_fb_v2/j2",
+       "record": "bam_dev_pkgs 75cbc8f18:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can12] (conf get, read-only, 2026-11-22T17:04:48Z (python -m bam_rack_twin.hardware config-record))"
       },
       "c1": {
        "can_id": 13,
@@ -4239,8 +4214,8 @@
        "driver": "mjbots-moteus-r4-11",
        "twin_image": "r4.11",
        "firmware_of_record": "1.1.2",
-       "folder": "bam_dev_pkgs 591928078:src/core/bam_robot_descriptions/hardware/bam_fb_v2/c1",
-       "record": "bam_dev_pkgs 591928078:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can13] (conf get, read-only, 2026-11-22T17:04:50Z (python -m bam_rack_twin.hardware config-record))"
+       "folder": "bam_dev_pkgs 75cbc8f18:src/core/bam_robot_descriptions/hardware/bam_fb_v2/c1",
+       "record": "bam_dev_pkgs 75cbc8f18:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can13] (conf get, read-only, 2026-11-22T17:04:50Z (python -m bam_rack_twin.hardware config-record))"
       },
       "claw": {
        "can_id": 17,
@@ -4248,8 +4223,8 @@
        "driver": "mjbots-moteus-c1",
        "twin_image": "c1",
        "firmware_of_record": "1.0.0",
-       "folder": "bam_dev_pkgs 591928078:src/core/bam_robot_descriptions/hardware/bam_fb_v2/claw",
-       "record": "bam_dev_pkgs 591928078:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can17] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
+       "folder": "bam_dev_pkgs 75cbc8f18:src/core/bam_robot_descriptions/hardware/bam_fb_v2/claw",
+       "record": "bam_dev_pkgs 75cbc8f18:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can17] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
       }
      },
      "twin_only": {
@@ -4286,10 +4261,9 @@
        }
       ]
      },
-     "diff": {},
-     "reason": "every board answers its CAN id alone with its uuid of record; no config diff, but the records do not declare: {'claw': ['position_max', 'position_min']}"
+     "diff": {}
     },
-    "duration_s": 1.1302,
+    "duration_s": 1.0046,
     "budget_s": 30.0,
     "measurements": [
      {
@@ -4354,7 +4328,7 @@
       "unit": "",
       "low": 0,
       "high": 0,
-      "outcome": "not_run"
+      "outcome": "pass"
      }
     ]
    },
@@ -4593,7 +4567,7 @@
    "station": "fivebar-bench (twin)",
    "serial": null
   },
-  "verdict_reason": "3 partial; 18 not run",
+  "verdict_reason": "1 partial; 18 not run",
   "only": [
    "servo.S1",
    "servo.S2",
@@ -4605,10 +4579,10 @@
   "deployment": "fivebar-bench",
   "rung": "arm",
   "model": "arm",
-  "stamp": "2026-12-11T04-51-54.754212Z",
+  "stamp": "2026-12-11T05-06-55.778911Z",
   "mode": "twin",
   "verdict": "amber",
-  "duration_s": 51.055,
+  "duration_s": 37.13,
   "budget_s": 30.0,
   "counts": {
    "pass": 1,
@@ -4662,7 +4636,7 @@
     "evidence": {
      "backend": "driver_moteus SharedTwinBus of FirmwareTwinWire boards under MoteusServoPart(backend='real')",
      "deployment": "fivebar-bench",
-     "facts": "bam_dev_pkgs 5919280782d174506cc869ee53f95d10f7b6e906 (origin/main): src/core/bam_robot_descriptions/hardware/bam_fb_v2 + src/dev/bam_rack_twin/records/fivebar-bench/deployment.json, src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json",
+     "facts": "bam_dev_pkgs 75cbc8f189267c3cf51aa427d8bf4e601225d0b0 (origin/main): src/core/bam_robot_descriptions/hardware/bam_fb_v2 + src/dev/bam_rack_twin/records/fivebar-bench/deployment.json, src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json",
      "faults": [],
      "injected": [],
      "boards": {
@@ -4672,8 +4646,8 @@
        "driver": "mjbots-moteus-r4-11",
        "twin_image": "r4.11",
        "firmware_of_record": "1.1.2",
-       "folder": "bam_dev_pkgs 591928078:src/core/bam_robot_descriptions/hardware/bam_fb_v2/j1",
-       "record": "bam_dev_pkgs 591928078:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can11] (conf get, read-only, 2026-11-21T03:44:21Z (python -m bam_rack_twin.hardware config-record))"
+       "folder": "bam_dev_pkgs 75cbc8f18:src/core/bam_robot_descriptions/hardware/bam_fb_v2/j1",
+       "record": "bam_dev_pkgs 75cbc8f18:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can11] (conf get, read-only, 2026-11-21T03:44:21Z (python -m bam_rack_twin.hardware config-record))"
       },
       "j2": {
        "can_id": 12,
@@ -4681,8 +4655,8 @@
        "driver": "mjbots-moteus-r4-11",
        "twin_image": "r4.11",
        "firmware_of_record": "1.0.0",
-       "folder": "bam_dev_pkgs 591928078:src/core/bam_robot_descriptions/hardware/bam_fb_v2/j2",
-       "record": "bam_dev_pkgs 591928078:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can12] (conf get, read-only, 2026-11-22T17:04:48Z (python -m bam_rack_twin.hardware config-record))"
+       "folder": "bam_dev_pkgs 75cbc8f18:src/core/bam_robot_descriptions/hardware/bam_fb_v2/j2",
+       "record": "bam_dev_pkgs 75cbc8f18:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can12] (conf get, read-only, 2026-11-22T17:04:48Z (python -m bam_rack_twin.hardware config-record))"
       },
       "c1": {
        "can_id": 13,
@@ -4690,8 +4664,8 @@
        "driver": "mjbots-moteus-r4-11",
        "twin_image": "r4.11",
        "firmware_of_record": "1.1.2",
-       "folder": "bam_dev_pkgs 591928078:src/core/bam_robot_descriptions/hardware/bam_fb_v2/c1",
-       "record": "bam_dev_pkgs 591928078:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can13] (conf get, read-only, 2026-11-22T17:04:50Z (python -m bam_rack_twin.hardware config-record))"
+       "folder": "bam_dev_pkgs 75cbc8f18:src/core/bam_robot_descriptions/hardware/bam_fb_v2/c1",
+       "record": "bam_dev_pkgs 75cbc8f18:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can13] (conf get, read-only, 2026-11-22T17:04:50Z (python -m bam_rack_twin.hardware config-record))"
       },
       "claw": {
        "can_id": 17,
@@ -4699,8 +4673,8 @@
        "driver": "mjbots-moteus-c1",
        "twin_image": "c1",
        "firmware_of_record": "1.0.0",
-       "folder": "bam_dev_pkgs 591928078:src/core/bam_robot_descriptions/hardware/bam_fb_v2/claw",
-       "record": "bam_dev_pkgs 591928078:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can17] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
+       "folder": "bam_dev_pkgs 75cbc8f18:src/core/bam_robot_descriptions/hardware/bam_fb_v2/claw",
+       "record": "bam_dev_pkgs 75cbc8f18:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can17] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
       }
      },
      "twin_only": {
@@ -4739,7 +4713,7 @@
      },
      "scope": "each board's encoder against its own plant, expected the record's output_sign (+1 and -1 boards both present); the description's board-to-joint sign is the host's map and is reported, not judged, on a one-joint plant"
     },
-    "duration_s": 5.2939,
+    "duration_s": 4.387,
     "budget_s": 30.0,
     "measurements": [
      {
@@ -5073,10 +5047,10 @@
   "deployment": "fivebar-bench",
   "rung": "arm",
   "model": "arm",
-  "stamp": "2026-12-11T04-52-04.393461Z",
+  "stamp": "2026-12-11T05-07-02.257005Z",
   "mode": "twin",
   "verdict": "amber",
-  "duration_s": 9.603,
+  "duration_s": 6.434,
   "budget_s": 20.0,
   "counts": {
    "pass": 1,
@@ -5166,7 +5140,7 @@
     "evidence": {
      "backend": "driver_moteus SharedTwinBus of FirmwareTwinWire boards under MoteusServoPart(backend='real')",
      "deployment": "fivebar-bench",
-     "facts": "bam_dev_pkgs 5919280782d174506cc869ee53f95d10f7b6e906 (origin/main): src/core/bam_robot_descriptions/hardware/bam_fb_v2 + src/dev/bam_rack_twin/records/fivebar-bench/deployment.json, src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json",
+     "facts": "bam_dev_pkgs 75cbc8f189267c3cf51aa427d8bf4e601225d0b0 (origin/main): src/core/bam_robot_descriptions/hardware/bam_fb_v2 + src/dev/bam_rack_twin/records/fivebar-bench/deployment.json, src/dev/bam_rack_twin/records/bam-fb-arm/deployment.json",
      "faults": [],
      "injected": [],
      "boards": {
@@ -5176,8 +5150,8 @@
        "driver": "mjbots-moteus-r4-11",
        "twin_image": "r4.11",
        "firmware_of_record": "1.1.2",
-       "folder": "bam_dev_pkgs 591928078:src/core/bam_robot_descriptions/hardware/bam_fb_v2/j1",
-       "record": "bam_dev_pkgs 591928078:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can11] (conf get, read-only, 2026-11-21T03:44:21Z (python -m bam_rack_twin.hardware config-record))"
+       "folder": "bam_dev_pkgs 75cbc8f18:src/core/bam_robot_descriptions/hardware/bam_fb_v2/j1",
+       "record": "bam_dev_pkgs 75cbc8f18:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can11] (conf get, read-only, 2026-11-21T03:44:21Z (python -m bam_rack_twin.hardware config-record))"
       },
       "j2": {
        "can_id": 12,
@@ -5185,8 +5159,8 @@
        "driver": "mjbots-moteus-r4-11",
        "twin_image": "r4.11",
        "firmware_of_record": "1.0.0",
-       "folder": "bam_dev_pkgs 591928078:src/core/bam_robot_descriptions/hardware/bam_fb_v2/j2",
-       "record": "bam_dev_pkgs 591928078:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can12] (conf get, read-only, 2026-11-22T17:04:48Z (python -m bam_rack_twin.hardware config-record))"
+       "folder": "bam_dev_pkgs 75cbc8f18:src/core/bam_robot_descriptions/hardware/bam_fb_v2/j2",
+       "record": "bam_dev_pkgs 75cbc8f18:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can12] (conf get, read-only, 2026-11-22T17:04:48Z (python -m bam_rack_twin.hardware config-record))"
       },
       "c1": {
        "can_id": 13,
@@ -5194,8 +5168,8 @@
        "driver": "mjbots-moteus-r4-11",
        "twin_image": "r4.11",
        "firmware_of_record": "1.1.2",
-       "folder": "bam_dev_pkgs 591928078:src/core/bam_robot_descriptions/hardware/bam_fb_v2/c1",
-       "record": "bam_dev_pkgs 591928078:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can13] (conf get, read-only, 2026-11-22T17:04:50Z (python -m bam_rack_twin.hardware config-record))"
+       "folder": "bam_dev_pkgs 75cbc8f18:src/core/bam_robot_descriptions/hardware/bam_fb_v2/c1",
+       "record": "bam_dev_pkgs 75cbc8f18:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can13] (conf get, read-only, 2026-11-22T17:04:50Z (python -m bam_rack_twin.hardware config-record))"
       },
       "claw": {
        "can_id": 17,
@@ -5203,8 +5177,8 @@
        "driver": "mjbots-moteus-c1",
        "twin_image": "c1",
        "firmware_of_record": "1.0.0",
-       "folder": "bam_dev_pkgs 591928078:src/core/bam_robot_descriptions/hardware/bam_fb_v2/claw",
-       "record": "bam_dev_pkgs 591928078:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can17] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
+       "folder": "bam_dev_pkgs 75cbc8f18:src/core/bam_robot_descriptions/hardware/bam_fb_v2/claw",
+       "record": "bam_dev_pkgs 75cbc8f18:src/dev/bam_rack_twin/records/fivebar-bench/deployment.json components[can17] (staged 2026-11-15T19:15:00Z: the record's previous config with servo.default_timeout_s 0.2 (hardware/fullarm_watchdog.py applies it; RAM first, flash with the arm stopped))"
       }
      },
      "twin_only": {
@@ -5243,7 +5217,7 @@
      },
      "rule": "a fault code outside 96-105 or mode 1/11, a lost reply or a refused command fails"
     },
-    "duration_s": 9.1753,
+    "duration_s": 6.085,
     "budget_s": 20.0,
     "measurements": [
      {
