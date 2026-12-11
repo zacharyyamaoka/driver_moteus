@@ -38,9 +38,11 @@ pytest.importorskip("robot_models")
 from robot_drivers import SERVO  # noqa: E402
 from robot_drivers.driver_rulers import DriverRulers  # noqa: E402
 from robot_drivers.driver_spec import DriverSpec, ignore_step  # noqa: E402
+from robot_drivers.ladder import MessageCodec  # noqa: E402
 from robot_msgs.control import ServoSettings  # noqa: E402
 
 from driver_moteus import FirmwareTwin, MoteusConfig, MoteusPidConfig, RigidJointModel, VirtualClock, replay  # noqa: E402
+from driver_moteus.codec import MoteusCodec, standard_samples  # noqa: E402
 from driver_moteus.conf_table import DEFAULT_IMAGE  # noqa: E402
 from driver_moteus.part import MoteusServoPart  # noqa: E402
 
@@ -82,6 +84,16 @@ def replay_doctored() -> list[replay.Mismatch]:
     return replay.replay(replace(session, steps=tuple(steps)))
 
 
+def d1_codec(make_part) -> MessageCodec:
+    """D1 (``DriverSpec.messages``): ``driver_moteus.codec`` for the twin's own board (its conf and gains, snapshotted by
+    ``MoteusCodec.for_board``), over one of each SERVO standard message (``codec.standard_samples``). WHY the twin's
+    board and not a fixed one: the scales (stiffness as a fraction of kp, the sensable max_effort) are the board's."""
+
+    twin = make_part().twin
+    codec = MoteusCodec.for_board({"hinge": twin.can_id}, twin.board.conf, twin.board.config)
+    return MessageCodec(samples=standard_samples(codec), to_vendor=codec.to_vendor, from_vendor=codec.from_vendor)
+
+
 SPEC = DriverSpec(
     name="moteus firmware twin (r4.11 CAN 11 image)",
     contract=SERVO,
@@ -96,6 +108,7 @@ SPEC = DriverSpec(
     change=ServoSettings(max_velocity=250.0 * 2.0 * math.pi),
     refused=ServoSettings(max_effort=1e6),
     inner=moteus_inner_joint,  # inner_contract defaults from SERVO: JOINT_MODEL
+    messages=d1_codec(moteus_twin_part),
 )
 
 
@@ -118,7 +131,7 @@ def c1_inner_joint():
 # WHY no replay here: the recorded sessions are the r4.11 CAN 11 board's (SPEC above replays them); no c1 session is
 # recorded yet, so D2 skips for this spec, saying so, rather than replay another board's wire.
 SPEC_C1 = replace(SPEC, name="moteus firmware twin (c1 image)", parts={"twin": c1_twin_part}, replay_bundle=None,
-                  replay=None, doctored_replay=None, inner=c1_inner_joint)
+                  replay=None, doctored_replay=None, inner=c1_inner_joint, messages=d1_codec(c1_twin_part))
 
 
 class TestMoteusC1DriverRulers(DriverRulers):
