@@ -31,10 +31,31 @@ _REGISTER_NAMES = {0x020: "position", 0x021: "velocity", 0x022: "feedforward", 0
                    0x025: "maximum_torque", 0x027: "watchdog_timeout", 0x02B: "ilimit_scale"}
 
 
+# fw/git_info.h at the revision ported in firmware.py. The wire reports the twin's
+# source revision so a simulation can verify its image independently of a physical board.
+PORTED_FIRMWARE_REVISION = "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e"
+# mjlib binary schema for GitInfo: object, hash (uint8[20]), dirty (bool), timestamp (uint64).
+_GIT_SCHEMA = (
+    b"\x10\x00"
+    b"\x00\x04hash\x00\x13\x14\x04\x01\x00"
+    b"\x00\x05dirty\x00\x02\x00"
+    b"\x00\x09timestamp\x00\x04\x08\x00"
+    b"\x00\x00\x00\x00\x00"
+)
+
+
+def _telemetry_blob(announcement: bytes, payload: bytes) -> bytes:
+    return announcement + b"\r\n" + struct.pack("<I", len(payload)) + payload
+
+
 class FirmwareTwinWire:
     """One firmware-twin board behind a moteus transport's ``cycle`` / ``write`` (module docstring)."""
 
-    def __init__(self, twin: MoteusServoTwin, *, period_s: float = 0.01) -> None:
+    def __init__(self, twin: MoteusServoTwin, *, period_s: float = 0.01,
+                 firmware_git_hash: str = PORTED_FIRMWARE_REVISION) -> None:
+        self._firmware_hash = bytes.fromhex(firmware_git_hash)
+        if len(self._firmware_hash) != 20:
+            raise ValueError("firmware_git_hash must encode a 20-byte Git revision")
         self.twin = twin
         self.period_s = float(period_s)
         self.clock = twin.clock
@@ -58,7 +79,11 @@ class FirmwareTwinWire:
                 except Exception:  # noqa: BLE001
                     answer = b"ERR unknown group"
                 self._console_out += answer + b"\r\n"
-            elif line.startswith(b"tel stop"):
+            elif line == b"tel schema git":
+                self._console_out += _telemetry_blob(b"schema git", _GIT_SCHEMA)
+            elif line == b"tel get git":
+                self._console_out += _telemetry_blob(b"emit git", self._firmware_hash + struct.pack("<?Q", False, 0))
+            elif line == b"tel fmt git 0" or line.startswith(b"tel stop"):
                 self._console_out += b"OK\r\n"
             elif line:
                 self._console_out += b"ERR unknown command\r\n"
