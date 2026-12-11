@@ -1,0 +1,2758 @@
+{
+ "schema": "driver_moteus/rack-twin-controls/1",
+ "deployment": "one-dof-test-rack",
+ "scenario": "installed",
+ "ok": true,
+ "rows": [
+  {
+   "gate": "shoulder_pendulum.servo.S1",
+   "nominal": "partial",
+   "fault": "the slot's twin board answers on another CAN id (the next id no board on its bus uses)",
+   "fault_id": "shoulder_pendulum.servo.S1",
+   "under_fault": "fail",
+   "control_red": true,
+   "nominal_answer": {
+    "status": "partial",
+    "measurements": [
+     {
+      "name": "answered_on_can_id",
+      "value": 11,
+      "unit": "",
+      "low": 11,
+      "high": 11,
+      "outcome": "pass"
+     },
+     {
+      "name": "query_reply_position_rad",
+      "value": 0.0,
+      "unit": "rad",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "replies_to_can_11_on_the_shared_bus",
+      "value": 1,
+      "unit": "",
+      "low": 1,
+      "high": 1,
+      "outcome": "pass"
+     },
+     {
+      "name": "replies_to_free_can_12",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "board_uuid_vs_record",
+      "value": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "twin_git_hash_vs_profile",
+      "value": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "firmware_of_record_1.1.2_657b5c5",
+      "value": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "not_run"
+     }
+    ],
+    "evidence": {
+     "backend": "driver_moteus SharedTwinBus of FirmwareTwinWire boards under MoteusServoPart(backend='real')",
+     "record": "/archive/datasets/bam_rig/rack_2026-12-02/acceptance_laned/record/deployment_origin_main_da4b6c24a.json",
+     "faults": [],
+     "injected": [],
+     "slot": "shoulder_pendulum",
+     "component": "can11",
+     "can_id": 11,
+     "adapter_serial": "272813EF",
+     "record_uuid": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+     "record_board": "moteus-r4.11",
+     "twin_image": "r4.11",
+     "record_motor": "JMC 60ASM200 (inferred) + StepperOnline AD60-G10-D14 10:1",
+     "twin_only": {
+      "uuid": "provisioned: the twin board answers the record's uuid e68d08fb-bc19-4e80-9d59-26e1c9624cde (FirmwareTwinWire board_uuid, the way a real board's uuid is burned in); the twin does not derive it",
+      "firmware": "the twin runs a port of moteus e158ce7 (data/twin_firmware_profile.json), not the record's 1.1.2 (657b5c5); fw/bldc_servo_control.h differs in 44 lines",
+      "board_variant": "twinned with the 'r4.11' board image (conf_table.BOARD_IMAGES): record driver 'moteus-r4.11'. The image sets the board's config table (current-sense clamp, defaults); its voltage rating and power stage are not simulated",
+      "config_of_record": "written onto the twin board (conf set, as a commissioning config-write); S2 reads it back",
+      "other_config": "every key not in the record's moteus_config is the board image's default",
+      "plant": "inertia: record inertia_prior_kg_m2 0.01313 (datasheet rotor + gearbox band + unweighed link, 'prior, not identified'); gravity: CAD v1 one_dof_arm 1.99 kg x 9.81 x 0.217 m (inertia used 0.01313 kg.m^2, gravity 4.236 N.m); Coulomb and damping 0 (fits are M2); starts at rest at its gravity bottom",
+      "bus_voltage_v": "24 V constant (twin default; the rack's own 24 V supply since 2026-12-02 per sim2real; the record's bus_voltage_window_v [30.0, 44.0] is older); no regen",
+      "adapter": "FdcanusbPart.twin(serial 272813EF): its text line (can status, conf get can.*) only; the boards' frames travel on SharedTwinBus, not through the adapter twin, and no bus timing or arbitration is modelled"
+     },
+     "id_bracket": {},
+     "answering_ids": [
+      11
+     ],
+     "stray_reply_ids": [],
+     "identity_reported": {
+      "uuid": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+      "git_hash": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e",
+      "release": null,
+      "error": null
+     },
+     "record_firmware": "1.1.2",
+     "record_firmware_git": "657b5c5",
+     "expected_ported_commit": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e",
+     "reason": "CAN id and routing measured on the shared bus, uuid against the record, and the twin's image matches its profile; the firmware of record (1.1.2, 657b5c5) is NOT shown: the twin runs a port of e158ce7, which differs from 657b5c5 (twin_only.firmware). Partial until a twin of the record's image exists."
+    },
+    "duration_s": 1.1638
+   },
+   "fault_answer": {
+    "status": "fail",
+    "evidence": {
+     "backend": "driver_moteus SharedTwinBus of FirmwareTwinWire boards under MoteusServoPart(backend='real')",
+     "record": "/archive/datasets/bam_rig/rack_2026-12-02/acceptance_laned/record/deployment_origin_main_da4b6c24a.json",
+     "faults": [
+      "shoulder_pendulum.servo.S1"
+     ],
+     "injected": [
+      "the slot's twin board answers on another CAN id (the next id no board on its bus uses)"
+     ],
+     "slot": "shoulder_pendulum",
+     "component": "can11",
+     "can_id": 11,
+     "adapter_serial": "272813EF",
+     "record_uuid": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+     "record_board": "moteus-r4.11",
+     "twin_image": "r4.11",
+     "record_motor": "JMC 60ASM200 (inferred) + StepperOnline AD60-G10-D14 10:1",
+     "twin_only": {
+      "uuid": "provisioned: the twin board answers the record's uuid e68d08fb-bc19-4e80-9d59-26e1c9624cde (FirmwareTwinWire board_uuid, the way a real board's uuid is burned in); the twin does not derive it",
+      "firmware": "the twin runs a port of moteus e158ce7 (data/twin_firmware_profile.json), not the record's 1.1.2 (657b5c5); fw/bldc_servo_control.h differs in 44 lines",
+      "board_variant": "twinned with the 'r4.11' board image (conf_table.BOARD_IMAGES): record driver 'moteus-r4.11'. The image sets the board's config table (current-sense clamp, defaults); its voltage rating and power stage are not simulated",
+      "config_of_record": "written onto the twin board (conf set, as a commissioning config-write); S2 reads it back",
+      "other_config": "every key not in the record's moteus_config is the board image's default",
+      "plant": "inertia: record inertia_prior_kg_m2 0.01313 (datasheet rotor + gearbox band + unweighed link, 'prior, not identified'); gravity: CAD v1 one_dof_arm 1.99 kg x 9.81 x 0.217 m (inertia used 0.01313 kg.m^2, gravity 4.236 N.m); Coulomb and damping 0 (fits are M2); starts at rest at its gravity bottom",
+      "bus_voltage_v": "24 V constant (twin default; the rack's own 24 V supply since 2026-12-02 per sim2real; the record's bus_voltage_window_v [30.0, 44.0] is older); no regen",
+      "adapter": "FdcanusbPart.twin(serial 272813EF): its text line (can status, conf get can.*) only; the boards' frames travel on SharedTwinBus, not through the adapter twin, and no bus timing or arbitration is modelled"
+     },
+     "error": "TimeoutError: "
+    },
+    "duration_s": 1.7819
+   }
+  },
+  {
+   "gate": "shoulder_pendulum.servo.S1",
+   "nominal": "partial",
+   "fault": "the slot's twin board runs another image (git telemetry reports moteus 1.0.0, 6f063a9)",
+   "fault_id": "shoulder_pendulum.servo.S1.image",
+   "under_fault": "fail",
+   "control_red": true,
+   "nominal_answer": {
+    "status": "partial",
+    "measurements": [
+     {
+      "name": "answered_on_can_id",
+      "value": 11,
+      "unit": "",
+      "low": 11,
+      "high": 11,
+      "outcome": "pass"
+     },
+     {
+      "name": "query_reply_position_rad",
+      "value": 0.0,
+      "unit": "rad",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "replies_to_can_11_on_the_shared_bus",
+      "value": 1,
+      "unit": "",
+      "low": 1,
+      "high": 1,
+      "outcome": "pass"
+     },
+     {
+      "name": "replies_to_free_can_12",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "board_uuid_vs_record",
+      "value": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "twin_git_hash_vs_profile",
+      "value": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "firmware_of_record_1.1.2_657b5c5",
+      "value": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "not_run"
+     }
+    ],
+    "evidence": {
+     "backend": "driver_moteus SharedTwinBus of FirmwareTwinWire boards under MoteusServoPart(backend='real')",
+     "record": "/archive/datasets/bam_rig/rack_2026-12-02/acceptance_laned/record/deployment_origin_main_da4b6c24a.json",
+     "faults": [],
+     "injected": [],
+     "slot": "shoulder_pendulum",
+     "component": "can11",
+     "can_id": 11,
+     "adapter_serial": "272813EF",
+     "record_uuid": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+     "record_board": "moteus-r4.11",
+     "twin_image": "r4.11",
+     "record_motor": "JMC 60ASM200 (inferred) + StepperOnline AD60-G10-D14 10:1",
+     "twin_only": {
+      "uuid": "provisioned: the twin board answers the record's uuid e68d08fb-bc19-4e80-9d59-26e1c9624cde (FirmwareTwinWire board_uuid, the way a real board's uuid is burned in); the twin does not derive it",
+      "firmware": "the twin runs a port of moteus e158ce7 (data/twin_firmware_profile.json), not the record's 1.1.2 (657b5c5); fw/bldc_servo_control.h differs in 44 lines",
+      "board_variant": "twinned with the 'r4.11' board image (conf_table.BOARD_IMAGES): record driver 'moteus-r4.11'. The image sets the board's config table (current-sense clamp, defaults); its voltage rating and power stage are not simulated",
+      "config_of_record": "written onto the twin board (conf set, as a commissioning config-write); S2 reads it back",
+      "other_config": "every key not in the record's moteus_config is the board image's default",
+      "plant": "inertia: record inertia_prior_kg_m2 0.01313 (datasheet rotor + gearbox band + unweighed link, 'prior, not identified'); gravity: CAD v1 one_dof_arm 1.99 kg x 9.81 x 0.217 m (inertia used 0.01313 kg.m^2, gravity 4.236 N.m); Coulomb and damping 0 (fits are M2); starts at rest at its gravity bottom",
+      "bus_voltage_v": "24 V constant (twin default; the rack's own 24 V supply since 2026-12-02 per sim2real; the record's bus_voltage_window_v [30.0, 44.0] is older); no regen",
+      "adapter": "FdcanusbPart.twin(serial 272813EF): its text line (can status, conf get can.*) only; the boards' frames travel on SharedTwinBus, not through the adapter twin, and no bus timing or arbitration is modelled"
+     },
+     "id_bracket": {},
+     "answering_ids": [
+      11
+     ],
+     "stray_reply_ids": [],
+     "identity_reported": {
+      "uuid": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+      "git_hash": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e",
+      "release": null,
+      "error": null
+     },
+     "record_firmware": "1.1.2",
+     "record_firmware_git": "657b5c5",
+     "expected_ported_commit": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e",
+     "reason": "CAN id and routing measured on the shared bus, uuid against the record, and the twin's image matches its profile; the firmware of record (1.1.2, 657b5c5) is NOT shown: the twin runs a port of e158ce7, which differs from 657b5c5 (twin_only.firmware). Partial until a twin of the record's image exists."
+    },
+    "duration_s": 1.1638
+   },
+   "fault_answer": {
+    "status": "fail",
+    "measurements": [
+     {
+      "name": "answered_on_can_id",
+      "value": 11,
+      "unit": "",
+      "low": 11,
+      "high": 11,
+      "outcome": "pass"
+     },
+     {
+      "name": "query_reply_position_rad",
+      "value": 0.0,
+      "unit": "rad",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "replies_to_can_11_on_the_shared_bus",
+      "value": 1,
+      "unit": "",
+      "low": 1,
+      "high": 1,
+      "outcome": "pass"
+     },
+     {
+      "name": "replies_to_free_can_12",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "board_uuid_vs_record",
+      "value": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "twin_git_hash_vs_profile",
+      "value": "6f063a90a97012dc9f6ccc420390c5a6cc55fac7",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "fail"
+     },
+     {
+      "name": "firmware_of_record_1.1.2_657b5c5",
+      "value": "6f063a90a97012dc9f6ccc420390c5a6cc55fac7",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "not_run"
+     }
+    ],
+    "evidence": {
+     "backend": "driver_moteus SharedTwinBus of FirmwareTwinWire boards under MoteusServoPart(backend='real')",
+     "record": "/archive/datasets/bam_rig/rack_2026-12-02/acceptance_laned/record/deployment_origin_main_da4b6c24a.json",
+     "faults": [
+      "shoulder_pendulum.servo.S1.image"
+     ],
+     "injected": [
+      "the slot's twin board runs another image (git telemetry reports moteus 1.0.0, 6f063a9)"
+     ],
+     "slot": "shoulder_pendulum",
+     "component": "can11",
+     "can_id": 11,
+     "adapter_serial": "272813EF",
+     "record_uuid": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+     "record_board": "moteus-r4.11",
+     "twin_image": "r4.11",
+     "record_motor": "JMC 60ASM200 (inferred) + StepperOnline AD60-G10-D14 10:1",
+     "twin_only": {
+      "uuid": "provisioned: the twin board answers the record's uuid e68d08fb-bc19-4e80-9d59-26e1c9624cde (FirmwareTwinWire board_uuid, the way a real board's uuid is burned in); the twin does not derive it",
+      "firmware": "the twin runs a port of moteus e158ce7 (data/twin_firmware_profile.json), not the record's 1.1.2 (657b5c5); fw/bldc_servo_control.h differs in 44 lines",
+      "board_variant": "twinned with the 'r4.11' board image (conf_table.BOARD_IMAGES): record driver 'moteus-r4.11'. The image sets the board's config table (current-sense clamp, defaults); its voltage rating and power stage are not simulated",
+      "config_of_record": "written onto the twin board (conf set, as a commissioning config-write); S2 reads it back",
+      "other_config": "every key not in the record's moteus_config is the board image's default",
+      "plant": "inertia: record inertia_prior_kg_m2 0.01313 (datasheet rotor + gearbox band + unweighed link, 'prior, not identified'); gravity: CAD v1 one_dof_arm 1.99 kg x 9.81 x 0.217 m (inertia used 0.01313 kg.m^2, gravity 4.236 N.m); Coulomb and damping 0 (fits are M2); starts at rest at its gravity bottom",
+      "bus_voltage_v": "24 V constant (twin default; the rack's own 24 V supply since 2026-12-02 per sim2real; the record's bus_voltage_window_v [30.0, 44.0] is older); no regen",
+      "adapter": "FdcanusbPart.twin(serial 272813EF): its text line (can status, conf get can.*) only; the boards' frames travel on SharedTwinBus, not through the adapter twin, and no bus timing or arbitration is modelled"
+     },
+     "id_bracket": {},
+     "answering_ids": [
+      11
+     ],
+     "stray_reply_ids": [],
+     "identity_reported": {
+      "uuid": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+      "git_hash": "6f063a90a97012dc9f6ccc420390c5a6cc55fac7",
+      "release": "1.0.0",
+      "error": null
+     },
+     "record_firmware": "1.1.2",
+     "record_firmware_git": "657b5c5",
+     "expected_ported_commit": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e"
+    },
+    "duration_s": 0.9489
+   }
+  },
+  {
+   "gate": "shoulder_pendulum.servo.S1",
+   "nominal": "partial",
+   "fault": "another board in the slot: a real board of the record installed in no rack slot (the slot's own previous_boards first, else the first other component with a uuid of record)",
+   "fault_id": "shoulder_pendulum.servo.S1.uuid",
+   "under_fault": "fail",
+   "control_red": true,
+   "nominal_answer": {
+    "status": "partial",
+    "measurements": [
+     {
+      "name": "answered_on_can_id",
+      "value": 11,
+      "unit": "",
+      "low": 11,
+      "high": 11,
+      "outcome": "pass"
+     },
+     {
+      "name": "query_reply_position_rad",
+      "value": 0.0,
+      "unit": "rad",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "replies_to_can_11_on_the_shared_bus",
+      "value": 1,
+      "unit": "",
+      "low": 1,
+      "high": 1,
+      "outcome": "pass"
+     },
+     {
+      "name": "replies_to_free_can_12",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "board_uuid_vs_record",
+      "value": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "twin_git_hash_vs_profile",
+      "value": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "firmware_of_record_1.1.2_657b5c5",
+      "value": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "not_run"
+     }
+    ],
+    "evidence": {
+     "backend": "driver_moteus SharedTwinBus of FirmwareTwinWire boards under MoteusServoPart(backend='real')",
+     "record": "/archive/datasets/bam_rig/rack_2026-12-02/acceptance_laned/record/deployment_origin_main_da4b6c24a.json",
+     "faults": [],
+     "injected": [],
+     "slot": "shoulder_pendulum",
+     "component": "can11",
+     "can_id": 11,
+     "adapter_serial": "272813EF",
+     "record_uuid": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+     "record_board": "moteus-r4.11",
+     "twin_image": "r4.11",
+     "record_motor": "JMC 60ASM200 (inferred) + StepperOnline AD60-G10-D14 10:1",
+     "twin_only": {
+      "uuid": "provisioned: the twin board answers the record's uuid e68d08fb-bc19-4e80-9d59-26e1c9624cde (FirmwareTwinWire board_uuid, the way a real board's uuid is burned in); the twin does not derive it",
+      "firmware": "the twin runs a port of moteus e158ce7 (data/twin_firmware_profile.json), not the record's 1.1.2 (657b5c5); fw/bldc_servo_control.h differs in 44 lines",
+      "board_variant": "twinned with the 'r4.11' board image (conf_table.BOARD_IMAGES): record driver 'moteus-r4.11'. The image sets the board's config table (current-sense clamp, defaults); its voltage rating and power stage are not simulated",
+      "config_of_record": "written onto the twin board (conf set, as a commissioning config-write); S2 reads it back",
+      "other_config": "every key not in the record's moteus_config is the board image's default",
+      "plant": "inertia: record inertia_prior_kg_m2 0.01313 (datasheet rotor + gearbox band + unweighed link, 'prior, not identified'); gravity: CAD v1 one_dof_arm 1.99 kg x 9.81 x 0.217 m (inertia used 0.01313 kg.m^2, gravity 4.236 N.m); Coulomb and damping 0 (fits are M2); starts at rest at its gravity bottom",
+      "bus_voltage_v": "24 V constant (twin default; the rack's own 24 V supply since 2026-12-02 per sim2real; the record's bus_voltage_window_v [30.0, 44.0] is older); no regen",
+      "adapter": "FdcanusbPart.twin(serial 272813EF): its text line (can status, conf get can.*) only; the boards' frames travel on SharedTwinBus, not through the adapter twin, and no bus timing or arbitration is modelled"
+     },
+     "id_bracket": {},
+     "answering_ids": [
+      11
+     ],
+     "stray_reply_ids": [],
+     "identity_reported": {
+      "uuid": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+      "git_hash": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e",
+      "release": null,
+      "error": null
+     },
+     "record_firmware": "1.1.2",
+     "record_firmware_git": "657b5c5",
+     "expected_ported_commit": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e",
+     "reason": "CAN id and routing measured on the shared bus, uuid against the record, and the twin's image matches its profile; the firmware of record (1.1.2, 657b5c5) is NOT shown: the twin runs a port of e158ce7, which differs from 657b5c5 (twin_only.firmware). Partial until a twin of the record's image exists."
+    },
+    "duration_s": 1.1638
+   },
+   "fault_answer": {
+    "status": "fail",
+    "measurements": [
+     {
+      "name": "answered_on_can_id",
+      "value": 11,
+      "unit": "",
+      "low": 11,
+      "high": 11,
+      "outcome": "pass"
+     },
+     {
+      "name": "query_reply_position_rad",
+      "value": 0.0,
+      "unit": "rad",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "replies_to_can_11_on_the_shared_bus",
+      "value": 1,
+      "unit": "",
+      "low": 1,
+      "high": 1,
+      "outcome": "pass"
+     },
+     {
+      "name": "replies_to_free_can_12",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "board_uuid_vs_record",
+      "value": "c3414184-2877-48ea-ad90-ff44da460156",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "fail"
+     },
+     {
+      "name": "twin_git_hash_vs_profile",
+      "value": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "firmware_of_record_1.1.2_657b5c5",
+      "value": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "not_run"
+     }
+    ],
+    "evidence": {
+     "backend": "driver_moteus SharedTwinBus of FirmwareTwinWire boards under MoteusServoPart(backend='real')",
+     "record": "/archive/datasets/bam_rig/rack_2026-12-02/acceptance_laned/record/deployment_origin_main_da4b6c24a.json",
+     "faults": [
+      "shoulder_pendulum.servo.S1.uuid"
+     ],
+     "injected": [
+      "another board in the slot: a real board of the record installed in no rack slot (the slot's own previous_boards first, else the first other component with a uuid of record)"
+     ],
+     "slot": "shoulder_pendulum",
+     "component": "can11",
+     "can_id": 11,
+     "adapter_serial": "272813EF",
+     "record_uuid": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+     "record_board": "moteus-r4.11",
+     "twin_image": "r4.11",
+     "record_motor": "JMC 60ASM200 (inferred) + StepperOnline AD60-G10-D14 10:1",
+     "twin_only": {
+      "uuid": "provisioned: the twin board answers the record's uuid e68d08fb-bc19-4e80-9d59-26e1c9624cde (FirmwareTwinWire board_uuid, the way a real board's uuid is burned in); the twin does not derive it",
+      "firmware": "the twin runs a port of moteus e158ce7 (data/twin_firmware_profile.json), not the record's 1.1.2 (657b5c5); fw/bldc_servo_control.h differs in 44 lines",
+      "board_variant": "twinned with the 'r4.11' board image (conf_table.BOARD_IMAGES): record driver 'moteus-r4.11'. The image sets the board's config table (current-sense clamp, defaults); its voltage rating and power stage are not simulated",
+      "config_of_record": "written onto the twin board (conf set, as a commissioning config-write); S2 reads it back",
+      "other_config": "every key not in the record's moteus_config is the board image's default",
+      "plant": "inertia: record inertia_prior_kg_m2 0.01313 (datasheet rotor + gearbox band + unweighed link, 'prior, not identified'); gravity: CAD v1 one_dof_arm 1.99 kg x 9.81 x 0.217 m (inertia used 0.01313 kg.m^2, gravity 4.236 N.m); Coulomb and damping 0 (fits are M2); starts at rest at its gravity bottom",
+      "bus_voltage_v": "24 V constant (twin default; the rack's own 24 V supply since 2026-12-02 per sim2real; the record's bus_voltage_window_v [30.0, 44.0] is older); no regen",
+      "adapter": "FdcanusbPart.twin(serial 272813EF): its text line (can status, conf get can.*) only; the boards' frames travel on SharedTwinBus, not through the adapter twin, and no bus timing or arbitration is modelled"
+     },
+     "id_bracket": {},
+     "answering_ids": [
+      11
+     ],
+     "stray_reply_ids": [],
+     "identity_reported": {
+      "uuid": "c3414184-2877-48ea-ad90-ff44da460156",
+      "git_hash": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e",
+      "release": null,
+      "error": null
+     },
+     "record_firmware": "1.1.2",
+     "record_firmware_git": "657b5c5",
+     "expected_ported_commit": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e"
+    },
+    "duration_s": 0.9505
+   }
+  },
+  {
+   "gate": "wrist_pendulum.servo.S1",
+   "nominal": "partial",
+   "fault": "the slot's twin board answers on another CAN id (the next id no board on its bus uses)",
+   "fault_id": "wrist_pendulum.servo.S1",
+   "under_fault": "fail",
+   "control_red": true,
+   "nominal_answer": {
+    "status": "partial",
+    "measurements": [
+     {
+      "name": "answered_on_can_id",
+      "value": 15,
+      "unit": "",
+      "low": 15,
+      "high": 15,
+      "outcome": "pass"
+     },
+     {
+      "name": "query_reply_position_rad",
+      "value": 0.0,
+      "unit": "rad",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "replies_to_can_15_on_the_shared_bus",
+      "value": 1,
+      "unit": "",
+      "low": 1,
+      "high": 1,
+      "outcome": "pass"
+     },
+     {
+      "name": "replies_to_free_can_16",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "board_uuid_vs_record",
+      "value": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "twin_git_hash_vs_profile",
+      "value": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "firmware_of_record_1.1.2_657b5c5",
+      "value": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "not_run"
+     }
+    ],
+    "evidence": {
+     "backend": "driver_moteus SharedTwinBus of FirmwareTwinWire boards under MoteusServoPart(backend='real')",
+     "record": "/archive/datasets/bam_rig/rack_2026-12-02/acceptance_laned/record/deployment_origin_main_da4b6c24a.json",
+     "faults": [],
+     "injected": [],
+     "slot": "wrist_pendulum",
+     "component": "can15",
+     "can_id": 15,
+     "adapter_serial": "272813EF",
+     "record_uuid": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+     "record_board": "moteus",
+     "twin_image": "c1",
+     "record_motor": "unknown GIM-family (Kv 98.9, R 0.983 ohm, 28 poles: not the GIM4305 of CAN 1/14)",
+     "twin_only": {
+      "uuid": "provisioned: the twin board answers the record's uuid 3d5b7053-3d4b-4ec5-82a6-5e78b8e27973 (FirmwareTwinWire board_uuid, the way a real board's uuid is burned in); the twin does not derive it",
+      "firmware": "the twin runs a port of moteus e158ce7 (data/twin_firmware_profile.json), not the record's 1.1.2 (657b5c5); fw/bldc_servo_control.h differs in 44 lines",
+      "board_variant": "twinned with the 'c1' board image (conf_table.BOARD_IMAGES): record driver 'moteus' names no variant; the record summary says the GIM43 plate's boards are 'moteus-c1' (written 2026-10-21; sim2real pendulum_can15 also calls CAN 15 a moteus-c1). Not read off the board. The image sets the board's config table (current-sense clamp, defaults); its voltage rating and power stage are not simulated",
+      "config_of_record": "written onto the twin board (conf set, as a commissioning config-write); S2 reads it back",
+      "other_config": "every key not in the record's moteus_config is the board image's default",
+      "plant": "gravity 0.114 N.m and com 0.065 m: record measured_2026_11_15 (bringup, not a fit); inertia = point mass G r / g (motor rotor and gear not on record) (inertia used 0.0007554 kg.m^2, gravity 0.114 N.m); Coulomb and damping 0 (fits are M2); starts at rest at its gravity bottom",
+      "bus_voltage_v": "24 V constant (twin default; the rack's own 24 V supply since 2026-12-02 per sim2real; the record's bus_voltage_window_v [30.0, 44.0] is older); no regen",
+      "adapter": "FdcanusbPart.twin(serial 272813EF): its text line (can status, conf get can.*) only; the boards' frames travel on SharedTwinBus, not through the adapter twin, and no bus timing or arbitration is modelled"
+     },
+     "id_bracket": {},
+     "answering_ids": [
+      15
+     ],
+     "stray_reply_ids": [],
+     "identity_reported": {
+      "uuid": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+      "git_hash": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e",
+      "release": null,
+      "error": null
+     },
+     "record_firmware": "1.1.2",
+     "record_firmware_git": "657b5c5",
+     "expected_ported_commit": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e",
+     "reason": "CAN id and routing measured on the shared bus, uuid against the record, and the twin's image matches its profile; the firmware of record (1.1.2, 657b5c5) is NOT shown: the twin runs a port of e158ce7, which differs from 657b5c5 (twin_only.firmware). Partial until a twin of the record's image exists."
+    },
+    "duration_s": 0.9297
+   },
+   "fault_answer": {
+    "status": "fail",
+    "evidence": {
+     "backend": "driver_moteus SharedTwinBus of FirmwareTwinWire boards under MoteusServoPart(backend='real')",
+     "record": "/archive/datasets/bam_rig/rack_2026-12-02/acceptance_laned/record/deployment_origin_main_da4b6c24a.json",
+     "faults": [
+      "wrist_pendulum.servo.S1"
+     ],
+     "injected": [
+      "the slot's twin board answers on another CAN id (the next id no board on its bus uses)"
+     ],
+     "slot": "wrist_pendulum",
+     "component": "can15",
+     "can_id": 15,
+     "adapter_serial": "272813EF",
+     "record_uuid": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+     "record_board": "moteus",
+     "twin_image": "c1",
+     "record_motor": "unknown GIM-family (Kv 98.9, R 0.983 ohm, 28 poles: not the GIM4305 of CAN 1/14)",
+     "twin_only": {
+      "uuid": "provisioned: the twin board answers the record's uuid 3d5b7053-3d4b-4ec5-82a6-5e78b8e27973 (FirmwareTwinWire board_uuid, the way a real board's uuid is burned in); the twin does not derive it",
+      "firmware": "the twin runs a port of moteus e158ce7 (data/twin_firmware_profile.json), not the record's 1.1.2 (657b5c5); fw/bldc_servo_control.h differs in 44 lines",
+      "board_variant": "twinned with the 'c1' board image (conf_table.BOARD_IMAGES): record driver 'moteus' names no variant; the record summary says the GIM43 plate's boards are 'moteus-c1' (written 2026-10-21; sim2real pendulum_can15 also calls CAN 15 a moteus-c1). Not read off the board. The image sets the board's config table (current-sense clamp, defaults); its voltage rating and power stage are not simulated",
+      "config_of_record": "written onto the twin board (conf set, as a commissioning config-write); S2 reads it back",
+      "other_config": "every key not in the record's moteus_config is the board image's default",
+      "plant": "gravity 0.114 N.m and com 0.065 m: record measured_2026_11_15 (bringup, not a fit); inertia = point mass G r / g (motor rotor and gear not on record) (inertia used 0.0007554 kg.m^2, gravity 0.114 N.m); Coulomb and damping 0 (fits are M2); starts at rest at its gravity bottom",
+      "bus_voltage_v": "24 V constant (twin default; the rack's own 24 V supply since 2026-12-02 per sim2real; the record's bus_voltage_window_v [30.0, 44.0] is older); no regen",
+      "adapter": "FdcanusbPart.twin(serial 272813EF): its text line (can status, conf get can.*) only; the boards' frames travel on SharedTwinBus, not through the adapter twin, and no bus timing or arbitration is modelled"
+     },
+     "error": "TimeoutError: "
+    },
+    "duration_s": 1.7758
+   }
+  },
+  {
+   "gate": "wrist_pendulum.servo.S1",
+   "nominal": "partial",
+   "fault": "the slot's twin board runs another image (git telemetry reports moteus 1.0.0, 6f063a9)",
+   "fault_id": "wrist_pendulum.servo.S1.image",
+   "under_fault": "fail",
+   "control_red": true,
+   "nominal_answer": {
+    "status": "partial",
+    "measurements": [
+     {
+      "name": "answered_on_can_id",
+      "value": 15,
+      "unit": "",
+      "low": 15,
+      "high": 15,
+      "outcome": "pass"
+     },
+     {
+      "name": "query_reply_position_rad",
+      "value": 0.0,
+      "unit": "rad",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "replies_to_can_15_on_the_shared_bus",
+      "value": 1,
+      "unit": "",
+      "low": 1,
+      "high": 1,
+      "outcome": "pass"
+     },
+     {
+      "name": "replies_to_free_can_16",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "board_uuid_vs_record",
+      "value": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "twin_git_hash_vs_profile",
+      "value": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "firmware_of_record_1.1.2_657b5c5",
+      "value": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "not_run"
+     }
+    ],
+    "evidence": {
+     "backend": "driver_moteus SharedTwinBus of FirmwareTwinWire boards under MoteusServoPart(backend='real')",
+     "record": "/archive/datasets/bam_rig/rack_2026-12-02/acceptance_laned/record/deployment_origin_main_da4b6c24a.json",
+     "faults": [],
+     "injected": [],
+     "slot": "wrist_pendulum",
+     "component": "can15",
+     "can_id": 15,
+     "adapter_serial": "272813EF",
+     "record_uuid": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+     "record_board": "moteus",
+     "twin_image": "c1",
+     "record_motor": "unknown GIM-family (Kv 98.9, R 0.983 ohm, 28 poles: not the GIM4305 of CAN 1/14)",
+     "twin_only": {
+      "uuid": "provisioned: the twin board answers the record's uuid 3d5b7053-3d4b-4ec5-82a6-5e78b8e27973 (FirmwareTwinWire board_uuid, the way a real board's uuid is burned in); the twin does not derive it",
+      "firmware": "the twin runs a port of moteus e158ce7 (data/twin_firmware_profile.json), not the record's 1.1.2 (657b5c5); fw/bldc_servo_control.h differs in 44 lines",
+      "board_variant": "twinned with the 'c1' board image (conf_table.BOARD_IMAGES): record driver 'moteus' names no variant; the record summary says the GIM43 plate's boards are 'moteus-c1' (written 2026-10-21; sim2real pendulum_can15 also calls CAN 15 a moteus-c1). Not read off the board. The image sets the board's config table (current-sense clamp, defaults); its voltage rating and power stage are not simulated",
+      "config_of_record": "written onto the twin board (conf set, as a commissioning config-write); S2 reads it back",
+      "other_config": "every key not in the record's moteus_config is the board image's default",
+      "plant": "gravity 0.114 N.m and com 0.065 m: record measured_2026_11_15 (bringup, not a fit); inertia = point mass G r / g (motor rotor and gear not on record) (inertia used 0.0007554 kg.m^2, gravity 0.114 N.m); Coulomb and damping 0 (fits are M2); starts at rest at its gravity bottom",
+      "bus_voltage_v": "24 V constant (twin default; the rack's own 24 V supply since 2026-12-02 per sim2real; the record's bus_voltage_window_v [30.0, 44.0] is older); no regen",
+      "adapter": "FdcanusbPart.twin(serial 272813EF): its text line (can status, conf get can.*) only; the boards' frames travel on SharedTwinBus, not through the adapter twin, and no bus timing or arbitration is modelled"
+     },
+     "id_bracket": {},
+     "answering_ids": [
+      15
+     ],
+     "stray_reply_ids": [],
+     "identity_reported": {
+      "uuid": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+      "git_hash": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e",
+      "release": null,
+      "error": null
+     },
+     "record_firmware": "1.1.2",
+     "record_firmware_git": "657b5c5",
+     "expected_ported_commit": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e",
+     "reason": "CAN id and routing measured on the shared bus, uuid against the record, and the twin's image matches its profile; the firmware of record (1.1.2, 657b5c5) is NOT shown: the twin runs a port of e158ce7, which differs from 657b5c5 (twin_only.firmware). Partial until a twin of the record's image exists."
+    },
+    "duration_s": 0.9297
+   },
+   "fault_answer": {
+    "status": "fail",
+    "measurements": [
+     {
+      "name": "answered_on_can_id",
+      "value": 15,
+      "unit": "",
+      "low": 15,
+      "high": 15,
+      "outcome": "pass"
+     },
+     {
+      "name": "query_reply_position_rad",
+      "value": 0.0,
+      "unit": "rad",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "replies_to_can_15_on_the_shared_bus",
+      "value": 1,
+      "unit": "",
+      "low": 1,
+      "high": 1,
+      "outcome": "pass"
+     },
+     {
+      "name": "replies_to_free_can_16",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "board_uuid_vs_record",
+      "value": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "twin_git_hash_vs_profile",
+      "value": "6f063a90a97012dc9f6ccc420390c5a6cc55fac7",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "fail"
+     },
+     {
+      "name": "firmware_of_record_1.1.2_657b5c5",
+      "value": "6f063a90a97012dc9f6ccc420390c5a6cc55fac7",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "not_run"
+     }
+    ],
+    "evidence": {
+     "backend": "driver_moteus SharedTwinBus of FirmwareTwinWire boards under MoteusServoPart(backend='real')",
+     "record": "/archive/datasets/bam_rig/rack_2026-12-02/acceptance_laned/record/deployment_origin_main_da4b6c24a.json",
+     "faults": [
+      "wrist_pendulum.servo.S1.image"
+     ],
+     "injected": [
+      "the slot's twin board runs another image (git telemetry reports moteus 1.0.0, 6f063a9)"
+     ],
+     "slot": "wrist_pendulum",
+     "component": "can15",
+     "can_id": 15,
+     "adapter_serial": "272813EF",
+     "record_uuid": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+     "record_board": "moteus",
+     "twin_image": "c1",
+     "record_motor": "unknown GIM-family (Kv 98.9, R 0.983 ohm, 28 poles: not the GIM4305 of CAN 1/14)",
+     "twin_only": {
+      "uuid": "provisioned: the twin board answers the record's uuid 3d5b7053-3d4b-4ec5-82a6-5e78b8e27973 (FirmwareTwinWire board_uuid, the way a real board's uuid is burned in); the twin does not derive it",
+      "firmware": "the twin runs a port of moteus e158ce7 (data/twin_firmware_profile.json), not the record's 1.1.2 (657b5c5); fw/bldc_servo_control.h differs in 44 lines",
+      "board_variant": "twinned with the 'c1' board image (conf_table.BOARD_IMAGES): record driver 'moteus' names no variant; the record summary says the GIM43 plate's boards are 'moteus-c1' (written 2026-10-21; sim2real pendulum_can15 also calls CAN 15 a moteus-c1). Not read off the board. The image sets the board's config table (current-sense clamp, defaults); its voltage rating and power stage are not simulated",
+      "config_of_record": "written onto the twin board (conf set, as a commissioning config-write); S2 reads it back",
+      "other_config": "every key not in the record's moteus_config is the board image's default",
+      "plant": "gravity 0.114 N.m and com 0.065 m: record measured_2026_11_15 (bringup, not a fit); inertia = point mass G r / g (motor rotor and gear not on record) (inertia used 0.0007554 kg.m^2, gravity 0.114 N.m); Coulomb and damping 0 (fits are M2); starts at rest at its gravity bottom",
+      "bus_voltage_v": "24 V constant (twin default; the rack's own 24 V supply since 2026-12-02 per sim2real; the record's bus_voltage_window_v [30.0, 44.0] is older); no regen",
+      "adapter": "FdcanusbPart.twin(serial 272813EF): its text line (can status, conf get can.*) only; the boards' frames travel on SharedTwinBus, not through the adapter twin, and no bus timing or arbitration is modelled"
+     },
+     "id_bracket": {},
+     "answering_ids": [
+      15
+     ],
+     "stray_reply_ids": [],
+     "identity_reported": {
+      "uuid": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+      "git_hash": "6f063a90a97012dc9f6ccc420390c5a6cc55fac7",
+      "release": "1.0.0",
+      "error": null
+     },
+     "record_firmware": "1.1.2",
+     "record_firmware_git": "657b5c5",
+     "expected_ported_commit": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e"
+    },
+    "duration_s": 0.9359
+   }
+  },
+  {
+   "gate": "wrist_pendulum.servo.S1",
+   "nominal": "partial",
+   "fault": "another board in the slot: a real board of the record installed in no rack slot (the slot's own previous_boards first, else the first other component with a uuid of record)",
+   "fault_id": "wrist_pendulum.servo.S1.uuid",
+   "under_fault": "fail",
+   "control_red": true,
+   "nominal_answer": {
+    "status": "partial",
+    "measurements": [
+     {
+      "name": "answered_on_can_id",
+      "value": 15,
+      "unit": "",
+      "low": 15,
+      "high": 15,
+      "outcome": "pass"
+     },
+     {
+      "name": "query_reply_position_rad",
+      "value": 0.0,
+      "unit": "rad",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "replies_to_can_15_on_the_shared_bus",
+      "value": 1,
+      "unit": "",
+      "low": 1,
+      "high": 1,
+      "outcome": "pass"
+     },
+     {
+      "name": "replies_to_free_can_16",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "board_uuid_vs_record",
+      "value": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "twin_git_hash_vs_profile",
+      "value": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "firmware_of_record_1.1.2_657b5c5",
+      "value": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "not_run"
+     }
+    ],
+    "evidence": {
+     "backend": "driver_moteus SharedTwinBus of FirmwareTwinWire boards under MoteusServoPart(backend='real')",
+     "record": "/archive/datasets/bam_rig/rack_2026-12-02/acceptance_laned/record/deployment_origin_main_da4b6c24a.json",
+     "faults": [],
+     "injected": [],
+     "slot": "wrist_pendulum",
+     "component": "can15",
+     "can_id": 15,
+     "adapter_serial": "272813EF",
+     "record_uuid": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+     "record_board": "moteus",
+     "twin_image": "c1",
+     "record_motor": "unknown GIM-family (Kv 98.9, R 0.983 ohm, 28 poles: not the GIM4305 of CAN 1/14)",
+     "twin_only": {
+      "uuid": "provisioned: the twin board answers the record's uuid 3d5b7053-3d4b-4ec5-82a6-5e78b8e27973 (FirmwareTwinWire board_uuid, the way a real board's uuid is burned in); the twin does not derive it",
+      "firmware": "the twin runs a port of moteus e158ce7 (data/twin_firmware_profile.json), not the record's 1.1.2 (657b5c5); fw/bldc_servo_control.h differs in 44 lines",
+      "board_variant": "twinned with the 'c1' board image (conf_table.BOARD_IMAGES): record driver 'moteus' names no variant; the record summary says the GIM43 plate's boards are 'moteus-c1' (written 2026-10-21; sim2real pendulum_can15 also calls CAN 15 a moteus-c1). Not read off the board. The image sets the board's config table (current-sense clamp, defaults); its voltage rating and power stage are not simulated",
+      "config_of_record": "written onto the twin board (conf set, as a commissioning config-write); S2 reads it back",
+      "other_config": "every key not in the record's moteus_config is the board image's default",
+      "plant": "gravity 0.114 N.m and com 0.065 m: record measured_2026_11_15 (bringup, not a fit); inertia = point mass G r / g (motor rotor and gear not on record) (inertia used 0.0007554 kg.m^2, gravity 0.114 N.m); Coulomb and damping 0 (fits are M2); starts at rest at its gravity bottom",
+      "bus_voltage_v": "24 V constant (twin default; the rack's own 24 V supply since 2026-12-02 per sim2real; the record's bus_voltage_window_v [30.0, 44.0] is older); no regen",
+      "adapter": "FdcanusbPart.twin(serial 272813EF): its text line (can status, conf get can.*) only; the boards' frames travel on SharedTwinBus, not through the adapter twin, and no bus timing or arbitration is modelled"
+     },
+     "id_bracket": {},
+     "answering_ids": [
+      15
+     ],
+     "stray_reply_ids": [],
+     "identity_reported": {
+      "uuid": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+      "git_hash": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e",
+      "release": null,
+      "error": null
+     },
+     "record_firmware": "1.1.2",
+     "record_firmware_git": "657b5c5",
+     "expected_ported_commit": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e",
+     "reason": "CAN id and routing measured on the shared bus, uuid against the record, and the twin's image matches its profile; the firmware of record (1.1.2, 657b5c5) is NOT shown: the twin runs a port of e158ce7, which differs from 657b5c5 (twin_only.firmware). Partial until a twin of the record's image exists."
+    },
+    "duration_s": 0.9297
+   },
+   "fault_answer": {
+    "status": "fail",
+    "measurements": [
+     {
+      "name": "answered_on_can_id",
+      "value": 15,
+      "unit": "",
+      "low": 15,
+      "high": 15,
+      "outcome": "pass"
+     },
+     {
+      "name": "query_reply_position_rad",
+      "value": 0.0,
+      "unit": "rad",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "replies_to_can_15_on_the_shared_bus",
+      "value": 1,
+      "unit": "",
+      "low": 1,
+      "high": 1,
+      "outcome": "pass"
+     },
+     {
+      "name": "replies_to_free_can_16",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "board_uuid_vs_record",
+      "value": "22fb62f0-0775-438d-a057-91eb1f14af57",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "fail"
+     },
+     {
+      "name": "twin_git_hash_vs_profile",
+      "value": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "firmware_of_record_1.1.2_657b5c5",
+      "value": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "not_run"
+     }
+    ],
+    "evidence": {
+     "backend": "driver_moteus SharedTwinBus of FirmwareTwinWire boards under MoteusServoPart(backend='real')",
+     "record": "/archive/datasets/bam_rig/rack_2026-12-02/acceptance_laned/record/deployment_origin_main_da4b6c24a.json",
+     "faults": [
+      "wrist_pendulum.servo.S1.uuid"
+     ],
+     "injected": [
+      "another board in the slot: a real board of the record installed in no rack slot (the slot's own previous_boards first, else the first other component with a uuid of record)"
+     ],
+     "slot": "wrist_pendulum",
+     "component": "can15",
+     "can_id": 15,
+     "adapter_serial": "272813EF",
+     "record_uuid": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+     "record_board": "moteus",
+     "twin_image": "c1",
+     "record_motor": "unknown GIM-family (Kv 98.9, R 0.983 ohm, 28 poles: not the GIM4305 of CAN 1/14)",
+     "twin_only": {
+      "uuid": "provisioned: the twin board answers the record's uuid 3d5b7053-3d4b-4ec5-82a6-5e78b8e27973 (FirmwareTwinWire board_uuid, the way a real board's uuid is burned in); the twin does not derive it",
+      "firmware": "the twin runs a port of moteus e158ce7 (data/twin_firmware_profile.json), not the record's 1.1.2 (657b5c5); fw/bldc_servo_control.h differs in 44 lines",
+      "board_variant": "twinned with the 'c1' board image (conf_table.BOARD_IMAGES): record driver 'moteus' names no variant; the record summary says the GIM43 plate's boards are 'moteus-c1' (written 2026-10-21; sim2real pendulum_can15 also calls CAN 15 a moteus-c1). Not read off the board. The image sets the board's config table (current-sense clamp, defaults); its voltage rating and power stage are not simulated",
+      "config_of_record": "written onto the twin board (conf set, as a commissioning config-write); S2 reads it back",
+      "other_config": "every key not in the record's moteus_config is the board image's default",
+      "plant": "gravity 0.114 N.m and com 0.065 m: record measured_2026_11_15 (bringup, not a fit); inertia = point mass G r / g (motor rotor and gear not on record) (inertia used 0.0007554 kg.m^2, gravity 0.114 N.m); Coulomb and damping 0 (fits are M2); starts at rest at its gravity bottom",
+      "bus_voltage_v": "24 V constant (twin default; the rack's own 24 V supply since 2026-12-02 per sim2real; the record's bus_voltage_window_v [30.0, 44.0] is older); no regen",
+      "adapter": "FdcanusbPart.twin(serial 272813EF): its text line (can status, conf get can.*) only; the boards' frames travel on SharedTwinBus, not through the adapter twin, and no bus timing or arbitration is modelled"
+     },
+     "id_bracket": {},
+     "answering_ids": [
+      15
+     ],
+     "stray_reply_ids": [],
+     "identity_reported": {
+      "uuid": "22fb62f0-0775-438d-a057-91eb1f14af57",
+      "git_hash": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e",
+      "release": null,
+      "error": null
+     },
+     "record_firmware": "1.1.2",
+     "record_firmware_git": "657b5c5",
+     "expected_ported_commit": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e"
+    },
+    "duration_s": 0.9251
+   }
+  },
+  {
+   "gate": "shoulder_pendulum.servo.S2",
+   "nominal": "pass",
+   "fault": "servo.pid_position.kp x1.5 on the slot's twin board",
+   "fault_id": "shoulder_pendulum.servo.S2",
+   "under_fault": "fail",
+   "control_red": true,
+   "nominal_answer": {
+    "status": "pass",
+    "measurements": [
+     {
+      "name": "servo.pid_position.kp",
+      "value": 800.0,
+      "unit": "",
+      "low": 800.0,
+      "high": 800.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "servo.pid_position.ki",
+      "value": 16000.0,
+      "unit": "",
+      "low": 16000.0,
+      "high": 16000.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "servo.pid_position.kd",
+      "value": 12.0,
+      "unit": "",
+      "low": 12.0,
+      "high": 12.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "motor_position.rotor_to_output_ratio",
+      "value": 0.100000001,
+      "unit": "",
+      "low": 0.1,
+      "high": 0.1,
+      "outcome": "pass"
+     },
+     {
+      "name": "servo.max_current_A",
+      "value": 20.0,
+      "unit": "",
+      "low": 20.0,
+      "high": 20.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "servo.default_timeout_s",
+      "value": 0.5,
+      "unit": "",
+      "low": 0.5,
+      "high": 0.5,
+      "outcome": "pass"
+     },
+     {
+      "name": "servo.timeout_mode",
+      "value": 12.0,
+      "unit": "",
+      "low": 12.0,
+      "high": 12.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "motor_position.output.sign",
+      "value": 1.0,
+      "unit": "",
+      "low": 1.0,
+      "high": 1.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "servopos.position_min",
+      "value": -1.0,
+      "unit": "",
+      "low": -1.0,
+      "high": -1.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "servopos.position_max",
+      "value": 1.0,
+      "unit": "",
+      "low": 1.0,
+      "high": 1.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "motor.Kv",
+      "value": 112.982002,
+      "unit": "",
+      "low": 112.982,
+      "high": 112.982,
+      "outcome": "pass"
+     },
+     {
+      "name": "motor.resistance_ohm",
+      "value": 0.211417004,
+      "unit": "",
+      "low": 0.211417,
+      "high": 0.211417,
+      "outcome": "pass"
+     },
+     {
+      "name": "motor.poles",
+      "value": 10.0,
+      "unit": "",
+      "low": 10.0,
+      "high": 10.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "servo.max_voltage",
+      "value": 46.0,
+      "unit": "",
+      "low": 46.0,
+      "high": 46.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "servo.voltage_mode_control",
+      "value": 0.0,
+      "unit": "",
+      "low": 0.0,
+      "high": 0.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "servo.pid_position.ilimit",
+      "value": 1.0,
+      "unit": "",
+      "low": 1.0,
+      "high": 1.0,
+      "outcome": "pass"
+     }
+    ],
+    "evidence": {
+     "backend": "driver_moteus SharedTwinBus of FirmwareTwinWire boards under MoteusServoPart(backend='real')",
+     "record": "/archive/datasets/bam_rig/rack_2026-12-02/acceptance_laned/record/deployment_origin_main_da4b6c24a.json",
+     "faults": [],
+     "injected": [],
+     "slot": "shoulder_pendulum",
+     "component": "can11",
+     "can_id": 11,
+     "adapter_serial": "272813EF",
+     "record_uuid": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+     "record_board": "moteus-r4.11",
+     "twin_image": "r4.11",
+     "record_motor": "JMC 60ASM200 (inferred) + StepperOnline AD60-G10-D14 10:1",
+     "twin_only": {
+      "uuid": "provisioned: the twin board answers the record's uuid e68d08fb-bc19-4e80-9d59-26e1c9624cde (FirmwareTwinWire board_uuid, the way a real board's uuid is burned in); the twin does not derive it",
+      "firmware": "the twin runs a port of moteus e158ce7 (data/twin_firmware_profile.json), not the record's 1.1.2 (657b5c5); fw/bldc_servo_control.h differs in 44 lines",
+      "board_variant": "twinned with the 'r4.11' board image (conf_table.BOARD_IMAGES): record driver 'moteus-r4.11'. The image sets the board's config table (current-sense clamp, defaults); its voltage rating and power stage are not simulated",
+      "config_of_record": "written onto the twin board (conf set, as a commissioning config-write); S2 reads it back",
+      "other_config": "every key not in the record's moteus_config is the board image's default",
+      "plant": "inertia: record inertia_prior_kg_m2 0.01313 (datasheet rotor + gearbox band + unweighed link, 'prior, not identified'); gravity: CAD v1 one_dof_arm 1.99 kg x 9.81 x 0.217 m (inertia used 0.01313 kg.m^2, gravity 4.236 N.m); Coulomb and damping 0 (fits are M2); starts at rest at its gravity bottom",
+      "bus_voltage_v": "24 V constant (twin default; the rack's own 24 V supply since 2026-12-02 per sim2real; the record's bus_voltage_window_v [30.0, 44.0] is older); no regen",
+      "adapter": "FdcanusbPart.twin(serial 272813EF): its text line (can status, conf get can.*) only; the boards' frames travel on SharedTwinBus, not through the adapter twin, and no bus timing or arbitration is modelled"
+     },
+     "diff": {},
+     "config_source": "/archive/datasets/bam_rig/rack_2026-12-02/acceptance_laned/record/deployment_origin_main_da4b6c24a.json components[can11].moteus_config (conf get, read-only, 2026-11-30T08:54:32Z (python -m bam_rack_twin.hardware config-record), after the flash at 2026-11-30T09:22:59Z of servo.pid_position kp 400 -> 800, kd 8 -> 12, ilimit 0.5 -> 1.0 (ki 16000 unchanged); won the real G3 ladder v2, worst stop 0.149 mm, worst full RMS 0.858 mm, 0 aborts)",
+     "keys_on_record": 16,
+     "keys_not_declared": [],
+     "scope": "config-check's 16 keys and tolerances; its firmware row is S1's (twin_only.firmware)"
+    },
+    "duration_s": 0.2754
+   },
+   "fault_answer": {
+    "status": "fail",
+    "measurements": [
+     {
+      "name": "servo.pid_position.kp",
+      "value": 1200.0,
+      "unit": "",
+      "low": 800.0,
+      "high": 800.0,
+      "outcome": "fail"
+     },
+     {
+      "name": "servo.pid_position.ki",
+      "value": 16000.0,
+      "unit": "",
+      "low": 16000.0,
+      "high": 16000.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "servo.pid_position.kd",
+      "value": 12.0,
+      "unit": "",
+      "low": 12.0,
+      "high": 12.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "motor_position.rotor_to_output_ratio",
+      "value": 0.100000001,
+      "unit": "",
+      "low": 0.1,
+      "high": 0.1,
+      "outcome": "pass"
+     },
+     {
+      "name": "servo.max_current_A",
+      "value": 20.0,
+      "unit": "",
+      "low": 20.0,
+      "high": 20.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "servo.default_timeout_s",
+      "value": 0.5,
+      "unit": "",
+      "low": 0.5,
+      "high": 0.5,
+      "outcome": "pass"
+     },
+     {
+      "name": "servo.timeout_mode",
+      "value": 12.0,
+      "unit": "",
+      "low": 12.0,
+      "high": 12.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "motor_position.output.sign",
+      "value": 1.0,
+      "unit": "",
+      "low": 1.0,
+      "high": 1.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "servopos.position_min",
+      "value": -1.0,
+      "unit": "",
+      "low": -1.0,
+      "high": -1.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "servopos.position_max",
+      "value": 1.0,
+      "unit": "",
+      "low": 1.0,
+      "high": 1.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "motor.Kv",
+      "value": 112.982002,
+      "unit": "",
+      "low": 112.982,
+      "high": 112.982,
+      "outcome": "pass"
+     },
+     {
+      "name": "motor.resistance_ohm",
+      "value": 0.211417004,
+      "unit": "",
+      "low": 0.211417,
+      "high": 0.211417,
+      "outcome": "pass"
+     },
+     {
+      "name": "motor.poles",
+      "value": 10.0,
+      "unit": "",
+      "low": 10.0,
+      "high": 10.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "servo.max_voltage",
+      "value": 46.0,
+      "unit": "",
+      "low": 46.0,
+      "high": 46.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "servo.voltage_mode_control",
+      "value": 0.0,
+      "unit": "",
+      "low": 0.0,
+      "high": 0.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "servo.pid_position.ilimit",
+      "value": 1.0,
+      "unit": "",
+      "low": 1.0,
+      "high": 1.0,
+      "outcome": "pass"
+     }
+    ],
+    "evidence": {
+     "backend": "driver_moteus SharedTwinBus of FirmwareTwinWire boards under MoteusServoPart(backend='real')",
+     "record": "/archive/datasets/bam_rig/rack_2026-12-02/acceptance_laned/record/deployment_origin_main_da4b6c24a.json",
+     "faults": [
+      "shoulder_pendulum.servo.S2"
+     ],
+     "injected": [
+      "servo.pid_position.kp x1.5 on the slot's twin board"
+     ],
+     "slot": "shoulder_pendulum",
+     "component": "can11",
+     "can_id": 11,
+     "adapter_serial": "272813EF",
+     "record_uuid": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+     "record_board": "moteus-r4.11",
+     "twin_image": "r4.11",
+     "record_motor": "JMC 60ASM200 (inferred) + StepperOnline AD60-G10-D14 10:1",
+     "twin_only": {
+      "uuid": "provisioned: the twin board answers the record's uuid e68d08fb-bc19-4e80-9d59-26e1c9624cde (FirmwareTwinWire board_uuid, the way a real board's uuid is burned in); the twin does not derive it",
+      "firmware": "the twin runs a port of moteus e158ce7 (data/twin_firmware_profile.json), not the record's 1.1.2 (657b5c5); fw/bldc_servo_control.h differs in 44 lines",
+      "board_variant": "twinned with the 'r4.11' board image (conf_table.BOARD_IMAGES): record driver 'moteus-r4.11'. The image sets the board's config table (current-sense clamp, defaults); its voltage rating and power stage are not simulated",
+      "config_of_record": "written onto the twin board (conf set, as a commissioning config-write); S2 reads it back",
+      "other_config": "every key not in the record's moteus_config is the board image's default",
+      "plant": "inertia: record inertia_prior_kg_m2 0.01313 (datasheet rotor + gearbox band + unweighed link, 'prior, not identified'); gravity: CAD v1 one_dof_arm 1.99 kg x 9.81 x 0.217 m (inertia used 0.01313 kg.m^2, gravity 4.236 N.m); Coulomb and damping 0 (fits are M2); starts at rest at its gravity bottom",
+      "bus_voltage_v": "24 V constant (twin default; the rack's own 24 V supply since 2026-12-02 per sim2real; the record's bus_voltage_window_v [30.0, 44.0] is older); no regen",
+      "adapter": "FdcanusbPart.twin(serial 272813EF): its text line (can status, conf get can.*) only; the boards' frames travel on SharedTwinBus, not through the adapter twin, and no bus timing or arbitration is modelled"
+     },
+     "diff": {
+      "servo.pid_position.kp": {
+       "record": 800.0,
+       "live": 1200.0,
+       "tolerance": "rel 1e-3"
+      }
+     },
+     "config_source": "/archive/datasets/bam_rig/rack_2026-12-02/acceptance_laned/record/deployment_origin_main_da4b6c24a.json components[can11].moteus_config (conf get, read-only, 2026-11-30T08:54:32Z (python -m bam_rack_twin.hardware config-record), after the flash at 2026-11-30T09:22:59Z of servo.pid_position kp 400 -> 800, kd 8 -> 12, ilimit 0.5 -> 1.0 (ki 16000 unchanged); won the real G3 ladder v2, worst stop 0.149 mm, worst full RMS 0.858 mm, 0 aborts)",
+     "keys_on_record": 16,
+     "keys_not_declared": [],
+     "scope": "config-check's 16 keys and tolerances; its firmware row is S1's (twin_only.firmware)"
+    },
+    "duration_s": 0.2775
+   }
+  },
+  {
+   "gate": "wrist_pendulum.servo.S2",
+   "nominal": "pass",
+   "fault": "servo.pid_position.kp x1.5 on the slot's twin board",
+   "fault_id": "wrist_pendulum.servo.S2",
+   "under_fault": "fail",
+   "control_red": true,
+   "nominal_answer": {
+    "status": "pass",
+    "measurements": [
+     {
+      "name": "servo.pid_position.kp",
+      "value": 150.0,
+      "unit": "",
+      "low": 150.0,
+      "high": 150.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "servo.pid_position.ki",
+      "value": 0.0,
+      "unit": "",
+      "low": 0.0,
+      "high": 0.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "servo.pid_position.kd",
+      "value": 2.0,
+      "unit": "",
+      "low": 2.0,
+      "high": 2.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "motor_position.rotor_to_output_ratio",
+      "value": 0.100000001,
+      "unit": "",
+      "low": 0.1,
+      "high": 0.1,
+      "outcome": "pass"
+     },
+     {
+      "name": "servo.max_current_A",
+      "value": 6.0,
+      "unit": "",
+      "low": 6.0,
+      "high": 6.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "servo.default_timeout_s",
+      "value": 0.5,
+      "unit": "",
+      "low": 0.5,
+      "high": 0.5,
+      "outcome": "pass"
+     },
+     {
+      "name": "servo.timeout_mode",
+      "value": 12.0,
+      "unit": "",
+      "low": 12.0,
+      "high": 12.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "motor_position.output.sign",
+      "value": 1.0,
+      "unit": "",
+      "low": 1.0,
+      "high": 1.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "servopos.position_min",
+      "value": -100.0,
+      "unit": "",
+      "low": -100.0,
+      "high": -100.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "servopos.position_max",
+      "value": 100.0,
+      "unit": "",
+      "low": 100.0,
+      "high": 100.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "motor.Kv",
+      "value": 98.9052963,
+      "unit": "",
+      "low": 98.9053,
+      "high": 98.9053,
+      "outcome": "pass"
+     },
+     {
+      "name": "motor.resistance_ohm",
+      "value": 0.982769012,
+      "unit": "",
+      "low": 0.982769,
+      "high": 0.982769,
+      "outcome": "pass"
+     },
+     {
+      "name": "motor.poles",
+      "value": 28.0,
+      "unit": "",
+      "low": 28.0,
+      "high": 28.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "servo.max_voltage",
+      "value": 54.0,
+      "unit": "",
+      "low": 54.0,
+      "high": 54.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "servo.voltage_mode_control",
+      "value": 0.0,
+      "unit": "",
+      "low": 0.0,
+      "high": 0.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "servo.pid_position.ilimit",
+      "value": 0.0,
+      "unit": "",
+      "low": 0.0,
+      "high": 0.0,
+      "outcome": "pass"
+     }
+    ],
+    "evidence": {
+     "backend": "driver_moteus SharedTwinBus of FirmwareTwinWire boards under MoteusServoPart(backend='real')",
+     "record": "/archive/datasets/bam_rig/rack_2026-12-02/acceptance_laned/record/deployment_origin_main_da4b6c24a.json",
+     "faults": [],
+     "injected": [],
+     "slot": "wrist_pendulum",
+     "component": "can15",
+     "can_id": 15,
+     "adapter_serial": "272813EF",
+     "record_uuid": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+     "record_board": "moteus",
+     "twin_image": "c1",
+     "record_motor": "unknown GIM-family (Kv 98.9, R 0.983 ohm, 28 poles: not the GIM4305 of CAN 1/14)",
+     "twin_only": {
+      "uuid": "provisioned: the twin board answers the record's uuid 3d5b7053-3d4b-4ec5-82a6-5e78b8e27973 (FirmwareTwinWire board_uuid, the way a real board's uuid is burned in); the twin does not derive it",
+      "firmware": "the twin runs a port of moteus e158ce7 (data/twin_firmware_profile.json), not the record's 1.1.2 (657b5c5); fw/bldc_servo_control.h differs in 44 lines",
+      "board_variant": "twinned with the 'c1' board image (conf_table.BOARD_IMAGES): record driver 'moteus' names no variant; the record summary says the GIM43 plate's boards are 'moteus-c1' (written 2026-10-21; sim2real pendulum_can15 also calls CAN 15 a moteus-c1). Not read off the board. The image sets the board's config table (current-sense clamp, defaults); its voltage rating and power stage are not simulated",
+      "config_of_record": "written onto the twin board (conf set, as a commissioning config-write); S2 reads it back",
+      "other_config": "every key not in the record's moteus_config is the board image's default",
+      "plant": "gravity 0.114 N.m and com 0.065 m: record measured_2026_11_15 (bringup, not a fit); inertia = point mass G r / g (motor rotor and gear not on record) (inertia used 0.0007554 kg.m^2, gravity 0.114 N.m); Coulomb and damping 0 (fits are M2); starts at rest at its gravity bottom",
+      "bus_voltage_v": "24 V constant (twin default; the rack's own 24 V supply since 2026-12-02 per sim2real; the record's bus_voltage_window_v [30.0, 44.0] is older); no regen",
+      "adapter": "FdcanusbPart.twin(serial 272813EF): its text line (can status, conf get can.*) only; the boards' frames travel on SharedTwinBus, not through the adapter twin, and no bus timing or arbitration is modelled"
+     },
+     "diff": {},
+     "config_source": "/archive/datasets/bam_rig/rack_2026-12-02/acceptance_laned/record/deployment_origin_main_da4b6c24a.json components[can15].moteus_config (conf get, read-only, 2026-11-17T05:09:41Z (python -m bam_rack_twin.hardware config-record))",
+     "keys_on_record": 16,
+     "keys_not_declared": [],
+     "scope": "config-check's 16 keys and tolerances; its firmware row is S1's (twin_only.firmware)"
+    },
+    "duration_s": 0.2846
+   },
+   "fault_answer": {
+    "status": "fail",
+    "measurements": [
+     {
+      "name": "servo.pid_position.kp",
+      "value": 225.0,
+      "unit": "",
+      "low": 150.0,
+      "high": 150.0,
+      "outcome": "fail"
+     },
+     {
+      "name": "servo.pid_position.ki",
+      "value": 0.0,
+      "unit": "",
+      "low": 0.0,
+      "high": 0.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "servo.pid_position.kd",
+      "value": 2.0,
+      "unit": "",
+      "low": 2.0,
+      "high": 2.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "motor_position.rotor_to_output_ratio",
+      "value": 0.100000001,
+      "unit": "",
+      "low": 0.1,
+      "high": 0.1,
+      "outcome": "pass"
+     },
+     {
+      "name": "servo.max_current_A",
+      "value": 6.0,
+      "unit": "",
+      "low": 6.0,
+      "high": 6.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "servo.default_timeout_s",
+      "value": 0.5,
+      "unit": "",
+      "low": 0.5,
+      "high": 0.5,
+      "outcome": "pass"
+     },
+     {
+      "name": "servo.timeout_mode",
+      "value": 12.0,
+      "unit": "",
+      "low": 12.0,
+      "high": 12.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "motor_position.output.sign",
+      "value": 1.0,
+      "unit": "",
+      "low": 1.0,
+      "high": 1.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "servopos.position_min",
+      "value": -100.0,
+      "unit": "",
+      "low": -100.0,
+      "high": -100.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "servopos.position_max",
+      "value": 100.0,
+      "unit": "",
+      "low": 100.0,
+      "high": 100.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "motor.Kv",
+      "value": 98.9052963,
+      "unit": "",
+      "low": 98.9053,
+      "high": 98.9053,
+      "outcome": "pass"
+     },
+     {
+      "name": "motor.resistance_ohm",
+      "value": 0.982769012,
+      "unit": "",
+      "low": 0.982769,
+      "high": 0.982769,
+      "outcome": "pass"
+     },
+     {
+      "name": "motor.poles",
+      "value": 28.0,
+      "unit": "",
+      "low": 28.0,
+      "high": 28.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "servo.max_voltage",
+      "value": 54.0,
+      "unit": "",
+      "low": 54.0,
+      "high": 54.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "servo.voltage_mode_control",
+      "value": 0.0,
+      "unit": "",
+      "low": 0.0,
+      "high": 0.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "servo.pid_position.ilimit",
+      "value": 0.0,
+      "unit": "",
+      "low": 0.0,
+      "high": 0.0,
+      "outcome": "pass"
+     }
+    ],
+    "evidence": {
+     "backend": "driver_moteus SharedTwinBus of FirmwareTwinWire boards under MoteusServoPart(backend='real')",
+     "record": "/archive/datasets/bam_rig/rack_2026-12-02/acceptance_laned/record/deployment_origin_main_da4b6c24a.json",
+     "faults": [
+      "wrist_pendulum.servo.S2"
+     ],
+     "injected": [
+      "servo.pid_position.kp x1.5 on the slot's twin board"
+     ],
+     "slot": "wrist_pendulum",
+     "component": "can15",
+     "can_id": 15,
+     "adapter_serial": "272813EF",
+     "record_uuid": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+     "record_board": "moteus",
+     "twin_image": "c1",
+     "record_motor": "unknown GIM-family (Kv 98.9, R 0.983 ohm, 28 poles: not the GIM4305 of CAN 1/14)",
+     "twin_only": {
+      "uuid": "provisioned: the twin board answers the record's uuid 3d5b7053-3d4b-4ec5-82a6-5e78b8e27973 (FirmwareTwinWire board_uuid, the way a real board's uuid is burned in); the twin does not derive it",
+      "firmware": "the twin runs a port of moteus e158ce7 (data/twin_firmware_profile.json), not the record's 1.1.2 (657b5c5); fw/bldc_servo_control.h differs in 44 lines",
+      "board_variant": "twinned with the 'c1' board image (conf_table.BOARD_IMAGES): record driver 'moteus' names no variant; the record summary says the GIM43 plate's boards are 'moteus-c1' (written 2026-10-21; sim2real pendulum_can15 also calls CAN 15 a moteus-c1). Not read off the board. The image sets the board's config table (current-sense clamp, defaults); its voltage rating and power stage are not simulated",
+      "config_of_record": "written onto the twin board (conf set, as a commissioning config-write); S2 reads it back",
+      "other_config": "every key not in the record's moteus_config is the board image's default",
+      "plant": "gravity 0.114 N.m and com 0.065 m: record measured_2026_11_15 (bringup, not a fit); inertia = point mass G r / g (motor rotor and gear not on record) (inertia used 0.0007554 kg.m^2, gravity 0.114 N.m); Coulomb and damping 0 (fits are M2); starts at rest at its gravity bottom",
+      "bus_voltage_v": "24 V constant (twin default; the rack's own 24 V supply since 2026-12-02 per sim2real; the record's bus_voltage_window_v [30.0, 44.0] is older); no regen",
+      "adapter": "FdcanusbPart.twin(serial 272813EF): its text line (can status, conf get can.*) only; the boards' frames travel on SharedTwinBus, not through the adapter twin, and no bus timing or arbitration is modelled"
+     },
+     "diff": {
+      "servo.pid_position.kp": {
+       "record": 150.0,
+       "live": 225.0,
+       "tolerance": "rel 1e-3"
+      }
+     },
+     "config_source": "/archive/datasets/bam_rig/rack_2026-12-02/acceptance_laned/record/deployment_origin_main_da4b6c24a.json components[can15].moteus_config (conf get, read-only, 2026-11-17T05:09:41Z (python -m bam_rack_twin.hardware config-record))",
+     "keys_on_record": 16,
+     "keys_not_declared": [],
+     "scope": "config-check's 16 keys and tolerances; its firmware row is S1's (twin_only.firmware)"
+    },
+    "duration_s": 0.2795
+   }
+  },
+  {
+   "gate": "shoulder_pendulum.servo.S3",
+   "nominal": "pass",
+   "fault": "the slot's motor turns its joint backwards (plant torque and encoder both negated)",
+   "fault_id": "shoulder_pendulum.servo.S3",
+   "under_fault": "fail",
+   "control_red": true,
+   "nominal_answer": {
+    "status": "pass",
+    "measurements": [
+     {
+      "name": "encoder_delta_deg",
+      "value": 4.8392,
+      "unit": "deg",
+      "low": 1.0,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "joint_delta_deg",
+      "value": 4.8392,
+      "unit": "deg",
+      "low": 1.0,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "sign_joint_over_encoder",
+      "value": 1,
+      "unit": "",
+      "low": 1,
+      "high": 1,
+      "outcome": "pass"
+     }
+    ],
+    "evidence": {
+     "backend": "driver_moteus SharedTwinBus of FirmwareTwinWire boards under MoteusServoPart(backend='real')",
+     "record": "/archive/datasets/bam_rig/rack_2026-12-02/acceptance_laned/record/deployment_origin_main_da4b6c24a.json",
+     "faults": [],
+     "injected": [],
+     "slot": "shoulder_pendulum",
+     "component": "can11",
+     "can_id": 11,
+     "adapter_serial": "272813EF",
+     "record_uuid": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+     "record_board": "moteus-r4.11",
+     "twin_image": "r4.11",
+     "record_motor": "JMC 60ASM200 (inferred) + StepperOnline AD60-G10-D14 10:1",
+     "twin_only": {
+      "uuid": "provisioned: the twin board answers the record's uuid e68d08fb-bc19-4e80-9d59-26e1c9624cde (FirmwareTwinWire board_uuid, the way a real board's uuid is burned in); the twin does not derive it",
+      "firmware": "the twin runs a port of moteus e158ce7 (data/twin_firmware_profile.json), not the record's 1.1.2 (657b5c5); fw/bldc_servo_control.h differs in 44 lines",
+      "board_variant": "twinned with the 'r4.11' board image (conf_table.BOARD_IMAGES): record driver 'moteus-r4.11'. The image sets the board's config table (current-sense clamp, defaults); its voltage rating and power stage are not simulated",
+      "config_of_record": "written onto the twin board (conf set, as a commissioning config-write); S2 reads it back",
+      "other_config": "every key not in the record's moteus_config is the board image's default",
+      "plant": "inertia: record inertia_prior_kg_m2 0.01313 (datasheet rotor + gearbox band + unweighed link, 'prior, not identified'); gravity: CAD v1 one_dof_arm 1.99 kg x 9.81 x 0.217 m (inertia used 0.01313 kg.m^2, gravity 4.236 N.m); Coulomb and damping 0 (fits are M2); starts at rest at its gravity bottom",
+      "bus_voltage_v": "24 V constant (twin default; the rack's own 24 V supply since 2026-12-02 per sim2real; the record's bus_voltage_window_v [30.0, 44.0] is older); no regen",
+      "adapter": "FdcanusbPart.twin(serial 272813EF): its text line (can status, conf get can.*) only; the boards' frames travel on SharedTwinBus, not through the adapter twin, and no bus timing or arbitration is modelled"
+     },
+     "commanded_deg": 5.0,
+     "encoder_deg": 4.8392,
+     "joint_deg": 4.8392,
+     "joint_state": "the plant's own position (RigidJointModel with gravity, read live), never through the board",
+     "description_sign": 1,
+     "description_sign_source": "nominal +1: the rack description is a bare hinge (axis 0 0 1); the record's output_sign is +1 and the D405 camera sign of record is +1 (sim2real pendulum_acceptance camera_sign_of_record)",
+     "limits": {
+      "max_effort_nm": 12.6,
+      "max_effort_source": "sim2real pendulum_acceptance _can11 cap_nm (can11_speed_sweep_v2 REAL_COMMAND.txt)",
+      "max_velocity_rad_s": 0.5,
+      "window_deg": [
+       -10,
+       10
+      ]
+     }
+    },
+    "duration_s": 1.2595
+   },
+   "fault_answer": {
+    "status": "fail",
+    "measurements": [
+     {
+      "name": "encoder_delta_deg",
+      "value": 4.8392,
+      "unit": "deg",
+      "low": 1.0,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "joint_delta_deg",
+      "value": 4.8392,
+      "unit": "deg",
+      "low": 1.0,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "sign_joint_over_encoder",
+      "value": -1,
+      "unit": "",
+      "low": 1,
+      "high": 1,
+      "outcome": "fail"
+     }
+    ],
+    "evidence": {
+     "backend": "driver_moteus SharedTwinBus of FirmwareTwinWire boards under MoteusServoPart(backend='real')",
+     "record": "/archive/datasets/bam_rig/rack_2026-12-02/acceptance_laned/record/deployment_origin_main_da4b6c24a.json",
+     "faults": [
+      "shoulder_pendulum.servo.S3"
+     ],
+     "injected": [
+      "the slot's motor turns its joint backwards (plant torque and encoder both negated)"
+     ],
+     "slot": "shoulder_pendulum",
+     "component": "can11",
+     "can_id": 11,
+     "adapter_serial": "272813EF",
+     "record_uuid": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+     "record_board": "moteus-r4.11",
+     "twin_image": "r4.11",
+     "record_motor": "JMC 60ASM200 (inferred) + StepperOnline AD60-G10-D14 10:1",
+     "twin_only": {
+      "uuid": "provisioned: the twin board answers the record's uuid e68d08fb-bc19-4e80-9d59-26e1c9624cde (FirmwareTwinWire board_uuid, the way a real board's uuid is burned in); the twin does not derive it",
+      "firmware": "the twin runs a port of moteus e158ce7 (data/twin_firmware_profile.json), not the record's 1.1.2 (657b5c5); fw/bldc_servo_control.h differs in 44 lines",
+      "board_variant": "twinned with the 'r4.11' board image (conf_table.BOARD_IMAGES): record driver 'moteus-r4.11'. The image sets the board's config table (current-sense clamp, defaults); its voltage rating and power stage are not simulated",
+      "config_of_record": "written onto the twin board (conf set, as a commissioning config-write); S2 reads it back",
+      "other_config": "every key not in the record's moteus_config is the board image's default",
+      "plant": "inertia: record inertia_prior_kg_m2 0.01313 (datasheet rotor + gearbox band + unweighed link, 'prior, not identified'); gravity: CAD v1 one_dof_arm 1.99 kg x 9.81 x 0.217 m (inertia used 0.01313 kg.m^2, gravity 4.236 N.m); Coulomb and damping 0 (fits are M2); starts at rest at its gravity bottom",
+      "bus_voltage_v": "24 V constant (twin default; the rack's own 24 V supply since 2026-12-02 per sim2real; the record's bus_voltage_window_v [30.0, 44.0] is older); no regen",
+      "adapter": "FdcanusbPart.twin(serial 272813EF): its text line (can status, conf get can.*) only; the boards' frames travel on SharedTwinBus, not through the adapter twin, and no bus timing or arbitration is modelled"
+     },
+     "commanded_deg": 5.0,
+     "encoder_deg": 4.8392,
+     "joint_deg": -4.8392,
+     "joint_state": "the plant's own position (RigidJointModel with gravity, read live), never through the board",
+     "description_sign": 1,
+     "description_sign_source": "nominal +1: the rack description is a bare hinge (axis 0 0 1); the record's output_sign is +1 and the D405 camera sign of record is +1 (sim2real pendulum_acceptance camera_sign_of_record)",
+     "limits": {
+      "max_effort_nm": 12.6,
+      "max_effort_source": "sim2real pendulum_acceptance _can11 cap_nm (can11_speed_sweep_v2 REAL_COMMAND.txt)",
+      "max_velocity_rad_s": 0.5,
+      "window_deg": [
+       -10,
+       10
+      ]
+     }
+    },
+    "duration_s": 1.1617
+   }
+  },
+  {
+   "gate": "wrist_pendulum.servo.S3",
+   "nominal": "pass",
+   "fault": "the slot's motor turns its joint backwards (plant torque and encoder both negated)",
+   "fault_id": "wrist_pendulum.servo.S3",
+   "under_fault": "fail",
+   "control_red": true,
+   "nominal_answer": {
+    "status": "pass",
+    "measurements": [
+     {
+      "name": "encoder_delta_deg",
+      "value": 4.9763,
+      "unit": "deg",
+      "low": 1.0,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "joint_delta_deg",
+      "value": 4.9763,
+      "unit": "deg",
+      "low": 1.0,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "sign_joint_over_encoder",
+      "value": 1,
+      "unit": "",
+      "low": 1,
+      "high": 1,
+      "outcome": "pass"
+     }
+    ],
+    "evidence": {
+     "backend": "driver_moteus SharedTwinBus of FirmwareTwinWire boards under MoteusServoPart(backend='real')",
+     "record": "/archive/datasets/bam_rig/rack_2026-12-02/acceptance_laned/record/deployment_origin_main_da4b6c24a.json",
+     "faults": [],
+     "injected": [],
+     "slot": "wrist_pendulum",
+     "component": "can15",
+     "can_id": 15,
+     "adapter_serial": "272813EF",
+     "record_uuid": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+     "record_board": "moteus",
+     "twin_image": "c1",
+     "record_motor": "unknown GIM-family (Kv 98.9, R 0.983 ohm, 28 poles: not the GIM4305 of CAN 1/14)",
+     "twin_only": {
+      "uuid": "provisioned: the twin board answers the record's uuid 3d5b7053-3d4b-4ec5-82a6-5e78b8e27973 (FirmwareTwinWire board_uuid, the way a real board's uuid is burned in); the twin does not derive it",
+      "firmware": "the twin runs a port of moteus e158ce7 (data/twin_firmware_profile.json), not the record's 1.1.2 (657b5c5); fw/bldc_servo_control.h differs in 44 lines",
+      "board_variant": "twinned with the 'c1' board image (conf_table.BOARD_IMAGES): record driver 'moteus' names no variant; the record summary says the GIM43 plate's boards are 'moteus-c1' (written 2026-10-21; sim2real pendulum_can15 also calls CAN 15 a moteus-c1). Not read off the board. The image sets the board's config table (current-sense clamp, defaults); its voltage rating and power stage are not simulated",
+      "config_of_record": "written onto the twin board (conf set, as a commissioning config-write); S2 reads it back",
+      "other_config": "every key not in the record's moteus_config is the board image's default",
+      "plant": "gravity 0.114 N.m and com 0.065 m: record measured_2026_11_15 (bringup, not a fit); inertia = point mass G r / g (motor rotor and gear not on record) (inertia used 0.0007554 kg.m^2, gravity 0.114 N.m); Coulomb and damping 0 (fits are M2); starts at rest at its gravity bottom",
+      "bus_voltage_v": "24 V constant (twin default; the rack's own 24 V supply since 2026-12-02 per sim2real; the record's bus_voltage_window_v [30.0, 44.0] is older); no regen",
+      "adapter": "FdcanusbPart.twin(serial 272813EF): its text line (can status, conf get can.*) only; the boards' frames travel on SharedTwinBus, not through the adapter twin, and no bus timing or arbitration is modelled"
+     },
+     "commanded_deg": 5.0,
+     "encoder_deg": 4.9763,
+     "joint_deg": 4.9763,
+     "joint_state": "the plant's own position (RigidJointModel with gravity, read live), never through the board",
+     "description_sign": 1,
+     "description_sign_source": "nominal +1: the rack description is a bare hinge (axis 0 0 1); the record's output_sign is +1; no camera sign of record for CAN 15",
+     "limits": {
+      "max_effort_nm": 1.5,
+      "max_effort_source": "sim2real.hardware.pendulum_can15.CAP_NM (every CAN 15 ladder step's cap)",
+      "max_velocity_rad_s": 0.5,
+      "window_deg": [
+       -10,
+       10
+      ]
+     }
+    },
+    "duration_s": 1.0132
+   },
+   "fault_answer": {
+    "status": "fail",
+    "measurements": [
+     {
+      "name": "encoder_delta_deg",
+      "value": 4.9763,
+      "unit": "deg",
+      "low": 1.0,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "joint_delta_deg",
+      "value": 4.9763,
+      "unit": "deg",
+      "low": 1.0,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "sign_joint_over_encoder",
+      "value": -1,
+      "unit": "",
+      "low": 1,
+      "high": 1,
+      "outcome": "fail"
+     }
+    ],
+    "evidence": {
+     "backend": "driver_moteus SharedTwinBus of FirmwareTwinWire boards under MoteusServoPart(backend='real')",
+     "record": "/archive/datasets/bam_rig/rack_2026-12-02/acceptance_laned/record/deployment_origin_main_da4b6c24a.json",
+     "faults": [
+      "wrist_pendulum.servo.S3"
+     ],
+     "injected": [
+      "the slot's motor turns its joint backwards (plant torque and encoder both negated)"
+     ],
+     "slot": "wrist_pendulum",
+     "component": "can15",
+     "can_id": 15,
+     "adapter_serial": "272813EF",
+     "record_uuid": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+     "record_board": "moteus",
+     "twin_image": "c1",
+     "record_motor": "unknown GIM-family (Kv 98.9, R 0.983 ohm, 28 poles: not the GIM4305 of CAN 1/14)",
+     "twin_only": {
+      "uuid": "provisioned: the twin board answers the record's uuid 3d5b7053-3d4b-4ec5-82a6-5e78b8e27973 (FirmwareTwinWire board_uuid, the way a real board's uuid is burned in); the twin does not derive it",
+      "firmware": "the twin runs a port of moteus e158ce7 (data/twin_firmware_profile.json), not the record's 1.1.2 (657b5c5); fw/bldc_servo_control.h differs in 44 lines",
+      "board_variant": "twinned with the 'c1' board image (conf_table.BOARD_IMAGES): record driver 'moteus' names no variant; the record summary says the GIM43 plate's boards are 'moteus-c1' (written 2026-10-21; sim2real pendulum_can15 also calls CAN 15 a moteus-c1). Not read off the board. The image sets the board's config table (current-sense clamp, defaults); its voltage rating and power stage are not simulated",
+      "config_of_record": "written onto the twin board (conf set, as a commissioning config-write); S2 reads it back",
+      "other_config": "every key not in the record's moteus_config is the board image's default",
+      "plant": "gravity 0.114 N.m and com 0.065 m: record measured_2026_11_15 (bringup, not a fit); inertia = point mass G r / g (motor rotor and gear not on record) (inertia used 0.0007554 kg.m^2, gravity 0.114 N.m); Coulomb and damping 0 (fits are M2); starts at rest at its gravity bottom",
+      "bus_voltage_v": "24 V constant (twin default; the rack's own 24 V supply since 2026-12-02 per sim2real; the record's bus_voltage_window_v [30.0, 44.0] is older); no regen",
+      "adapter": "FdcanusbPart.twin(serial 272813EF): its text line (can status, conf get can.*) only; the boards' frames travel on SharedTwinBus, not through the adapter twin, and no bus timing or arbitration is modelled"
+     },
+     "commanded_deg": 5.0,
+     "encoder_deg": 4.9763,
+     "joint_deg": -4.9763,
+     "joint_state": "the plant's own position (RigidJointModel with gravity, read live), never through the board",
+     "description_sign": 1,
+     "description_sign_source": "nominal +1: the rack description is a bare hinge (axis 0 0 1); the record's output_sign is +1; no camera sign of record for CAN 15",
+     "limits": {
+      "max_effort_nm": 1.5,
+      "max_effort_source": "sim2real.hardware.pendulum_can15.CAP_NM (every CAN 15 ladder step's cap)",
+      "max_velocity_rad_s": 0.5,
+      "window_deg": [
+       -10,
+       10
+      ]
+     }
+    },
+    "duration_s": 0.9336
+   }
+  },
+  {
+   "gate": "shoulder_pendulum.servo.S5",
+   "nominal": "pass",
+   "fault": "the bus's shared supply stepped above the slot board's servo.max_voltage mid-run (the firmware faults)",
+   "fault_id": "shoulder_pendulum.servo.S5",
+   "under_fault": "fail",
+   "control_red": true,
+   "nominal_answer": {
+    "status": "pass",
+    "measurements": [
+     {
+      "name": "replies",
+      "value": 400,
+      "unit": "",
+      "low": 400,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "hard_fault_replies",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "fault_mode_replies",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "board_fault_code_at_end",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "lost_replies",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "refused_commands",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "driver_error",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     }
+    ],
+    "evidence": {
+     "backend": "driver_moteus SharedTwinBus of FirmwareTwinWire boards under MoteusServoPart(backend='real')",
+     "record": "/archive/datasets/bam_rig/rack_2026-12-02/acceptance_laned/record/deployment_origin_main_da4b6c24a.json",
+     "faults": [],
+     "injected": [],
+     "slot": "shoulder_pendulum",
+     "component": "can11",
+     "can_id": 11,
+     "adapter_serial": "272813EF",
+     "record_uuid": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+     "record_board": "moteus-r4.11",
+     "twin_image": "r4.11",
+     "record_motor": "JMC 60ASM200 (inferred) + StepperOnline AD60-G10-D14 10:1",
+     "twin_only": {
+      "uuid": "provisioned: the twin board answers the record's uuid e68d08fb-bc19-4e80-9d59-26e1c9624cde (FirmwareTwinWire board_uuid, the way a real board's uuid is burned in); the twin does not derive it",
+      "firmware": "the twin runs a port of moteus e158ce7 (data/twin_firmware_profile.json), not the record's 1.1.2 (657b5c5); fw/bldc_servo_control.h differs in 44 lines",
+      "board_variant": "twinned with the 'r4.11' board image (conf_table.BOARD_IMAGES): record driver 'moteus-r4.11'. The image sets the board's config table (current-sense clamp, defaults); its voltage rating and power stage are not simulated",
+      "config_of_record": "written onto the twin board (conf set, as a commissioning config-write); S2 reads it back",
+      "other_config": "every key not in the record's moteus_config is the board image's default",
+      "plant": "inertia: record inertia_prior_kg_m2 0.01313 (datasheet rotor + gearbox band + unweighed link, 'prior, not identified'); gravity: CAD v1 one_dof_arm 1.99 kg x 9.81 x 0.217 m (inertia used 0.01313 kg.m^2, gravity 4.236 N.m); Coulomb and damping 0 (fits are M2); starts at rest at its gravity bottom",
+      "bus_voltage_v": "24 V constant (twin default; the rack's own 24 V supply since 2026-12-02 per sim2real; the record's bus_voltage_window_v [30.0, 44.0] is older); no regen",
+      "adapter": "FdcanusbPart.twin(serial 272813EF): its text line (can status, conf get can.*) only; the boards' frames travel on SharedTwinBus, not through the adapter twin, and no bus timing or arbitration is modelled"
+     },
+     "error": null,
+     "board_mode_at_end": 10,
+     "board_fault_at_end": 0,
+     "refused": [],
+     "peak_bus_voltage_v": 24.0,
+     "board_rating_v": 44.0,
+     "limit_replies": 0,
+     "rule": "a fault code outside 96-105 or mode 1/11 in any reply, a lost reply or a refused command fails"
+    },
+    "duration_s": 1.7638
+   },
+   "fault_answer": {
+    "status": "fail",
+    "measurements": [
+     {
+      "name": "replies",
+      "value": 0,
+      "unit": "",
+      "low": 400,
+      "high": null,
+      "outcome": "fail"
+     },
+     {
+      "name": "hard_fault_replies",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "fault_mode_replies",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "board_fault_code_at_end",
+      "value": 34,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "fail"
+     },
+     {
+      "name": "lost_replies",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "refused_commands",
+      "value": 1,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "fail"
+     },
+     {
+      "name": "driver_error",
+      "value": 1,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "fail"
+     }
+    ],
+    "evidence": {
+     "backend": "driver_moteus SharedTwinBus of FirmwareTwinWire boards under MoteusServoPart(backend='real')",
+     "record": "/archive/datasets/bam_rig/rack_2026-12-02/acceptance_laned/record/deployment_origin_main_da4b6c24a.json",
+     "faults": [
+      "shoulder_pendulum.servo.S5"
+     ],
+     "injected": [
+      "the bus's shared supply stepped above the slot board's servo.max_voltage mid-run (the firmware faults)"
+     ],
+     "slot": "shoulder_pendulum",
+     "component": "can11",
+     "can_id": 11,
+     "adapter_serial": "272813EF",
+     "record_uuid": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+     "record_board": "moteus-r4.11",
+     "twin_image": "r4.11",
+     "record_motor": "JMC 60ASM200 (inferred) + StepperOnline AD60-G10-D14 10:1",
+     "twin_only": {
+      "uuid": "provisioned: the twin board answers the record's uuid e68d08fb-bc19-4e80-9d59-26e1c9624cde (FirmwareTwinWire board_uuid, the way a real board's uuid is burned in); the twin does not derive it",
+      "firmware": "the twin runs a port of moteus e158ce7 (data/twin_firmware_profile.json), not the record's 1.1.2 (657b5c5); fw/bldc_servo_control.h differs in 44 lines",
+      "board_variant": "twinned with the 'r4.11' board image (conf_table.BOARD_IMAGES): record driver 'moteus-r4.11'. The image sets the board's config table (current-sense clamp, defaults); its voltage rating and power stage are not simulated",
+      "config_of_record": "written onto the twin board (conf set, as a commissioning config-write); S2 reads it back",
+      "other_config": "every key not in the record's moteus_config is the board image's default",
+      "plant": "inertia: record inertia_prior_kg_m2 0.01313 (datasheet rotor + gearbox band + unweighed link, 'prior, not identified'); gravity: CAD v1 one_dof_arm 1.99 kg x 9.81 x 0.217 m (inertia used 0.01313 kg.m^2, gravity 4.236 N.m); Coulomb and damping 0 (fits are M2); starts at rest at its gravity bottom",
+      "bus_voltage_v": "24 V constant (twin default; the rack's own 24 V supply since 2026-12-02 per sim2real; the record's bus_voltage_window_v [30.0, 44.0] is older); no regen",
+      "adapter": "FdcanusbPart.twin(serial 272813EF): its text line (can status, conf get can.*) only; the boards' frames travel on SharedTwinBus, not through the adapter twin, and no bus timing or arbitration is modelled"
+     },
+     "error": "RuntimeError: 'shoulder_pendulum_can11': board answered mode 1 fault 34: sent the board's stop",
+     "board_mode_at_end": 1,
+     "board_fault_at_end": 34,
+     "refused": [
+      "RuntimeError: 'shoulder_pendulum_can11': board answered mode 1 fault 34: sent the board's stop"
+     ],
+     "peak_bus_voltage_v": null,
+     "board_rating_v": 44.0,
+     "limit_replies": 0,
+     "rule": "a fault code outside 96-105 or mode 1/11 in any reply, a lost reply or a refused command fails"
+    },
+    "duration_s": 0.608
+   }
+  },
+  {
+   "gate": "wrist_pendulum.servo.S5",
+   "nominal": "pass",
+   "fault": "the bus's shared supply stepped above the slot board's servo.max_voltage mid-run (the firmware faults)",
+   "fault_id": "wrist_pendulum.servo.S5",
+   "under_fault": "fail",
+   "control_red": true,
+   "nominal_answer": {
+    "status": "pass",
+    "measurements": [
+     {
+      "name": "replies",
+      "value": 400,
+      "unit": "",
+      "low": 400,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "hard_fault_replies",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "fault_mode_replies",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "board_fault_code_at_end",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "lost_replies",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "refused_commands",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "driver_error",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     }
+    ],
+    "evidence": {
+     "backend": "driver_moteus SharedTwinBus of FirmwareTwinWire boards under MoteusServoPart(backend='real')",
+     "record": "/archive/datasets/bam_rig/rack_2026-12-02/acceptance_laned/record/deployment_origin_main_da4b6c24a.json",
+     "faults": [],
+     "injected": [],
+     "slot": "wrist_pendulum",
+     "component": "can15",
+     "can_id": 15,
+     "adapter_serial": "272813EF",
+     "record_uuid": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+     "record_board": "moteus",
+     "twin_image": "c1",
+     "record_motor": "unknown GIM-family (Kv 98.9, R 0.983 ohm, 28 poles: not the GIM4305 of CAN 1/14)",
+     "twin_only": {
+      "uuid": "provisioned: the twin board answers the record's uuid 3d5b7053-3d4b-4ec5-82a6-5e78b8e27973 (FirmwareTwinWire board_uuid, the way a real board's uuid is burned in); the twin does not derive it",
+      "firmware": "the twin runs a port of moteus e158ce7 (data/twin_firmware_profile.json), not the record's 1.1.2 (657b5c5); fw/bldc_servo_control.h differs in 44 lines",
+      "board_variant": "twinned with the 'c1' board image (conf_table.BOARD_IMAGES): record driver 'moteus' names no variant; the record summary says the GIM43 plate's boards are 'moteus-c1' (written 2026-10-21; sim2real pendulum_can15 also calls CAN 15 a moteus-c1). Not read off the board. The image sets the board's config table (current-sense clamp, defaults); its voltage rating and power stage are not simulated",
+      "config_of_record": "written onto the twin board (conf set, as a commissioning config-write); S2 reads it back",
+      "other_config": "every key not in the record's moteus_config is the board image's default",
+      "plant": "gravity 0.114 N.m and com 0.065 m: record measured_2026_11_15 (bringup, not a fit); inertia = point mass G r / g (motor rotor and gear not on record) (inertia used 0.0007554 kg.m^2, gravity 0.114 N.m); Coulomb and damping 0 (fits are M2); starts at rest at its gravity bottom",
+      "bus_voltage_v": "24 V constant (twin default; the rack's own 24 V supply since 2026-12-02 per sim2real; the record's bus_voltage_window_v [30.0, 44.0] is older); no regen",
+      "adapter": "FdcanusbPart.twin(serial 272813EF): its text line (can status, conf get can.*) only; the boards' frames travel on SharedTwinBus, not through the adapter twin, and no bus timing or arbitration is modelled"
+     },
+     "error": null,
+     "board_mode_at_end": 10,
+     "board_fault_at_end": 0,
+     "refused": [],
+     "peak_bus_voltage_v": 24.0,
+     "board_rating_v": 44.0,
+     "limit_replies": 0,
+     "rule": "a fault code outside 96-105 or mode 1/11 in any reply, a lost reply or a refused command fails"
+    },
+    "duration_s": 2.0348
+   },
+   "fault_answer": {
+    "status": "fail",
+    "measurements": [
+     {
+      "name": "replies",
+      "value": 0,
+      "unit": "",
+      "low": 400,
+      "high": null,
+      "outcome": "fail"
+     },
+     {
+      "name": "hard_fault_replies",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "fault_mode_replies",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "board_fault_code_at_end",
+      "value": 34,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "fail"
+     },
+     {
+      "name": "lost_replies",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "refused_commands",
+      "value": 1,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "fail"
+     },
+     {
+      "name": "driver_error",
+      "value": 1,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "fail"
+     }
+    ],
+    "evidence": {
+     "backend": "driver_moteus SharedTwinBus of FirmwareTwinWire boards under MoteusServoPart(backend='real')",
+     "record": "/archive/datasets/bam_rig/rack_2026-12-02/acceptance_laned/record/deployment_origin_main_da4b6c24a.json",
+     "faults": [
+      "wrist_pendulum.servo.S5"
+     ],
+     "injected": [
+      "the bus's shared supply stepped above the slot board's servo.max_voltage mid-run (the firmware faults)"
+     ],
+     "slot": "wrist_pendulum",
+     "component": "can15",
+     "can_id": 15,
+     "adapter_serial": "272813EF",
+     "record_uuid": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+     "record_board": "moteus",
+     "twin_image": "c1",
+     "record_motor": "unknown GIM-family (Kv 98.9, R 0.983 ohm, 28 poles: not the GIM4305 of CAN 1/14)",
+     "twin_only": {
+      "uuid": "provisioned: the twin board answers the record's uuid 3d5b7053-3d4b-4ec5-82a6-5e78b8e27973 (FirmwareTwinWire board_uuid, the way a real board's uuid is burned in); the twin does not derive it",
+      "firmware": "the twin runs a port of moteus e158ce7 (data/twin_firmware_profile.json), not the record's 1.1.2 (657b5c5); fw/bldc_servo_control.h differs in 44 lines",
+      "board_variant": "twinned with the 'c1' board image (conf_table.BOARD_IMAGES): record driver 'moteus' names no variant; the record summary says the GIM43 plate's boards are 'moteus-c1' (written 2026-10-21; sim2real pendulum_can15 also calls CAN 15 a moteus-c1). Not read off the board. The image sets the board's config table (current-sense clamp, defaults); its voltage rating and power stage are not simulated",
+      "config_of_record": "written onto the twin board (conf set, as a commissioning config-write); S2 reads it back",
+      "other_config": "every key not in the record's moteus_config is the board image's default",
+      "plant": "gravity 0.114 N.m and com 0.065 m: record measured_2026_11_15 (bringup, not a fit); inertia = point mass G r / g (motor rotor and gear not on record) (inertia used 0.0007554 kg.m^2, gravity 0.114 N.m); Coulomb and damping 0 (fits are M2); starts at rest at its gravity bottom",
+      "bus_voltage_v": "24 V constant (twin default; the rack's own 24 V supply since 2026-12-02 per sim2real; the record's bus_voltage_window_v [30.0, 44.0] is older); no regen",
+      "adapter": "FdcanusbPart.twin(serial 272813EF): its text line (can status, conf get can.*) only; the boards' frames travel on SharedTwinBus, not through the adapter twin, and no bus timing or arbitration is modelled"
+     },
+     "error": "RuntimeError: 'wrist_pendulum_can15': board answered mode 1 fault 34: sent the board's stop",
+     "board_mode_at_end": 1,
+     "board_fault_at_end": 34,
+     "refused": [
+      "RuntimeError: 'wrist_pendulum_can15': board answered mode 1 fault 34: sent the board's stop"
+     ],
+     "peak_bus_voltage_v": null,
+     "board_rating_v": 44.0,
+     "limit_replies": 0,
+     "rule": "a fault code outside 96-105 or mode 1/11 in any reply, a lost reply or a refused command fails"
+    },
+    "duration_s": 0.8235
+   }
+  },
+  {
+   "gate": "R1",
+   "nominal": "pass",
+   "fault": "another board in the wrist_pendulum slot (uuid of CAN 15's previous board 22fb62f0, record previous_boards)",
+   "fault_id": "R1",
+   "under_fault": "fail",
+   "control_red": true,
+   "nominal_answer": {
+    "status": "pass",
+    "measurements": [
+     {
+      "name": "shoulder_pendulum: CAN 11 uuid e68d08fb",
+      "value": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "wrist_pendulum: CAN 15 uuid 3d5b7053",
+      "value": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "adapter answers as serial of record 272813EF",
+      "value": "272813EF",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "adapter bus state",
+      "value": "active",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     }
+    ],
+    "evidence": {
+     "backend": "driver_moteus SharedTwinBus of FirmwareTwinWire boards under MoteusServoPart(backend='real')",
+     "record": "/archive/datasets/bam_rig/rack_2026-12-02/acceptance_laned/record/deployment_origin_main_da4b6c24a.json",
+     "faults": [],
+     "injected": [],
+     "twin_only": {
+      "shoulder_pendulum": {
+       "uuid": "provisioned: the twin board answers the record's uuid e68d08fb-bc19-4e80-9d59-26e1c9624cde (FirmwareTwinWire board_uuid, the way a real board's uuid is burned in); the twin does not derive it",
+       "firmware": "the twin runs a port of moteus e158ce7 (data/twin_firmware_profile.json), not the record's 1.1.2 (657b5c5); fw/bldc_servo_control.h differs in 44 lines",
+       "board_variant": "twinned with the 'r4.11' board image (conf_table.BOARD_IMAGES): record driver 'moteus-r4.11'. The image sets the board's config table (current-sense clamp, defaults); its voltage rating and power stage are not simulated",
+       "config_of_record": "written onto the twin board (conf set, as a commissioning config-write); S2 reads it back",
+       "other_config": "every key not in the record's moteus_config is the board image's default",
+       "plant": "inertia: record inertia_prior_kg_m2 0.01313 (datasheet rotor + gearbox band + unweighed link, 'prior, not identified'); gravity: CAD v1 one_dof_arm 1.99 kg x 9.81 x 0.217 m (inertia used 0.01313 kg.m^2, gravity 4.236 N.m); Coulomb and damping 0 (fits are M2); starts at rest at its gravity bottom",
+       "bus_voltage_v": "24 V constant (twin default; the rack's own 24 V supply since 2026-12-02 per sim2real; the record's bus_voltage_window_v [30.0, 44.0] is older); no regen",
+       "adapter": "FdcanusbPart.twin(serial 272813EF): its text line (can status, conf get can.*) only; the boards' frames travel on SharedTwinBus, not through the adapter twin, and no bus timing or arbitration is modelled"
+      },
+      "wrist_pendulum": {
+       "uuid": "provisioned: the twin board answers the record's uuid 3d5b7053-3d4b-4ec5-82a6-5e78b8e27973 (FirmwareTwinWire board_uuid, the way a real board's uuid is burned in); the twin does not derive it",
+       "firmware": "the twin runs a port of moteus e158ce7 (data/twin_firmware_profile.json), not the record's 1.1.2 (657b5c5); fw/bldc_servo_control.h differs in 44 lines",
+       "board_variant": "twinned with the 'c1' board image (conf_table.BOARD_IMAGES): record driver 'moteus' names no variant; the record summary says the GIM43 plate's boards are 'moteus-c1' (written 2026-10-21; sim2real pendulum_can15 also calls CAN 15 a moteus-c1). Not read off the board. The image sets the board's config table (current-sense clamp, defaults); its voltage rating and power stage are not simulated",
+       "config_of_record": "written onto the twin board (conf set, as a commissioning config-write); S2 reads it back",
+       "other_config": "every key not in the record's moteus_config is the board image's default",
+       "plant": "gravity 0.114 N.m and com 0.065 m: record measured_2026_11_15 (bringup, not a fit); inertia = point mass G r / g (motor rotor and gear not on record) (inertia used 0.0007554 kg.m^2, gravity 0.114 N.m); Coulomb and damping 0 (fits are M2); starts at rest at its gravity bottom",
+       "bus_voltage_v": "24 V constant (twin default; the rack's own 24 V supply since 2026-12-02 per sim2real; the record's bus_voltage_window_v [30.0, 44.0] is older); no regen",
+       "adapter": "FdcanusbPart.twin(serial 272813EF): its text line (can status, conf get can.*) only; the boards' frames travel on SharedTwinBus, not through the adapter twin, and no bus timing or arbitration is modelled"
+      }
+     },
+     "slots": {
+      "shoulder_pendulum": {
+       "can_id": 11,
+       "answers": [
+        {
+         "id": 11,
+         "uuid": "e68d08fb-bc19-4e80-9d59-26e1c9624cde"
+        }
+       ],
+       "record_uuid": "e68d08fb-bc19-4e80-9d59-26e1c9624cde"
+      },
+      "wrist_pendulum": {
+       "can_id": 15,
+       "answers": [
+        {
+         "id": 15,
+         "uuid": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973"
+        }
+       ],
+       "record_uuid": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973"
+      }
+     },
+     "adapter": {
+      "identify": {
+       "serial": "272813EF",
+       "port": "/dev/serial/by-id/usb-mjbots_fdcanusb_272813EF-if01",
+       "adapter": "usb:1209:2323:272813EF@7-1"
+      },
+      "state": "active",
+      "nominal_bitrate": 1000000.0,
+      "data_bitrate": 5000000.0
+     },
+     "empty_slots": [
+      "shoulder_free",
+      "shoulder_hardstop",
+      "wrist_free",
+      "wrist_hardstop"
+     ],
+     "scope": "installed slots only; empty slots have no board to answer"
+    },
+    "duration_s": 0.0572
+   },
+   "fault_answer": {
+    "status": "fail",
+    "measurements": [
+     {
+      "name": "shoulder_pendulum: CAN 11 uuid e68d08fb",
+      "value": "e68d08fb-bc19-4e80-9d59-26e1c9624cde",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "wrist_pendulum: CAN 15 uuid 3d5b7053",
+      "value": "22fb62f0-0775-438d-a057-91eb1f14af57",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "fail"
+     },
+     {
+      "name": "adapter answers as serial of record 272813EF",
+      "value": "272813EF",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "adapter bus state",
+      "value": "active",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     }
+    ],
+    "evidence": {
+     "backend": "driver_moteus SharedTwinBus of FirmwareTwinWire boards under MoteusServoPart(backend='real')",
+     "record": "/archive/datasets/bam_rig/rack_2026-12-02/acceptance_laned/record/deployment_origin_main_da4b6c24a.json",
+     "faults": [
+      "R1"
+     ],
+     "injected": [
+      "another board in the wrist_pendulum slot (uuid of CAN 15's previous board 22fb62f0, record previous_boards)"
+     ],
+     "twin_only": {
+      "shoulder_pendulum": {
+       "uuid": "provisioned: the twin board answers the record's uuid e68d08fb-bc19-4e80-9d59-26e1c9624cde (FirmwareTwinWire board_uuid, the way a real board's uuid is burned in); the twin does not derive it",
+       "firmware": "the twin runs a port of moteus e158ce7 (data/twin_firmware_profile.json), not the record's 1.1.2 (657b5c5); fw/bldc_servo_control.h differs in 44 lines",
+       "board_variant": "twinned with the 'r4.11' board image (conf_table.BOARD_IMAGES): record driver 'moteus-r4.11'. The image sets the board's config table (current-sense clamp, defaults); its voltage rating and power stage are not simulated",
+       "config_of_record": "written onto the twin board (conf set, as a commissioning config-write); S2 reads it back",
+       "other_config": "every key not in the record's moteus_config is the board image's default",
+       "plant": "inertia: record inertia_prior_kg_m2 0.01313 (datasheet rotor + gearbox band + unweighed link, 'prior, not identified'); gravity: CAD v1 one_dof_arm 1.99 kg x 9.81 x 0.217 m (inertia used 0.01313 kg.m^2, gravity 4.236 N.m); Coulomb and damping 0 (fits are M2); starts at rest at its gravity bottom",
+       "bus_voltage_v": "24 V constant (twin default; the rack's own 24 V supply since 2026-12-02 per sim2real; the record's bus_voltage_window_v [30.0, 44.0] is older); no regen",
+       "adapter": "FdcanusbPart.twin(serial 272813EF): its text line (can status, conf get can.*) only; the boards' frames travel on SharedTwinBus, not through the adapter twin, and no bus timing or arbitration is modelled"
+      },
+      "wrist_pendulum": {
+       "uuid": "provisioned: the twin board answers the record's uuid 3d5b7053-3d4b-4ec5-82a6-5e78b8e27973 (FirmwareTwinWire board_uuid, the way a real board's uuid is burned in); the twin does not derive it",
+       "firmware": "the twin runs a port of moteus e158ce7 (data/twin_firmware_profile.json), not the record's 1.1.2 (657b5c5); fw/bldc_servo_control.h differs in 44 lines",
+       "board_variant": "twinned with the 'c1' board image (conf_table.BOARD_IMAGES): record driver 'moteus' names no variant; the record summary says the GIM43 plate's boards are 'moteus-c1' (written 2026-10-21; sim2real pendulum_can15 also calls CAN 15 a moteus-c1). Not read off the board. The image sets the board's config table (current-sense clamp, defaults); its voltage rating and power stage are not simulated",
+       "config_of_record": "written onto the twin board (conf set, as a commissioning config-write); S2 reads it back",
+       "other_config": "every key not in the record's moteus_config is the board image's default",
+       "plant": "gravity 0.114 N.m and com 0.065 m: record measured_2026_11_15 (bringup, not a fit); inertia = point mass G r / g (motor rotor and gear not on record) (inertia used 0.0007554 kg.m^2, gravity 0.114 N.m); Coulomb and damping 0 (fits are M2); starts at rest at its gravity bottom",
+       "bus_voltage_v": "24 V constant (twin default; the rack's own 24 V supply since 2026-12-02 per sim2real; the record's bus_voltage_window_v [30.0, 44.0] is older); no regen",
+       "adapter": "FdcanusbPart.twin(serial 272813EF): its text line (can status, conf get can.*) only; the boards' frames travel on SharedTwinBus, not through the adapter twin, and no bus timing or arbitration is modelled"
+      }
+     },
+     "slots": {
+      "shoulder_pendulum": {
+       "can_id": 11,
+       "answers": [
+        {
+         "id": 11,
+         "uuid": "e68d08fb-bc19-4e80-9d59-26e1c9624cde"
+        }
+       ],
+       "record_uuid": "e68d08fb-bc19-4e80-9d59-26e1c9624cde"
+      },
+      "wrist_pendulum": {
+       "can_id": 15,
+       "answers": [
+        {
+         "id": 15,
+         "uuid": "22fb62f0-0775-438d-a057-91eb1f14af57"
+        }
+       ],
+       "record_uuid": "3d5b7053-3d4b-4ec5-82a6-5e78b8e27973"
+      }
+     },
+     "adapter": {
+      "identify": {
+       "serial": "272813EF",
+       "port": "/dev/serial/by-id/usb-mjbots_fdcanusb_272813EF-if01",
+       "adapter": "usb:1209:2323:272813EF@7-1"
+      },
+      "state": "active",
+      "nominal_bitrate": 1000000.0,
+      "data_bitrate": 5000000.0
+     },
+     "empty_slots": [
+      "shoulder_free",
+      "shoulder_hardstop",
+      "wrist_free",
+      "wrist_hardstop"
+     ],
+     "scope": "installed slots only; empty slots have no board to answer"
+    },
+    "duration_s": 0.09
+   }
+  }
+ ]
+}

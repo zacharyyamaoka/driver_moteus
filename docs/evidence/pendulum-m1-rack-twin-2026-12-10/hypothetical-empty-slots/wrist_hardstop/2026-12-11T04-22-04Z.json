@@ -1,0 +1,503 @@
+{
+ "schema": "driver_moteus/rack-hypothetical/1",
+ "deployment": "one-dof-test-rack",
+ "slot": "wrist_hardstop",
+ "scenario": "hypothetical: declared parts, no unit installed",
+ "stamp": "2026-12-11T04-22-04Z",
+ "mode": "hypothetical",
+ "installed": null,
+ "declared": {
+  "component": "can1",
+  "can_id": 1,
+  "adapter_serial": "272813EF",
+  "board": "moteus",
+  "twin_image": "c1",
+  "motor": "SteadyWin GIM4305-10 (Zach 2026-10-21: every servo on the rack is the same GIM)",
+  "firmware": "1.1.2 (657b5c5)",
+  "uuid": "32bb145a-4c4a-48c6-a903-7ee761bba37c",
+  "config_declared": [
+   "Kv",
+   "default_timeout_s",
+   "kd",
+   "ki",
+   "kp",
+   "max_current_A",
+   "max_voltage",
+   "output_sign",
+   "poles",
+   "position_max",
+   "position_min",
+   "resistance_ohm",
+   "rotor_to_output_ratio",
+   "timeout_mode",
+   "voltage_mode_control"
+  ],
+  "config_missing": [
+   "ilimit"
+  ],
+  "inertia_kg_m2": null,
+  "assumed": {
+   "description_sign": "no description of this slot's joint: nominal +1 (+q of the board turns the joint +)",
+   "host_max_torque_nm": "no runner torque cap on record for this station: 1.0 N.m (small against the board's own max_current_A clamp)",
+   "gravity": "'CAN 1 on 272813EF; chained stops (board of record 32bb145a)' declares no balance and no link mass: gravity taken 0",
+   "fixture": "'CAN 1 on 272813EF; chained stops (board of record 32bb145a)': the stop's angle and stiffness are not declared, so the twin has no stop; a +5 deg move may not be free on the real fixture"
+  },
+  "caveats": {
+   "slot_declared": "CAN 1 on 272813EF; chained stops (board of record 32bb145a)",
+   "motor_declared": "SteadyWin GIM4305-10 (Zach 2026-10-21: every servo on the rack is the same GIM)",
+   "gearbox_declared": "10:1 (GIM4305-10; camera-measured 0.104 output/rotor)",
+   "station_of_record": "SteadyWin GIM43 plate, upper-left joint (tag 0)",
+   "config_not_declared": [
+    "ilimit"
+   ]
+  }
+ },
+ "note": "NOT acceptance evidence for the rack: no unit is installed in this slot. These are the gates the slot's DECLARED parts would answer on the firmware twin.",
+ "gates": {
+  "wrist_hardstop.S1": {
+   "status": "partial",
+   "answer": {
+    "status": "partial",
+    "measurements": [
+     {
+      "name": "answered_on_can_id",
+      "value": 1,
+      "unit": "",
+      "low": 1,
+      "high": 1,
+      "outcome": "pass"
+     },
+     {
+      "name": "query_reply_position_rad",
+      "value": 0.0,
+      "unit": "rad",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "replies_to_can_1_on_the_shared_bus",
+      "value": 1,
+      "unit": "",
+      "low": 1,
+      "high": 1,
+      "outcome": "pass"
+     },
+     {
+      "name": "replies_to_free_can_2",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "board_uuid_vs_record",
+      "value": "32bb145a-4c4a-48c6-a903-7ee761bba37c",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "twin_git_hash_vs_profile",
+      "value": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "firmware_of_record_1.1.2_657b5c5",
+      "value": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "not_run"
+     }
+    ],
+    "evidence": {
+     "backend": "driver_moteus SharedTwinBus of FirmwareTwinWire boards under MoteusServoPart(backend='real')",
+     "record": "/archive/datasets/bam_rig/rack_2026-12-02/acceptance_laned/record/deployment_origin_main_da4b6c24a.json",
+     "faults": [],
+     "injected": [],
+     "scenario": "hypothetical: declared parts, no unit installed",
+     "slot": "wrist_hardstop",
+     "component": "can1",
+     "can_id": 1,
+     "adapter_serial": "272813EF",
+     "record_uuid": "32bb145a-4c4a-48c6-a903-7ee761bba37c",
+     "record_board": "moteus",
+     "twin_image": "c1",
+     "record_motor": "SteadyWin GIM4305-10 (Zach 2026-10-21: every servo on the rack is the same GIM)",
+     "twin_only": {
+      "uuid": "provisioned: the twin board answers the record's uuid 32bb145a-4c4a-48c6-a903-7ee761bba37c (FirmwareTwinWire board_uuid, the way a real board's uuid is burned in); the twin does not derive it",
+      "firmware": "the twin runs a port of moteus e158ce7 (data/twin_firmware_profile.json), not the record's 1.1.2 (657b5c5); fw/bldc_servo_control.h differs in 44 lines",
+      "board_variant": "twinned with the 'c1' board image (conf_table.BOARD_IMAGES): record driver 'moteus' names no variant; the record summary says the GIM43 plate's boards are 'moteus-c1' (written 2026-10-21; sim2real pendulum_can15 also calls CAN 15 a moteus-c1). Not read off the board. The image sets the board's config table (current-sense clamp, defaults); its voltage rating and power stage are not simulated",
+      "config_of_record": "written onto the twin board (conf set, as a commissioning config-write); S2 reads it back",
+      "other_config": "every key not in the record's moteus_config is the board image's default",
+      "plant": "inertia: NOT DECLARED (no inertia_prior_kg_m2 on record; no robotparts part for 'SteadyWin GIM4305-10 (Zach 2026-10-21: every servo on the rack is the same GIM)'): no motion gate can run; gravity 0 (assumed); Coulomb and damping 0 (fits are M2); starts at rest at its gravity bottom",
+      "bus_voltage_v": "24 V constant (twin default; the rack's own 24 V supply since 2026-12-02 per sim2real; the record's bus_voltage_window_v None is older); no regen",
+      "adapter": "FdcanusbPart.twin(serial 272813EF): its text line (can status, conf get can.*) only; the boards' frames travel on SharedTwinBus, not through the adapter twin, and no bus timing or arbitration is modelled"
+     },
+     "assumed": {
+      "description_sign": "no description of this slot's joint: nominal +1 (+q of the board turns the joint +)",
+      "host_max_torque_nm": "no runner torque cap on record for this station: 1.0 N.m (small against the board's own max_current_A clamp)",
+      "gravity": "'CAN 1 on 272813EF; chained stops (board of record 32bb145a)' declares no balance and no link mass: gravity taken 0",
+      "fixture": "'CAN 1 on 272813EF; chained stops (board of record 32bb145a)': the stop's angle and stiffness are not declared, so the twin has no stop; a +5 deg move may not be free on the real fixture"
+     },
+     "caveats": {
+      "slot_declared": "CAN 1 on 272813EF; chained stops (board of record 32bb145a)",
+      "motor_declared": "SteadyWin GIM4305-10 (Zach 2026-10-21: every servo on the rack is the same GIM)",
+      "gearbox_declared": "10:1 (GIM4305-10; camera-measured 0.104 output/rotor)",
+      "station_of_record": "SteadyWin GIM43 plate, upper-left joint (tag 0)",
+      "config_not_declared": [
+       "ilimit"
+      ]
+     },
+     "id_bracket": {},
+     "answering_ids": [
+      1
+     ],
+     "stray_reply_ids": [],
+     "identity_reported": {
+      "uuid": "32bb145a-4c4a-48c6-a903-7ee761bba37c",
+      "git_hash": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e",
+      "release": null,
+      "error": null
+     },
+     "record_firmware": "1.1.2",
+     "record_firmware_git": "657b5c5",
+     "expected_ported_commit": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e",
+     "reason": "CAN id and routing measured on the shared bus, uuid against the record, and the twin's image matches its profile; the firmware of record (1.1.2, 657b5c5) is NOT shown: the twin runs a port of e158ce7, which differs from 657b5c5 (twin_only.firmware). Partial until a twin of the record's image exists."
+    },
+    "duration_s": 0.9735
+   },
+   "controls": [
+    {
+     "fault_id": "wrist_hardstop.S1",
+     "fault": "the slot's twin board answers on another CAN id (the next id no board on its bus uses)",
+     "under_fault": "fail",
+     "control_red": true
+    },
+    {
+     "fault_id": "wrist_hardstop.S1.image",
+     "fault": "the slot's twin board runs another image (git telemetry reports moteus 1.0.0, 6f063a9)",
+     "under_fault": "fail",
+     "control_red": true
+    },
+    {
+     "fault_id": "wrist_hardstop.S1.uuid",
+     "fault": "another board in the slot: a real board of the record installed in no rack slot (the slot's own previous_boards first, else the first other component with a uuid of record)",
+     "under_fault": "fail",
+     "control_red": true
+    }
+   ]
+  },
+  "wrist_hardstop.S2": {
+   "status": "partial",
+   "answer": {
+    "status": "partial",
+    "measurements": [
+     {
+      "name": "servo.pid_position.kp",
+      "value": 75.0,
+      "unit": "",
+      "low": 75.0,
+      "high": 75.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "servo.pid_position.ki",
+      "value": 1.0,
+      "unit": "",
+      "low": 1.0,
+      "high": 1.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "servo.pid_position.kd",
+      "value": 1.0,
+      "unit": "",
+      "low": 1.0,
+      "high": 1.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "motor_position.rotor_to_output_ratio",
+      "value": 0.100000001,
+      "unit": "",
+      "low": 0.1,
+      "high": 0.1,
+      "outcome": "pass"
+     },
+     {
+      "name": "servo.max_current_A",
+      "value": 3.5,
+      "unit": "",
+      "low": 3.5,
+      "high": 3.5,
+      "outcome": "pass"
+     },
+     {
+      "name": "servo.default_timeout_s",
+      "value": 0.100000001,
+      "unit": "",
+      "low": 0.1,
+      "high": 0.1,
+      "outcome": "pass"
+     },
+     {
+      "name": "servo.timeout_mode",
+      "value": 12.0,
+      "unit": "",
+      "low": 12.0,
+      "high": 12.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "motor_position.output.sign",
+      "value": 1.0,
+      "unit": "",
+      "low": 1.0,
+      "high": 1.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "servopos.position_min",
+      "value": -10.0,
+      "unit": "",
+      "low": -10.0,
+      "high": -10.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "servopos.position_max",
+      "value": 10.0,
+      "unit": "",
+      "low": 10.0,
+      "high": 10.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "motor.Kv",
+      "value": 162.496994,
+      "unit": "",
+      "low": 162.497,
+      "high": 162.497,
+      "outcome": "pass"
+     },
+     {
+      "name": "motor.resistance_ohm",
+      "value": 0.631856978,
+      "unit": "",
+      "low": 0.631857,
+      "high": 0.631857,
+      "outcome": "pass"
+     },
+     {
+      "name": "motor.poles",
+      "value": 28.0,
+      "unit": "",
+      "low": 28.0,
+      "high": 28.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "servo.max_voltage",
+      "value": 54.0,
+      "unit": "",
+      "low": 54.0,
+      "high": 54.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "servo.voltage_mode_control",
+      "value": 0.0,
+      "unit": "",
+      "low": 0.0,
+      "high": 0.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "servo.pid_position.ilimit",
+      "value": 0.0,
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "not_run"
+     }
+    ],
+    "evidence": {
+     "backend": "driver_moteus SharedTwinBus of FirmwareTwinWire boards under MoteusServoPart(backend='real')",
+     "record": "/archive/datasets/bam_rig/rack_2026-12-02/acceptance_laned/record/deployment_origin_main_da4b6c24a.json",
+     "faults": [],
+     "injected": [],
+     "scenario": "hypothetical: declared parts, no unit installed",
+     "slot": "wrist_hardstop",
+     "component": "can1",
+     "can_id": 1,
+     "adapter_serial": "272813EF",
+     "record_uuid": "32bb145a-4c4a-48c6-a903-7ee761bba37c",
+     "record_board": "moteus",
+     "twin_image": "c1",
+     "record_motor": "SteadyWin GIM4305-10 (Zach 2026-10-21: every servo on the rack is the same GIM)",
+     "twin_only": {
+      "uuid": "provisioned: the twin board answers the record's uuid 32bb145a-4c4a-48c6-a903-7ee761bba37c (FirmwareTwinWire board_uuid, the way a real board's uuid is burned in); the twin does not derive it",
+      "firmware": "the twin runs a port of moteus e158ce7 (data/twin_firmware_profile.json), not the record's 1.1.2 (657b5c5); fw/bldc_servo_control.h differs in 44 lines",
+      "board_variant": "twinned with the 'c1' board image (conf_table.BOARD_IMAGES): record driver 'moteus' names no variant; the record summary says the GIM43 plate's boards are 'moteus-c1' (written 2026-10-21; sim2real pendulum_can15 also calls CAN 15 a moteus-c1). Not read off the board. The image sets the board's config table (current-sense clamp, defaults); its voltage rating and power stage are not simulated",
+      "config_of_record": "written onto the twin board (conf set, as a commissioning config-write); S2 reads it back",
+      "other_config": "every key not in the record's moteus_config is the board image's default",
+      "plant": "inertia: NOT DECLARED (no inertia_prior_kg_m2 on record; no robotparts part for 'SteadyWin GIM4305-10 (Zach 2026-10-21: every servo on the rack is the same GIM)'): no motion gate can run; gravity 0 (assumed); Coulomb and damping 0 (fits are M2); starts at rest at its gravity bottom",
+      "bus_voltage_v": "24 V constant (twin default; the rack's own 24 V supply since 2026-12-02 per sim2real; the record's bus_voltage_window_v None is older); no regen",
+      "adapter": "FdcanusbPart.twin(serial 272813EF): its text line (can status, conf get can.*) only; the boards' frames travel on SharedTwinBus, not through the adapter twin, and no bus timing or arbitration is modelled"
+     },
+     "assumed": {
+      "description_sign": "no description of this slot's joint: nominal +1 (+q of the board turns the joint +)",
+      "host_max_torque_nm": "no runner torque cap on record for this station: 1.0 N.m (small against the board's own max_current_A clamp)",
+      "gravity": "'CAN 1 on 272813EF; chained stops (board of record 32bb145a)' declares no balance and no link mass: gravity taken 0",
+      "fixture": "'CAN 1 on 272813EF; chained stops (board of record 32bb145a)': the stop's angle and stiffness are not declared, so the twin has no stop; a +5 deg move may not be free on the real fixture"
+     },
+     "caveats": {
+      "slot_declared": "CAN 1 on 272813EF; chained stops (board of record 32bb145a)",
+      "motor_declared": "SteadyWin GIM4305-10 (Zach 2026-10-21: every servo on the rack is the same GIM)",
+      "gearbox_declared": "10:1 (GIM4305-10; camera-measured 0.104 output/rotor)",
+      "station_of_record": "SteadyWin GIM43 plate, upper-left joint (tag 0)",
+      "config_not_declared": [
+       "ilimit"
+      ]
+     },
+     "diff": {},
+     "config_source": "/archive/datasets/bam_rig/rack_2026-12-02/acceptance_laned/record/deployment_origin_main_da4b6c24a.json components[can1].moteus_config (conf get, read-only, 2026-10-25T20:22:30Z (python -m bam_rack_twin.hardware config-record))",
+     "keys_on_record": 15,
+     "keys_not_declared": [
+      "ilimit"
+     ],
+     "reason": "the record's moteus_config does not declare: ilimit",
+     "scope": "config-check's 16 keys and tolerances; its firmware row is S1's (twin_only.firmware)"
+    },
+    "duration_s": 0.29
+   },
+   "controls": [
+    {
+     "fault_id": "wrist_hardstop.S2",
+     "fault": "servo.pid_position.kp x1.5 on the slot's twin board",
+     "under_fault": "fail",
+     "control_red": true
+    }
+   ]
+  },
+  "wrist_hardstop.S3": {
+   "status": "not_run",
+   "answer": {
+    "status": "not_run",
+    "evidence": {
+     "backend": "driver_moteus SharedTwinBus of FirmwareTwinWire boards under MoteusServoPart(backend='real')",
+     "record": "/archive/datasets/bam_rig/rack_2026-12-02/acceptance_laned/record/deployment_origin_main_da4b6c24a.json",
+     "faults": [],
+     "injected": [],
+     "scenario": "hypothetical: declared parts, no unit installed",
+     "slot": "wrist_hardstop",
+     "component": "can1",
+     "can_id": 1,
+     "adapter_serial": "272813EF",
+     "record_uuid": "32bb145a-4c4a-48c6-a903-7ee761bba37c",
+     "record_board": "moteus",
+     "twin_image": "c1",
+     "record_motor": "SteadyWin GIM4305-10 (Zach 2026-10-21: every servo on the rack is the same GIM)",
+     "twin_only": {
+      "uuid": "provisioned: the twin board answers the record's uuid 32bb145a-4c4a-48c6-a903-7ee761bba37c (FirmwareTwinWire board_uuid, the way a real board's uuid is burned in); the twin does not derive it",
+      "firmware": "the twin runs a port of moteus e158ce7 (data/twin_firmware_profile.json), not the record's 1.1.2 (657b5c5); fw/bldc_servo_control.h differs in 44 lines",
+      "board_variant": "twinned with the 'c1' board image (conf_table.BOARD_IMAGES): record driver 'moteus' names no variant; the record summary says the GIM43 plate's boards are 'moteus-c1' (written 2026-10-21; sim2real pendulum_can15 also calls CAN 15 a moteus-c1). Not read off the board. The image sets the board's config table (current-sense clamp, defaults); its voltage rating and power stage are not simulated",
+      "config_of_record": "written onto the twin board (conf set, as a commissioning config-write); S2 reads it back",
+      "other_config": "every key not in the record's moteus_config is the board image's default",
+      "plant": "inertia: NOT DECLARED (no inertia_prior_kg_m2 on record; no robotparts part for 'SteadyWin GIM4305-10 (Zach 2026-10-21: every servo on the rack is the same GIM)'): no motion gate can run; gravity 0 (assumed); Coulomb and damping 0 (fits are M2); starts at rest at its gravity bottom",
+      "bus_voltage_v": "24 V constant (twin default; the rack's own 24 V supply since 2026-12-02 per sim2real; the record's bus_voltage_window_v None is older); no regen",
+      "adapter": "FdcanusbPart.twin(serial 272813EF): its text line (can status, conf get can.*) only; the boards' frames travel on SharedTwinBus, not through the adapter twin, and no bus timing or arbitration is modelled"
+     },
+     "assumed": {
+      "description_sign": "no description of this slot's joint: nominal +1 (+q of the board turns the joint +)",
+      "host_max_torque_nm": "no runner torque cap on record for this station: 1.0 N.m (small against the board's own max_current_A clamp)",
+      "gravity": "'CAN 1 on 272813EF; chained stops (board of record 32bb145a)' declares no balance and no link mass: gravity taken 0",
+      "fixture": "'CAN 1 on 272813EF; chained stops (board of record 32bb145a)': the stop's angle and stiffness are not declared, so the twin has no stop; a +5 deg move may not be free on the real fixture"
+     },
+     "caveats": {
+      "slot_declared": "CAN 1 on 272813EF; chained stops (board of record 32bb145a)",
+      "motor_declared": "SteadyWin GIM4305-10 (Zach 2026-10-21: every servo on the rack is the same GIM)",
+      "gearbox_declared": "10:1 (GIM4305-10; camera-measured 0.104 output/rotor)",
+      "station_of_record": "SteadyWin GIM43 plate, upper-left joint (tag 0)",
+      "config_not_declared": [
+       "ilimit"
+      ]
+     },
+     "reason": "record: wrist_hardstop: inertia: NOT DECLARED (no inertia_prior_kg_m2 on record; no robotparts part for 'SteadyWin GIM4305-10 (Zach 2026-10-21: every servo on the rack is the same GIM)'): no motion gate can run; gravity 0 (assumed)"
+    },
+    "duration_s": 0.0008
+   },
+   "controls": [
+    {
+     "fault_id": "wrist_hardstop.S3",
+     "fault": "the slot's motor turns its joint backwards (plant torque and encoder both negated)",
+     "under_fault": "not_run",
+     "control_red": false
+    }
+   ]
+  },
+  "wrist_hardstop.S5": {
+   "status": "not_run",
+   "answer": {
+    "status": "not_run",
+    "evidence": {
+     "backend": "driver_moteus SharedTwinBus of FirmwareTwinWire boards under MoteusServoPart(backend='real')",
+     "record": "/archive/datasets/bam_rig/rack_2026-12-02/acceptance_laned/record/deployment_origin_main_da4b6c24a.json",
+     "faults": [],
+     "injected": [],
+     "scenario": "hypothetical: declared parts, no unit installed",
+     "slot": "wrist_hardstop",
+     "component": "can1",
+     "can_id": 1,
+     "adapter_serial": "272813EF",
+     "record_uuid": "32bb145a-4c4a-48c6-a903-7ee761bba37c",
+     "record_board": "moteus",
+     "twin_image": "c1",
+     "record_motor": "SteadyWin GIM4305-10 (Zach 2026-10-21: every servo on the rack is the same GIM)",
+     "twin_only": {
+      "uuid": "provisioned: the twin board answers the record's uuid 32bb145a-4c4a-48c6-a903-7ee761bba37c (FirmwareTwinWire board_uuid, the way a real board's uuid is burned in); the twin does not derive it",
+      "firmware": "the twin runs a port of moteus e158ce7 (data/twin_firmware_profile.json), not the record's 1.1.2 (657b5c5); fw/bldc_servo_control.h differs in 44 lines",
+      "board_variant": "twinned with the 'c1' board image (conf_table.BOARD_IMAGES): record driver 'moteus' names no variant; the record summary says the GIM43 plate's boards are 'moteus-c1' (written 2026-10-21; sim2real pendulum_can15 also calls CAN 15 a moteus-c1). Not read off the board. The image sets the board's config table (current-sense clamp, defaults); its voltage rating and power stage are not simulated",
+      "config_of_record": "written onto the twin board (conf set, as a commissioning config-write); S2 reads it back",
+      "other_config": "every key not in the record's moteus_config is the board image's default",
+      "plant": "inertia: NOT DECLARED (no inertia_prior_kg_m2 on record; no robotparts part for 'SteadyWin GIM4305-10 (Zach 2026-10-21: every servo on the rack is the same GIM)'): no motion gate can run; gravity 0 (assumed); Coulomb and damping 0 (fits are M2); starts at rest at its gravity bottom",
+      "bus_voltage_v": "24 V constant (twin default; the rack's own 24 V supply since 2026-12-02 per sim2real; the record's bus_voltage_window_v None is older); no regen",
+      "adapter": "FdcanusbPart.twin(serial 272813EF): its text line (can status, conf get can.*) only; the boards' frames travel on SharedTwinBus, not through the adapter twin, and no bus timing or arbitration is modelled"
+     },
+     "assumed": {
+      "description_sign": "no description of this slot's joint: nominal +1 (+q of the board turns the joint +)",
+      "host_max_torque_nm": "no runner torque cap on record for this station: 1.0 N.m (small against the board's own max_current_A clamp)",
+      "gravity": "'CAN 1 on 272813EF; chained stops (board of record 32bb145a)' declares no balance and no link mass: gravity taken 0",
+      "fixture": "'CAN 1 on 272813EF; chained stops (board of record 32bb145a)': the stop's angle and stiffness are not declared, so the twin has no stop; a +5 deg move may not be free on the real fixture"
+     },
+     "caveats": {
+      "slot_declared": "CAN 1 on 272813EF; chained stops (board of record 32bb145a)",
+      "motor_declared": "SteadyWin GIM4305-10 (Zach 2026-10-21: every servo on the rack is the same GIM)",
+      "gearbox_declared": "10:1 (GIM4305-10; camera-measured 0.104 output/rotor)",
+      "station_of_record": "SteadyWin GIM43 plate, upper-left joint (tag 0)",
+      "config_not_declared": [
+       "ilimit"
+      ]
+     },
+     "reason": "record: wrist_hardstop: inertia: NOT DECLARED (no inertia_prior_kg_m2 on record; no robotparts part for 'SteadyWin GIM4305-10 (Zach 2026-10-21: every servo on the rack is the same GIM)'): no motion gate can run; gravity 0 (assumed)"
+    },
+    "duration_s": 0.0007
+   },
+   "controls": [
+    {
+     "fault_id": "wrist_hardstop.S5",
+     "fault": "the bus's shared supply stepped above the slot board's servo.max_voltage mid-run (the firmware faults)",
+     "under_fault": "not_run",
+     "control_red": false
+    }
+   ]
+  }
+ }
+}

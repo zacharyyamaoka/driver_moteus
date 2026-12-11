@@ -1,0 +1,631 @@
+{
+ "schema": "driver_moteus/rack-hypothetical/1",
+ "deployment": "one-dof-test-rack",
+ "slot": "shoulder_hardstop",
+ "scenario": "hypothetical: declared parts, no unit installed",
+ "stamp": "2026-12-11T04-22-04Z",
+ "mode": "hypothetical",
+ "installed": null,
+ "declared": {
+  "component": "can13",
+  "can_id": 13,
+  "adapter_serial": "0607623A",
+  "board": "moteus-r4.11",
+  "twin_image": "r4.11",
+  "motor": "JMC 60ASM200 (inferred) + StepperOnline 10:1 (camera-proven)",
+  "firmware": "1.1.2 (657b5c5)",
+  "uuid": null,
+  "config_declared": [
+   "Kv",
+   "default_timeout_s",
+   "ilimit",
+   "kd",
+   "ki",
+   "kp",
+   "max_current_A",
+   "max_voltage",
+   "output_sign",
+   "poles",
+   "position_max",
+   "position_min",
+   "resistance_ohm",
+   "rotor_to_output_ratio",
+   "timeout_mode",
+   "voltage_mode_control"
+  ],
+  "config_missing": [],
+  "inertia_kg_m2": 0.00316,
+  "assumed": {
+   "description_sign": "no description of this slot's joint: nominal +1 (+q of the board turns the joint +)",
+   "host_max_torque_nm": "no runner torque cap on record for this station: 1.0 N.m (small against the board's own max_current_A clamp)",
+   "gravity": "'CAN 13; stop on a bolt' declares no balance and no link mass: gravity taken 0",
+   "fixture": "'CAN 13; stop on a bolt': the stop's angle and stiffness are not declared, so the twin has no stop; a +5 deg move may not be free on the real fixture"
+  },
+  "caveats": {
+   "slot_declared": "CAN 13; stop on a bolt",
+   "motor_declared": "JMC 60ASM200 (inferred) + StepperOnline 10:1 (camera-proven)",
+   "gearbox_declared": "10:1 planetary",
+   "station_of_record": "JMC60 plates, tag 6",
+   "motor_inferred": "the record's motor is '(inferred)', not read off a nameplate",
+   "retired": {
+    "since_utc": "2026-11-10T18:00:22Z",
+    "reason": "CAN 13 on this adapter names the five-bar's C1 board (uuid d9ec7ed3, ex CAN 21) since 2026-11-10; this JMC60 station's board (uuid 2c4971e7) left the bus 2026-11-09",
+    "evidence": "/archive/datasets/bam_rig/rack_2026-11-10/fivebar_map/mapping.json"
+   },
+   "adapter": "the slot names no adapter; the record's only CAN 13 station is on 0607623A, not the rack's 272813EF",
+   "uuid": "no controller_uuid on record: S1's uuid check and the uuid fault are not run"
+  }
+ },
+ "note": "NOT acceptance evidence for the rack: no unit is installed in this slot. These are the gates the slot's DECLARED parts would answer on the firmware twin.",
+ "gates": {
+  "shoulder_hardstop.S1": {
+   "status": "partial",
+   "answer": {
+    "status": "partial",
+    "measurements": [
+     {
+      "name": "answered_on_can_id",
+      "value": 13,
+      "unit": "",
+      "low": 13,
+      "high": 13,
+      "outcome": "pass"
+     },
+     {
+      "name": "query_reply_position_rad",
+      "value": 0.0,
+      "unit": "rad",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "replies_to_can_13_on_the_shared_bus",
+      "value": 1,
+      "unit": "",
+      "low": 1,
+      "high": 1,
+      "outcome": "pass"
+     },
+     {
+      "name": "replies_to_free_can_14",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "board_uuid_vs_record",
+      "value": "00000000-0000-0000-0000-000000000000",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "not_run"
+     },
+     {
+      "name": "twin_git_hash_vs_profile",
+      "value": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "firmware_of_record_1.1.2_657b5c5",
+      "value": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e",
+      "unit": "",
+      "low": null,
+      "high": null,
+      "outcome": "not_run"
+     }
+    ],
+    "evidence": {
+     "backend": "driver_moteus SharedTwinBus of FirmwareTwinWire boards under MoteusServoPart(backend='real')",
+     "record": "/archive/datasets/bam_rig/rack_2026-12-02/acceptance_laned/record/deployment_origin_main_da4b6c24a.json",
+     "faults": [],
+     "injected": [],
+     "scenario": "hypothetical: declared parts, no unit installed",
+     "slot": "shoulder_hardstop",
+     "component": "can13",
+     "can_id": 13,
+     "adapter_serial": "0607623A",
+     "record_uuid": null,
+     "record_board": "moteus-r4.11",
+     "twin_image": "r4.11",
+     "record_motor": "JMC 60ASM200 (inferred) + StepperOnline 10:1 (camera-proven)",
+     "twin_only": {
+      "uuid": "none on record: the twin board answers UUID 0",
+      "firmware": "the twin runs a port of moteus e158ce7 (data/twin_firmware_profile.json), not the record's 1.1.2 (657b5c5); fw/bldc_servo_control.h differs in 44 lines",
+      "board_variant": "twinned with the 'r4.11' board image (conf_table.BOARD_IMAGES): record driver 'moteus-r4.11'. The image sets the board's config table (current-sense clamp, defaults); its voltage rating and power stage are not simulated",
+      "config_of_record": "written onto the twin board (conf set, as a commissioning config-write); S2 reads it back",
+      "other_config": "every key not in the record's moteus_config is the board image's default",
+      "plant": "inertia: record inertia_prior_kg_m2 0.00316 (prior, not identified; datasheet rotor x N^2 + the 60 mm 10:1 planetary's input-side band x N^2 + the tag hub's bound; bam_rack_twin uses it only when the torque r); gravity 0 (assumed) (inertia used 0.00316 kg.m^2, gravity 0 N.m); Coulomb and damping 0 (fits are M2); starts at rest at its gravity bottom",
+      "bus_voltage_v": "24 V constant (twin default; the rack's own 24 V supply since 2026-12-02 per sim2real; the record's bus_voltage_window_v [20.0, 28.0] is older); no regen",
+      "adapter": "FdcanusbPart.twin(serial 0607623A): its text line (can status, conf get can.*) only; the boards' frames travel on SharedTwinBus, not through the adapter twin, and no bus timing or arbitration is modelled"
+     },
+     "assumed": {
+      "description_sign": "no description of this slot's joint: nominal +1 (+q of the board turns the joint +)",
+      "host_max_torque_nm": "no runner torque cap on record for this station: 1.0 N.m (small against the board's own max_current_A clamp)",
+      "gravity": "'CAN 13; stop on a bolt' declares no balance and no link mass: gravity taken 0",
+      "fixture": "'CAN 13; stop on a bolt': the stop's angle and stiffness are not declared, so the twin has no stop; a +5 deg move may not be free on the real fixture"
+     },
+     "caveats": {
+      "slot_declared": "CAN 13; stop on a bolt",
+      "motor_declared": "JMC 60ASM200 (inferred) + StepperOnline 10:1 (camera-proven)",
+      "gearbox_declared": "10:1 planetary",
+      "station_of_record": "JMC60 plates, tag 6",
+      "motor_inferred": "the record's motor is '(inferred)', not read off a nameplate",
+      "retired": {
+       "since_utc": "2026-11-10T18:00:22Z",
+       "reason": "CAN 13 on this adapter names the five-bar's C1 board (uuid d9ec7ed3, ex CAN 21) since 2026-11-10; this JMC60 station's board (uuid 2c4971e7) left the bus 2026-11-09",
+       "evidence": "/archive/datasets/bam_rig/rack_2026-11-10/fivebar_map/mapping.json"
+      },
+      "adapter": "the slot names no adapter; the record's only CAN 13 station is on 0607623A, not the rack's 272813EF",
+      "uuid": "no controller_uuid on record: S1's uuid check and the uuid fault are not run"
+     },
+     "id_bracket": {},
+     "answering_ids": [
+      13
+     ],
+     "stray_reply_ids": [],
+     "identity_reported": {
+      "uuid": "00000000-0000-0000-0000-000000000000",
+      "git_hash": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e",
+      "release": null,
+      "error": null
+     },
+     "record_firmware": "1.1.2",
+     "record_firmware_git": "657b5c5",
+     "expected_ported_commit": "e158ce7e84b9e514611bdaa63b5e59a3aa8da01e",
+     "reason": "CAN id and routing measured on the shared bus (no uuid on record: not judged), and the twin's image matches its profile; the firmware of record (1.1.2, 657b5c5) is NOT shown: the twin runs a port of e158ce7, which differs from 657b5c5 (twin_only.firmware). Partial until a twin of the record's image exists."
+    },
+    "duration_s": 0.9157
+   },
+   "controls": [
+    {
+     "fault_id": "shoulder_hardstop.S1",
+     "fault": "the slot's twin board answers on another CAN id (the next id no board on its bus uses)",
+     "under_fault": "fail",
+     "control_red": true
+    },
+    {
+     "fault_id": "shoulder_hardstop.S1.image",
+     "fault": "the slot's twin board runs another image (git telemetry reports moteus 1.0.0, 6f063a9)",
+     "under_fault": "fail",
+     "control_red": true
+    },
+    {
+     "fault_id": "shoulder_hardstop.S1.uuid",
+     "fault": "another board in the slot: a real board of the record installed in no rack slot (the slot's own previous_boards first, else the first other component with a uuid of record)",
+     "under_fault": "not_run",
+     "control_red": false
+    }
+   ]
+  },
+  "shoulder_hardstop.S2": {
+   "status": "pass",
+   "answer": {
+    "status": "pass",
+    "measurements": [
+     {
+      "name": "servo.pid_position.kp",
+      "value": 200.0,
+      "unit": "",
+      "low": 200.0,
+      "high": 200.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "servo.pid_position.ki",
+      "value": 16000.0,
+      "unit": "",
+      "low": 16000.0,
+      "high": 16000.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "servo.pid_position.kd",
+      "value": 4.0,
+      "unit": "",
+      "low": 4.0,
+      "high": 4.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "motor_position.rotor_to_output_ratio",
+      "value": 0.100000001,
+      "unit": "",
+      "low": 0.1,
+      "high": 0.1,
+      "outcome": "pass"
+     },
+     {
+      "name": "servo.max_current_A",
+      "value": 8.0,
+      "unit": "",
+      "low": 8.0,
+      "high": 8.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "servo.default_timeout_s",
+      "value": 0.100000001,
+      "unit": "",
+      "low": 0.1,
+      "high": 0.1,
+      "outcome": "pass"
+     },
+     {
+      "name": "servo.timeout_mode",
+      "value": 12.0,
+      "unit": "",
+      "low": 12.0,
+      "high": 12.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "motor_position.output.sign",
+      "value": -1.0,
+      "unit": "",
+      "low": -1.0,
+      "high": -1.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "servopos.position_min",
+      "value": -1.0,
+      "unit": "",
+      "low": -1.0,
+      "high": -1.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "servopos.position_max",
+      "value": 1.0,
+      "unit": "",
+      "low": 1.0,
+      "high": 1.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "motor.Kv",
+      "value": 116.358002,
+      "unit": "",
+      "low": 116.358,
+      "high": 116.358,
+      "outcome": "pass"
+     },
+     {
+      "name": "motor.resistance_ohm",
+      "value": 0.199699,
+      "unit": "",
+      "low": 0.199699,
+      "high": 0.199699,
+      "outcome": "pass"
+     },
+     {
+      "name": "motor.poles",
+      "value": 10.0,
+      "unit": "",
+      "low": 10.0,
+      "high": 10.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "servo.max_voltage",
+      "value": 46.0,
+      "unit": "",
+      "low": 46.0,
+      "high": 46.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "servo.voltage_mode_control",
+      "value": 0.0,
+      "unit": "",
+      "low": 0.0,
+      "high": 0.0,
+      "outcome": "pass"
+     },
+     {
+      "name": "servo.pid_position.ilimit",
+      "value": 0.800000012,
+      "unit": "",
+      "low": 0.8,
+      "high": 0.8,
+      "outcome": "pass"
+     }
+    ],
+    "evidence": {
+     "backend": "driver_moteus SharedTwinBus of FirmwareTwinWire boards under MoteusServoPart(backend='real')",
+     "record": "/archive/datasets/bam_rig/rack_2026-12-02/acceptance_laned/record/deployment_origin_main_da4b6c24a.json",
+     "faults": [],
+     "injected": [],
+     "scenario": "hypothetical: declared parts, no unit installed",
+     "slot": "shoulder_hardstop",
+     "component": "can13",
+     "can_id": 13,
+     "adapter_serial": "0607623A",
+     "record_uuid": null,
+     "record_board": "moteus-r4.11",
+     "twin_image": "r4.11",
+     "record_motor": "JMC 60ASM200 (inferred) + StepperOnline 10:1 (camera-proven)",
+     "twin_only": {
+      "uuid": "none on record: the twin board answers UUID 0",
+      "firmware": "the twin runs a port of moteus e158ce7 (data/twin_firmware_profile.json), not the record's 1.1.2 (657b5c5); fw/bldc_servo_control.h differs in 44 lines",
+      "board_variant": "twinned with the 'r4.11' board image (conf_table.BOARD_IMAGES): record driver 'moteus-r4.11'. The image sets the board's config table (current-sense clamp, defaults); its voltage rating and power stage are not simulated",
+      "config_of_record": "written onto the twin board (conf set, as a commissioning config-write); S2 reads it back",
+      "other_config": "every key not in the record's moteus_config is the board image's default",
+      "plant": "inertia: record inertia_prior_kg_m2 0.00316 (prior, not identified; datasheet rotor x N^2 + the 60 mm 10:1 planetary's input-side band x N^2 + the tag hub's bound; bam_rack_twin uses it only when the torque r); gravity 0 (assumed) (inertia used 0.00316 kg.m^2, gravity 0 N.m); Coulomb and damping 0 (fits are M2); starts at rest at its gravity bottom",
+      "bus_voltage_v": "24 V constant (twin default; the rack's own 24 V supply since 2026-12-02 per sim2real; the record's bus_voltage_window_v [20.0, 28.0] is older); no regen",
+      "adapter": "FdcanusbPart.twin(serial 0607623A): its text line (can status, conf get can.*) only; the boards' frames travel on SharedTwinBus, not through the adapter twin, and no bus timing or arbitration is modelled"
+     },
+     "assumed": {
+      "description_sign": "no description of this slot's joint: nominal +1 (+q of the board turns the joint +)",
+      "host_max_torque_nm": "no runner torque cap on record for this station: 1.0 N.m (small against the board's own max_current_A clamp)",
+      "gravity": "'CAN 13; stop on a bolt' declares no balance and no link mass: gravity taken 0",
+      "fixture": "'CAN 13; stop on a bolt': the stop's angle and stiffness are not declared, so the twin has no stop; a +5 deg move may not be free on the real fixture"
+     },
+     "caveats": {
+      "slot_declared": "CAN 13; stop on a bolt",
+      "motor_declared": "JMC 60ASM200 (inferred) + StepperOnline 10:1 (camera-proven)",
+      "gearbox_declared": "10:1 planetary",
+      "station_of_record": "JMC60 plates, tag 6",
+      "motor_inferred": "the record's motor is '(inferred)', not read off a nameplate",
+      "retired": {
+       "since_utc": "2026-11-10T18:00:22Z",
+       "reason": "CAN 13 on this adapter names the five-bar's C1 board (uuid d9ec7ed3, ex CAN 21) since 2026-11-10; this JMC60 station's board (uuid 2c4971e7) left the bus 2026-11-09",
+       "evidence": "/archive/datasets/bam_rig/rack_2026-11-10/fivebar_map/mapping.json"
+      },
+      "adapter": "the slot names no adapter; the record's only CAN 13 station is on 0607623A, not the rack's 272813EF",
+      "uuid": "no controller_uuid on record: S1's uuid check and the uuid fault are not run"
+     },
+     "diff": {},
+     "config_source": "/archive/datasets/bam_rig/rack_2026-12-02/acceptance_laned/record/deployment_origin_main_da4b6c24a.json components[can13].moteus_config (conf get, read-only, 2026-10-28T18:09:27Z (python -m bam_rack_twin.hardware config-record))",
+     "keys_on_record": 16,
+     "keys_not_declared": [],
+     "scope": "config-check's 16 keys and tolerances; its firmware row is S1's (twin_only.firmware)"
+    },
+    "duration_s": 0.2538
+   },
+   "controls": [
+    {
+     "fault_id": "shoulder_hardstop.S2",
+     "fault": "servo.pid_position.kp x1.5 on the slot's twin board",
+     "under_fault": "fail",
+     "control_red": true
+    }
+   ]
+  },
+  "shoulder_hardstop.S3": {
+   "status": "partial",
+   "answer": {
+    "status": "partial",
+    "measurements": [
+     {
+      "name": "encoder_delta_deg",
+      "value": 5.0,
+      "unit": "deg",
+      "low": 1.0,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "joint_delta_deg",
+      "value": 5.0,
+      "unit": "deg",
+      "low": 1.0,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "sign_joint_over_encoder",
+      "value": 1,
+      "unit": "",
+      "low": 1,
+      "high": 1,
+      "outcome": "pass"
+     }
+    ],
+    "evidence": {
+     "backend": "driver_moteus SharedTwinBus of FirmwareTwinWire boards under MoteusServoPart(backend='real')",
+     "record": "/archive/datasets/bam_rig/rack_2026-12-02/acceptance_laned/record/deployment_origin_main_da4b6c24a.json",
+     "faults": [],
+     "injected": [],
+     "scenario": "hypothetical: declared parts, no unit installed",
+     "slot": "shoulder_hardstop",
+     "component": "can13",
+     "can_id": 13,
+     "adapter_serial": "0607623A",
+     "record_uuid": null,
+     "record_board": "moteus-r4.11",
+     "twin_image": "r4.11",
+     "record_motor": "JMC 60ASM200 (inferred) + StepperOnline 10:1 (camera-proven)",
+     "twin_only": {
+      "uuid": "none on record: the twin board answers UUID 0",
+      "firmware": "the twin runs a port of moteus e158ce7 (data/twin_firmware_profile.json), not the record's 1.1.2 (657b5c5); fw/bldc_servo_control.h differs in 44 lines",
+      "board_variant": "twinned with the 'r4.11' board image (conf_table.BOARD_IMAGES): record driver 'moteus-r4.11'. The image sets the board's config table (current-sense clamp, defaults); its voltage rating and power stage are not simulated",
+      "config_of_record": "written onto the twin board (conf set, as a commissioning config-write); S2 reads it back",
+      "other_config": "every key not in the record's moteus_config is the board image's default",
+      "plant": "inertia: record inertia_prior_kg_m2 0.00316 (prior, not identified; datasheet rotor x N^2 + the 60 mm 10:1 planetary's input-side band x N^2 + the tag hub's bound; bam_rack_twin uses it only when the torque r); gravity 0 (assumed) (inertia used 0.00316 kg.m^2, gravity 0 N.m); Coulomb and damping 0 (fits are M2); starts at rest at its gravity bottom",
+      "bus_voltage_v": "24 V constant (twin default; the rack's own 24 V supply since 2026-12-02 per sim2real; the record's bus_voltage_window_v [20.0, 28.0] is older); no regen",
+      "adapter": "FdcanusbPart.twin(serial 0607623A): its text line (can status, conf get can.*) only; the boards' frames travel on SharedTwinBus, not through the adapter twin, and no bus timing or arbitration is modelled"
+     },
+     "assumed": {
+      "description_sign": "no description of this slot's joint: nominal +1 (+q of the board turns the joint +)",
+      "host_max_torque_nm": "no runner torque cap on record for this station: 1.0 N.m (small against the board's own max_current_A clamp)",
+      "gravity": "'CAN 13; stop on a bolt' declares no balance and no link mass: gravity taken 0",
+      "fixture": "'CAN 13; stop on a bolt': the stop's angle and stiffness are not declared, so the twin has no stop; a +5 deg move may not be free on the real fixture"
+     },
+     "caveats": {
+      "slot_declared": "CAN 13; stop on a bolt",
+      "motor_declared": "JMC 60ASM200 (inferred) + StepperOnline 10:1 (camera-proven)",
+      "gearbox_declared": "10:1 planetary",
+      "station_of_record": "JMC60 plates, tag 6",
+      "motor_inferred": "the record's motor is '(inferred)', not read off a nameplate",
+      "retired": {
+       "since_utc": "2026-11-10T18:00:22Z",
+       "reason": "CAN 13 on this adapter names the five-bar's C1 board (uuid d9ec7ed3, ex CAN 21) since 2026-11-10; this JMC60 station's board (uuid 2c4971e7) left the bus 2026-11-09",
+       "evidence": "/archive/datasets/bam_rig/rack_2026-11-10/fivebar_map/mapping.json"
+      },
+      "adapter": "the slot names no adapter; the record's only CAN 13 station is on 0607623A, not the rack's 272813EF",
+      "uuid": "no controller_uuid on record: S1's uuid check and the uuid fault are not run"
+     },
+     "commanded_deg": 5.0,
+     "encoder_deg": 5.0,
+     "joint_deg": 5.0,
+     "joint_state": "the plant's own position (RigidJointModel with gravity, read live), never through the board",
+     "description_sign": 1,
+     "description_sign_source": "assumed nominal +1 (no joint description for this slot)",
+     "limits": {
+      "max_effort_nm": 1.0,
+      "max_effort_source": "assumed (no cap on record)",
+      "max_velocity_rad_s": 0.5,
+      "window_deg": [
+       -10,
+       10
+      ]
+     },
+     "reason": "no measurement failed, but the run leaned on values no record declares: description_sign, fixture, gravity, host_max_torque_nm (evidence.assumed)"
+    },
+    "duration_s": 1.3283
+   },
+   "controls": [
+    {
+     "fault_id": "shoulder_hardstop.S3",
+     "fault": "the slot's motor turns its joint backwards (plant torque and encoder both negated)",
+     "under_fault": "fail",
+     "control_red": true
+    }
+   ]
+  },
+  "shoulder_hardstop.S5": {
+   "status": "partial",
+   "answer": {
+    "status": "partial",
+    "measurements": [
+     {
+      "name": "replies",
+      "value": 400,
+      "unit": "",
+      "low": 400,
+      "high": null,
+      "outcome": "pass"
+     },
+     {
+      "name": "hard_fault_replies",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "fault_mode_replies",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "board_fault_code_at_end",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "lost_replies",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "refused_commands",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     },
+     {
+      "name": "driver_error",
+      "value": 0,
+      "unit": "",
+      "low": 0,
+      "high": 0,
+      "outcome": "pass"
+     }
+    ],
+    "evidence": {
+     "backend": "driver_moteus SharedTwinBus of FirmwareTwinWire boards under MoteusServoPart(backend='real')",
+     "record": "/archive/datasets/bam_rig/rack_2026-12-02/acceptance_laned/record/deployment_origin_main_da4b6c24a.json",
+     "faults": [],
+     "injected": [],
+     "scenario": "hypothetical: declared parts, no unit installed",
+     "slot": "shoulder_hardstop",
+     "component": "can13",
+     "can_id": 13,
+     "adapter_serial": "0607623A",
+     "record_uuid": null,
+     "record_board": "moteus-r4.11",
+     "twin_image": "r4.11",
+     "record_motor": "JMC 60ASM200 (inferred) + StepperOnline 10:1 (camera-proven)",
+     "twin_only": {
+      "uuid": "none on record: the twin board answers UUID 0",
+      "firmware": "the twin runs a port of moteus e158ce7 (data/twin_firmware_profile.json), not the record's 1.1.2 (657b5c5); fw/bldc_servo_control.h differs in 44 lines",
+      "board_variant": "twinned with the 'r4.11' board image (conf_table.BOARD_IMAGES): record driver 'moteus-r4.11'. The image sets the board's config table (current-sense clamp, defaults); its voltage rating and power stage are not simulated",
+      "config_of_record": "written onto the twin board (conf set, as a commissioning config-write); S2 reads it back",
+      "other_config": "every key not in the record's moteus_config is the board image's default",
+      "plant": "inertia: record inertia_prior_kg_m2 0.00316 (prior, not identified; datasheet rotor x N^2 + the 60 mm 10:1 planetary's input-side band x N^2 + the tag hub's bound; bam_rack_twin uses it only when the torque r); gravity 0 (assumed) (inertia used 0.00316 kg.m^2, gravity 0 N.m); Coulomb and damping 0 (fits are M2); starts at rest at its gravity bottom",
+      "bus_voltage_v": "24 V constant (twin default; the rack's own 24 V supply since 2026-12-02 per sim2real; the record's bus_voltage_window_v [20.0, 28.0] is older); no regen",
+      "adapter": "FdcanusbPart.twin(serial 0607623A): its text line (can status, conf get can.*) only; the boards' frames travel on SharedTwinBus, not through the adapter twin, and no bus timing or arbitration is modelled"
+     },
+     "assumed": {
+      "description_sign": "no description of this slot's joint: nominal +1 (+q of the board turns the joint +)",
+      "host_max_torque_nm": "no runner torque cap on record for this station: 1.0 N.m (small against the board's own max_current_A clamp)",
+      "gravity": "'CAN 13; stop on a bolt' declares no balance and no link mass: gravity taken 0",
+      "fixture": "'CAN 13; stop on a bolt': the stop's angle and stiffness are not declared, so the twin has no stop; a +5 deg move may not be free on the real fixture"
+     },
+     "caveats": {
+      "slot_declared": "CAN 13; stop on a bolt",
+      "motor_declared": "JMC 60ASM200 (inferred) + StepperOnline 10:1 (camera-proven)",
+      "gearbox_declared": "10:1 planetary",
+      "station_of_record": "JMC60 plates, tag 6",
+      "motor_inferred": "the record's motor is '(inferred)', not read off a nameplate",
+      "retired": {
+       "since_utc": "2026-11-10T18:00:22Z",
+       "reason": "CAN 13 on this adapter names the five-bar's C1 board (uuid d9ec7ed3, ex CAN 21) since 2026-11-10; this JMC60 station's board (uuid 2c4971e7) left the bus 2026-11-09",
+       "evidence": "/archive/datasets/bam_rig/rack_2026-11-10/fivebar_map/mapping.json"
+      },
+      "adapter": "the slot names no adapter; the record's only CAN 13 station is on 0607623A, not the rack's 272813EF",
+      "uuid": "no controller_uuid on record: S1's uuid check and the uuid fault are not run"
+     },
+     "error": null,
+     "board_mode_at_end": 10,
+     "board_fault_at_end": 0,
+     "refused": [],
+     "peak_bus_voltage_v": 24.0,
+     "board_rating_v": 44.0,
+     "limit_replies": 0,
+     "rule": "a fault code outside 96-105 or mode 1/11 in any reply, a lost reply or a refused command fails",
+     "reason": "no measurement failed, but the run leaned on values no record declares: description_sign, fixture, gravity, host_max_torque_nm (evidence.assumed)"
+    },
+    "duration_s": 1.9523
+   },
+   "controls": [
+    {
+     "fault_id": "shoulder_hardstop.S5",
+     "fault": "the bus's shared supply stepped above the slot board's servo.max_voltage mid-run (the firmware faults)",
+     "under_fault": "fail",
+     "control_red": true
+    }
+   ]
+  }
+ }
+}
