@@ -1,0 +1,315 @@
+{
+  "date": "2026-12-10",
+  "elf": {
+    "path": "/home/bam/.cache/moteus-firmware/releases/firmware_v1.1.2/moteus-fw-1.1.2+g657b5c5d1f.elf",
+    "sha256": "86445c7246020aa9884159b70ce561b4811055a543812d0f99102fdf0c104baa",
+    "embedded_git_hash": "657b5c5d1fdca6ceddd066752c2ba26f3d0b3629"
+  },
+  "booted_virtual_s": 0.05,
+  "query_id_1": {
+    "exchange": {
+      "sent": {
+        "id": 32769,
+        "data": "11001f01130d"
+      },
+      "replies": [
+        {
+          "brs": true,
+          "buffer": 0,
+          "data": "2100002f01000000000000000000000000230d0000005050",
+          "dlc": 12,
+          "esi": false,
+          "fdf": true,
+          "id": 256,
+          "rtr": false,
+          "t0": "0x04000000",
+          "t1": "0x003C0000",
+          "txbar_pc": "0x08056EAA",
+          "virtual_time": "00:00:00.090001780",
+          "xtd": false,
+          "txbar_function": "HAL_FDCAN_AddMessageToTxFifoQ"
+        }
+      ]
+    },
+    "parsed": {
+      "0": 0,
+      "1": 0.0,
+      "2": 0.0,
+      "3": 0.0,
+      "13": 0.0,
+      "14": 0.0,
+      "15": 0
+    }
+  },
+  "identity_registers": {
+    "version": {
+      "exchange": {
+        "sent": {
+          "id": 32769,
+          "data": "1b8002"
+        },
+        "replies": [
+          {
+            "brs": true,
+            "buffer": 1,
+            "data": "2b800200000000000101000500000050",
+            "dlc": 10,
+            "esi": false,
+            "fdf": true,
+            "id": 256,
+            "rtr": false,
+            "t0": "0x04000000",
+            "t1": "0x003A0000",
+            "txbar_pc": "0x08056EAA",
+            "virtual_time": "00:00:00.092012550",
+            "xtd": false,
+            "txbar_function": "HAL_FDCAN_AddMessageToTxFifoQ"
+          }
+        ]
+      },
+      "values": {
+        "0x100": 0,
+        "0x101": 65792,
+        "0x102": 5
+      }
+    },
+    "multiplex_id": {
+      "exchange": {
+        "sent": {
+          "id": 32769,
+          "data": "119002"
+        },
+        "replies": [
+          {
+            "brs": true,
+            "buffer": 2,
+            "data": "31900201",
+            "dlc": 4,
+            "esi": false,
+            "fdf": true,
+            "id": 256,
+            "rtr": false,
+            "t0": "0x04000000",
+            "t1": "0x00340000",
+            "txbar_pc": "0x08056EAA",
+            "virtual_time": "00:00:00.094015670",
+            "xtd": false,
+            "txbar_function": "HAL_FDCAN_AddMessageToTxFifoQ"
+          }
+        ]
+      },
+      "values": {}
+    },
+    "serial_chip_uid": {
+      "exchange": {
+        "sent": {
+          "id": 32769,
+          "data": "1ba002"
+        },
+        "replies": [
+          {
+            "brs": true,
+            "buffer": 0,
+            "data": "2ba00200000000000000000000000050",
+            "dlc": 10,
+            "esi": false,
+            "fdf": true,
+            "id": 256,
+            "rtr": false,
+            "t0": "0x04000000",
+            "t1": "0x003A0000",
+            "txbar_pc": "0x08056EAA",
+            "virtual_time": "00:00:00.096017510",
+            "xtd": false,
+            "txbar_function": "HAL_FDCAN_AddMessageToTxFifoQ"
+          }
+        ]
+      },
+      "values": {
+        "0x120": 0,
+        "0x121": 0,
+        "0x122": 0
+      }
+    },
+    "uuid": {
+      "exchange": {
+        "sent": {
+          "id": 32769,
+          "data": "1804d00211d402"
+        },
+        "replies": [
+          {
+            "brs": true,
+            "buffer": 1,
+            "data": "2804d0020000000000000000000000000000000031d40201",
+            "dlc": 12,
+            "esi": false,
+            "fdf": true,
+            "id": 256,
+            "rtr": false,
+            "t0": "0x04000000",
+            "t1": "0x003C0000",
+            "txbar_pc": "0x08056EAA",
+            "virtual_time": "00:00:00.098021080",
+            "xtd": false,
+            "txbar_function": "HAL_FDCAN_AddMessageToTxFifoQ"
+          }
+        ]
+      },
+      "values": {
+        "0x150": 0,
+        "0x151": 0,
+        "0x152": 0,
+        "0x153": 0
+      }
+    }
+  },
+  "identity": {
+    "can_id": 1,
+    "uuid": "00000000-0000-0000-0000-000000000000",
+    "git_hash": "657b5c5d1fdca6ceddd066752c2ba26f3d0b3629",
+    "firmware": "1.1.2"
+  },
+  "conf_id": {
+    "conf_get_id_id_bracket": "both answered 1",
+    "keys": {}
+  },
+  "conf_set_id_15": "written; 1 tunnel answers on id 1 over 3 polls",
+  "readdressed_15": {
+    "exchange": {
+      "sent": {
+        "id": 32783,
+        "data": "11001f01130d"
+      },
+      "replies": [
+        {
+          "brs": true,
+          "buffer": 0,
+          "data": "2100002f01000000000000000000000000230d0000005050",
+          "dlc": 12,
+          "esi": false,
+          "fdf": true,
+          "id": 3840,
+          "rtr": false,
+          "t0": "0x40000F00",
+          "t1": "0x003C0000",
+          "txbar_pc": "0x08056EAA",
+          "virtual_time": "00:00:00.256014340",
+          "xtd": true,
+          "txbar_function": "HAL_FDCAN_AddMessageToTxFifoQ"
+        }
+      ]
+    },
+    "parsed_ids": [
+      15
+    ]
+  },
+  "conf_id_after": {
+    "keys": {},
+    "bracket": "both answered 15"
+  },
+  "controls": [
+    {
+      "label": "no frame on the bus after boot",
+      "from_virtual_s": 0.05,
+      "virtual_s": 0.02,
+      "frames_in": 0,
+      "frames_out": [],
+      "pass": true
+    },
+    {
+      "label": "query to CAN id 2 (the image is id 1)",
+      "sent": {
+        "id": 32770,
+        "data": "11001f01130d"
+      },
+      "frames_out": [],
+      "parsed_replies": 0,
+      "pass": true
+    },
+    {
+      "label": "no frame on the bus after the console traffic",
+      "from_virtual_s": 0.182,
+      "virtual_s": 0.02,
+      "frames_in": 0,
+      "frames_out": [],
+      "pass": true
+    },
+    {
+      "label": "query to CAN id 1 after the image moved to 15",
+      "sent": {
+        "id": 32769,
+        "data": "11001f01130d"
+      },
+      "frames_out": [],
+      "parsed_replies": 0,
+      "pass": true
+    },
+    {
+      "label": "no frame on the bus at the end",
+      "from_virtual_s": 0.308,
+      "virtual_s": 0.02,
+      "frames_in": 0,
+      "frames_out": [],
+      "pass": true
+    }
+  ],
+  "virtual_s_total": 0.328,
+  "exchanges": 68,
+  "frames_in": 68,
+  "frames_out": 53,
+  "tx_written_by": [
+    "HAL_FDCAN_AddMessageToTxFifoQ"
+  ],
+  "end_virtual_s": 0.328,
+  "canonical_log_sha256": "4bf900c671bdd2c0f5c9748d35c9ea61fd6991c1d44d17e2d812daf6a9c7b2b1",
+  "replay": {
+    "outbox": "/archive/datasets/bam_rig/pendulum_m1_sim/emulator-657b5c5/stage9-identity-replay/outbox.jsonl",
+    "outbox_sha256": "b930cf9743f8c6c6aa1382866534eb59e3ec4333982ba9c95b74034c16a46204",
+    "canonical_log_sha256": "4bf900c671bdd2c0f5c9748d35c9ea61fd6991c1d44d17e2d812daf6a9c7b2b1",
+    "frames_in": 68,
+    "outbox_identical": true,
+    "trace_identical": true
+  },
+  "wall_s": 19.13,
+  "files": {
+    "inbox.jsonl": {
+      "path": "/archive/datasets/bam_rig/pendulum_m1_sim/emulator-657b5c5/stage9-identity/inbox.jsonl",
+      "sha256": "3df5d591c8f5be9f547dd2ebc61423b41ac7898224771ae42b0ad34f7e03d6f6"
+    },
+    "outbox.jsonl": {
+      "path": "/archive/datasets/bam_rig/pendulum_m1_sim/emulator-657b5c5/stage9-identity/outbox.jsonl",
+      "sha256": "b930cf9743f8c6c6aa1382866534eb59e3ec4333982ba9c95b74034c16a46204"
+    },
+    "events.jsonl": {
+      "path": "/archive/datasets/bam_rig/pendulum_m1_sim/emulator-657b5c5/stage9-identity/events.jsonl",
+      "sha256": "efbfd4fbf86295b4dda424f02a1c6d6852413b85e3466f5506f54bfce446ebfa"
+    },
+    "renode.log": {
+      "path": "/archive/datasets/bam_rig/pendulum_m1_sim/emulator-657b5c5/stage9-identity/renode.log",
+      "sha256": "d3eff1dabf8b4e6c336a19ff70efe2ea9fcfad06052be88ec4582632ee1151d5"
+    }
+  },
+  "platform": {
+    "repl": "/home/bam/driver_moteus/emulator/stm32g474_stage9_c1_fdcan_bridge.repl",
+    "repl_sha256": "41326a99c4de1303e305fde8f7235e9fa0bd9ed8aac7ad9fe1c096cc732c0b19",
+    "models": {
+      "stm32g4_adc12_ideal.py": "eb075566e8b0a81e44c69b5122bb8730bea0ec984b49ab959567a6b27953ef59",
+      "stm32g4_adc12_no_eoc.py": "d92906937666686e1423430115e15febb014b72c3a516b4d89b2765062cc90de",
+      "stm32g4_fdcan.py": "98b0b570921cf9e5b75a3f3a7fb9cacc56d1fba49ebab14818401f616f0ae6d4",
+      "stm32g4_fdcan2_bridge.py": "46a859e143bb604bb871bc01e64524259f17a17adf90f257746d93d86c86d9f4",
+      "stm32g4_flash.py": "ac878f32434a3077015d72b806ea7d55ca4fb13b3bf5cf0e4c9174ccaa4b2f10",
+      "stm32g4_gpioa.py": "2fa28fafcabd54042dd697e07b8a98345288fc0cccc628cb04bfcd45517e96de",
+      "stm32g4_gpiob_c1.py": "13bf4afbe1530e140645a745e648feb04d810e04199201cdc40efd8c5f0d6e20",
+      "stm32g4_gpiob_r4_11.py": "3c99fbd0aeb0ff6d0435a30cfe6c6c956776865882e18ebf099295e78dc77654",
+      "stm32g4_gpioc.py": "bf63276b7c343060a5621b8bd7d2cbd81d66ec0a4a1b8ed6cefd699b28026728",
+      "stm32g4_gpiod.py": "690054e8b48807ee64693f59c1699f68fe55df6fcf6f42fb16aede39596b805b",
+      "stm32g4_gpioe.py": "9109dee001db4e72cfe9053a577f38b1721d0eecf8359240a8cfdb074779aaa1",
+      "stm32g4_gpiof.py": "d24658e9422f5b26d1260038520f2a253fbed796a5ade95ab2f5c9c17c84c50f",
+      "stm32g4_gpiog.py": "aea6eef2c80589f99afdfe016d6c7b2e3e2cac3d7dabb627d4fe7cc524c0335e",
+      "stm32g4_lptim.py": "3494564e5760925f331d064c506da78e5c9b4108f21c22b68fcffe478f540c28",
+      "stm32g4_pwr.py": "389102ac05241a434c9bc1e023a7501b19d59ef150ec050c93a122bd051cfb00",
+      "stm32g4_rcc.py": "b8e38ac834b6ef76bd3948f6f7df34cbcc38f4eea1719540d665b2902d01ae12"
+    }
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "schema": "driver_moteus/emulator-s1-scope/1",
+  "date": "2026-12-10",
+  "question": "Can the stage-9 emulated image serve as the c1 slot's (wrist_pendulum, CAN 15) S1 identity backend in rack_acceptance._gate_S1?",
+  "answer": "no: S1's complete scope is not genuinely covered; rack_acceptance is unchanged and S1 stays partial",
+  "rows": [
+    {
+      "measurement": "answered_on_can_id (conf get id.id bracket = 15)",
+      "covered": "partly",
+      "why": "the image boots as id 1: the board's id 15 lives in its flash config page (0x0807F000), which no record holds. 15 is reached only by an UNPERSISTED host conf set (receipt conf_set_id_15 / conf_id_after) -- a commissioning step, not the board of record"
+    },
+    {
+      "measurement": "query_reply_position_rad",
+      "covered": "yes (value not physical)",
+      "why": "the image answers the query itself; position 0.0 and voltage 0.0 because no encoder, supply or sensor is modelled"
+    },
+    {
+      "measurement": "replies_to_can_15_on_the_shared_bus",
+      "covered": "no",
+      "why": "the shared bus also carries CAN 11 (moteus r4.11); its image stops in DetectGateDriver (no DRV8323 SPI model), so a shared bus would be this image plus the e158ce7 twin, not two release images"
+    },
+    {
+      "measurement": "replies_to_free_can",
+      "covered": "yes",
+      "why": "wrong-address controls: id 2, and id 1 after the move to 15, are silent (the image's own filter + multiplex destination check)"
+    },
+    {
+      "measurement": "board_uuid_vs_record (3d5b7053-3d4b-4ec5-82a6-5e78b8e27973)",
+      "covered": "no",
+      "why": "fw/uuid.cc takes the UUID from OTP 0x1FFF7000 (or the persisted config); both are the physical chip's. The emulator has neither and the image reports 00000000-...; writing the record's UUID into a modelled OTP would make the check circular (record -> OTP -> reply -> record), a synthetic identity"
+    },
+    {
+      "measurement": "firmware_of_record_1.1.2_657b5c5",
+      "covered": "yes",
+      "why": "tel get git from the unmodified release image: 657b5c5d1fdca6ceddd066752c2ba26f3d0b3629 -> 1.1.2; provenance + mutated-image control in stage9-identity-provenance.json"
+    }
+  ],
+  "what_would_close_it": [
+    "the board's own OTP + config page contents (a read-only dump from the real CAN 15 board, 2026-12-11 identity read) loaded as data -- a record of the chip, not invented",
+    "a DRV8323 SPI model so CAN 11's r4.11 image shares the bus"
+  ],
+  "git_hash_from_image": "657b5c5d1fdca6ceddd066752c2ba26f3d0b3629",
+  "firmware_from_image": "1.1.2",
+  "controls": [
+    [
+      "no frame on the bus after boot",
+      true
+    ],
+    [
+      "query to CAN id 2 (the image is id 1)",
+      true
+    ],
+    [
+      "no frame on the bus after the console traffic",
+      true
+    ],
+    [
+      "query to CAN id 1 after the image moved to 15",
+      true
+    ],
+    [
+      "no frame on the bus at the end",
+      true
+    ]
+  ],
+  "replay": {
+    "outbox_identical": true,
+    "trace_identical": true
+  },
+  "provenance_pass": true,
+  "provenance_verdict": {
+    "pass": true,
+    "reasons": []
+  }
+}

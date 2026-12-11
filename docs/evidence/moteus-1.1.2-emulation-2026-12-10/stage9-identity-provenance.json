@@ -1,0 +1,51 @@
+{
+  "run": "/archive/datasets/bam_rig/pendulum_m1_sim/emulator-657b5c5/stage9-identity",
+  "run_receipt_sha256": "9204f085a70e67e1e5ef582266e38c790371f1109b206ef4149ecf8a0cbbb0f1",
+  "renode_log_sha256": "d3eff1dabf8b4e6c336a19ff70efe2ea9fcfad06052be88ec4582632ee1151d5",
+  "tx_buffer_writers": {
+    "HAL_FDCAN_AddMessageToTxFifoQ": 243,
+    "memset": 162
+  },
+  "tx_buffer_writes_all_firmware": true,
+  "rx_fifo0_writes_by_pc_of_the_access_that_delivered_them": {
+    "HAL_FDCAN_GetProtocolStatus": 228,
+    "memset": 162,
+    "HAL_FDCAN_GetRxMessage": 6
+  },
+  "git_hash_in_elf": {
+    "symbol": "moteus::kGitHash",
+    "section": ".data",
+    "address": "0x20000258",
+    "elf_file_offset": 397912,
+    "size": 41,
+    "content": "657b5c5d1fdca6ceddd066752c2ba26f3d0b3629",
+    "parsed_by": "fw/git_info.cc:41 hash[i] = ParseHexByte(&kGitHash[i * 2])"
+  },
+  "git_hash_bytes_left_in_outbox_frames": [
+    {
+      "index": 23,
+      "id": 256,
+      "data": "43010726656d6974206769740d0a1d000000657b5c5d1fdca6ceddd066752c2ba26f3d0b362900ed0972505050505050",
+      "txbar_pc": "0x08056EAA",
+      "txbar_function": "HAL_FDCAN_AddMessageToTxFifoQ"
+    }
+  ],
+  "reported_git_hash": "657b5c5d1fdca6ceddd066752c2ba26f3d0b3629",
+  "reported_matches_elf_symbol": true,
+  "control": {
+    "label": "mutated-image control: kGitHash[0] '6' -> '7' in a scratch copy",
+    "scratch_elf": "/archive/datasets/bam_rig/pendulum_m1_sim/emulator-657b5c5/stage9-control-mutated-elf/control-mutated-kGitHash0-not-a-release.elf",
+    "scratch_sha256": "ef0554f31a0b3e3bc7effbdce3bf434ed6ab21392c551056b052512676d6e7ad",
+    "byte_changed_at_elf_offset": 397912,
+    "reported_git_hash": "757b5c5d1fdca6ceddd066752c2ba26f3d0b3629",
+    "reported_release": "",
+    "hex_digits_differing_from_genuine": [
+      0
+    ],
+    "pass": true
+  },
+  "verdict": {
+    "pass": true,
+    "reasons": []
+  }
+}

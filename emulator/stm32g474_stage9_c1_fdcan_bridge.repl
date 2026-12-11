@@ -1,0 +1,7 @@
+// Stage 9 (c1): stage 8 with FDCAN2 (the c1's CAN port: stage 8 polls its RXF0S) given the frame bridge
+// (models/stm32g4_fdcan2_bridge.py): Rx through the firmware's own filters into its Rx FIFO 0, Tx out of its Tx buffers.
+// Stage 8 is its control: the same image with no frame ever on the bus.
+using "stm32g474_stage8_c1_lptim1.repl"
+
+fdcan2:
+    filename: "models/stm32g4_fdcan2_bridge.py"
