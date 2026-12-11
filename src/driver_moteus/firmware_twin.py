@@ -12,6 +12,9 @@ package's PEP 0003, amended 2026-12-10): the state holds ``joint``, the model be
 robot_msgs ``JointState``, ``joint.command(JointCommand(mode="effort"))`` one physics step, ``joint.run("reset")``), and
 the hot loop pushes it through the contract's fast path, ``joint.step(torque, joint.period_s)``: the same tick without
 the message. Swapping rigid, a servo rung or a shared MuJoCo joint is the ``model=`` argument; the twin does not change.
+A model given as robot_models' ``joint_model`` signature (PEP 0013) plugs in the same way: a stepped callable
+(``SteppedRigidJoint``, a plain function) is called once per physics step, a ``FreeRunning`` one is written to and read
+(``joint_model.SignatureJoint``).
 
 **The core is pure functions over a frozen ``FirmwareState``** (Zach, 2026-12-10: "we want to follow like functional
 programming so really the contract than is just like the data types that the driver needs to accept and produce"):
@@ -65,7 +68,7 @@ from .board import MoteusBoard
 from .conf_table import ConfError, ConfTable
 from .config import PID_KEYS, MoteusConfig
 from .hardware import MoteusConfigError
-from .joint_model import JointModel, inner_joint
+from .joint_model import JointModel, SignatureJoint, inner_joint
 from .types import MoteusCommand, MoteusFeedback, MoteusPidConfig
 
 if TYPE_CHECKING:  # WHY: ``import driver_moteus`` stays stdlib-only; robot_models is imported when a state is built
@@ -126,7 +129,8 @@ class FirmwareState:
     applied torque).
 
     ``joint`` is the model behind robot_models' ``JOINT_MODEL`` contract (``joint_model.inner_joint``), ticking once per
-    physics step; ``model`` is the float model inside it.
+    physics step; ``model`` is the model inside it (a float ``JointModel``, or a model given as the ``joint_model``
+    signature: a ``joint_model.SignatureJoint``, stepped or free-running).
 
     Treat it as a value: the functions below never change a state they are given (they copy the board and the joint
     first: ``copy.copy`` of the part copies its model). WHY a model must survive ``copy.copy``: that is how a state
@@ -137,7 +141,7 @@ class FirmwareState:
     """
 
     board: MoteusBoard
-    joint: JointModelBehindContract
+    joint: JointModelBehindContract | SignatureJoint
     time_s: float = 0.0
     model_time_s: float = 0.0
     torque_nm: float = 0.0
@@ -150,7 +154,8 @@ class FirmwareState:
 
     @property
     def model(self) -> JointModel:
-        """The float model behind the seam (``RigidJointModel``, a servo rung's joint, a MuJoCo joint)."""
+        """The model behind the seam (``RigidJointModel``, a servo rung's joint, a MuJoCo joint, a stepped callable, a
+        ``FreeRunning``)."""
         return self.joint.model
 
 
@@ -160,8 +165,9 @@ def initial_state(config: MoteusConfig | None = None, *, model: JointModel | Non
                   actuator_model: ActuatorModel | None = None, joint_name: str | None = None) -> FirmwareState:
     """A powered-up board flashed with ``config`` (the commissioned board it describes), STOPPED, at time 0.
 
-    ``model``: a float ``JointModel``, a ``joint_model_part`` already built on the physics step's clock, or None (the
-    default ``RigidJointModel``); either way the state pushes it through ``JOINT_MODEL`` (``joint_model.inner_joint``,
+    ``model``: a float ``JointModel``, a ``joint_model_part`` already built on the physics step's clock, a model given as
+    the ``joint_model`` signature (a stepped callable or a ``FreeRunning``), or None (the default ``RigidJointModel``);
+    either way the state pushes it through ``JOINT_MODEL`` (``joint_model.inner_joint``,
     named ``joint_name``). Raises ``ConfError`` for a config key the board's image lacks.
     """
 
@@ -189,7 +195,7 @@ def feedback(state: FirmwareState) -> MoteusFeedback:
                           voltage_v=board.bus_voltage_v, temperature_c=board.temperature_c)
 
 
-def _fork(state: FirmwareState) -> tuple[MoteusBoard, JointModelBehindContract]:
+def _fork(state: FirmwareState) -> tuple[MoteusBoard, JointModelBehindContract | SignatureJoint]:
     return state.board.copy(), copy.copy(state.joint)
 
 
@@ -350,7 +356,7 @@ class FirmwareTwin:
         return self.state.model
 
     @property
-    def joint(self) -> JointModelBehindContract:
+    def joint(self) -> JointModelBehindContract | SignatureJoint:
         """The model behind robot_models' ``JOINT_MODEL`` contract: ``joint.read()`` is a robot_msgs ``JointState``
         (position, velocity, the effort applied in the last physics step, stamped in model time)."""
         return self.state.joint

@@ -14,6 +14,23 @@ tags: [decision]
 
 # 0003 · The twin is a firmware twin with a pure core over data, and its physics is a model plugged in from robot_models
 
+> **Amended 2026-12-10 (night): the twin also takes a model given as the `joint_model` signature, stepped or
+> free-running** (robot_models PEP 0013 step 2, robot_models 0.9.0 @ `241e248`, robot_msgs 0.34.0 @ `c55e861`). Zach
+> picked the inside of a part as "a plain function or callable, something going in and something coming out", stepped
+> (we drive dt) or free-running (its own clock; write a command, read the latest state). `model=` now also takes
+> `model(JointCommand, dt_s=...) -> JointState` (a `SteppedRigidJoint`, a plain function) and a `FreeRunning` model
+> (`write` / `read`). `joint_model.SignatureJoint` pushes on it through robot_models' one adapter, `InnerModel.of`,
+> and gives the twin the part's surface (`position_rad`, `velocity_rad_s`, `step`, `read`, `command`, `settings`,
+> `run("reset")`, `period_s`), so `firmware_twin.py`'s loop is unchanged; before the model has computed anything it
+> reads as at rest at 0. A float `JointModel` still goes behind `joint_model_part` and keeps the message-free fast path
+> (options weighed: every model through `InnerModel` -- lost, it builds a `JointCommand` per physics step for the
+> float models that need none). A fork deep-copies a stepped model (a `SteppedRigidJoint` holds its joint); a plain
+> function's closure and a free-running model are shared by a fork, as a shared MuJoCo joint is: step those forward
+> only. The physics settings are robot_msgs `JointPhysics` (`JointModelSettings` is deprecated in robot_models 0.9.0;
+> nothing here names it). Ruler: `tests/test_signature_models.py` (the stepped model lands on the float model's
+> trajectory float for float). Cost (2026-12-10, loaded machine, 2 runs of 6000 physics steps): 34-37 us CPU per
+> physics step stepped, 31-39 us free-running, against 26-30 us on the float part.
+
 > **Amended 2026-12-10 (evening): the twin talks to its model across robot_models' INNER contract, `JOINT_MODEL`.**
 > Zach: "just like there is the contract between the outside world and the model there is a contract between the
 > driver and the physics model. That allows us to just switch in and out the model and the driver doesn't care"

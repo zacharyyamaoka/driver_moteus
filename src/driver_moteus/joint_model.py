@@ -15,9 +15,16 @@ the twin with ``FirmwareTwin(model=...)``:
 a contract between the driver and the physics model. That allows us to just switch in and out the model and the driver
 doesn't care"): the twin never pushes a bare model. ``inner_joint`` puts it behind robot_models' ``JOINT_MODEL``
 contract (``joint_model_part``, robot_models PEP 0011): robot_msgs ``JointCommand(mode="effort")`` in, ``JointState``
-out, ``JointModelSettings``, ``reset``. The twin's hot loop takes that part's documented fast path,
+out, robot_msgs ``JointPhysics`` settings, ``reset``. The twin's hot loop takes that part's documented fast path,
 ``joint.step(torque_nm, joint.period_s)``, which is exactly one effort command without building the message (robot_models
 measures ~8.5 us per message pair; this twin runs a physics step every 167 us). Everything else reads the messages.
+
+**A model given as the signature** (robot_models PEP 0013, Zach, 2026-12-10: the inside is "a plain function or
+callable, something going in and something coming out"): ``model=`` also takes anything shaped like robot_models'
+``joint_model`` signature, ``model(JointCommand, dt_s=...) -> JointState``, stepped by the twin once per physics step
+(a ``SteppedRigidJoint``, a plain function), or a free-running one on its own clock (``FreeRunning``: the twin writes
+the command, reads the latest state). ``SignatureJoint`` pushes on it through robot_models' one adapter,
+``InnerModel.of``, and offers the twin the same surface as the part, so the twin's code does not change.
 
 WHY "model", never "plant" (Zach, 2026-12-10: "a twin copies software, a model approximates physics"): the firmware
 twin copies what runs on the board; the joint it pushes on is a model, and robot_models holds the models ("it belongs
@@ -53,12 +60,126 @@ def default_model() -> JointModel:
     return RigidJointModel()
 
 
+class SignatureJoint:
+    """A model given as robot_models' ``joint_model`` signature, with the surface the firmware twin pushes on (the same
+    as the ``JOINT_MODEL`` part's: ``position_rad``, ``velocity_rad_s``, ``step(torque, dt)``, ``read()``,
+    ``command(JointCommand)``, ``settings()``, ``run("reset")``, ``period_s``).
+
+    ``mode`` says how it is pushed (robot_models ``InnerModel.of``): ``"stepped"``, one ``model(JointCommand(mode=
+    "effort"), dt_s=period_s)`` per physics step; ``"free_running"``, ``write`` the command and ``read`` the latest
+    state, its own clock running; ``"part"``, any other part with ``command`` / ``read``. Before the model has computed
+    anything it reads as at rest at 0, as robot_models' generic firmware does.
+
+    WHY copy.deepcopy on a fork, not copy.copy: a stepped model holds its joint (a ``SteppedRigidJoint``'s ``model``),
+    and the twin forks a state with ``copy.copy`` before it moves; a shallow copy would push the original's joint. A
+    plain function's closure cannot be copied, and a free-running model runs on its own clock, so for those a fork is a
+    second handle on the SAME model (as a joint of a shared MujocoWorld): step such twins forward only."""
+
+    def __init__(self, model, period_s: float, *, name: str = "joint"):
+        from robot_models.interfaces.signatures import InnerModel
+
+        self.inner = InnerModel.of(model)
+        self.name, self.period_s = name, float(period_s)
+        self._state = None  # the model's last JointState; for a free-running model, read fresh every time
+        self._effort = 0.0
+        self._closed = False
+
+    @property
+    def model(self):
+        """The model as it was handed in (the stepped callable, the ``FreeRunning``, the part)."""
+        return self.inner.model
+
+    @property
+    def mode(self) -> str:
+        return self.inner.mode
+
+    def __copy__(self) -> SignatureJoint:
+        import copy
+
+        from robot_models.interfaces.signatures import InnerModel
+
+        fork = object.__new__(type(self))
+        fork.__dict__.update(self.__dict__)
+        if self.mode == "stepped":
+            fork.inner = InnerModel.of(copy.deepcopy(self.inner.model))
+        return fork
+
+    # ---- what the twin's hot loop reads and pushes
+    def _latest(self):
+        if self.mode != "stepped":
+            return self.inner.read()
+        return self._state
+
+    @property
+    def position_rad(self) -> float:
+        state = self._latest()
+        return 0.0 if state is None else float(state.position[0])
+
+    @property
+    def velocity_rad_s(self) -> float:
+        state = self._latest()
+        return 0.0 if state is None else float(state.velocity[0])
+
+    def step(self, torque_nm: float, dt_s: float) -> None:
+        """One physics step of ``torque_nm``: exactly ``command(JointCommand(mode="effort", feedforward_effort=...))``."""
+        from robot_msgs.control import JointCommand
+
+        if self._closed:
+            raise RuntimeError(f"{self.name!r} is closed")
+        self._push(JointCommand(joint=self.name, mode="effort", feedforward_effort=float(torque_nm)), dt_s)
+
+    def _push(self, command, dt_s: float) -> None:
+        self.inner.push(command, dt_s=dt_s)
+        self._effort = command.feedforward_effort
+        if self.mode == "stepped":
+            self._state = self.inner.read()
+
+    # ---- the JOINT_MODEL surface everything else reads
+    def read(self):
+        """The model's latest robot_msgs ``JointState``; at rest at 0 before it has computed anything."""
+        state = self._latest()
+        if state is not None:
+            return state
+        from robot_msgs.sensor import JointState
+
+        return JointState(name=(self.name,), position=[0.0], velocity=[0.0], effort=[0.0])
+
+    def command(self, command) -> None:
+        if command.mode != "effort":
+            # WHY (robot_models PEP 0011): a model is pushed on, never servoed; a position or velocity loop is firmware.
+            raise ValueError(f"{self.name!r} is a physics model: it takes mode 'effort' (feedforward_effort = torque), "
+                             f"not {command.mode!r}; a position or velocity loop belongs to the firmware twin")
+        if command.max_effort is not None:
+            from dataclasses import replace
+
+            torque = min(max(command.feedforward_effort, -command.max_effort), command.max_effort)
+            command = replace(command, feedforward_effort=torque, max_effort=None)
+        self._push(command, self.period_s)
+
+    def settings(self):
+        """The model's settings as it holds them (a stepped joint's robot_msgs ``JointPhysics``), None if it has none."""
+        return self.inner.settings()
+
+    def run(self, utility: str):
+        """``"reset"``: the model's own reset (back where it was built); the latest state is forgotten."""
+        if utility != "reset":
+            raise ValueError(f"{self.name!r} runs 'reset' only, got {utility!r}")
+        result = self.inner.reset()
+        self._state, self._effort = None, 0.0
+        return result
+
+    def close(self) -> None:
+        self._closed = True
+
+
 def inner_joint(model, period_s: float, *, name: str | None = None):
     """``model`` behind robot_models' ``JOINT_MODEL`` contract, ticking every ``period_s`` (one physics step).
 
     ``model``: a float ``JointModel`` (wrapped with ``joint_model_part``; named ``name``, else the model's own name, a
-    MuJoCo joint's, else "joint"), None (the default ``RigidJointModel``), or a part already built
-    (``joint_model_part(...)``: pushed as it is; its ``period_s`` must be the twin's physics step)."""
+    MuJoCo joint's, else "joint"), None (the default ``RigidJointModel``), a part already built
+    (``joint_model_part(...)``: pushed as it is; its ``period_s`` must be the twin's physics step), or a model given as
+    the ``joint_model`` signature, stepped or free-running (``SignatureJoint``; named ``name``, else its own name, a
+    function's name, else "joint")."""
 
     import math
 
@@ -69,9 +190,20 @@ def inner_joint(model, period_s: float, *, name: str | None = None):
             raise ValueError(f"the joint part ticks every period_s {model.period_s} s, the twin's physics step is "
                              f"{period_s} s: build it with period_s=ticks_per_step / control rate")
         return model
+    if isinstance(model, SignatureJoint):
+        model.period_s = float(period_s)  # WHY: the twin hands it back on a rebuild; the seam ticks per physics step
+        return model
     if model is None:
         model = default_model()
-    return joint_model_part(model, name=name or getattr(model, "name", None) or "joint", period_s=period_s)
+    own_name = getattr(model, "name", None) or getattr(model, "__name__", None)
+    if isinstance(model, JointModel):
+        return joint_model_part(model, name=name or getattr(model, "name", None) or "joint", period_s=period_s)
+    joint = SignatureJoint(model, period_s, name=name or own_name or "joint")
+    part_period_s = joint.inner.period_s
+    if part_period_s is not None and not math.isclose(part_period_s, period_s, rel_tol=1e-12):
+        raise ValueError(f"the joint part ticks every period_s {part_period_s} s, the twin's physics step is "
+                         f"{period_s} s: build it with period_s=ticks_per_step / control rate")
+    return joint
 
 
 # WHY lazy (PEP 562): ``import driver_moteus`` stays stdlib-only (tests/lifted test_package_imports_with_the_standard_
@@ -87,5 +219,5 @@ def __getattr__(name: str):
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
-__all__ = ["JointModel", "JointMotion", "RigidJoint", "RigidJointModel", "default_model", "inner_joint",
-           "step_rigid_joint"]
+__all__ = ["JointModel", "JointMotion", "RigidJoint", "RigidJointModel", "SignatureJoint", "default_model",
+           "inner_joint", "step_rigid_joint"]

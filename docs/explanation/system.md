@@ -8,7 +8,7 @@ flowchart TB
   servopart -->|backend=real| real[RealMoteusServoPart / MoteusServo<br/>caps, clamp before the wire, guard transport]
   real -->|moteus SDK 1.0.0, frame budget| board_real[(moteus board on CAN-FD)]
   servopart -->|backend=firmware_twin| twin["FirmwareTwin: a copy of the board's SOFTWARE<br/>MoteusBoard (conf table, modes, faults) + firmware.py (PID, limits)"]
-  twin -->|"JOINT_MODEL, the INNER contract (robot_models PEP 0011)<br/>JointCommand(mode=effort) / JointState / JointModelSettings / reset"| joint["twin.joint: joint_model_part(model)"]
+  twin -->|"JOINT_MODEL, the INNER contract (robot_models PEP 0011)<br/>JointCommand(mode=effort) / JointState / JointPhysics / reset"| joint["twin.joint: joint_model_part(model)"]
   joint --> model["the physics MODEL (robot_models)<br/>RigidJointModel | a servo rung | a MuJoCo joint"]
   node[dora_node.Service] --> servopart
   gateway[gateway + moteus-net CLI] <-->|moteus-net/1 JSON| node

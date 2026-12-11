@@ -75,13 +75,17 @@ flowchart TB
   caller([your code, like_keras, RobotDx]) -->|"SERVO: the OUTSIDE contract<br/>ServoCommand / ServoState / ServoSettings"| driver["driver_moteus: MoteusServoPart(backend=)"]
   driver -->|real| board[(the real moteus board)]
   driver -->|firmware_twin| twin["FirmwareTwin: a copy of the board's software<br/>conf table, modes, faults, position loop"]
-  twin -->|"JOINT_MODEL: the INNER contract (robot_models PEP 0011)<br/>JointCommand(effort) / JointState / JointModelSettings / reset"| model["the physics model (robot_models)<br/>RigidJointModel | a servo rung | a MuJoCo joint"]
+  twin -->|"JOINT_MODEL: the INNER contract (robot_models PEP 0011)<br/>JointCommand(effort) / JointState / JointPhysics / reset"| model["the physics model (robot_models)<br/>RigidJointModel | a servo rung | a MuJoCo joint<br/>| a stepped callable | a FreeRunning model"]
 ```
 
 Swap the board for the twin above the driver, swap the physics below the twin: `FirmwareTwin(model=...)` takes any
 robot_models joint model and pushes it through `JOINT_MODEL` (`twin.joint`, robot_models' `joint_model_part`); the
 twin's code does not change. Its hot loop takes the contract's fast path, `twin.joint.step(torque, twin.joint.period_s)`,
 the same tick as one `JointCommand(mode="effort")` without the message.
+A model given as robot_models' `joint_model` signature (PEP 0013) plugs in the same way: a stepped callable
+(`model(JointCommand, dt_s=...) -> JointState`: a `SteppedRigidJoint`, a plain function) is called once per physics
+step, and a `FreeRunning` model runs on its own clock while the twin writes the command and reads the latest state
+(`joint_model.SignatureJoint`, over robot_models' `InnerModel.of`).
 
 **In scope:**
 
@@ -161,6 +165,7 @@ Each rung's oracle is never this package's own code.
 | D2 | firmware twin replays a recorded real `conf` session: every accept / reject / clamp identical (physics not compared) | the board's recorded replies | **green on 7 real sessions** (the rack's guarded writes, 2026-11-15/16, CAN 11/12/13/15; 33 steps, accepts only), run since 2026-12-10 through robot_models' shared `DriverRulers` (`tests/test_driver_rulers.py`: conformance on the twin, the replay, a doctored recording held red, a twin whose board ignores commands held red); refusal/clamp lines covered by the harness tests; recorder ready (`python -m driver_moteus.replay record`), no session with a refusal recorded yet; the sessions live on /archive, so off this machine the replay ruler skips |
 | D3 | like_keras component over this driver (robotparts PEP 0010) | the run proved before the test (2026-12-10): overshoot to 0.521 rad at 80 ms, settled on 0.500 by 0.2 s | **green on the firmware twin**: [`examples/plot_03_like_keras_component.py`](examples/plot_03_like_keras_component.py) (`part_component(MoteusServoPart)` on `RigidJointModel`, 0.5 rad) reproduces it (`tests/test_d3_like_keras.py`); like_keras builds the component from `SERVO`, this package ships no component class and never imports like_keras (dev group only); **a whole arm green on the twin**: [`examples/plot_04_like_keras_arm.py`](examples/plot_04_like_keras_arm.py), two `MoteusServoPart`s on one shared MuJoCo arm (shoulder + elbow, robot_models 0.7.0, mujoco 4.1.0) as the two like_keras components of one `PartTree` (`like_keras.part.hardware`), commanded only through their ports: the elbow stopped at 0 N.m swings to -79 deg under the shoulder's torque, then is held back to 0; 1000 ticks step the world 999 times with no `TickError`, on virtual time and on a realtime deployment (`tests/test_d3_like_keras_arm.py`; a group per part on a realtime deployment does raise it); one part's reset restores only its joint, in place, the same model object, robot_models' conformance `check_reset` green on that part (`tests/test_shared_mujoco_world.py`); not run on hardware |
 | D2.5 | the inner seam: the firmware twin pushes its physics model only through robot_models' `JOINT_MODEL` contract (robot_models PEP 0011), so the model swaps with one argument | robot_models' own `JOINT_MODEL` part and conformance suite: the efforts the twin read back across the seam, replayed as `JointCommand` messages on a fresh part over a fresh model, land on the twin's trajectory float for float | **green on the twin** (2026-12-10, robot_models 0.8.1 @ `934a046`): rigid, the M2 servo rung and a shared MuJoCo arm's joints behind `twin.joint` (`tests/test_inner_seam.py`); the shared rulers' inner conformance on the joint as the twin builds it, and a deaf model held red (`tests/test_driver_rulers.py`, `DriverSpec(inner=)`); hot loop on the contract's fast path; measured in `tools/bench_twin_inner_seam.py` |
+| D2.6 | the twin pushes on a model given as the `joint_model` signature (robot_models PEP 0013): stepped (`model(JointCommand, dt_s=)`) or free-running (`write` / `read`) | the same twin over robot_models' float `RigidJointModel` with the same `JointPhysics` | **green on the twin** (2026-12-10, robot_models 0.9.0 @ `241e248`, robot_msgs 0.34.0 @ `c55e861`): a `SteppedRigidJoint` lands on the float model's trajectory float for float over 60 cycles; a plain function reaches 0.5 rad within 2 mrad; a `FreeRunning` model on its own clock reaches it within 5 mrad, ticking once per its own `dt_s`; a fork steps a deep copy of a stepped model; `MoteusServoPart` reset runs the model's own reset; no `DeprecationWarning` from the twin (`tests/test_signature_models.py`). Cost (2026-12-10, loaded machine, 2 runs): 34-37 us CPU per physics step stepped, 31-39 us free-running, 26-30 us on the float part's fast path (one `JointCommand` built per step) |
 | D4 | RobotDx: plug it in and every tab fills (State, Config, Log, Utilities, Command) | io-diagnostics' host | plugin lifted and passing its 72 tests; a passive host run on a scratch toml matched both rack adapters; io-diagnostics plugins.d runs it live since ba04407 (a passive diagnose found adapter 12038DC8); device reads not yet through like_keras; Command tab not built |
 
 ## Run the tests
@@ -202,8 +207,8 @@ One record per real decision, in [`docs/peps/`](docs/peps/) (newest first; all o
 | Part | Kind | Used for |
 |---|---|---|
 | [moteus](https://github.com/mjbots/moteus) | stock | talking to a real board (the vendor SDK, pinned at 1.0.0); the twin ports its firmware e158ce7 |
-| [robot-models-lib](https://github.com/zacharyyamaoka/robot_models) | ours | the firmware twin's models (joint_model, the servo rungs, the shared MuJoCo world) behind the inner JOINT_MODEL contract, the Servo outside, its conformance suite and the shared driver rulers |
-| [robot-msgs](https://github.com/zacharyyamaoka/robot_msgs) | ours | the contract's data types: ServoCommand / ServoState / ServoSettings, DeviceAddress for discovery |
+| [robot-models-lib](https://github.com/zacharyyamaoka/robot_models) | ours | the firmware twin's models (joint_model, the servo rungs, the shared MuJoCo world, a stepped or free-running joint_model signature) behind the inner JOINT_MODEL contract, the Servo outside, its conformance suite and the shared driver rulers |
+| [robot-msgs](https://github.com/zacharyyamaoka/robot_msgs) | ours | the contract's data types: ServoCommand / ServoState / ServoSettings, DeviceAddress for discovery, JointPhysics for the joint model |
 <!-- /package-graph:built-on -->
 <!-- --8<-- [end:built-on] -->
 
