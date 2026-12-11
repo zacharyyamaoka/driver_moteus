@@ -197,3 +197,16 @@ def test_resetting_a_free_running_model_puts_the_shared_model_back_at_its_start(
     assert joint.position_rad == 0.0 and joint.velocity_rad_s == 0.0
     asyncio.run(hold(0.0, 0.01))
     assert joint.position_rad == 0.0 and joint.velocity_rad_s == 0.0, "the model's own joint is back at its start"
+
+
+def test_resetting_a_stepped_model_forgets_the_adapters_cached_state():
+    """A stepped model's latest state is cached in the adapter; a reset must drop it, or the joint reads where it was."""
+    from driver_moteus.joint_model import SignatureJoint
+
+    joint = SignatureJoint(SteppedRigidJoint(physics=PHYSICS), PERIOD_S)
+    for _ in range(50):
+        joint.step(1.0, PERIOD_S)
+    assert joint.position_rad > 1e-4, "it moved"
+    assert joint.run("reset").ok
+    assert joint.position_rad == 0.0 and joint.velocity_rad_s == 0.0
+    assert float(joint.read().effort[0]) == 0.0, "no effort is reported after a reset"
