@@ -9,6 +9,10 @@ Frozen before the implementation (2026-12-10, lane "Pilot cell M1 · gate C1 on 
 - the required negative control: the belt unplugged (CAN 51 absent from its twin bus) turns C1 red;
 - cheap controls: the belt board flashed to the wrong CAN id, the overhead D435 answering the side camera's serial.
 
+Amended 2026-12-10 (lane "identity queries"): the OBSBOT (its USB descriptor) and the FS-19S (GetModel / GetSN) now answer
+an identity, so they are judged identity + readback and pass; each gets a wrong-identity control. The lamps' path has no
+identity query at all (driver_iot_relay LightPart.identity(): every field unknown), so they stay partial and C1 with them.
+
 Twins only. Needs the other drivers' sources (~/<driver>/src) and robot_components with a robot_msgs that has
 SwitchCommand, so it runs in robot_components' environment:
 
@@ -64,18 +68,23 @@ def test_the_record_names_every_device_of_the_cell():
     assert devices["overhead_d435"].identity == {"serial": "042222070792"}
     assert devices["side_d435"].identity == {"serial": "044322072026"}
     assert devices["hikrobot"].identity == {"serial": "DA8996127"}
+    assert devices["obsbot"].identity == {"model": "OBSBOT Tiny 4K", "usb_vendor": "3564", "usb_product": "fef4"}
+    assert devices["chnspec"].identity == {"model": "SWIR240KMBCL960", "serial": "ZP251230251211091W"}
     assert all(d.source for d in devices.values())  # every identity of record says where it was read
 
 
 def test_nominal_no_device_fails_and_c1_is_partial_never_pass(nominal):
     rows = nominal["devices"]
     assert not [n for n, r in rows.items() if r["verdict"] == "fail"], rows
-    for name in ("arm_adapter", *BOARDS, "belt_adapter", "belt", "overhead_d435", "side_d435", "hikrobot"):
+    for name in ("arm_adapter", *BOARDS, "belt_adapter", "belt", "overhead_d435", "side_d435", "hikrobot", "obsbot",
+                 "chnspec"):
         assert rows[name]["verdict"] == "pass", (name, rows[name])
         assert rows[name]["readback"]["status"] == "pass" and rows[name]["identity"]["status"] == "pass"
-    for name in ("obsbot", "chnspec", "lamps"):  # the twin reads back but carries no identity to match
-        assert rows[name]["verdict"] == "partial", (name, rows[name])
-        assert rows[name]["identity"]["status"] == "not_run" and rows[name]["readback"]["status"] == "pass"
+    assert rows["obsbot"]["identity"]["got"]["usb_product"] == "fef4"
+    assert rows["chnspec"]["identity"]["got"]["serial"] == "ZP251230251211091W"
+    lamps = rows["lamps"]  # the relay path has no identity query: unknown, said so, never a pass
+    assert lamps["verdict"] == "partial" and lamps["readback"]["status"] == "pass", lamps
+    assert lamps["identity"]["status"] == "not_run" and "relay_serial.ino" in lamps["identity"]["reason"], lamps
     for name in ("feeder_belt", "mini_pc"):
         assert rows[name]["verdict"] == "not_run" and rows[name]["reason"], (name, rows[name])
     assert nominal["status"] == "partial"
@@ -98,10 +107,12 @@ def test_unplugged_belt_turns_c1_red():
     assert result["devices"]["belt"]["identity"]["status"] == "fail"
 
 
-@pytest.mark.parametrize("fault,device", [("belt.wrong_can_id", "belt"), ("overhead.wrong_serial", "overhead_d435")])
+@pytest.mark.parametrize("fault,device", [("belt.wrong_can_id", "belt"), ("overhead.wrong_serial", "overhead_d435"),
+                                          ("obsbot.wrong_model", "obsbot"), ("chnspec.wrong_serial", "chnspec")])
 def test_each_cheap_control_turns_its_device_and_c1_red(fault, device):
     result = pilot.PilotCellTwinAcceptance(faults=(fault,)).run_c1()
     assert result["status"] == "fail" and result["devices"][device]["verdict"] == "fail", result["devices"][device]
+    assert result["devices"][device]["identity"]["status"] == "fail", result["devices"][device]
     assert [n for n, r in result["devices"].items() if r["verdict"] == "fail"] == [device]
 
 

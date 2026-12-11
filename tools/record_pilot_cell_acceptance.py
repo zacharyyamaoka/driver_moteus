@@ -13,7 +13,8 @@ process (their sources on sys.path), and driver_iot_relay needs robot_drivers on
 driver_moteus's pinned robot_msgs lacks. ``--no-sync --frozen`` so the run never rewrites that shared venv; ``--with
 moteus`` adds the one package it lacks (robot_components' tests/test_conveyor_and_camera_parts.py runs the same way).
 
-The negative controls (belt unplugged, belt on the wrong CAN id, the overhead D435 on the wrong serial) run inside the
+The negative controls (belt unplugged, belt on the wrong CAN id, the overhead D435 on the wrong serial, another OBSBOT
+model in its socket, another FS-19S sensor serial: pilot_cell_acceptance.CONTROLS) run inside the
 gate and are written into its evidence: C1's receipt shows each one red. ``--controls-out`` also writes the run there.
 """
 

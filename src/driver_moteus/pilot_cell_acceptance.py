@@ -34,11 +34,14 @@ pass | fail | not_run. Device verdict: fail if either fails; pass if both pass; 
 device was not placed. C1: fail if any device fails, pass only when every device passes, else partial.
 
 What is the twin's (``twin_only`` in the evidence): every identity on a twin is seeded from the record (a real device's
-is burned in), so a nominal pass proves the path, never the hardware; the controls prove the match can fail. The
-OBSBOT, FS-19S and relay twins carry no identity to match (no USB serial, no GetModel, no IDN), so they read partial.
+is burned in), so a nominal pass proves the path, never the hardware; the controls prove the match can fail.
 Identity route: the adapters' serial arrives in ``current_state`` (CanBusStatus.adapter) through the Deployment; the
 boards' uuid / the belt's CAN reply are asked of the bus after the run (no robot_components port carries an identity
-yet); the cameras' serial is the opened device's.
+yet); the D435s' and the Hikrobot's serial is the opened device's. The OBSBOT, FS-19S and lamps are judged through their
+driver's own ``identity()`` (``DRIVER_IDENTITY``): the OBSBOT's USB descriptor (model, 3564:fef4; the Tiny 4K reports no
+USB serial, so none is matched), the FS-19S's GetModel / GetSN on its SDK serial channel, each twin seeded from the record
+and each with a wrong-identity control. The lamps' path has no identity query at all (relay sketch, relay server and the
+IoT relay itself carry no id or version): their identity reads not_run with the driver's reason, so they stay partial.
 """
 
 from __future__ import annotations
@@ -73,7 +76,15 @@ CONTROLS = {
     "belt.unplugged": "the belt drive unplugged: CAN 51 absent from its twin bus (the gate's own fault)",
     "belt.wrong_can_id": "the belt board flashed as CAN 52 instead of 51",
     "overhead.wrong_serial": "the overhead D435 answers the side camera's serial (cables crossed)",
+    "obsbot.wrong_model": "another OBSBOT in the cell's USB socket: its twin answers 3564:1234 'OBSBOT Meet 2'",
+    "chnspec.wrong_serial": "another FS-19S sensor on COM11: its twin answers GetSN ZP000000000000000X",
 }
+# The three devices judged through their driver's own identity(): record key -> identity() key.
+DRIVER_IDENTITY = {"obsbot": {"model": "model", "usb_vendor": "usb_vendor", "usb_product": "usb_product"},
+                   "chnspec": {"model": "model", "serial": "serial_number"},
+                   "lamps": {}}
+# Measured where the FS-19S's identity of record was read: GetModel / GetSN on COM11, 2026-11-14.
+CHNSPEC_RECORD = ("hyper_rgb", "docs/hsi-com-port-scan.md")
 BOARDS = ("j1", "j2", "c1", "w1", "w2", "w3", "claw")
 
 
@@ -145,19 +156,35 @@ def read_record(rev: str = REV) -> tuple[dict[str, DeviceOfRecord], str]:
         "side_d435", "camera_rgbd", {"serial": side},
         f"{repo} {side_sha[:9]}:{path} camera_and_scorer.bam_fb_side_d435_serial", "driver_realsense",
         "RgbdCameraComponent", note="the pilot deployment folder names no side camera; this is the arm's tracking record")
+    from driver_obsbot.devices import OBSBOT_TINY_4K
+
     devices["obsbot"] = DeviceOfRecord(
-        "obsbot", "camera_rgb", {"model": "OBSBOT Tiny 4K", "usb_vendor": "3564"},
-        f"bam_dev_pkgs {sha[:9]}:{PILOT}/description/system.py ObservabilityCamera + driver_obsbot discovery.py",
-        "driver_obsbot", "CameraComponent", note="real route: the mini PC's door (LAN :47911); twinned here")
+        "obsbot", "camera_rgb", {"model": "OBSBOT Tiny 4K", "usb_vendor": f"{OBSBOT_TINY_4K.vendor_id:04x}",
+                                 "usb_product": f"{OBSBOT_TINY_4K.product_id:04x}"},
+        f"bam_dev_pkgs {sha[:9]}:{PILOT}/description/system.py ObservabilityCamera (part 'OBSBOT Tiny 4K') + "
+        "driver_obsbot devices.py OBSBOT_TINY_4K (Usb 3564:fef4)", "driver_obsbot", "CameraComponent",
+        note="real route: the mini PC's door (LAN :47911); twinned here. No serial of record: the Tiny 4K reports no "
+             "USB serial (driver_obsbot identity() 'unknown')")
     from driver_hikrobot.part import HikrobotConfig
 
     devices["hikrobot"] = DeviceOfRecord(
         "hikrobot", "camera_rgb", {"serial": HikrobotConfig().serial},
         "driver_hikrobot part.py HikrobotConfig.serial (read back on the real MV-CL043 2026-12-03)", "driver_hikrobot",
         "CameraComponent")
+    from driver_chnspec.base import SENSOR_MODEL, SENSOR_SERIAL
+
+    repo, path = CHNSPEC_RECORD
+    measured = HOME / repo
+    try:
+        where = f"{repo} {_git(measured, 'rev-parse', 'HEAD')[:9]}:{path}"
+    except (OSError, subprocess.CalledProcessError):
+        where = f"{repo}:{path}"
     devices["chnspec"] = DeviceOfRecord(
-        "chnspec", "camera_hyperspectral", {"model": "CHNSpec FS-19S", "serial": "FSP261001"},
-        "driver_chnspec diagnostics.py MODEL / SERIAL", "driver_chnspec", "HyperspectralCameraComponent")
+        "chnspec", "camera_hyperspectral", {"model": SENSOR_MODEL, "serial": SENSOR_SERIAL},
+        f"{where} (GetModel / GetSN on COM11, measured 2026-11-14), as driver_chnspec base.py SENSOR_MODEL / "
+        "SENSOR_SERIAL", "driver_chnspec", "HyperspectralCameraComponent",
+        note="FSP261001 (the CHNSpec instrument's calibration file) is reported as identity.instrument, not matched: "
+             "it is a file on the box, not a device answer")
     devices["lamps"] = DeviceOfRecord(
         "lamps", "switch", {"part": "8 x 150 W halogen bars behind an IoT power relay"},
         f"bam_dev_pkgs {sha[:9]}:{PILOT}/description/system.py HalogenLamps", "driver_iot_relay", "SwitchComponent")
@@ -237,6 +264,30 @@ def repo_shas(modules: Iterable[str]) -> dict[str, dict]:
     return out
 
 
+def _driver_identity(name: str, found: Mapping[str, Any], want: Mapping[str, Any]) -> dict:
+    """Judge a device through its driver's ``identity()``: each record key against the answer's field
+    (``DRIVER_IDENTITY``). A field the device cannot report (None, its reason in ``unknown``) is not judged; when none of
+    the record's keys can be, identity is not_run with the driver's reason, never a pass."""
+
+    keys = DRIVER_IDENTITY[name]
+    route = f"{name}'s driver identity(): {found.get('route')}"
+    got = {key: found.get(field) for key, field in keys.items()}
+    judged = {key: value for key, value in got.items() if value is not None}
+    if not judged:
+        reasons = sorted(set((found.get("unknown") or {}).values())) or ["the driver answered no identity field"]
+        return _check("not_run", want=dict(want), got={k: found.get(k) for k in ("manufacturer", "model",
+                      "serial_number", "firmware_version")}, reason="; ".join(reasons), route=route)
+    wrong = sorted(key for key, value in judged.items() if str(value) != str(want.get(key)))
+    unjudged = sorted(set(keys) - set(judged))
+    row = _check("fail" if wrong or unjudged else "pass", want=dict(want), got=got, route=route,
+                 unknown=dict(found.get("unknown") or {}))
+    if wrong:
+        row["differs"] = wrong
+    if unjudged:  # WHY fail: a field of record the device stopped answering is not a match
+        row["not_answered"] = unjudged
+    return row
+
+
 # ---------------------------------------------------------------------------------------------------------- the driver
 
 
@@ -302,11 +353,19 @@ class PilotCellTwinAcceptance:
         from driver_iot_relay.part import LightPart
         from driver_obsbot.part import ObsbotPart
 
-        build("obsbot", lambda: _Placed("CameraComponent", ObsbotPart("obsbot")))
+        from driver_obsbot.discovery import TINY_4K_DESCRIPTOR
+
+        usb = TINY_4K_DESCRIPTOR
+        if "obsbot.wrong_model" in self.faults:
+            usb = replace(TINY_4K_DESCRIPTOR, product_id="1234", product="OBSBOT Meet 2")
+        build("obsbot", lambda: _Placed("CameraComponent", ObsbotPart("obsbot", usb=usb)))
         build("hikrobot", lambda: _Placed("CameraComponent", HikrobotPart(
             "hikrobot", config=HikrobotConfig(height=32, width=128))))
+        # WHY seeded from the record: a twin's identity is the record's (a real device's is burned in)
+        chnspec = self.devices["chnspec"].identity
+        serial = "ZP000000000000000X" if "chnspec.wrong_serial" in self.faults else chnspec["serial"]
         build("chnspec", lambda: _Placed("HyperspectralCameraComponent", ChnspecPart(
-            "chnspec", config=ChnspecConfig(lines=4))))
+            "chnspec", config=ChnspecConfig(lines=4, model=chnspec["model"], serial=serial))))
         build("lamps", lambda: _Placed("SwitchComponent", LightPart("lamps")))
         return built, errors
 
@@ -363,10 +422,9 @@ class PilotCellTwinAcceptance:
             got = getattr(device, "serial", None)
             return _check("pass" if got == want["serial"] else "fail", want=want, got={"serial": got},
                           route="the device driver_hikrobot enumerated and opened by serial")
-        why = {"obsbot": "the OBSBOT twin carries no USB serial (the real one is read from sysfs, on the mini PC)",
-               "chnspec": "the FS-19S twin answers no GetModel / serial (the real driver probes COM11's model)",
-               "lamps": "the IoT relay protocol has no identity query (no MAC, version or IDN)"}
-        return _check("not_run", want=want, reason=why.get(name, "no identity check for this device"))
+        if name in DRIVER_IDENTITY:
+            return _driver_identity(name, placed.part.identity(), want)
+        return _check("not_run", want=want, reason="no identity check for this device")
 
     # ------------------------------------------------------------------ the run
     def run_c1(self) -> dict:
