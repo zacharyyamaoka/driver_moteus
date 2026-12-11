@@ -691,8 +691,8 @@ class RackTwinAcceptance:
                     for tick in range(ticks):
                         phase = 0.5 - 0.5 * math.cos(math.pi * (tick + 1) / ticks)
                         target = q0 + 5 * DEG * (phase if out else 1.0 - phase)
-                        rows += [{**r, "target": target} for r in self._move(servo, bus, board, target, self.period_s)]
-                rows += [{**r, "target": q0} for r in self._move(servo, bus, board, q0, 1.0)]
+                        self._move(servo, bus, board, target, self.period_s, rows=rows, tag={"target": target})
+                self._move(servo, bus, board, q0, 1.0, rows=rows, tag={"target": q0})
                 returned = abs(rotor_position_rad(twins[slot]) - rotor0) / DEG
             except Exception as caught:  # noqa: BLE001
                 error, returned = f"{type(caught).__name__}: {caught}", float("nan")
@@ -955,10 +955,13 @@ class RackTwinAcceptance:
                                   "reads back equal to the config of record on all 16 keys")
         return {"status": status, "measurements": measurements, "evidence": evidence}
 
-    def _move(self, servo: Any, bus: Any, board: RackBoard, target_rad: float, seconds: float, on_tick=None) -> list[dict]:
+    def _move(self, servo: Any, bus: Any, board: RackBoard, target_rad: float, seconds: float, on_tick=None,
+              rows: list[dict] | None = None, tag: dict | None = None) -> list[dict]:
         from robot_msgs.control import ServoCommand
 
-        rows = []
+        # WHY a caller-owned `rows`: a reply that raises mid-move (S5's overvoltage at tick 100) must not discard the
+        # samples already read; with a local list, `rows += self._move(...)` reported replies=0 and peak voltage None.
+        rows = [] if rows is None else rows
         for tick in range(int(round(seconds / self.period_s))):
             if on_tick is not None:
                 on_tick(tick)
@@ -969,7 +972,7 @@ class RackTwinAcceptance:
             rows.append({"t": bus.clock.monotonic(), "q": float(state.position[0]),
                          "v": float(np.asarray(state.voltage).ravel()[0]) if state.voltage is not None else math.nan,
                          "fault": int(np.asarray(state.fault).ravel()[0]) if state.fault is not None else 0,
-                         "mode": meta.get("mode")})
+                         "mode": meta.get("mode"), **(tag or {})})
         return rows
 
     def _motion_inputs(self, board: RackBoard) -> None:
@@ -1025,8 +1028,8 @@ class RackTwinAcceptance:
         rows, error = [], None
         try:
             q0 = float(servo.read().position[0])
-            rows += self._move(servo, bus, board, q0 + 5 * DEG, 2.0, fault_mid_run)
-            rows += self._move(servo, bus, board, q0, 2.0)
+            self._move(servo, bus, board, q0 + 5 * DEG, 2.0, fault_mid_run, rows=rows)
+            self._move(servo, bus, board, q0, 2.0, rows=rows)
         except Exception as caught:  # noqa: BLE001
             error = f"{type(caught).__name__}: {caught}"
         own = twins[board.slot].board
