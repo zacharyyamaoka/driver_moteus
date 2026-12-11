@@ -375,7 +375,7 @@ provides-extras = ["robot-models", "sim", "dora"]
 dev = [
     { name = "like-keras", extras = ["wire"], git = "https://github.com/zacharyyamaoka/like_keras?rev=7f7c62a" },
     { name = "pytest", specifier = ">=8" },
-    { name = "robot-components", git = "https://github.com/zacharyyamaoka/robot_components?rev=1b5a57b" },
+    { name = "robot-components", git = "https://github.com/zacharyyamaoka/robot_components?rev=c422bf4" },
     { name = "robot-models-lib", extras = ["mujoco"], git = "https://github.com/zacharyyamaoka/robot_models?rev=241e248" },
     { name = "robot-msgs", git = "https://github.com/zacharyyamaoka/robot_msgs?rev=c55e861" },
 ]
@@ -1582,7 +1582,7 @@ wheels = [
 [[package]]
 name = "robot-components"
 version = "0.1.0"
-source = { git = "https://github.com/zacharyyamaoka/robot_components?rev=1b5a57b#1b5a57bfad772a23b8217900bb7a135b73b97457" }
+source = { git = "https://github.com/zacharyyamaoka/robot_components?rev=c422bf4#c422bf4cac00f3276929b0ade8cbef066c929922" }
 dependencies = [
     { name = "like-keras" },
     { name = "robot-diagnostics" },
