@@ -33,6 +33,14 @@ MATCHES: tuple[DeviceAddress, ...] = (
 """The patterns this driver claims: every fdcanusb by USB id, and every node on a pi3hat bus. An fdcanusb's own bus is
 ``Can(<its serial>)``: claimed through the adapter's ``Usb`` match, since a ``Can`` pattern needs a bus name."""
 
+FDCANUSB_PRODUCT = "fdcanusb"
+MATCH_STRINGS: dict[DeviceAddress, tuple[str, ...]] = {
+    Usb(vendor, product): (FDCANUSB_PRODUCT,) for vendor, product in FDCANUSB_IDS
+}
+"""USB strings a claim must also carry. WHY: both ids are generic (0483:5740 is ST's stock Virtual COM Port, 1209:2323
+prints as "bytewerk.org candleLight"), so vid:pid alone can claim a stranger's device; mjbots' own udev rule matches
+``ATTRS{product}=="fdcanusb"`` the same way. RobotDx's Developer view reads this (io-diagnostics PEP 0013)."""
+
 SYSFS_USB = Path("/sys/bus/usb/devices")
 DEVICE_TREE_MODEL = Path("/proc/device-tree/model")
 DEV = Path("/dev")
@@ -66,6 +74,9 @@ def discover(*, sysfs_usb: Path = SYSFS_USB, device_tree_model: Path = DEVICE_TR
             continue
         if ids not in FDCANUSB_IDS:
             continue
+        product_string = _read(entry / "product")
+        if product_string is not None and FDCANUSB_PRODUCT not in product_string.lower():
+            continue  # WHY: same generic id, someone else's device (see MATCH_STRINGS); an unreadable string still counts
         serial = _read(entry / "serial")
         found.append(Usb(*ids, serial=serial, port_path=entry.name))
         if serial is not None:
@@ -77,4 +88,4 @@ def discover(*, sysfs_usb: Path = SYSFS_USB, device_tree_model: Path = DEVICE_TR
     return sorted(found, key=address_key)
 
 
-__all__ = ["DEVICE_TREE_MODEL", "FDCANUSB_IDS", "MATCHES", "PI3HAT_BUSES", "SYSFS_USB", "discover"]
+__all__ = ["DEVICE_TREE_MODEL", "FDCANUSB_IDS", "FDCANUSB_PRODUCT", "MATCHES", "MATCH_STRINGS", "PI3HAT_BUSES", "SYSFS_USB", "discover"]

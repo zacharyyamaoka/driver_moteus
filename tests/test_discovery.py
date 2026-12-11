@@ -73,3 +73,21 @@ def test_discover_on_this_machine_only_reads_and_returns_our_devices():
     # Passive: sysfs attribute files only, never /dev/ttyACM* or a CAN port.
     found = discover()
     assert_ours(found)
+
+
+def test_a_generic_st_or_candlelight_device_with_our_ids_is_not_claimed(tmp_path):
+    usb = tmp_path / "usb"
+    for port, vid, pid, serial, product in (("1-2", "0483", "5740", "272813EF", "fdcanusb"),
+                                            ("1-3", "0483", "5740", "STVCP001", "STM32 Virtual ComPort"),
+                                            ("1-4", "1209", "2323", "CANDLE01", "candleLight USB to CAN adapter")):
+        usb_device(usb, port, vid, pid, serial)
+        (usb / port / "product").write_text(product + "\n")
+    found = discover(sysfs_usb=usb, device_tree_model=tmp_path / "missing", dev=tmp_path)
+    assert {address_key(address) for address in found} == {"usb:0483:5740:272813EF@1-2", "can:272813EF"}
+
+
+def test_match_strings_cover_every_usb_pattern():
+    from driver_moteus.discovery import MATCH_STRINGS
+
+    assert set(MATCH_STRINGS) == {pattern for pattern in MATCHES if isinstance(pattern, Usb)}
+    assert all(texts == ("fdcanusb",) for texts in MATCH_STRINGS.values())
