@@ -21,6 +21,7 @@ import math
 import struct
 from types import SimpleNamespace
 from typing import Any
+from uuid import UUID
 
 from .firmware_twin import MoteusServoTwin
 from .frame_budget import _BROADCAST_CAN_ID, _address_of, _parse_request
@@ -52,7 +53,8 @@ class FirmwareTwinWire:
     """One firmware-twin board behind a moteus transport's ``cycle`` / ``write`` (module docstring)."""
 
     def __init__(self, twin: MoteusServoTwin, *, period_s: float = 0.01,
-                 firmware_git_hash: str = PORTED_FIRMWARE_REVISION) -> None:
+                 firmware_git_hash: str = PORTED_FIRMWARE_REVISION, board_uuid: UUID = UUID(int=0)) -> None:
+        self._uuid_words = struct.unpack("<4i", board_uuid.bytes)
         self._firmware_hash = bytes.fromhex(firmware_git_hash)
         if len(self._firmware_hash) != 20:
             raise ValueError("firmware_git_hash must encode a 20-byte Git revision")
@@ -109,11 +111,8 @@ class FirmwareTwinWire:
                     register = subframe.register + index
                     written[register] = (struct.unpack("<f", raw)[0] if subframe.value_kind == 3
                                          else int.from_bytes(raw, "little", signed=True))
-        reads = {subframe.register for subframe in subframes if subframe.kind == "read"}
-        if int(moteus.Register.UUID1) in reads:
-            values = {moteus.Register.UUID1: 0, moteus.Register.UUID2: 0, moteus.Register.UUID3: 0,
-                      moteus.Register.UUID4: 0, moteus.Register.UUID_MASK_CAPABLE: 1}
-            return [SimpleNamespace(id=self.twin.can_id, values=values)]
+        reads = {subframe.register + index for subframe in subframes if subframe.kind == "read"
+                 for index in range(subframe.count)}
         mode = written.get(0x000)
         if mode == 10:
             feedback = await self.twin.cycle(self._command(written))
@@ -133,7 +132,13 @@ class FirmwareTwinWire:
                   register.VELOCITY: feedback.velocity_rad_s / TAU, register.TORQUE: feedback.torque_nm,
                   register.VOLTAGE: feedback.voltage_v, register.TEMPERATURE: feedback.temperature_c,
                   register.FAULT: feedback.fault or 0}
-        return [SimpleNamespace(id=self.twin.can_id, values=values)]
+        # A boot stamp asks for uptime and UUID together. The clock belongs to the
+        # firmware instance, so reconnecting a transport cannot reset its counter.
+        counter = int(self.twin.state.time_s * 1000) & 0xffffffff
+        values[register.MILLISECOND_COUNTER] = struct.unpack("<i", struct.pack("<I", counter))[0]
+        values.update({register.UUID1 + index: word for index, word in enumerate(self._uuid_words)})
+        values[register.UUID_MASK_CAPABLE] = 1
+        return [SimpleNamespace(id=self.twin.can_id, values={key: value for key, value in values.items() if key in reads})]
 
     @staticmethod
     def _command(written: dict[int, float]) -> MoteusCommand:
