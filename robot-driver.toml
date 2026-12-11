@@ -113,3 +113,12 @@ needs_owner = false
 exclusive = true
 contract = "servo"
 module = "driver_moteus.ownerless"
+
+# D0, vendor only (robot_drivers.vendor_only, a top-level table): `robot-drivers status --run --hardware` runs this read-only script (one
+# query + two `conf get`, no motion, no writes) on each fdcanusb above that is plugged in and free, by its by-id path.
+[[vendor_only]]  # top level, beside [[driver]]: an older robot_drivers' check refuses unknown [[driver]] fields
+driver = "driver_moteus"
+script = "examples/00_vendor_only.py"
+args = ["--fdcanusb", "{tty}"]
+env = { DRIVER_MOTEUS_REAL = "1" }
+timeout_s = 60
