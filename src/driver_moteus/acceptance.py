@@ -404,10 +404,13 @@ class ServoTwinAcceptance:
                                            scope=("only the keys the bench record states; the rest of the board "
                                                   "(max current, Kv, voltage) has no record and is twin_only"))}
 
-    def _move(self, servo: Any, wire: Any, target_rad: float, seconds: float, on_tick=None) -> list[dict]:
+    def _move(self, servo: Any, wire: Any, target_rad: float, seconds: float, on_tick=None,
+              rows: list[dict] | None = None) -> list[dict]:
         from robot_msgs.control import ServoCommand
 
-        rows = []
+        # WHY a caller-owned `rows`: a reply that raises mid-move (S5's overvoltage at tick 100) must not discard the
+        # samples already read; with a local list, `rows += self._move(...)` reported replies=0 and peak voltage None.
+        rows = [] if rows is None else rows
         for tick in range(int(round(seconds / self.period_s))):
             if on_tick is not None:
                 on_tick(tick)
@@ -462,8 +465,8 @@ class ServoTwinAcceptance:
         rows, error = [], None
         try:
             q0 = float(servo.read().position[0])
-            rows += self._move(servo, wire, q0 + 5 * DEG, 2.0, fault_mid_run)
-            rows += self._move(servo, wire, q0, 2.0)
+            self._move(servo, wire, q0 + 5 * DEG, 2.0, fault_mid_run, rows=rows)
+            self._move(servo, wire, q0, 2.0, rows=rows)
         except Exception as caught:  # noqa: BLE001 - the part raises on a fault reply after sending the stop
             error = f"{type(caught).__name__}: {caught}"
         mode_now, fault_now = twin.board.mode, twin.board.fault
