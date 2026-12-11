@@ -18,8 +18,9 @@ The tree is ``layout()``'s, built into components, flat: ``self`` is the adapter
 reports the CAN-FD bus it drives; ``self`` = "stands for my enclosing system") and one ``can<id>`` per board that
 answered the scan. WHY flat (Zach, 2026-12-11): "the bus doesn't really exist as a device. the only devices are the
 canfd adapter and the FOC things ... just having them grouped under the canfd adapter device is sufficient". Each
-component's ``current_state``, ``current_config`` and ``diagnostics`` are exposed as ``self__<port>`` /
-``can11__<port>``; RobotDx maps them back through the sheet's ``exposed`` map. Part names are the display labels:
+component's ``current_state``, ``current_config``, ``diagnostics``, ``request`` and ``response`` are exposed as
+``self__<port>`` / ``can11__<port>`` (a utility is ``lk call <addr> can11__request '{verb: reset, args: [1.0]}'``);
+RobotDx maps them back through the sheet's ``exposed`` map. Part names are the display labels:
 ``fdcanusb 272813EF`` (CanBusStatus.header.frame_id, as layout()'s adapter child) and ``CAN 11`` (ServoState.name).
 
 Every part is read-only and the adapter is opened ONCE (``SharedAdapter``):
@@ -56,7 +57,11 @@ from typing import Any
 from driver_moteus.fdcanusb_path import by_id_path
 from driver_moteus.layout import Layout, Seams, adapter_name, layout
 
-PORTS = ("current_state", "current_config", "diagnostics")
+PORTS = ("current_state", "current_config", "diagnostics", "request", "response")
+# WHY request/response exposed too (RobotDx contract v1, lane D, 2026-12-11): a utility reaches a child over the served
+# socket as `lk call <addr> <child>__request '{verb: reset, args: [1.0]}'` (args (1.0,) = a dry run), answered on
+# <child>__response; `request` is the one input among them.
+INPUT_PORTS = ("request",)
 # WHY 100 Hz: robot_components' ServoDiagnostics judges a servo's read rate (warn below 45 Hz or a gap over 60 ms, error
 # below 25 Hz). At 50 Hz six boards on 272813EF measured ~46 Hz with 33-46 ms gaps (a late tick is skipped, not
 # caught up); at 100 Hz, 95-97 Hz (2026-12-11). Six query frames per tick is a light load on CAN-FD.
@@ -313,7 +318,7 @@ def adapter_system(serial: str, *, name: str | None = None, scan_range: range = 
     system = lk.System(name or _system_name(serial))
     for child_name, part in parts.items():
         system.add(part, child_name)
-    system.expose(**{f"{child_name}__{port_name}": getattr(part.o, port_name)
+    system.expose(**{f"{child_name}__{port_name}": getattr(part.i if port_name in INPUT_PORTS else part.o, port_name)
                      for child_name, part in parts.items() for port_name in PORTS})
     system.__dict__["adapter"] = shared
     system.__dict__["layout"] = result
