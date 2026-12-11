@@ -12,10 +12,10 @@ from __future__ import annotations
 
 import pytest
 
-pytest.importorskip("robot_models.interfaces.can_bus", reason="needs robot_models with the can_bus contract (pin bump)")
+pytest.importorskip("robot_drivers.can_bus", reason="needs robot_models with the can_bus contract (pin bump)")
 
-from robot_models.interfaces.can_bus import CAN_BUS  # noqa: E402
-from robot_models.interfaces.conformance import Case, checks, run_case  # noqa: E402
+from robot_drivers.can_bus import CAN_BUS  # noqa: E402
+from robot_drivers.conformance import Case, checks, run_case  # noqa: E402
 from robot_msgs.control import CanBusSettings, CanBusStatus, Usb, address_key  # noqa: E402
 
 from driver_moteus.fdcanusb_part import (  # noqa: E402

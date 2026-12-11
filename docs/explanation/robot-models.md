@@ -1,8 +1,9 @@
 # robot_models' Servo outside
 
-`driver_moteus.part.MoteusServoPart` puts the twin behind robot_models' synchronous `Servo` contract
-(`robot_models.interfaces.SERVO`), and `tests/test_driver_rulers.py` runs robot_models' shared driver rulers on it
-(`DriverRulers`, one `DriverSpec`, robot_models PEP 0008): the conformance suite unchanged (15 checks pass, 2 are n/a for
+`driver_moteus.part.MoteusServoPart` puts the twin behind the synchronous `Servo` contract (`robot_drivers.SERVO`;
+it lived in `robot_models.interfaces` until robot_models PEP 0014), and `tests/test_driver_rulers.py` runs the shared
+driver rulers on it (`robot_drivers.driver_rulers.DriverRulers`, one `DriverSpec` per board image: the r4.11 and, since
+2026-12-11, the c1): the conformance suite unchanged (15 checks pass, 2 are n/a for
 a servo: camera_info, encoder_zero), the D2 replay of the rack's recorded sessions, a doctored recording held red, and a
 twin whose board ignores command frames held red.
 

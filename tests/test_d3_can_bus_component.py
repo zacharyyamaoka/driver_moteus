@@ -29,7 +29,7 @@ os.environ.setdefault("BAM_LANE_NO_DEVICES", "1")
 
 lk = pytest.importorskip("like_keras")
 rc = pytest.importorskip("robot_components")
-pytest.importorskip("robot_models.interfaces.can_bus", reason="needs robot_models with the can_bus contract")
+pytest.importorskip("robot_drivers.can_bus", reason="needs robot_models with the can_bus contract")
 
 from robot_msgs.control import CanBusSettings, CanBusStatus, Usb  # noqa: E402
 from robot_msgs.std import DiagnosticRecord  # noqa: E402

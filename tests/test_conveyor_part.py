@@ -24,9 +24,9 @@ import pytest
 pytest.importorskip("moteus")
 pytest.importorskip("robot_models")
 
-from robot_models.interfaces import CONVEYOR  # noqa: E402
-from robot_models.interfaces.conformance import Case, checks, run_case  # noqa: E402
-from robot_models.interfaces.conveyor import ConveyorSettings  # noqa: E402
+from robot_drivers import CONVEYOR  # noqa: E402
+from robot_drivers.conformance import Case, checks, run_case  # noqa: E402
+from robot_drivers.conveyor import ConveyorSettings  # noqa: E402
 from robot_msgs.control import ServoCommand  # noqa: E402
 
 from driver_moteus.conveyor import (  # noqa: E402

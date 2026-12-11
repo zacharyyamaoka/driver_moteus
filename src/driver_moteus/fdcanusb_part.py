@@ -34,7 +34,7 @@ from collections import deque
 from collections.abc import Callable, Mapping
 from typing import Any
 
-from robot_models.interfaces import can_bus as _can_bus
+from robot_drivers import can_bus as _can_bus
 from robot_models.interfaces.base import PartBase
 from robot_msgs.control import CanBusSettings, CanBusStatus, DeviceAddress, Usb, address_key
 from robot_msgs.std import Header

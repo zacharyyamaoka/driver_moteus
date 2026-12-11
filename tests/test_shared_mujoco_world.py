@@ -25,8 +25,8 @@ import pytest
 
 pytest.importorskip("mujoco")
 
-from robot_models.interfaces import SERVO  # noqa: E402
-from robot_models.interfaces.conformance import Case, check_reset  # noqa: E402
+from robot_drivers import SERVO  # noqa: E402
+from robot_drivers.conformance import Case, check_reset  # noqa: E402
 from robot_models.joint_model import RigidJointModel  # noqa: E402
 from robot_models.mujoco_world import MujocoWorld, TickError  # noqa: E402
 

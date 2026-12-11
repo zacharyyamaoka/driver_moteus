@@ -46,7 +46,7 @@ def run(example):
 def test_both_joints_are_components_of_one_part_tree_on_one_world(example, run):
     import like_keras as lk
     from robot_components import hardware as lkp
-    from robot_models.interfaces import SERVO
+    from robot_drivers import SERVO
 
     assert isinstance(run.tree, lkp.PartTree) and isinstance(run.tree, lk.System)
     assert sorted(run.tree._children) == ["elbow", "shoulder"]

@@ -35,9 +35,9 @@ import pytest
 
 pytest.importorskip("robot_models")
 
-from robot_models.interfaces import SERVO  # noqa: E402
-from robot_models.interfaces.driver_rulers import DriverRulers  # noqa: E402
-from robot_models.interfaces.driver_spec import DriverSpec, ignore_step  # noqa: E402
+from robot_drivers import SERVO  # noqa: E402
+from robot_drivers.driver_rulers import DriverRulers  # noqa: E402
+from robot_drivers.driver_spec import DriverSpec, ignore_step  # noqa: E402
 from robot_msgs.control import ServoSettings  # noqa: E402
 
 from driver_moteus import FirmwareTwin, MoteusConfig, MoteusPidConfig, RigidJointModel, VirtualClock, replay  # noqa: E402
@@ -101,3 +101,4 @@ SPEC = DriverSpec(
 
 class TestMoteusDriverRulers(DriverRulers):
     spec = SPEC
+

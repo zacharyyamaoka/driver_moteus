@@ -54,8 +54,8 @@ from typing import Any
 
 import numpy as np
 from robot_models.conveyors.conveyor.models import CoulombViscousConveyor, belt_position, drive_force, motor_angle
-from robot_models.interfaces import conveyor as _conveyor
-from robot_models.interfaces.conveyor import ConveyorSettings
+from robot_drivers import conveyor as _conveyor
+from robot_drivers.conveyor import ConveyorSettings
 from robot_models.joint_model import RigidJointModel
 from robot_msgs.control import ServoCommand
 from robot_msgs.sensor import JointState

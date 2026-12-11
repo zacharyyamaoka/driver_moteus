@@ -3127,7 +3127,7 @@ def page_json(page: Any, contract: Any) -> dict:
 
     WHY a local copy (2026-12-10): the one encoding lives in driver_computer (``driver_computer.pages.page_json``), which this
     driver must not depend on, and robot_models 0.7.0 has no serializer yet. driver_computer's pages.py already proposes the
-    move: put ``page_json`` and ``plain`` beside ``page_problems`` in ``robot_models.interfaces.page``, then delete this and
+    move: put ``page_json`` and ``plain`` beside ``page_problems`` in ``robot_drivers.page``, then delete this and
     import that. Same output shape, field for field."""
 
     sources = {"state": contract.read_type, "command": contract.command_type, "settings": contract.settings_type}
@@ -3162,7 +3162,7 @@ def servo_pages() -> dict[str, dict]:
     """``{"servo": <SERVO's page>, "can_bus": <CAN_BUS's page>}`` as JSON: what describe declares as ``pages`` (each board is a
     servo, the adapter a can_bus)."""
 
-    from robot_models.interfaces import CAN_BUS, SERVO  # noqa: PLC0415 - robot_models is heavy; describe alone pays for it
+    from robot_drivers import CAN_BUS, SERVO  # noqa: PLC0415 - robot_models is heavy; describe alone pays for it
 
     return {SERVO.key: page_json(SERVO.page, SERVO), CAN_BUS.key: page_json(CAN_BUS.page, CAN_BUS)}
 
@@ -3185,7 +3185,7 @@ def conveyor_page() -> Any:
     WHY declared here: robot_models' CONVEYOR has no page yet (0.9.x: ``CONVEYOR.page is None``) and robot_models/interfaces
     is another lane's tonight. Upstream it as ``CONVEYOR_PAGE`` in robot_models ``interfaces/pages.py``, then import that."""
 
-    from robot_models.interfaces.page import CommandForm, Field, Page, Plot, Section, SettingsForm, Values  # noqa: PLC0415
+    from robot_drivers.page import CommandForm, Field, Page, Plot, Section, SettingsForm, Values  # noqa: PLC0415
 
     travel, speed, force = Field("position", "m", "travel"), Field("velocity", "m/s", "speed"), Field("effort", "N", "drive force")
     return Page("Conveyor", (
@@ -3202,7 +3202,7 @@ def conveyor_page() -> Any:
 def conveyor_pages() -> dict[str, dict]:
     """``{"conveyor": <the conveyor page>}`` as JSON, beside ``servo_pages()`` in describe's ``pages``."""
 
-    from robot_models.interfaces import CONVEYOR  # noqa: PLC0415
+    from robot_drivers import CONVEYOR  # noqa: PLC0415
 
     return {CONVEYOR.key: page_json(conveyor_page(), CONVEYOR)}
 

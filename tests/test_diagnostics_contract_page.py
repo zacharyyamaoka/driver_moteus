@@ -21,8 +21,8 @@ import pytest
 moteus = pytest.importorskip("moteus")
 pytest.importorskip("robot_models")
 
-from robot_models.interfaces import SERVO  # noqa: E402
-from robot_models.interfaces.page import page_problems  # noqa: E402
+from robot_drivers import SERVO  # noqa: E402
+from robot_drivers.page import page_problems  # noqa: E402
 from robot_msgs.control.hardware_folder import write_lock  # noqa: E402
 from test_diagnostics_plugin import (  # noqa: E402, F401 - the fakes and their autouse tripwires
     NOW,

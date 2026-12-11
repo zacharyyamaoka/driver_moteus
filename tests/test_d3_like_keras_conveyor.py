@@ -24,7 +24,7 @@ pytest.importorskip("robot_models")
 
 from like_keras.data_recorder import DataRecorder  # noqa: E402
 from robot_components.hardware import part_class, part_component  # noqa: E402
-from robot_models.interfaces import CONVEYOR  # noqa: E402
+from robot_drivers import CONVEYOR  # noqa: E402
 from robot_msgs.control import ServoCommand  # noqa: E402
 
 from driver_moteus.conveyor import STILL_M_S, ConveyorPart  # noqa: E402

@@ -5,7 +5,7 @@
     servo.command(ServoCommand(name=("hinge",), position=np.array([0.1])))   # one period_s of board + model
     servo.read()                                          # ServoState: position, velocity, effort, fault, ...
 
-It is how this driver joins robot_models' conformance grid (``robot_models.interfaces.conformance``, the ``SERVO``
+It is how this driver joins robot_models' conformance grid (``robot_drivers.conformance``, the ``SERVO``
 contract). Needs the ``robot-models`` extra (robot_models + robot_msgs); the driver itself does not.
 
 The mapping is ``driver_moteus.messages`` (pure functions); the two places the shapes do not line up on their own
@@ -70,7 +70,7 @@ from types import SimpleNamespace
 from typing import Any
 
 import numpy as np
-from robot_models.interfaces import servo as _servo
+from robot_drivers import servo as _servo
 from robot_models.interfaces.base import ActuatorBase, wiggle
 from robot_msgs.control import ServoCommand, ServoSettings, ServoState
 
