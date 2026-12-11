@@ -184,10 +184,22 @@ def _image_of(comp: Mapping[str, Any], record: Mapping[str, Any]) -> tuple[str, 
     return "r4.11", f"record driver {driver!r} names no variant: the twin's default r4.11 image (an assumption)"
 
 
+# WHY (2026-12-10, driver-moteus-8c): bam_rack_twin configcheck._record_config writes an explicitly UNBOUNDED position
+# limit as JSON null and omits an input it never had. So a null bound is a declared value, moteus's NaN ("no limit"),
+# and only a key that is absent is undeclared (S2 not_run). A null on any other key is still not a value: undeclared.
+UNBOUNDED_WHEN_NULL = ("position_min", "position_max")
+
+
+def _declared_config(config: Mapping[str, Any]) -> dict[str, float]:
+    declared = {name: float(config[name]) for name in CONFIG_ROWS if config.get(name) is not None}
+    declared.update({name: math.nan for name in UNBOUNDED_WHEN_NULL if name in config and config[name] is None})
+    return declared
+
+
 def _board(slot: str, comp: Mapping[str, Any], record: Mapping[str, Any], record_path: Path, *,
            plant: Mapping[str, Any], installed: bool) -> RackBoard:
     config = comp.get("moteus_config") or {}
-    declared = {name: float(config[name]) for name in CONFIG_ROWS if config.get(name) is not None}
+    declared = _declared_config(config)
     if installed and len(declared) != len(CONFIG_ROWS):
         raise RecordMissing(f"{slot}: record moteus_config lacks {sorted(set(CONFIG_ROWS) - set(declared))}")
     if not declared:
@@ -280,7 +292,7 @@ def read_empty_slots(record_path: Path = RACK_RECORD) -> dict[str, RackBoard | R
                                   f"{comp.get('adapter_serial')}, not the rack's 272813EF")
         if not comp.get("controller_uuid_full"):
             caveats["uuid"] = "no controller_uuid on record: S1's uuid check and the uuid fault are not run"
-        missing_cfg = sorted(set(CONFIG_ROWS) - {k for k in CONFIG_ROWS if (comp.get("moteus_config") or {}).get(k) is not None})
+        missing_cfg = sorted(set(CONFIG_ROWS) - set(_declared_config(comp.get("moteus_config") or {})))
         if missing_cfg:
             caveats["config_not_declared"] = missing_cfg
         balanced = "balanced" in words
@@ -388,6 +400,8 @@ def _uuid_answers(bus: Any, can_id: int) -> list[tuple[int, str]]:
 
 
 def _close_enough(want: float, got: float | None, tolerance: str) -> bool:
+    if isinstance(want, float) and math.isnan(want):  # declared unbounded: the board must read back NaN (no limit)
+        return got is not None and isinstance(got, float) and math.isnan(got)
     if got is None or not math.isfinite(got):
         return False
     if tolerance == "exact":

@@ -177,5 +177,21 @@ def test_the_hypothetical_receipts_refuse_a_scored_root(tmp_path):
 
 def test_declared_vs_missing_names_the_gaps():
     table = declared_vs_missing()
-    assert table["wrist_free"]["config_missing"] == ["ilimit", "position_max", "position_min"]
+    # WHY not position_min/max: can14 records them as explicit null = declared unbounded (configcheck), not missing
+    assert table["wrist_free"]["config_missing"] == ["ilimit"]
     assert table["shoulder_free"]["config_missing"] == []
+
+
+def test_an_explicit_null_bound_is_declared_unbounded_and_an_absent_key_is_not_declared():
+    """configcheck writes an explicitly unbounded position limit as JSON null and omits what it never had (8c, 12-10)."""
+    import math
+    from driver_moteus.rack_acceptance import _close_enough, _declared_config
+    declared = _declared_config({"position_min": None, "position_max": None, "kp": 2.0, "ki": None})
+    assert math.isnan(declared["position_min"]) and math.isnan(declared["position_max"])
+    assert "ilimit" not in declared and "ki" not in declared  # absent, and a null on a non-bound key: undeclared
+    assert _close_enough(math.nan, math.nan, "rel 1e-3")
+    assert not _close_enough(math.nan, 1.0, "rel 1e-3") and not _close_enough(math.nan, None, "rel 1e-3")
+    answer = RackTwinAcceptance(hypothetical=True).run_gate("wrist_free.S2")  # can14: null bounds, no ilimit
+    by_name = {m["name"]: m for m in answer["measurements"]}
+    assert by_name["servopos.position_min"]["outcome"] == by_name["servopos.position_max"]["outcome"] == "pass"
+    assert by_name["servo.pid_position.ilimit"]["outcome"] == "not_run" and answer["status"] == "partial"
