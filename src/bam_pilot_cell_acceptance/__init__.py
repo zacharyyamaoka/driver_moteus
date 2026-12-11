@@ -26,16 +26,16 @@ The cell (rows, in the order the receipt lists them):
 - **obsbot** (driver_obsbot firmware twin, ``CameraComponent``); **hikrobot** MV-CL043 (driver_hikrobot,
   ``CameraComponent``); **chnspec** FS-19S (driver_chnspec, ``HyperspectralCameraComponent``); **lamps** (driver_iot_relay
   ``LightPart``, ``SwitchComponent``).
-- **mini_pc** cell-3lf70284: driver_computer replays recorded snapshots, and no snapshot of the mini PC exists on this
-  machine (its tests/fixtures are this workstation's), so the row is not_run. **feeder_belt**: no driver: not_run.
+- **mini_pc**: compare the hostname in the pulled recorder status to cell-3lf70284. Separately, replay the Dec 8
+  uptime and kernel load sample from that mini PC archive into its typed ComputePart. Each observation carries its own
+  time and source. **feeder_belt**: no driver: not_run.
 
-The rule per device: identity (the answer matched against the record) and readback (a ``current_state`` or
-``current_config`` that arrived through the Deployment, with the component's own diagnostics not at error) are each
-pass | fail | not_run. Device verdict: fail if either fails; pass if both pass; partial if one is not_run; not_run if the
-device was not placed. C1: fail if any device fails, pass only when every device passes, else partial.
+Identity is matched against the record. Readback requires a measured state or configuration on the Deployment
+and checks the component's diagnostics. ComputePart publishes its ComputerState on ``read``. A device fails if
+either check fails, passes if both pass, and is partial if only one passes. Two unavailable checks give not_run. C1: fail if any device fails, pass only when every device passes, else partial.
 
-What is the twin's (``twin_only`` in the evidence): every identity on a twin is seeded from the record (a real device's
-is burned in), so a nominal pass proves the path, never the hardware; the controls prove the match can fail.
+What is the twin's (``twin_only`` in the evidence): apart from the archived mini PC, each twin identity is seeded from
+the record. A nominal match proves the simulated path; the controls exercise mismatches.
 Identity route: the adapters' serial arrives in ``current_state`` (CanBusStatus.adapter) through the Deployment; the
 boards' uuid / the belt's CAN reply are asked of the bus after the run (no robot_components port carries an identity
 yet); the D435s' and the Hikrobot's serial is the opened device's. The OBSBOT, FS-19S and lamps are judged through their
@@ -58,6 +58,8 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
+from .mini_pc import ARCHIVE, MiniPcArchive
+
 from driver_moteus.fivebar_acceptance import BAM_DEV_PKGS, REV, FiveBarTwinAcceptance, read_arm
 
 DEPLOYMENT = "bam_fb_pilot_nov_28_2026"
@@ -67,7 +69,7 @@ HOME = Path.home()
 # WHY sources on sys.path (as robot_components' tests/test_conveyor_and_camera_parts.py): each driver has its own venv,
 # and the cell needs them all in one process; a driver's env variable points at a worktree instead.
 DRIVER_REPOS = ("driver_realsense", "driver_obsbot", "driver_hikrobot", "driver_chnspec", "driver_iot_relay",
-                "robot_drivers")
+                "robot_drivers", "driver_computer")
 PILOT = "src/deployments/bam_fb_pilot_nov_28_2026"
 SIDE_SERIAL_RECORD = ("trajectory_tracking_agent",
                       "experiments/physical_tracking/bam_fb_clock_bridge_readiness.json")
@@ -192,7 +194,7 @@ def read_record(rev: str = REV) -> tuple[dict[str, DeviceOfRecord], str]:
     devices["mini_pc"] = DeviceOfRecord(
         "mini_pc", "computer", {"hostname": "cell-3lf70284"},
         f"bam_dev_pkgs {sha[:9]}:src/core/bam_robot_descriptions/hardware/README.md (mini PC cell-3lf70284)",
-        "driver_computer")
+        "driver_computer", "ComputePart")
     devices["feeder_belt"] = DeviceOfRecord(
         "feeder_belt", "conveyor", {"part": "the 2025 feeder belt"},
         f"bam_dev_pkgs {sha[:9]}:{PILOT}/description/system.py BufferBelt ('no driver or code')")
@@ -305,7 +307,7 @@ class PilotCellTwinAcceptance:
     acceptance_mode = "twin"
     motion_refused = ""
 
-    def __init__(self, faults: Iterable[str] = (), *, rev: str = REV) -> None:
+    def __init__(self, faults: Iterable[str] = (), *, rev: str = REV, mini_pc: MiniPcArchive | None = None) -> None:
         self.faults = frozenset(faults)
         unknown = sorted(self.faults - set(CONTROLS))
         if unknown:
@@ -313,6 +315,8 @@ class PilotCellTwinAcceptance:
         self.rev = rev
         add_driver_sources()
         self.devices, self.commit = read_record(rev)
+        self.mini_pc = mini_pc or MiniPcArchive.read(
+            Path(os.environ.get("BAM_PILOT_MINIPC_ARCHIVE", ARCHIVE)), self.devices["mini_pc"].identity)
         self._clock_s = 0.0
 
     # ------------------------------------------------------------------ the twins, each in its typed component
@@ -368,6 +372,8 @@ class PilotCellTwinAcceptance:
         build("chnspec", lambda: _Placed("HyperspectralCameraComponent", ChnspecPart(
             "chnspec", config=ChnspecConfig(lines=4, model=chnspec["model"], serial=serial))))
         build("lamps", lambda: _Placed("SwitchComponent", LightPart("lamps")))
+        if self.mini_pc.snapshot is not None:
+            build("mini_pc", lambda: _Placed("ComputePart", self.mini_pc.replay()))
         return built, errors
 
     def _belt(self) -> _Placed:
@@ -441,7 +447,12 @@ class PilotCellTwinAcceptance:
         components: dict[str, Any] = {}
         with lk.System("pilot_cell") as cell:
             for name, item in placed.items():
-                component = getattr(rc, item.component)(driver=item.part)
+                if name == "mini_pc":
+                    from robot_components.hardware import part_component
+
+                    component = part_component(item.part, item.part.contract, hz=HZ)
+                else:
+                    component = getattr(rc, item.component)(driver=item.part)
                 cell.add(component, name)
                 components[name] = component
         deployment = lk.Deployment(cell, realtime=False, recorder=DataRecorder(rows))
@@ -450,21 +461,33 @@ class PilotCellTwinAcceptance:
         deployment.start(until=RUN_S)
         deployment.stop()
         last: dict[str, dict[str, Any]] = {}
+        first_computer_state = None
         for topic, value, _ in rows.rows:
             _, name, port = topic.split(".", 2) if topic.count(".") >= 2 else ("", topic, "")
             last.setdefault(name, {})[port] = value
+            # Replay shifts timestamps on each lap. Judge the first recording at the original capture time.
+            if name == "mini_pc" and port == "read" and first_computer_state is None:
+                first_computer_state = value
 
         devices: dict[str, dict] = {}
         for name, record in self.devices.items():
             row = {"kind": record.kind, "driver": record.driver, "component": record.component,
                    "record": dict(record.identity), "record_source": record.source}
-            if name in errors:
+            if name == "mini_pc":
+                identity = self.mini_pc.identity
+                readback = (_check("fail", reason=errors[name]) if name in errors
+                            else self.mini_pc.readback(first_computer_state, last.get(name, {}).get("diagnostics")))
+                row.update(verdict=_verdict(identity["status"], readback["status"]), identity=identity, readback=readback)
+                # Recorder disk counters have their own capture time; they are not fields of the Dec 8 replay.
+                if self.mini_pc.recorder_disk:
+                    row["recorder_disk"] = self.mini_pc.recorder_disk
+                if row["verdict"] in ("partial", "not_run"):
+                    row["reason"] = "; ".join(check["reason"] for check in (identity, readback) if check.get("reason"))
+            elif name in errors:
                 row.update(verdict="fail", reason=f"could not build its twin: {errors[name]}",
                            identity=_check("not_run"), readback=_check("not_run"))
             elif name not in placed:
-                reason = ("no driver exists for it" if not record.driver else
-                          "driver_computer replays recorded snapshots and no snapshot of cell-3lf70284 exists on this "
-                          "machine (its fixtures are this workstation's); replaying another host would be a fake")
+                reason = "no driver exists for it" if not record.driver else "no twin placed"
                 row.update(verdict="not_run", reason=reason, identity=_check("not_run"), readback=_check("not_run"))
             else:
                 seen = last.get(name, {})
@@ -504,7 +527,7 @@ class PilotCellTwinAcceptance:
         uncovered = {n: r.get("reason") or r["identity"].get("reason") for n, r in nominal["devices"].items()
                      if r["verdict"] in ("partial", "not_run")}
         modules = ("driver_moteus", "driver_realsense", "driver_obsbot", "driver_hikrobot", "driver_chnspec",
-                   "driver_iot_relay", "robot_drivers", "robot_components", "like_keras", "robot_msgs")
+                   "driver_iot_relay", "driver_computer", "robot_drivers", "robot_components", "like_keras", "robot_msgs")
         return {"receipt_schema": RECEIPT_SCHEMA, "deployment": DEPLOYMENT, "gate": GATE,
                 "backend": "every device of record on its own twin, the real driver's part, in its typed "
                            "robot_components component, all in ONE like_keras Deployment",
@@ -513,8 +536,8 @@ class PilotCellTwinAcceptance:
                 "partial_because": uncovered,
                 "controls": controls, "drivers": repo_shas(modules),
                 "twin_only": {
-                    "identity": "every twin identity is seeded from the record (a real device's is burned in): a "
-                                "nominal pass proves the path, the controls prove the match can fail",
+                    "identity": "the mini PC answers from archived host status; other identities come from the twin "
+                                "seeds. The fault controls test the matches.",
                     "boards": "fivebar_acceptance's firmware-twin boards (a port of moteus e158ce7), at rest",
                     "belt": "conveyor.py's TWIN_CONFIG board with CELL_BELT's assumed load, read-only",
                     "cameras": "driver firmware twins over ideal scenes (no optics of the cell)",
@@ -529,7 +552,7 @@ class PilotCellTwinAcceptance:
             nominal = self.run_c1()
             controls = {}
             for fault, what in CONTROLS.items():
-                faulted = PilotCellTwinAcceptance(faults=(fault,), rev=self.rev).run_c1()
+                faulted = PilotCellTwinAcceptance(faults=(fault,), rev=self.rev, mini_pc=self.mini_pc).run_c1()
                 red = [n for n, r in faulted["devices"].items() if r["verdict"] == "fail"]
                 controls[fault] = {"injected": what, "expected": "fail", "c1": faulted["status"],
                                    "caught": faulted["status"] == "fail", "failing_devices": red,
