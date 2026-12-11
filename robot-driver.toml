@@ -1,9 +1,42 @@
 # This driver as robot_drivers' registry reads it (robot_drivers.registry, robot_drivers PEP 0001): facts about this
 # driver live here, in its own repo; the registry only runs the rulers named below and lint-checks this file.
-schema = "robot-driver/1"
+# The [[driver.match]] entries are the devices it claims, as static data (robot_drivers PEP 0005): RobotDx and
+# `robot-drivers match` read them without importing this package; `robot-drivers check` keeps them equal to
+# discovery.MATCHES / MATCH_STRINGS and replays the recorded fdcanusbs in tests/data/plugged/.
+schema = "robot-driver/2"
 
 [[driver]]
 name = "driver_moteus"
 part_types = ["servo"]
 rulers = "tests/test_driver_rulers.py::TestMoteusDriverRulers"
 backend = "twin"
+
+# A pi3hat's five CAN-FD buses on a Raspberry Pi (discovery.PI3HAT_BUSES): nothing to plug in, claimed by bus name.
+
+[[driver.match]]
+key = "can:pi3hat:1"
+
+[[driver.match]]
+key = "can:pi3hat:2"
+
+[[driver.match]]
+key = "can:pi3hat:3"
+
+[[driver.match]]
+key = "can:pi3hat:4"
+
+[[driver.match]]
+key = "can:pi3hat:5"
+
+# The fdcanusb under both of its USB ids (discovery.FDCANUSB_IDS). Written by `robot-drivers add --from-device 1-3` and
+# `1-7` on bam-GPU, 2026-12-11; the strings are the ones mjbots' own udev rule matches (ATTRS{product}=="fdcanusb").
+
+[[driver.match]]
+key = "usb:1209:2323"
+manufacturer = "mjbots"
+product = "fdcanusb"
+
+[[driver.match]]
+key = "usb:0483:5740"
+manufacturer = "mjbots"
+product = "fdcanusb"
