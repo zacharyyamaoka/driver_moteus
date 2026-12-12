@@ -1,0 +1,130 @@
+{
+ "what": "arm.A4's W2 control: the pilot twin re-flown over the 30 ISO cycles (recipe simulate.simulate, driver_moteus df6189a) with W2's encoder zero offset, scored by the recipe's judge (AP and RP <= 5 mm, unchanged)",
+ "how": "tools/pilot_m2_controls/a4_resim.py <recipe> iso-a4-CLYUXH/full flight_dec01.json <pilot workspace> --joint w2 --degrees=<deg>",
+ "nominal": {
+  "ap_mm": 2.1411675743282785,
+  "rp_mm": 0.042595232768716955
+ },
+ "sweep": [
+  {
+   "w2_zero_deg": -8,
+   "ap_mm": 23.513031072782667,
+   "rp_mm": 0.1067996908586534,
+   "a4": "fail",
+   "caught": true,
+   "tape_sha256_npz": "6f8ca5d8c9d5587fc2e4304c2d4c0535e5d0c6cdfe05bf6e356daa0cd5391bd4"
+  },
+  {
+   "w2_zero_deg": -5,
+   "ap_mm": 14.96124757470987,
+   "rp_mm": 0.1171854212984221,
+   "a4": "fail",
+   "caught": true,
+   "tape_sha256_npz": "55f5764b730f5b7b167ff6a494e503f692ef8574c4eea92a6829ce484fdd09fd"
+  },
+  {
+   "w2_zero_deg": -3,
+   "ap_mm": 9.27455997192255,
+   "rp_mm": 0.04604402251538572,
+   "a4": "fail",
+   "caught": true,
+   "tape_sha256_npz": "2732ec72bfa5bd3ebf8723a7f3b71e9bd60fe855d04905f306d9b099bf34807b"
+  },
+  {
+   "w2_zero_deg": -2,
+   "ap_mm": 6.44674165647112,
+   "rp_mm": 0.0442682710224606,
+   "a4": "fail",
+   "caught": true,
+   "tape_sha256_npz": "cdd04476310f77981202cdf623364f1e99f7a25d1fe40e4f8bad0e585899a932"
+  },
+  {
+   "w2_zero_deg": -1.5,
+   "ap_mm": 5.046693050088537,
+   "rp_mm": 0.04395025804883872,
+   "a4": "fail",
+   "caught": true,
+   "tape_sha256_npz": "01ff97e8fba46c94186fd2c67295594b9c4e878e4c1f597d085d3076280c6a28"
+  },
+  {
+   "w2_zero_deg": -1,
+   "ap_mm": 3.671187236795261,
+   "rp_mm": 0.04288251760871113,
+   "a4": "pass",
+   "caught": false,
+   "tape_sha256_npz": "63198533e635636574c0c7bc07f732e2462581f658ab49df6dfd769f80042e38"
+  },
+  {
+   "w2_zero_deg": 1,
+   "ap_mm": 3.8112199577107027,
+   "rp_mm": 0.14356069807413074,
+   "a4": "pass",
+   "caught": false,
+   "tape_sha256_npz": "32393e93bae65c208d63a0f90eebeceeeda8d9e14c11e29807713c91c042203c"
+  },
+  {
+   "w2_zero_deg": 1.5,
+   "ap_mm": 5.165744456400151,
+   "rp_mm": 0.14239247129022092,
+   "a4": "fail",
+   "caught": true,
+   "tape_sha256_npz": "d5951f2b79e8dc600291996d82c802f9b43af6195e3795fb760c80138e2308c1"
+  },
+  {
+   "w2_zero_deg": 2,
+   "ap_mm": 6.547592001738596,
+   "rp_mm": 0.13984131643461994,
+   "a4": "fail",
+   "caught": true,
+   "tape_sha256_npz": "7be1d6fb40bb9cbab6e6995c73348b16e8c2b8408356760e60de629912e2e0ef"
+  },
+  {
+   "w2_zero_deg": 3,
+   "ap_mm": 9.342408204047159,
+   "rp_mm": 0.13790917711759493,
+   "a4": "fail",
+   "caught": true,
+   "tape_sha256_npz": "c3810731edbd930ecf64258b426b98a47f52ff4e295ab1b2123dcd4f9012703e"
+  },
+  {
+   "w2_zero_deg": 5,
+   "ap_mm": 14.976063714915954,
+   "rp_mm": 0.13030420929300776,
+   "a4": "fail",
+   "caught": true,
+   "tape_sha256_npz": "5dfe83d173a429e7adab505c5d081578cc3e07ce8cf9ca4a6730c63f09741b96"
+  },
+  {
+   "w2_zero_deg": 8,
+   "ap_mm": null,
+   "rp_mm": null,
+   "a4": "fail",
+   "caught": true,
+   "flight": "aborted: ValueError: Cycle 1 P1: JointCommandResult(status='aborted', reason=\"timeout: step 'settle at P1' was not done within 5.00 s (waiting on Reached, Settled)\", events=(Event(t=4.999999999999981, kind='timeout', joint=None, "
+  }
+ ],
+ "smallest_caught_deg": {
+  "plus": 1.5,
+  "minus": -1.5
+ },
+ "claw_error_for_1deg_w2_zero": {
+  "iso_poses_mm": [
+   2.84353204350286,
+   2.8432883803262374,
+   2.8505626815594947,
+   2.85548194823064,
+   2.8482949913349347
+  ],
+  "lattice_mm": {
+   "min": 2.8428255291849696,
+   "median": 2.8874568066407065,
+   "max": 2.9086907844056538,
+   "n": 1331
+  },
+  "lever_mm": 163.19,
+  "how": "static FK of the claw pad midpoint (measure.Metrology.position) with W2 +1 deg, at the five ISO poses and the 1331 workspace-lattice postures"
+ },
+ "finding": "A4 (AP <= 5 mm with nominal AP 2.14 mm) is blind to a W2 zero error up to about 1 deg (2.85 mm at the claw); it catches 1.5 deg (5.17 / 5.05 mm)",
+ "provisional": "driver_moteus df6189a (unpublished)",
+ "stamp": "2026-12-12"
+}

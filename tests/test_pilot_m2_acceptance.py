@@ -56,7 +56,7 @@ def test_gates_that_need_the_cold_home_wait_on_the_m2_owner(gate, monkeypatch):
 
 def _fake_recipe(caught):
     """pinned_gate stand-in: nominal passes; a control is red when ``caught[name]`` (J2 = the recipe's fault)."""
-    def pinned(dep, gate, faults=(), joint=""):
+    def pinned(dep, gate, faults=(), joint="", degrees=1.0):
         name = "J2" if faults else joint
         if not name:
             return {"status": "pass", "evidence": {}}
@@ -86,7 +86,7 @@ def test_a_measurement_no_control_can_turn_red_fails(monkeypatch):
 def test_a_crashed_control_is_not_caught(monkeypatch):
     tool = _tool()
     monkeypatch.delenv("PILOT_M2_RUN", raising=False)
-    monkeypatch.setattr(tool, "pinned_gate", lambda dep, gate, faults=(), joint="":
+    monkeypatch.setattr(tool, "pinned_gate", lambda dep, gate, faults=(), joint="", degrees=1.0:
                         {"status": "fail", "evidence": {"error": "RuntimeError: "}} if (faults or joint) else
                         {"status": "pass", "evidence": {}})
     answer = tool.seven_drive_gate("A4")
@@ -98,7 +98,7 @@ def test_a_recipe_that_cannot_measure_stays_not_run_and_runs_no_control(monkeypa
     monkeypatch.delenv("PILOT_M2_RUN", raising=False)
     calls = []
 
-    def pinned(dep, gate, faults=(), joint=""):
+    def pinned(dep, gate, faults=(), joint="", degrees=1.0):
         calls.append((faults, joint))
         return {"status": "not_run", "evidence": {"reason": "inputs unavailable"}}
 
@@ -135,3 +135,20 @@ def test_every_control_is_a_re_simulation_and_the_result_is_provisional(monkeypa
     monkeypatch.delenv("PILOT_M2_RUN", raising=False)
     monkeypatch.setattr(tool, "pinned_gate", _fake_recipe({"J2": True, "W2": True}))
     assert "df6189a" in tool.seven_drive_gate("A3")["evidence"]["provisional"]
+
+
+def test_arm_a4_control_is_the_smallest_caught_w2_offset_and_says_plus_one_is_blind(monkeypatch):
+    """WHY (the roadmap coordinator, 2026-12-11): W2 +1 deg re-flown is NOT caught by A4 (3.81 mm <= 5 mm); the control
+    is the smallest caught offset of the committed sweep, and the receipt says so, so a pass never hides the blindness."""
+    tool = _tool()
+    sweep = json.loads((TOOLS / "pilot_m2_controls" / "a4_w2_sweep.json").read_text())
+    smallest = min(r["w2_zero_deg"] for r in sweep["sweep"] if r["caught"] and r["w2_zero_deg"] > 0)
+    w2 = tool.CONTROLS["A4"]["W2"]
+    assert w2["degrees"] == smallest == 1.5
+    assert all(not r["caught"] for r in sweep["sweep"] if abs(r["w2_zero_deg"]) == 1)
+    assert "+1.5" in w2["control"] and "NOT caught" in w2["control"] and "3.81 mm" in w2["control"]
+    monkeypatch.delenv("PILOT_M2_RUN", raising=False)
+    monkeypatch.setattr(tool, "pinned_gate", _fake_recipe({"J2": True, "W2": True}))
+    evidence = tool.seven_drive_gate("A4")["evidence"]
+    assert evidence["controls"]["W2"]["control"] == w2["control"]
+    assert evidence["a4_wrist_blindness"]["smallest_caught_deg"]["plus"] == 1.5
