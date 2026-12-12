@@ -27,6 +27,7 @@ The must-fail controls run inside each measured gate and are written into its ev
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
 import os
 import subprocess
@@ -121,6 +122,25 @@ class Bridge:
         return time.monotonic() - self._t0
 
 
+class S4Bridge(Bridge):
+    """The arm's servo node for servo.S4 only. WHY home() is the receipt (the S4 lane, 2026-12-12): S4's measurement IS
+    the twin's cold home - tools/pilot_m2_s4.py ran the M2 owner's deck-safe cold home five times from one start; home()
+    says whether all five nominal homes ran to their end with every check against the truth passed (pilot recorder's)."""
+
+    def __init__(self, prefix: str) -> None:
+        super().__init__(prefix, motion_refused="")
+        self.motion_refused = ""
+
+    def home(self) -> bool:
+        spec = importlib.util.spec_from_file_location("pilot_m2_s4", DRIVER / "tools" / "pilot_m2_s4.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module.cold_home_reached(module.newest_receipt())
+
+    def calibrate(self) -> bool:
+        return True
+
+
 def _summary(data: dict, only) -> dict:
     picked = [g for g in data["gates"] if any(g["id"] == o or g["id"].endswith("." + o) for o in only)
               or g["id"].endswith(tuple("." + i.split(".", 1)[1] for i in ISOLATED))]
@@ -164,6 +184,12 @@ def main() -> int:
             runs.append(data)
             measured.update(bridge.answers)
             print(json.dumps(_summary(data, only)), flush=True)
+            if node.id == servo:  # the arm's servo: its S4 on the twin's cold homes (tools/pilot_m2_s4.py's receipt)
+                s4 = S4Bridge(prefix)
+                data = run_acceptance_test(node, robot=s4, only=("S4",)).to_json()
+                runs.append(data)
+                measured.update(s4.answers)
+                print(json.dumps(_summary(data, ("S4",))), flush=True)
     if "bringup" in args.stages:
         # One run per gate, each with its own reason. The arm's gates stay behind the arm's PreflightCheck (refused);
         # the arm-less cells' C2 run behind their own CellPreflightCheck and L2 behind none (robot_skills PEP 0001),

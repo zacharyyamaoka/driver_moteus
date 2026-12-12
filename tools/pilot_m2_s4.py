@@ -22,6 +22,7 @@ import argparse
 import concurrent.futures
 import datetime as dt
 import glob
+import hashlib
 import io
 import json
 import math
@@ -67,7 +68,7 @@ PICK_RUNS = os.environ.get("PILOT_M2_S4_PICK_RUNS", os.pathsep.join(
     f"/home/bam/bam_rig_runs/pick_loop_full_arm_repick_real_{run}" for run in ("041017", "141126"))).split(os.pathsep)
 REPEATS = 5
 CONDITIONS = ("nominal", "zero_noise", "stop_breaks_allocation")
-WORKERS = int(os.environ.get("PILOT_M2_S4_WORKERS", "2"))  # WHY 2: one cold home peaks at ~2.5 GB resident (measured)
+WORKERS = int(os.environ.get("PILOT_M2_S4_WORKERS", "1"))  # WHY 1: one cold home peaks at ~2.5 GB resident (measured)
 UNIT_DRIVES = {"bam-fb-arm": ("w1", "w2", "w3"), "fivebar-bench": ("j1", "j2", "c1")}  # Deployment DB Slot.drives
 # The allocation table's unit of each joint (the claw, CAN 17, is on the fivebar-bench record but in no slot's drives)
 JOINT_UNIT = {"j1": "fivebar-bench", "j2": "fivebar-bench", "c1": "fivebar-bench", "claw": "fivebar-bench",
@@ -108,7 +109,7 @@ def harness() -> Path:
 def _in_harness(home: Path, *args: str, timeout: float = 1800) -> dict:
     out = subprocess.run([*DEVICE_FREE, str(home / "env.sh"), *args], capture_output=True, text=True, timeout=timeout, cwd="/tmp")
     if out.returncode:
-        raise RuntimeError(out.stderr.strip()[-2000:])
+        raise RuntimeError(f"exit {out.returncode}: {out.stderr.strip()[-2000:]}")
     return json.loads(out.stdout.strip().splitlines()[-1])
 
 
@@ -141,8 +142,10 @@ def score(rows: list, table: dict) -> dict:
             red = sigma is None or limit is None or sigma > limit
             entry[condition] = {"sigma_mrad": sigma, "zeros_deg": zeros, "homes": len(homes), "not_done": refused,
                                 "within": None if sigma is None or limit is None else sigma <= limit, "red": red}
-        if limit is None:
+        crashed = [r["repeat"] for r in rows if r["condition"] == "nominal" and r.get("error")]
+        if limit is None or crashed:
             entry["status"] = "not_run"
+            entry["reason"] = "no allocation of record" if limit is None else f"nominal homes {crashed} crashed in the harness"
         else:
             entry["status"] = "pass" if entry["nominal"]["within"] else "fail"
         joints[joint] = entry
@@ -157,8 +160,27 @@ def run(stamp: str | None = None) -> Path:
     lever = {"ready": _in_harness(home, script, "lever", timeout=600),
              "pick": _in_harness(home, script, "pick-levers", *PICK_RUNS, timeout=3600)}
     jobs = [(c, k) for c in CONDITIONS for k in range(REPEATS)]
+    # WHY a per-home cache and one retry (2026-12-12: a home died with no stderr under memory pressure): each home is a
+    # pure function of (pins, allocation, condition, repeat), so a rerun resumes instead of re-flying finished homes
+    work = RECEIPTS / "work" / f"{home.name}-{hashlib.sha256(json.dumps(alloc, sort_keys=True).encode()).hexdigest()[:10]}"
+    work.mkdir(parents=True, exist_ok=True)
+
+    def one(job):
+        cached = work / f"{job[0]}-{job[1]}.json"
+        if cached.is_file():
+            return json.loads(cached.read_text())
+        for attempt in (1, 2):
+            try:
+                row = _in_harness(home, script, "home", job[0], str(job[1]), json.dumps(alloc))
+                break
+            except RuntimeError as error:
+                row = {"condition": job[0], "repeat": job[1], "error": str(error)[-500:], "attempts": attempt}
+        if "error" not in row:
+            cached.write_text(json.dumps(row))
+        return row
+
     with concurrent.futures.ThreadPoolExecutor(WORKERS) as pool:
-        rows = list(pool.map(lambda job: _in_harness(home, script, "home", job[0], str(job[1]), json.dumps(alloc)), jobs))
+        rows = list(pool.map(one, jobs))
     from importlib import util
 
     spec = util.spec_from_file_location("s4_home", HERE / "pilot_m2_controls" / "s4_home.py")
