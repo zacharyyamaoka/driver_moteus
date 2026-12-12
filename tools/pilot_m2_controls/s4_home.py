@@ -1,5 +1,5 @@
 """servo.S4 on the pilot five-bar, measured in the pinned simulation: the M2 owner's deck-safe cold home run as it is
-(bam_dev_pkgs ac64b975a ``deployment.home()``, a ``cold_home.ColdHome`` planned from the twin camera's pose), repeated from
+(bam_dev_pkgs 862bd4e32 ``deployment.home()``, a ``cold_home.ColdHome`` planned from the twin camera's pose), repeated from
 the SAME start with a hidden draw per repeat. Runs inside the S4 harness environment (``tools/pilot_m2_s4.py`` builds it
 from git archives and calls this); prints one JSON line.
 
@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import json
 import math
+import statistics
 import sys
 import time
 from dataclasses import replace
@@ -33,12 +34,8 @@ DRAWS = {
               "the same test's ERRORS)",
     "relatch": "each board's power-up encoder offset, a whole number of rotor turns (-2..+2) x 36 deg at the output "
                "(sim.py module docstring: 'a 10:1 board re-latches by whole rotor turns, 36 deg')",
-    "stop_position_wrist_claw": "W1-W3 and the claw: a normal stop offset per repeat at the sigma of the real arm's homed "
-                                "history (STOP_SIGMA_MRAD, " + "full_arm/homed/homed_*.json)",
-    "stop_position": "J2 and C1: uniform over the span of the real arm's stall-gate stop offsets in the Nov 22, Nov 28 "
-                     "and Dec 1 full-arm stall archives (J2 0.2252 deg, C1 0.01648 deg; "
-                     "/archive/datasets/bam_rig/fivebar_m1_sim/reference-spread-1vUArQ/archive-stops.json). The uniform "
-                     "shape is assumed, not calibrated",
+    "stop_position": "every joint with >= 5 real homes in its current documented epoch (EPOCHS): a normal stop offset per "
+                     "repeat at that epoch's sigma (STOP_SIGMA_MRAD, normal assumed; full_arm/homed/homed_*.json)",
 }
 LEFT_OUT = {
     "encoder_noise": "no source: driver_moteus' firmware twin carries none, robot_controllers' board model quantises only "
@@ -51,29 +48,67 @@ LEFT_OUT = {
                         "from cold, or J1 stall readings in each rehome, would source it",
     "start_jitter": "the brief's SAME start; no measured rest-to-rest scatter of the deck rest",
 }
-STOP_SPAN_DEG = {"j2": 0.2252, "c1": 0.01648}
-# The real arm's repeat homes, per joint: the homing zero of every distinct homing run in the full-arm homed history
-# (/archive/datasets/bam_rig/full_arm/homed/homed_*.json, zero_board_rad), taken modulo one rotor turn at the output (2 pi / 10:
-# a power-up re-latches by whole rotor turns), sample sigma (ddof 1). Drawn per repeat as a normal stop offset (shape assumed).
-#   w1 (CAN 14) 1.079 mrad, 9 runs of wrist_home_v1 2026-11-13 17:24 / 17:50 / 18:24, 11-14, 11-19, 11-22, 11-28, 12-01, 12-03
-#   w2 (CAN 15) 1.072 mrad, the same 9 runs
-#   w3 (CAN 16) 0.436 mrad, the 8 runs from 11-13 17:50 on; the first (11-13 17:24) sits 144 mrad (8.3 deg) from all eight
-#      later ones, which agree within 1.3 mrad: a different feature found or a re-anchor, not scatter (left out, said so)
-#   claw (CAN 17) 1.810 mrad, the 5 claw_jog runs from 11-19 on (11-19, 11-22, 11-28, 12-01, 12-03); the three before
-#      (11-13 x2, 11-14) sit 37 mrad lower and the closed-to-open span changed 87.6 -> 85.4 deg between: the claw changed
-#   j1: none - every J1 zero after the one top-stop seek of 11-14 (full_arm/j1home_054105) is a deliberate zero shift
-#      (latest_before_j1_zero_shift_*), not a repeat home
-STOP_SIGMA_MRAD = {"w1": 1.079, "w2": 1.072, "w3": 0.436, "claw": 1.810}
+# The real arm's repeat homes, per joint, scored within ONE mechanical epoch (the roadmap coordinator, 2026-12-12): the homing
+# zero of every distinct homing run in the full-arm homed history (HOMED_HISTORY, zero_board_rad), modulo one rotor turn at the
+# output (2 pi / 10: a power-up re-latches by whole rotor turns), in mrad relative to the joint's first run. An epoch boundary
+# is placed ONLY at a documented event (cited); never where the data merely jumps. The current epoch needs >= 5 homes.
 HOMED_HISTORY = "/archive/datasets/bam_rig/full_arm/homed/homed_*.json (zero_board_rad per distinct homing run, mod one rotor turn)"
-# joint -> the cited source of its repeat-to-repeat noise; a joint missing here is scored not_run (pilot_m2_s4.score)
-SOURCED_NOISE = {
-    "j2": "stop position: real stall-gate offsets, Nov 22 / Nov 28 / Dec 1 full-arm stall archives (span 0.2252 deg, "
-          "uniform assumed; reference-spread-1vUArQ/archive-stops.json)",
-    "c1": "stop position: the same stall archives (span 0.01648 deg, uniform assumed); C1's sigma also carries J2's through "
-          "the closed loop",
-    **{j: f"stop / zero: the real arm's {n}-run homed history, sigma {STOP_SIGMA_MRAD[j]} mrad, normal assumed ({HOMED_HISTORY})"
-       for j, n in (("w1", 9), ("w2", 9), ("w3", 8), ("claw", 5))},
+_FIVEBAR_REBUILD = ("2026-11-22T17:04:48Z", "the five-bar's reassembly (Daily Note - Nov 22 2026: 'reassemble the robot arm'; "
+                    "Nov 21: 'every post-reassembly command') and its CAN 12 / 13 board swap, the live boards config-recorded "
+                    "2026-11-22T17:04:48Z (bam_dev_pkgs f6e8b9e4d, records/fivebar-bench/deployment.json)")
+_WRIST_KEPT = ("no boundary: 'wrists and claw not disassembled 2026-11-21' (homed_*.json sign_status); the claw's 2026-11-19 "
+               "CLAW_SEEK_MISMATCH +0.10016 rev after a power cut is a whole rotor turn (bam_dev_pkgs ba6b71e07), removed by the "
+               "modulo; no documented wrist or claw rebuild since the first wrist_home_v1 / claw_jog run")
+_WRIST_STAMPS = ("2026-11-13T17:24:48Z", "2026-11-13T17:50:48Z", "2026-11-13T18:24:48Z", "2026-11-14T01:17:08Z",
+                 "2026-11-19T13:17:16Z", "2026-11-22T17:56:25Z", "2026-11-28T12:42:15Z", "2026-12-01T20:09:05Z",
+                 "2026-12-03T17:50:47Z")
+EPOCHS = {
+    "j1": {"boundary": None, "why": "one J1 top-stop seek on record (2026-11-14, full_arm/j1home_054105); every later J1 zero "
+                                    "is a deliberate shift (homed/latest_before_j1_zero_shift_*), not a home",
+           "homes": (("2026-11-14T05:58:18Z", 0.0),)},
+    "j2": {"boundary": _FIVEBAR_REBUILD, "homes": tuple(zip(
+        ("2026-11-14T01:11:04Z", "2026-11-14T05:17:36Z", "2026-11-19T13:12:46Z", "2026-11-22T17:50:16Z", "2026-11-28T12:39:44Z",
+         "2026-12-01T20:06:42Z", "2026-12-03T16:36:36Z"), (0.0, 0.38, -0.38, 239.97, 237.10, 236.04, 236.90)))},
+    "c1": {"boundary": _FIVEBAR_REBUILD, "homes": tuple(zip(
+        ("2026-11-14T01:11:04Z", "2026-11-14T05:17:36Z", "2026-11-22T17:50:16Z", "2026-12-01T20:06:42Z", "2026-12-03T16:36:36Z"),
+        (0.0, 0.10, 13.81, 13.52, 13.36)))},
+    "w1": {"boundary": None, "why": _WRIST_KEPT,
+           "homes": tuple(zip(_WRIST_STAMPS, (0.0, -0.048, -0.010, 0.153, 1.639, 1.467, 1.246, 0.508, -1.908)))},
+    "w2": {"boundary": None, "why": _WRIST_KEPT,
+           "homes": tuple(zip(_WRIST_STAMPS, (0.0, -2.042, -0.805, -0.920, 1.870, -0.451, -0.623, -0.105, 0.451)))},
+    # WHY the 11-13 17:24 home stays in: its W3 seek stopped 144 mrad (8.3 deg) short of the eight later ones (contact, 1 N.m,
+    # wrist_home_v1_172448) and no event explains it - a home that lands elsewhere is what S4 must see
+    "w3": {"boundary": None, "why": _WRIST_KEPT,
+           "homes": tuple(zip(_WRIST_STAMPS, (0.0, -144.415, -143.926, -143.964, -143.878, -143.629, -143.609, -144.022,
+                                              -144.932)))},
+    "claw": {"boundary": None, "why": _WRIST_KEPT, "homes": tuple(zip(
+        ("2026-11-13T17:22:43Z", "2026-11-13T17:50:48Z", "2026-11-14T01:17:08Z", "2026-11-19T13:17:16Z", "2026-11-22T17:56:25Z",
+         "2026-11-28T12:42:15Z", "2026-12-01T20:09:05Z", "2026-12-03T17:50:47Z"),
+        (0.0, 2.224, -0.173, 36.854, 37.266, 37.707, 41.015, 39.903)))},
 }
+MIN_HOMES = 5
+
+
+def epoch_repeatability(homes, boundary) -> dict:
+    """The current epoch's homes (after ``boundary`` = (utc, documented event), or all when None): n, sigma (ddof 1, mrad), or a
+    not_run reason under MIN_HOMES."""
+    current = [mrad for stamp, mrad in homes if boundary is None or stamp > boundary[0]]
+    n = len(current)
+    if n < MIN_HOMES:
+        since = f"since {boundary[0]} ({boundary[1]})" if boundary else "on record"
+        return {"n": n, "sigma_mrad": None, "boundary": boundary,
+                "not_run": f"too few homes in the current build: {n} {since}, need {MIN_HOMES}"}
+    return {"n": n, "sigma_mrad": statistics.stdev(current), "boundary": boundary, "not_run": None}
+
+
+REPEATABILITY = {}
+for _joint, _spec in EPOCHS.items():
+    _fit = epoch_repeatability(_spec["homes"], _spec["boundary"])
+    REPEATABILITY[_joint] = {**_fit, "not_run": _fit["not_run"], "source": None if _fit["not_run"] else (
+        f"stop / zero: the real arm's {_fit['n']} homes in its current epoch ({_spec.get('why') or 'boundary ' + str(_spec['boundary'])}), "
+        f"sigma {_fit['sigma_mrad']:.3f} mrad, normal assumed ({HOMED_HISTORY})")}
+STOP_SIGMA_MRAD = {j: r["sigma_mrad"] for j, r in REPEATABILITY.items() if r["sigma_mrad"] is not None}
+SOURCED_NOISE = {j: r["source"] for j, r in REPEATABILITY.items()}
 # The two must-fail controls, applied on every joint that has an allocation (each joint judged alone):
 CONTROLS = {
     "zero_noise": "noise on the homing zero (a loose encoder magnet): every define the recipe sends a joint is off by one "
@@ -104,8 +139,7 @@ def draw(condition: str, repeat: int, allocation_mrad: dict) -> dict:
     camera = {j: float(rng.uniform(-3.0, 3.0)) for j in JOINTS[:-1]}
     camera["claw"] = float(rng.uniform(0.0, 3.0))
     relatch = {j: int(rng.integers(-2, 3)) for j in JOINTS}
-    stop = {j: float(rng.uniform(-0.5, 0.5) * STOP_SPAN_DEG[j]) for j in STOP_SPAN_DEG}
-    stop.update({j: float(rng.normal(0.0, sigma)) / 1000.0 / DEG for j, sigma in STOP_SIGMA_MRAD.items()})
+    stop = {j: float(rng.normal(0.0, sigma)) / 1000.0 / DEG for j, sigma in sorted(STOP_SIGMA_MRAD.items())}
     zero = {}
     if condition == "zero_noise":
         zero = {j: v / 1000.0 / DEG for j, v in _control_column(condition, repeat, allocation_mrad, 4.0).items()}

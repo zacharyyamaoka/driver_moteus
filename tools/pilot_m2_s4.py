@@ -35,10 +35,10 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 SCHEMA = "driver_moteus/pilot-fivebar-s4/1"
-# WHY these pins: the M2 owner's cold home (bam_dev_pkgs fb-a2/deck-aware-home tip ac64b975a: deployment.home() is
-# cold_home.ColdHome, 6086794fe + the ladder's ac64b975a; not yet on origin/main when recorded) and the trees its evidence
+# WHY these pins: the M2 owner's cold home as landed on bam_dev_pkgs origin/main (862bd4e32: deployment.home() is
+# cold_home.ColdHome; the pre-rebase branch tip ac64b975a differs only in scene.py's module caching) and the trees its evidence
 # ran on (/archive/datasets/bam_rig/fivebar_m1_sim/fb-deck-safe-home-evidence/run.sh, every repo on its origin/main).
-PILOT_PIN = os.environ.get("PILOT_M2_S4_PILOT_PIN", "ac64b975ab455ae60d53e684d4ca097ac902aafd")
+PILOT_PIN = os.environ.get("PILOT_M2_S4_PILOT_PIN", "862bd4e325de2d6a9abc94f23a22b948b8c573e3")
 SIM2REAL_PIN = os.environ.get("PILOT_M2_S4_SIM2REAL_PIN", "")  # the allocation's commit; "" = read it from SIM2REAL_REPO HEAD
 PINS = {
     "pilot": ("/home/bam/bam_ws/src/dev/bam_dev_pkgs", PILOT_PIN,
@@ -145,12 +145,14 @@ def score(rows: list, table: dict, sourced: dict) -> dict:
             entry[condition] = {"sigma_mrad": sigma, "zeros_deg": zeros, "homes": len(homes), "not_done": refused,
                                 "within": None if sigma is None or limit is None else sigma <= limit, "red": red}
         crashed = [r["repeat"] for r in rows if r["condition"] == "nominal" and r.get("error")]
-        entry["noise_source"] = sourced.get(joint)
-        if limit is None or crashed or not sourced.get(joint):
+        noise = sourced.get(joint)
+        noise = noise if isinstance(noise, dict) else {"source": noise, "not_run": None}
+        entry["noise_source"] = noise.get("source")
+        if limit is None or crashed or noise.get("not_run") or not noise.get("source"):
             entry["status"] = "not_run"
             entry["reason"] = ("no allocation of record" if limit is None else
                                f"nominal homes {crashed} crashed in the harness" if crashed else
-                               f"repeatability unmodelled: no sourced noise for {joint}")
+                               noise.get("not_run") or f"repeatability unmodelled: no sourced noise for {joint}")
         else:
             entry["status"] = "pass" if entry["nominal"]["within"] else "fail"
         joints[joint] = entry
@@ -202,8 +204,8 @@ def run(stamp: str | None = None) -> Path:
                          "(cold_home.ColdHome) through sim.run_recipe, unchanged",
                "start": module.START, "repeats": REPEATS, "draws": module.DRAWS, "left_out": module.LEFT_OUT,
                "controls": module.CONTROLS, "allocation": table, "lever": lever, "pick_runs": PICK_RUNS,
-               "homes": rows, "sourced_noise": module.SOURCED_NOISE,
-               "joints": score(rows, table, module.SOURCED_NOISE)}
+               "homes": rows, "sourced_noise": module.REPEATABILITY, "epochs": module.EPOCHS,
+               "joints": score(rows, table, module.REPEATABILITY)}
     RECEIPTS.mkdir(parents=True, exist_ok=True)
     path = RECEIPTS / f"{stamp}.json"
     path.write_text(json.dumps(receipt, indent=1, default=str))

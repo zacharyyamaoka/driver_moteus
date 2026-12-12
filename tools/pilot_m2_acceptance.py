@@ -19,7 +19,7 @@ Where each M2 gate comes from (nothing here forks a recipe; WHY: the lane brief,
 - **A2** (cold bring-up, scene verified): owned and being rebuilt by the Milestone 2 owner; this reads that lane's newest
   A2 result and never runs or fixes homing. Red there -> fail here with the M2 owner's reason.
 - **servo.S4** (5 homes within the stop allocation): ``tools/pilot_m2_s4.py`` runs the M2 owner's deck-safe cold home
-  (bam_dev_pkgs ac64b975a ``deployment.home()``, unchanged) 5 times from the same start with a hidden draw per home, plus
+  (bam_dev_pkgs 862bd4e32 ``deployment.home()`` on origin/main, unchanged) 5 times from the same start with a hidden draw per home, plus
   both must-fail controls, into a versioned receipt; each slot's S4 is read from the newest one over its own drives,
   against the five-bar's own allocation (sim2real ``FIVEBAR_STOP_ALLOCATION_MRAD``; never the rack's CAN-keyed table).
 - **C2** (whole cell to READY from cold) and **C4** (belt plane by probing with the homed tool point,
