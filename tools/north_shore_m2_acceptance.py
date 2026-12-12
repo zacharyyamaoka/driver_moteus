@@ -19,7 +19,9 @@ Nothing here forks a recipe (WHY: the lane brief, 2026-12-11 "read and reuse, do
     seven-drive five-bar, which IS this arm, so it is credited to the arm's own drives only (the slot-credit rule,
     robot_skills 88439f5: credited to the drives it measured, with a caught control on one of them). While the pinned
     commit is on no remote the row is PROVISIONAL: partial, never pass.
-  - **servo.S6** (unit twin T1 T2 T5 T6): no unit-twin recipe exists for the arm's boards -> not_run.
+  - **servo.S6** (unit twin T1 T2 T5 T6): ``sim2real.hardware.fivebar_unit_s6``'s newest receipt over the arm's seven
+    boards (Pilot M2's ``unit_s6``: each board on its own record, a caught twin-friction-x4 control per drive); a control
+    that stays green fails it (M1's rule).
 - **staircase_up / baler**: CANDIDATE MODELS, ASSUMED, NOT BOUGHT (robot_skills ``models.NORTH_SHORE_ASSUMED``; twins in
   ``north_shore_candidates``). Homing / limits are modelled from the cited maker page only:
   - PFlow M Series (robotparts pflow-m-series): the page prints no homing, home or limit switch, position sensor or
@@ -95,8 +97,15 @@ NO_RECIPE = {
         "are labelled guesses); the twin's speed equals its set speed by construction, so a speed check would grade the "
         "twin against itself", BALER_PAGE),
 }
-S6_REASON = ("no unit-twin recipe for the arm's boards: sim2real's servo S6 (T1 T2 T5 T6) exists only for the CAN 16 "
-             "bench rotor and the pendulum station (other plants), so nothing here records one")
+
+
+def s6_gate() -> dict:
+    """servo.S6 over the arm's seven drives (bam_fb_v2's boards) from the unit-twin receipt; M1's control rule applies."""
+    answer = PILOT.unit_s6(ARM_DRIVES)
+    evidence = dict(answer.get("evidence") or {})
+    evidence.update(gate=f"{ARM}.servo.S6", deployment=DEPLOYMENT,
+                    north_shore_arm="bam_fb_v2's seven boards (North Shore M1's arm of record), each its own unit twin")
+    return with_controls(answer["status"], evidence, evidence.get("controls") or {})
 
 
 # ------------------------------------------------------------------------------------------------- the arm
@@ -411,7 +420,7 @@ def run_gate(gate_id: str) -> dict:
         elif gate_id in (f"{ARM}.A3", f"{ARM}.A4"):
             answer = arm_measured(gate_id.rsplit(".", 1)[1])
         elif gate_id == f"{ARM}.servo.S6":
-            answer = {"status": "not_run", "evidence": {"reason": S6_REASON}}
+            answer = s6_gate()
         else:
             answer = {"status": "not_run", "evidence": {"reason": f"{gate_id} is not a North Shore M2 gate"}}
     except Exception as error:  # noqa: BLE001 - a driver error is a failed gate, with its reason

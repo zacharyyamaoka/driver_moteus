@@ -3,6 +3,7 @@ the recipe that already exists, every other gate says why it is not_run.
 
     python tools/pilot_m2_acceptance.py gate arm.A4            # nominal + its must-fail control, one JSON line
     python tools/pilot_m2_acceptance.py unit-gate bam-fb-arm A3  # a slot unit's own (isolated) gate, same shape
+    python tools/pilot_m2_acceptance.py unit-gate bam-fb-arm S6  # the unit's servo S6 (unit twin), from the newest receipt
 
 ``tools/record_pilot_m2_acceptance.py`` hands this to robot_skills' trees (driver_moteus measures, robot_skills records),
 as tools/record_pilot_servo_acceptance.py does for M1.
@@ -20,9 +21,10 @@ Where each M2 gate comes from (nothing here forks a recipe; WHY: the lane brief,
 - **servo.S4** (5 homes within the stop allocation) and **C2** (whole cell to READY from cold) need that cold home;
   **C4** (belt plane by probing with the homed tool point, ``robot_skills.skills.calibrate.belt_plane``) needs it too:
   not_run, "waits on A2 deck-safe cold home (M2 owner)".
-- **servo.S6** (unit twin T1 T2 T5 T6) is read by robot_skills through each slot's servo results; no unit-twin recipe
-  exists for the pilot's boards (sim2real has S6 only for the CAN 16 bench rotor and the pendulum station, other
-  plants), so nothing here records one: it stays not_run.
+- **servo.S6** (unit twin T1 T2 T5 T6) is read by robot_skills through each slot's servo results (``<unit>/servo``):
+  ``sim2real.hardware.fivebar_unit_s6`` (the CAN 16 bench rotor's S6 recipe rebound to each board's own record: gains,
+  current, ratio, Kv) measures every board over hidden draws into a versioned receipt; ``unit-gate <unit> S6`` answers
+  from the newest one over that unit's own drives, each with a caught must-fail control (twin friction x4 -> T2 red).
 """
 
 from __future__ import annotations
@@ -285,9 +287,45 @@ def run_gate(gate_id: str) -> dict:
     return {"status": "not_run", "evidence": {"reason": f"{gate_id} is not a pilot M2 gate"}}
 
 
+# The five-bar boards' unit-twin S6 (sim2real.hardware.fivebar_unit_s6 run): one versioned receipt measures every board;
+# the gate answer is read from the newest (its ``answer`` verb, in an environment that has sim2real + numpy)
+UNIT_S6_RECEIPTS = os.environ.get("PILOT_M2_S6_RECEIPTS", os.pathsep.join((
+    str(Path.home() / ".local/share/sim2real/fivebar-unit-s6"), "/archive/datasets/bam_rig/servo_m2_sim/fivebar-unit-s6")))
+UNIT_S6_PYTHON = os.environ.get("PILOT_M2_S6_PYTHON", "/home/bam/bam_ws/src/dev/bam_rack_twin/.venv/bin/python")
+# Deployment DB Slot.drives of the pilot's two slots (checked by robot_skills' slot_credit on read)
+UNIT_DRIVES = {"bam-fb-arm": ("w1", "w2", "w3"), "fivebar-bench": ("j1", "j2", "c1")}
+
+
+def newest_s6_receipt() -> Path | None:
+    found = [Path(p) for folder in UNIT_S6_RECEIPTS.split(os.pathsep) if folder for p in glob.glob(str(Path(folder) / "20*.json"))]
+    return max(found, key=lambda p: p.name) if found else None
+
+
+def _s6_answer(receipt: Path, drives) -> dict:
+    env = {k: v for k, v in os.environ.items() if k not in ("VIRTUAL_ENV", "PYTHONPATH")}
+    if os.environ.get("PILOT_M2_S6_PYTHONPATH"):
+        env["PYTHONPATH"] = os.environ["PILOT_M2_S6_PYTHONPATH"]
+    out = subprocess.run([UNIT_S6_PYTHON, "-m", "sim2real.hardware.fivebar_unit_s6", "answer", str(receipt), *drives],
+                         env=env, check=True, capture_output=True, text=True, timeout=600)
+    return json.loads(out.stdout.strip().splitlines()[-1])
+
+
+def unit_s6(drives) -> dict:
+    """S6 over ``drives`` from the newest unit-twin receipt; not_run when there is none (never a pass without one)."""
+    receipt = newest_s6_receipt()
+    if receipt is None:
+        return {"status": "not_run", "evidence": {"reason": "no unit-twin S6 receipt (sim2real.hardware.fivebar_unit_s6 run) in "
+                                                            + ", ".join(UNIT_S6_RECEIPTS.split(os.pathsep))}}
+    return _s6_answer(receipt, tuple(drives))
+
+
 def unit_gate(deployment: str, gate: str) -> dict:
     """A slot unit's own A3: the pilot reads arm.A3 / fivebar.A3 through its slots (robot_skills' stored path), from the
-    newest twin result of the unit installed there."""
+    newest twin result of the unit installed there. S6: the unit's servo child's unit twin over the unit's own drives."""
+    if gate == "S6" and deployment in UNIT_DRIVES:
+        answer = unit_s6(UNIT_DRIVES[deployment])
+        answer.setdefault("evidence", {})["unit_deployment"] = deployment
+        return answer
     if gate == "A3":
         answer = seven_drive_gate("A3")
         answer["evidence"]["unit_deployment"] = deployment

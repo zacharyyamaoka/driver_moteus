@@ -9,8 +9,9 @@ records its answer unchanged (record_pilot_servo_acceptance.py's split: driver_m
 Two steps, because robot_skills reads arm.A3 / fivebar.A3 (and *.servo.S6) through the pilot's slots, from the newest twin
 result of the unit Deployment DB installs there (``links.latest_for_unit``), not from the pilot's own tree:
 
-1. each slot unit's arm tree, ``only`` A3, with that unit's serial (the slot's Deployment DB install), so the pilot can
-   read it;
+1. each slot unit's servo child (``<unit>/servo``, ``only`` S6, no serial: the unit twin over the unit's own boards, read
+   by the unit's arm tree as servo.S6), then the unit's arm tree, ``only`` A3, with that unit's serial (the slot's
+   Deployment DB install), so the pilot can read both;
 2. the pilot's pick_cell tree, ``only`` its M2 tree gates (servo.S4, A2, C2 in bringup; C4, A4 in performance); every
    run also reads the stored A3 / servo.S6 through the slots. Bringup runs first in its own run: PreflightCheck's cold home is the M2 owner's
    (red in sim), which this lane never runs: the bridge refuses motion, so robot_skills records the bringup gates
@@ -37,6 +38,7 @@ PYTHON = Path(os.environ.get("MEASURE_PYTHON") or next(
 MEASURE = [str(PYTHON), str(DRIVER / "tools" / "pilot_m2_acceptance.py")]
 UNITS = {"arm": "bam-fb-arm", "fivebar": "fivebar-bench"}  # checked against Deployment DB in main()
 UNIT_GATES = ("A3",)
+SERVO_GATES = ("S6",)  # the unit's servo child: tools/pilot_m2_acceptance.py unit-gate <unit> S6
 BRINGUP = ("arm.servo.S4", "fivebar.servo.S4", "arm.A2", "fivebar.A2", "C2")
 PERFORMANCE = ("C4", "arm.A4", "fivebar.A4")  # arm/fivebar A3 and servo.S6 are read through the slots in every run
 STAGES = (BRINGUP, PERFORMANCE)
@@ -121,6 +123,11 @@ def main() -> int:
         install = links.unit_in(DEPLOYMENT, slot)
         if install is None or install.deployment != deployment:
             sys.exit(f"Deployment DB installs {install} in {DEPLOYMENT}:{slot}, this recorder expects {deployment}")
+        # WHY no serial on the servo child: the pilot reads a slot from the newest result carrying the unit's serial, and
+        # that must stay the unit's arm tree (A3 and servo.S6), never this servo-only run
+        servo = run_acceptance_test((f"{deployment}/servo", "servo"), robot=Bridge(deployment), only=SERVO_GATES).to_json()
+        runs.append(servo)
+        print(json.dumps(_summary(servo, SERVO_GATES)), flush=True)
         data = run_acceptance_test((deployment, "arm"), robot=Bridge(deployment, install.unit), only=UNIT_GATES).to_json()
         runs.append(data)
         print(json.dumps(_summary(data, UNIT_GATES)), flush=True)
