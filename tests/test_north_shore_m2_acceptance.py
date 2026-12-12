@@ -95,18 +95,63 @@ def test_baler_bringup_fails_without_a_laser_reading():
     assert m2.baler_bringup(("baler.no_laser_reading",))["status"] == "fail"
 
 
-def test_l2_is_partial_while_a_machine_is_not_run_and_never_pass(red_owner):
+def _stored(**statuses):
+    """robot_skills' newest recorded C2 per cell (the stored results L2 composes, robot_skills PEP 0001)."""
+    return lambda: {cell: {"status": statuses.get(cell, "not_run"), "source": f"fake/{cell}"}
+                    for cell in ("staircase_up", "sorting_row", "baler")}
+
+
+def test_l2_composes_the_stored_c2_partial_while_a_machine_is_not_run_and_never_pass(monkeypatch):
+    monkeypatch.setattr(m2, "stored_c2", _stored(baler="pass"))
     answer = m2.run_gate("sorting_line.L2")
     assert answer["status"] == "partial", answer
     cells = answer["evidence"]["cells"]
-    assert cells["baler"]["bringup"] == "pass"
+    assert cells["baler"]["bringup"] == "pass" and cells["baler"]["stored"] == "fake/baler"
     assert cells["sorting_row"]["bringup"] == "not_run" and cells["staircase_up"]["bringup"] == "not_run"
     assert cells["baler"]["ready"] is True and cells["staircase_up"]["ready"] is False
     order = answer["evidence"]["handshake_order"]
     assert order["status"] == "pass" and order["rose_at_tick"]["baler"] <= order["rose_at_tick"]["staircase_up"]
-    for fault in ("line.start_upstream_first", "baler.no_laser_reading"):
+    for fault in ("line.start_upstream_first", "baler.stored_c2_red"):
         control = answer["evidence"]["controls"][fault]
         assert control["caught"] and control["got"] == "fail", (fault, control)
+
+
+def test_l2_with_nothing_stored_is_not_run(monkeypatch):
+    monkeypatch.setattr(m2, "stored_c2", _stored())
+    assert m2.run_gate("sorting_line.L2")["status"] == "not_run"
+
+
+def test_stored_c2_reads_the_newest_run_that_ran_each_cell(tmp_path, monkeypatch):
+    folder = tmp_path / m2.DEPLOYMENT
+    folder.mkdir()
+    for stamp, status, reason in (("2026-12-12T01-00-00.000000Z", "pass", None),
+                                  ("2026-12-12T02-00-00.000000Z", "not_run", "not selected in this partial run (x)")):
+        gates = [{"id": "sorting_line.baler.C2", "status": status, "evidence": {"reason": reason} if reason else {}}]
+        (folder / f"{stamp}.json").write_text(json.dumps({"schema": "robot_acceptance/1", "mode": "twin", "stamp": stamp,
+                                                          "gates": gates}))
+    monkeypatch.setattr(m2, "TWIN_ROOT", tmp_path)
+    stored = m2.stored_c2()
+    assert stored["baler"]["status"] == "pass" and stored["sorting_row"]["status"] == "not_run"
+
+
+@pytest.mark.parametrize("cell,interlock", [("sorting_line.baler", None), ("sorting_line.staircase_up", "closed")])
+def test_cell_preflight_answers_supply_identity_and_interlock_from_the_candidate_twins(cell, interlock):
+    status = m2.cell_preflight(cell)
+    assert status["supply_min_v"] <= status["supply_v"] <= status["supply_max_v"]
+    assert status["identity_ok"] is True and status["interlock"] == interlock
+    assert m2.CANDIDATE in status["candidate"]
+
+
+@pytest.mark.parametrize("cell,fault", [("sorting_line.baler", "baler.controller_absent"),
+                                        ("sorting_line.staircase_up", "lift.controller_absent")])
+def test_cell_preflight_with_its_controller_absent_raises(cell, fault):
+    with pytest.raises(ConnectionError):
+        m2.cell_preflight(cell, (fault,))
+
+
+def test_cell_preflight_wrong_machine_and_pressed_estop_are_seen():
+    assert m2.cell_preflight("sorting_line.baler", ("baler.wrong_model",))["identity_ok"] is False
+    assert m2.cell_preflight("sorting_line.staircase_up", ("lift.estop_pressed",))["interlock"] == "open"
 
 
 def test_l2_never_passes_when_every_bringup_is_forced_but_one_is_not_run():
