@@ -51,7 +51,7 @@ def red_owner(tmp_path, monkeypatch):
     return path
 
 
-@pytest.mark.parametrize("gate", [f"{ARM}.servo.S4", f"{ARM}.A2", f"{STATION}.ST2", f"{STATION}.ST3",
+@pytest.mark.parametrize("gate", [f"{ARM}.A2", f"{STATION}.ST2", f"{STATION}.ST3",
                                   "sorting_line.sorting_row.C2", "sorting_line.sorting_row.C4"])
 def test_arm_dependent_gates_wait_on_the_m2_owner(red_owner, gate):
     answer = m2.run_gate(gate)

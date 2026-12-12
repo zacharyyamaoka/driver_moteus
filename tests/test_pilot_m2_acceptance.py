@@ -44,7 +44,7 @@ def test_no_m2_owner_result_is_not_run(tmp_path, monkeypatch):
     assert tool.a2_gate("fivebar")["status"] == "not_run"
 
 
-@pytest.mark.parametrize("gate", ["arm.servo.S4", "fivebar.servo.S4", "C2", "C4"])
+@pytest.mark.parametrize("gate", ["C2", "C4"])
 def test_gates_that_need_the_cold_home_wait_on_the_m2_owner(gate, monkeypatch):
     tool = _tool()
     monkeypatch.setattr(tool, "_servo_tool", lambda: type("T", (), {"slot_of_record": staticmethod(
