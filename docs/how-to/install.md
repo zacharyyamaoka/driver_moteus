@@ -1,5 +1,11 @@
 # Install, and the pilot C1 application
 
+```mermaid
+flowchart LR
+  pip["pip install driver-moteus<br/>from git"] --> wheel["one wheel:<br/>driver_moteus + bam_pilot_cell_acceptance"]
+  wheel --> gate["python -m bam_pilot_cell_acceptance gate C1<br/>measures all devices, five fault controls"]
+```
+
 Moved here from the README (Zach, 2026-12-11: "really slim it
 down... most of the stuff should be in the documentation").
 

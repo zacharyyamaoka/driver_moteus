@@ -208,9 +208,9 @@ if __name__ == "__main__":
     plt.rcParams.update({"font.size": 13})
     figure, (angles, torques) = plt.subplots(2, 1, figsize=(6.4, 4), sharex=True, constrained_layout=True)
     for joint, samples, colour in (("shoulder", arm.shoulder, "tab:blue"), ("elbow", arm.elbow, "tab:orange")):
-        time_s = [s.time_s for s in samples]
-        angles.plot(time_s, [math.degrees(s.position_rad) for s in samples], color=colour, label=joint)
-        torques.plot(time_s, [s.effort_nm for s in samples], color=colour, label=joint)
+        time_s = [sample.time_s for sample in samples]
+        angles.plot(time_s, [math.degrees(sample.position_rad) for sample in samples], color=colour, label=joint)
+        torques.plot(time_s, [sample.effort_nm for sample in samples], color=colour, label=joint)
     for axis in (angles, torques):
         axis.axvspan(0.0, ELBOW_HELD_FROM_S, color="0.9", zorder=0)
         axis.grid(alpha=0.3)

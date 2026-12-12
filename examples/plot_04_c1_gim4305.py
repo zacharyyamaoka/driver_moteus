@@ -125,7 +125,7 @@ if __name__ == "__main__":
     for rung, rows in responses.items():
         degrees = [math.degrees(position) for _, position in rows]
         peak = max(degrees)
-        outside = [i for i, d in enumerate(degrees) if abs(d - 30.0) >= 1.0]
+        outside = [i for i, degree in enumerate(degrees) if abs(degree - 30.0) >= 1.0]
         settle = rows[outside[-1] + 1][0] if outside and outside[-1] + 1 < len(rows) else math.nan
         print(f"{rung:<20} step 30.0 deg: peak {peak:5.2f} deg, final {degrees[-1]:5.2f} deg, "
               f"within 1 deg from t={settle:.2f} s")

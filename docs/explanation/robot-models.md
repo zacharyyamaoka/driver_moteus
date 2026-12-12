@@ -1,5 +1,12 @@
 # robot_models' Servo outside
 
+```mermaid
+flowchart LR
+  suite["robot_drivers DriverRulers<br/>conformance, D2 replay, doctored recording"] --> part["MoteusServoPart<br/>(SERVO outside)"]
+  part -->|"messages.py: stiffness/damping to kp/kd scales,<br/>limp = stop, limit codes 96-105 in header.meta"| twin["FirmwareTwin"]
+  twin --> model["JOINT_MODEL physics"]
+```
+
 `driver_moteus.part.MoteusServoPart` puts the twin behind the synchronous `Servo` contract (`robot_drivers.SERVO`;
 it lived in `robot_models.interfaces` until robot_models PEP 0014), and `tests/test_driver_rulers.py` runs the shared
 driver rulers on it (`robot_drivers.driver_rulers.DriverRulers`, one `DriverSpec` per board image: the r4.11 and, since

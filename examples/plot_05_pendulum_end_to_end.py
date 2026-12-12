@@ -134,9 +134,9 @@ def feedforward_torque(station: Station, rung: str, q: float, qd: float, qdd: fl
 
 
 def sine(t: float) -> tuple[float, float, float]:
-    w = 2 * math.pi * SINE_HZ
-    return (SINE_AMPLITUDE_RAD * math.sin(w * t), SINE_AMPLITUDE_RAD * w * math.cos(w * t),
-            -SINE_AMPLITUDE_RAD * w * w * math.sin(w * t))
+    angular_rate = 2 * math.pi * SINE_HZ
+    return (SINE_AMPLITUDE_RAD * math.sin(angular_rate * t), SINE_AMPLITUDE_RAD * angular_rate * math.cos(angular_rate * t),
+            -SINE_AMPLITUDE_RAD * angular_rate * angular_rate * math.sin(angular_rate * t))
 
 
 def track(station: Station, backend: str, *, feedforward: bool, seconds: float = 2.0):
@@ -167,21 +167,21 @@ def rms_error_deg(rows) -> float:
     after that row's command has run one period, which is the alignment with the smallest error (checked: shifting by
     one row adds ~1.3°), so the pairs are taken row by row."""
     second_half = rows[len(rows) // 2:]
-    return math.degrees(math.sqrt(sum((q - a) ** 2 for _, q, a in second_half) / len(second_half)))
+    return math.degrees(math.sqrt(sum((q - actual_rad) ** 2 for _, q, actual_rad in second_half) / len(second_half)))
 
 
 def run():
     user = user_parts()
     stations = (can11(user), can1(user))
     switching = {}
-    for s in stations:
-        for b in BACKENDS[:-1]:
+    for station in stations:
+        for backend in BACKENDS[:-1]:
             try:
-                switching[(s.name, b)] = rms_error_deg(track(s, b, feedforward=False))
+                switching[(station.name, backend)] = rms_error_deg(track(station, backend, feedforward=False))
             except TypeError as refusal:   # WHY kept, not hidden: a rung the parts cannot fill says what is missing
-                switching[(s.name, b)] = str(refusal)
-    with_ff = {s.name: track(s, "twin:M1.datasheet", feedforward=True) for s in stations}
-    without_ff = {s.name: track(s, "twin:M1.datasheet", feedforward=False) for s in stations}
+                switching[(station.name, backend)] = str(refusal)
+    with_ff = {station.name: track(station, "twin:M1.datasheet", feedforward=True) for station in stations}
+    without_ff = {station.name: track(station, "twin:M1.datasheet", feedforward=False) for station in stations}
     return user, stations, switching, with_ff, without_ff
 
 
@@ -191,33 +191,33 @@ if __name__ == "__main__":
     user, stations, switching, with_ff, without_ff = run()
 
     print("1. bring them together")
-    for s in stations:
-        v = s.servo
-        print(f"   {s.name:<12} CAN {s.can_id:<2} {s.image:<5} gear {v.gear_ratio:g}  {v.max_phase_current} A  "
-              f"{v.voltage_min}-{v.voltage_max} V  peak {v.peak_torque:.2f} N·m  J_out {v.output_inertia:.2e} kg·m²  "
-              f"-> MoteusConfig max_current_a={s.config.max_current_a}")
+    for station in stations:
+        servo = station.servo
+        print(f"   {station.name:<12} CAN {station.can_id:<2} {station.image:<5} gear {servo.gear_ratio:g}  {servo.max_phase_current} A  "
+              f"{servo.voltage_min}-{servo.voltage_max} V  peak {servo.peak_torque:.2f} N·m  J_out {servo.output_inertia:.2e} kg·m²  "
+              f"-> MoteusConfig max_current_a={station.config.max_current_a}")
 
     print("\n2. switch backends (no-feedforward sine, 40° at 1 Hz, 1 N·m pendulum load, RMS error over the 2nd second)")
-    for s in stations:
-        for b in BACKENDS:
-            if b == "real":
-                part = driver(s, b)
-                print(f"   {s.name:<12} {b:<26} -> {type(part).__name__} built, never opened")
+    for station in stations:
+        for backend in BACKENDS:
+            if backend == "real":
+                part = driver(station, backend)
+                print(f"   {station.name:<12} {backend:<26} -> {type(part).__name__} built, never opened")
                 part.close()
             else:
-                result = switching[(s.name, b)]
+                result = switching[(station.name, backend)]
                 shown = f"{result:.3f}° RMS" if isinstance(result, float) else f"refused: {result}"
-                print(f"   {s.name:<12} {b:<26} -> {shown}")
+                print(f"   {station.name:<12} {backend:<26} -> {shown}")
 
     print("\n3. feed forward from the same models (twin:M1.datasheet)")
     drivetrain = Drivetrain.from_parts(user.get("jmc-60asm200-5-1024c"), user.get("stepperonline-ad60-g10-d14"),
                                        motor_model="M0.ideal", gearbox_model="M1.datasheet")
-    for s in stations:
-        print(f"   {s.name:<12} RMS error {rms_error_deg(without_ff[s.name]):.3f}° without -> "
-              f"{rms_error_deg(with_ff[s.name]):.3f}° with feedforward")
+    for station in stations:
+        print(f"   {station.name:<12} RMS error {rms_error_deg(without_ff[station.name]):.3f}° without -> "
+              f"{rms_error_deg(with_ff[station.name]):.3f}° with feedforward")
     floor = math.degrees(SINE_AMPLITUDE_RAD * 2 * math.pi * SINE_HZ * 0.01 / math.sqrt(2))
-    print(f"   floor: one 10 ms driver period of lag on this sine is {floor:.2f}° RMS by itself. The r4.11's stiff image "
-          f"gains already sit on it, so feedforward has nothing left to take there; the c1's softer gains lose 3° of "
+    print(f"   floor: one 10 ms driver period of lag on this sine is {floor:.2f}° RMS by itself. The r4.11'station stiff image "
+          f"gains already sit on it, so feedforward has nothing left to take there; the c1'station softer gains lose 3° of "
           f"amplitude without it, and feedforward brings them back to the floor")
     peak_qdd = SINE_AMPLITUDE_RAD * (2 * math.pi * SINE_HZ) ** 2
     tau = feedforward_torque(stations[0], "M1.datasheet", math.radians(-40.0), 0.0, peak_qdd)
@@ -228,13 +228,13 @@ if __name__ == "__main__":
 
     plt.rcParams.update({"font.size": 12})
     figure, axes = plt.subplots(1, 2, figsize=(10, 3.8), constrained_layout=True, sharey=True)
-    for axis, s in zip(axes, stations):
-        rows = without_ff[s.name]
+    for axis, station in zip(axes, stations):
+        rows = without_ff[station.name]
         axis.plot([t for t, _, _ in rows], [math.degrees(q) for _, q, _ in rows], "k--", lw=1, label="target")
-        axis.plot([t for t, _, _ in rows], [math.degrees(a) for _, _, a in rows], color="tab:gray", label="no FF")
-        rows = with_ff[s.name]
-        axis.plot([t for t, _, _ in rows], [math.degrees(a) for _, _, a in rows], color="tab:blue", label="with FF")
-        axis.set_title(f"{s.name} ({s.image})")
+        axis.plot([t for t, _, _ in rows], [math.degrees(actual_rad) for _, _, actual_rad in rows], color="tab:gray", label="no FF")
+        rows = with_ff[station.name]
+        axis.plot([t for t, _, _ in rows], [math.degrees(actual_rad) for _, _, actual_rad in rows], color="tab:blue", label="with FF")
+        axis.set_title(f"{station.name} ({station.image})")
         axis.set_xlabel("time (s)")
         axis.grid(alpha=0.3)
     axes[0].set_ylabel("angle (deg)")

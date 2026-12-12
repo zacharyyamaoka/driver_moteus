@@ -1,4 +1,4 @@
-"""examples/plot_06: both pendulum station types from datasheets, every backend name, and feedforward from the same
+"""examples/plot_05: both pendulum station types from datasheets, every backend name, and feedforward from the same
 models. Headless, no hardware (the "real" backend is built on a transport that refuses every use)."""
 
 from __future__ import annotations
@@ -11,16 +11,16 @@ import sys
 
 import pytest
 
-EXAMPLE = pathlib.Path(__file__).parents[1] / "examples" / "plot_06_pendulum_end_to_end.py"
+EXAMPLE = pathlib.Path(__file__).parents[1] / "examples" / "plot_05_pendulum_end_to_end.py"
 if not (pathlib.Path(os.environ.get("ROBOTPARTS", "/home/bam/bam_ws/src/core/robotparts")) / "user").is_dir():
     pytest.skip("robotparts' user parts are not on this machine (CI)", allow_module_level=True)
 
 
 @pytest.fixture(scope="module")
 def example():
-    spec = importlib.util.spec_from_file_location("plot_06", EXAMPLE)
+    spec = importlib.util.spec_from_file_location("plot_05", EXAMPLE)
     module = importlib.util.module_from_spec(spec)
-    sys.modules["plot_06"] = module   # WHY: @dataclass looks its module up in sys.modules
+    sys.modules["plot_05"] = module   # WHY: @dataclass looks its module up in sys.modules
     spec.loader.exec_module(module)
     return module
 

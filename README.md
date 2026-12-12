@@ -14,7 +14,7 @@ standard: keep them. -->
 
 The real board through mjbots' moteus SDK and a **firmware twin** that copies what runs on the board, behind one API; the joint the twin pushes on is a **model** plugged in from robot_models.
 
-📖 **[Docs](https://zacharyyamaoka.github.io/driver_moteus/)** · [Gallery](https://zacharyyamaoka.github.io/driver_moteus/gallery/) · [API](https://zacharyyamaoka.github.io/driver_moteus/reference/api/) · [Decisions](https://zacharyyamaoka.github.io/driver_moteus/peps/)
+📖 **[Docs](https://zacharyyamaoka.github.io/driver_moteus/)** · [Gallery](https://zacharyyamaoka.github.io/driver_moteus/gallery/) · [API](https://zacharyyamaoka.github.io/driver_moteus/reference/) · [Decisions](https://zacharyyamaoka.github.io/driver_moteus/peps/)
 <!-- --8<-- [end:overview] -->
 
 ## Quick start

@@ -89,9 +89,9 @@ Three test expectations changed after the first green run, each a test bug, writ
 - the velocity-limit tests first capped the joint's *peak* speed at 1.1 x the limit. With no accel limit the board's
   control velocity steps to the limit at once and this PD joint overshoots a velocity step by ~22 %; the limiter's
   property is the cruise, now checked to 3 % (the peak to 1.3 x; unlimited it reaches ~28 rad/s);
-- the start-outside-limit test held "position 0" after the stop, from 1 rad away, which correctly saturates the
+- the start-outside-limit test held "position 0" after the stop, from 57.3° (1 rad) away, which correctly saturates the
   current (fault 99): it now holds where the joint is;
-- an accepted-change test stepped 0.1 rad, which the 4 A current limit clamps; it now steps 0.01 rad.
+- an accepted-change test stepped 5.73° (0.1 rad), which the 4 A current limit clamps; it now steps 0.573° (0.01 rad).
 
 ## Not done
 

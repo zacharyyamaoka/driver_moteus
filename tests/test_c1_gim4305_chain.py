@@ -1,4 +1,4 @@
-"""examples/plot_05_c1_gim4305.py, headless: one c1 station from datasheets only.
+"""examples/plot_04_c1_gim4305.py, headless: one c1 station from datasheets only.
 
 The config's limits must come from the two datasheets (current = min(c1 peak, GIM4305 max), voltage = the range both
 accept, ratio = 1 / the GIM's gear), the twin must run the c1's own board image, and the robot_drivers component over
@@ -14,12 +14,12 @@ import pathlib
 
 import pytest
 
-EXAMPLE = pathlib.Path(__file__).resolve().parents[1] / "examples" / "plot_05_c1_gim4305.py"
+EXAMPLE = pathlib.Path(__file__).resolve().parents[1] / "examples" / "plot_04_c1_gim4305.py"
 
 
 @pytest.fixture(scope="module")
 def example():
-    spec = importlib.util.spec_from_file_location("plot_05_c1_gim4305", EXAMPLE)
+    spec = importlib.util.spec_from_file_location("plot_04_c1_gim4305", EXAMPLE)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     if not (module.ROBOTPARTS / "user" / "parts" / "actuators" / "servo" / "steadywin-gim4305-10").is_dir():

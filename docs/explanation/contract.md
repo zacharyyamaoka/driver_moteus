@@ -1,5 +1,12 @@
 # Contract
 
+```mermaid
+flowchart LR
+  given(["Servo(config, can_id, backend=)<br/>MoteusCommand, conf_get / conf_set"]) --> package[driver_moteus]
+  package --> returned(["MoteusFeedback: mode, fault, state<br/>conf_get: the board's stored value"])
+  package -.-> refused{{"MoteusConfigError: the board's ERR line<br/>ValueError: persist on the twin<br/>faults 34-48: the board's own refusals"}}
+```
+
 What goes in, what comes out, and what it refuses. Anything a caller may rely on is written here; anything not
 written here may change.
 

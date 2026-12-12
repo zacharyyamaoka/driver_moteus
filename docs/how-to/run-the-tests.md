@@ -1,5 +1,13 @@
 # Run the tests
 
+```mermaid
+flowchart LR
+  wrapper["no_device_run.py<br/>device-free wrapper"] --> uv["uv run --group dev pytest -q tests"]
+  uv --> twin["twin tests: always run"]
+  uv --> real["real-board halves<br/>test_conformance, test_d1_vendor_tool"]
+  real -->|"DRIVER_MOTEUS_REAL=1 only"| board[(moteus board)]
+```
+
 Moved here from the README (Zach, 2026-12-11: "really slim it
 down... most of the stuff should be in the documentation").
 

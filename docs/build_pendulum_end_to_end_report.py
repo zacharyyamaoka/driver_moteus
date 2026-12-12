@@ -1,5 +1,5 @@
 """Builds reports/pendulum-end-to-end-2026-12-11.html: one part end to end (moteus-c1), the passive JMC + AD60, and the
-two pendulum stations brought together. Figures are the real outputs of examples/plot_05 and plot_06.
+two pendulum stations brought together. Figures are the real outputs of examples/plot_04 and plot_05.
 
     python3 docs/build_pendulum_end_to_end_report.py <plot05.png> <plot06.png> <out.html> <sha-line>
 """
@@ -20,7 +20,7 @@ def image(path: str, alt: str) -> str:
 
 
 RUN06 = ("MPLBACKEND=Agg env -u VIRTUAL_ENV uv run --project /home/bam/driver_moteus-worktrees/c1-e2e --group dev "
-         "--group docs python /home/bam/driver_moteus-worktrees/c1-e2e/examples/plot_06_pendulum_end_to_end.py")
+         "--group docs python /home/bam/driver_moteus-worktrees/c1-e2e/examples/plot_05_pendulum_end_to_end.py")
 
 OUTPUT06 = """1. bring them together
    can11_hinge  CAN 11 r4.11 gear 10  20.0 A  10.0-44.0 V  peak 12.42 N·m  J_out 4.50e-03 kg·m²  -> MoteusConfig max_current_a=20.0
@@ -97,7 +97,7 @@ SEAMS = [
     ("Public driver, private contract.", "driver_moteus is public; robot_drivers + robot_components are private, so its "
      "docs CI can't install it without a token. robot_drivers hard-depends on robot_components (and like_keras) though "
      "only <code>component.py</code> uses it — should be an extra.", "next"),
-    ("Examples read <code>/home/bam/…/robotparts/user</code>.", "plot_05/06 and their tests skip or fail in CI: user parts "
+    ("Examples read <code>/home/bam/…/robotparts/user</code>.", "plot_04/05 and their tests skip or fail in CI: user parts "
      "aren't a package.", "next"),
     ("Two drivers' worth of servo.", "<code>MoteusServoPart</code> subclasses robot_models' <code>ActuatorBase</code>, not "
      "robot_drivers' <code>GenericServo</code> (which runs its own textbook PD, the moteus twin runs the real firmware "

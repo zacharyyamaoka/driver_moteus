@@ -1,4 +1,4 @@
-"""Success ladder D3 for a whole arm: ``examples/plot_04_like_keras_arm.py`` runs two moteus parts as like_keras
+"""Success ladder D3 for a whole arm: ``examples/plot_03_like_keras_arm.py`` runs two moteus parts as like_keras
 components of ONE part tree, on ONE MuJoCo world, commanded only through the components' ports.
 
 What it must show (the oracles are MuJoCo's dynamics and robot_models' tick contract, not this package's code):
@@ -25,7 +25,7 @@ pytest.importorskip("like_keras")
 pytest.importorskip("mujoco")
 
 ROOT = Path(__file__).resolve().parents[1]
-EXAMPLE = ROOT / "examples" / "plot_04_like_keras_arm.py"
+EXAMPLE = ROOT / "examples" / "plot_03_like_keras_arm.py"
 SHOULDER_TARGET_RAD = 0.5
 
 

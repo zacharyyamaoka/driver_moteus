@@ -52,7 +52,7 @@ moteus-net = "driver_moteus.cli:main"
 
 [dependency-groups]
 # WHY like_keras here and never in dependencies (Zach, 2026-12-10, the burger): like_keras sits ABOVE the driver; the
-# D3 rung (examples/plot_03_like_keras_component.py, tests/test_d3_like_keras.py) proves the driver under it, the driver
+# D3 rung (examples/plot_02_like_keras_component.py, tests/test_d3_like_keras.py) proves the driver under it, the driver
 # never imports it. robot-components wraps the part (robot_components.hardware since like_keras A75, which also dropped
 # like_keras' `robot` extra).
 # WHY one group again (2026-12-11): robot_components, robot_drivers and robot_state_machine went public, so CI installs

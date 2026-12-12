@@ -18,10 +18,10 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     env:
-      # WHY: plot_05 and plot_06 read the GIM4305-10 / moteus-c1 datasheets from robotparts, which is private and a
+      # WHY: plot_04 and plot_05 read the GIM4305-10 / moteus-c1 datasheets from robotparts, which is private and a
       # local checkout (/home/bam/bam_ws/src/core/robotparts); CI cannot run them until robotparts is fetchable. Job
       # level, because tests/test_docs_build.py builds the gallery too and would leave their placeholder cards behind.
-      GALLERY_IGNORE: '(__init__|00_vendor_only|plot_05_c1_gim4305|plot_06_pendulum_end_to_end)\.py'
+      GALLERY_IGNORE: '(__init__|00_vendor_only|plot_04_c1_gim4305|plot_05_pendulum_end_to_end)\.py'
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -39,6 +39,17 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
+  # WHY its own job that the deploy does not wait for: a package that left the standard shows a red check on the
+  # commit, but its site still ships. --pinned holds it to the template version it records (.copier-answers.yml), so a
+  # template change never turns every package red at once; `copier update` moves it to the next version.
+  # PS303 is the "Package graph" step above; PS402 (GitHub About link) needs a signed-in gh.
+  standard:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Package standard
+        run: uvx --from git+https://github.com/zacharyyamaoka/package_template package-standard --pinned --ignore PS303,PS402 .
   deploy:
     needs: build
     runs-on: ubuntu-24.04

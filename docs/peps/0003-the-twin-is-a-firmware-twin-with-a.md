@@ -66,7 +66,7 @@ tags: [decision]
 > robot_models 0.6.0 refusal of hinges on mujoco >= 3.17 is gone, so mujoco is no longer pinned here. A part's reset
 > restores its own joint in place through robot_models' reset contract (`snapshot_joint` / `restore_joint`) and keeps
 > the very model object handed in (`tests/test_shared_mujoco_world.py`). Two parts on one world run as like_keras
-> components of one `PartTree` in lockstep (`examples/plot_04_like_keras_arm.py`, `tests/test_d3_like_keras_arm.py`).
+> components of one `PartTree` in lockstep (`examples/plot_03_like_keras_arm.py`, `tests/test_d3_like_keras_arm.py`).
 > Frame times on this machine (2026-12-10, 24 cores, load average 46-53 from other work, two runs each): one twin on a
 > `RigidJointModel`, one 10 ms cycle (300 board ticks) per frame, 2.8-3.5 ms CPU and 2.8-6.0 ms wall; two parts on the
 > MuJoCo arm, one 1 ms arm tick (2 x 30 board ticks) per frame, 3.0-4.2 ms CPU and 3.0-6.8 ms wall; the same through
