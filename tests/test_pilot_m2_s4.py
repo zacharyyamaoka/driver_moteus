@@ -147,3 +147,49 @@ def test_a_failed_sourced_joint_still_fails_its_unit_beside_an_unmodelled_one():
     answer = tool.answer_from(receipt, tool.UNIT_DRIVES["fivebar-bench"])
     assert answer["status"] == "fail" and "j2" in answer["evidence"]["reason"]
     assert "repeatability unmodelled: no sourced noise for j1" in answer["evidence"]["reason"]
+
+
+def _home_module():
+    return _load_controls("s4_home")
+
+
+def _load_controls(name):
+    spec = importlib.util.spec_from_file_location(name, TOOLS / "pilot_m2_controls" / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_repeatability_is_scored_within_one_documented_epoch_and_needs_five_homes():
+    """WHY (the roadmap coordinator, 2026-12-12): one mechanical epoch; a boundary only where a documented event is; fewer than 5
+    homes in the current epoch is not_run 'too few homes in the current build', never pass or fail."""
+    home = _home_module()
+    homes = [("2026-11-14T01:00:00Z", 0.0), ("2026-11-19T13:00:00Z", 0.4), ("2026-11-22T18:00:00Z", 240.0),
+             ("2026-11-28T12:00:00Z", 237.0), ("2026-12-01T20:00:00Z", 236.0), ("2026-12-03T16:00:00Z", 237.0)]
+    boundary = ("2026-11-22T17:04:48Z", "a documented reassembly")
+    out = home.epoch_repeatability(homes, boundary)
+    assert out["n"] == 4 and out["sigma_mrad"] is None
+    assert out["not_run"].startswith("too few homes in the current build")
+    assert out["boundary"] == boundary and "4" in out["not_run"]
+    no_boundary = home.epoch_repeatability(homes, None)
+    assert no_boundary["n"] == 6 and no_boundary["not_run"] is None and no_boundary["sigma_mrad"] > 100  # the jump stays in
+
+
+def test_every_joints_epoch_boundary_cites_a_documented_event_or_none():
+    home = _home_module()
+    for joint, spec in home.EPOCHS.items():
+        boundary = spec["boundary"]
+        assert boundary is None or (boundary[0].startswith("2026-") and len(boundary[1]) > 20), joint
+
+
+def test_a_too_few_homes_joint_is_not_run_with_that_reason_in_the_receipt_and_the_answer():
+    tool = _load("pilot_m2_s4")
+    big = {j: 3 * a for j, a in ALLOC.items()}
+    receipt = _receipt(tool, dict.fromkeys(ALLOC, 0.0), zero=big, stop=big)
+    rep = {j: {"source": "s", "not_run": None} for j in ALLOC} | {"j2": {"source": None,
+                                                                           "not_run": "too few homes in the current build: 4"}}
+    receipt["joints"] = tool.score(receipt["homes"], receipt["allocation"], rep)
+    assert receipt["joints"]["j2"]["status"] == "not_run"
+    assert receipt["joints"]["j2"]["reason"] == "too few homes in the current build: 4"
+    answer = tool.answer_from(receipt, tool.UNIT_DRIVES["fivebar-bench"])
+    assert answer["status"] == "not_run" and "too few homes in the current build" in answer["evidence"]["reason"]
