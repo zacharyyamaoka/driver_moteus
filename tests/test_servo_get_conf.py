@@ -206,3 +206,40 @@ def test_get_conf_answers_while_control_is_disabled(tmp_path, no_tty):
     assert utility.response.status == "refused"  # a utility is still refused while disabled: get_conf alone is a read
     _no_register_writes(board.frames)
     assert_only_reads(board)
+
+
+# ------------------------------------------------------------------------------ over the served socket, as a client does
+
+
+def test_lk_call_get_conf_over_the_attach_socket(tmp_path, monkeypatch, no_tty):
+    """``lk call <addr> can11__request '{verb: get_conf, text: "..."}'`` against the running deployment (FakeMoteus under
+    the shared adapter): the reply is "done" with the values and the uuid, and only reads reached the board."""
+    import subprocess
+    import sys
+
+    from test_owner import _short_runtime
+
+    from driver_moteus_owner import adapter_deployment
+
+    _short_runtime(monkeypatch)
+    fake = FakeMoteus(ids=(11,))
+    board = fake.board.boards[11]
+    board.conf.update(BOARD_CONF)
+    deployment = adapter_deployment(SERIAL, layout_result=_scanned(tmp_path, ids=(11,)), seams=_seams(tmp_path, fake))
+    address = deployment.describe()["attach"]["socket"]
+    deployment.start()
+    try:
+        ran = subprocess.run([sys.executable, "-m", "like_keras.cli", "call", address, "can11__request",
+                              f'{{verb: get_conf, text: "{",".join(KEYS)}"}}', "--timeout", "10"],
+                             capture_output=True, text=True, timeout=60, stdin=subprocess.DEVNULL)
+    finally:
+        deployment.stop()
+    assert ran.returncode == 0, ran.stdout + ran.stderr
+    reply = json.loads(ran.stdout.strip().splitlines()[-1])["reply"]
+    assert reply["status"] == "done", reply
+    meta = reply["header"]["meta"]
+    assert meta["uuid"] == str(BOARD_UUID)
+    values = json.loads(meta["values"])
+    assert {key: float(value) for key, value in values.items()} == pytest.approx(BOARD_CONF)
+    _console_lines_are_reads(board.console_lines)
+    _no_register_writes(board.frames)

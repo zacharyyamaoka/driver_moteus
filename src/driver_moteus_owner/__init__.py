@@ -307,7 +307,7 @@ def adapter_system(serial: str, *, name: str | None = None, scan_range: range = 
         for child in result.children:
             if child.kind != "board":
                 continue
-            parts[child.path] = component(_shared_board(child.args["can_id"], serial, shared))
+            parts[child.path] = answers_get_conf(component(_shared_board(child.args["can_id"], serial, shared)))
     else:
         # SAFETY: the scan never ran (held, locked, absent): one component that cannot open anything
         shared = None
@@ -332,6 +332,74 @@ def _shared_board(can_id: int, serial: str, shared: SharedAdapter) -> Any:
 
     return MoteusServoPart(f"CAN {can_id}", MoteusConfig(fdcanusb=serial), can_id=can_id, backend="real",
                            read_only=True, transport=shared)
+
+
+def answers_get_conf(component: Any) -> Any:
+    """``component`` (a board's ServoComponent) also answering ``get_conf`` on its ``request`` port: a raw ``conf get`` of
+    the keys named in the request's ``text`` (comma-separated), plus the board's uuid::
+
+        lk call <addr> can11__request '{verb: get_conf, text: "servopos.position_min,motor.Kv"}'
+
+    answered on ``can11__response``: "done" with ``header.meta`` ``uuid``, ``can_id`` and ``values`` (JSON ``{key: raw
+    string, or null for a key the board does not have}``; ``text`` is the same as one JSON object), or "refused" with the
+    reason (a key that is not a plain dotted conf key, nothing sent; a board that did not answer).
+
+    WHY here, before RobotComponent's own answer: robot_components answers only its four gets while ``control`` is
+    disabled and refuses every other verb as a utility (and a utility takes no arguments), but get_conf is a read with
+    arguments, like get_config, and must answer while disabled. WHY on the instance, not a subclass: the sheet's impl
+    stays ``robot_components.servo:ServoComponent``, the class name RobotDx maps to the servo contract
+    (io-monitor component_subscriber.owner_rows). WHY not in robot_components: a moteus conf key is this driver's word.
+    SAFETY: the driver's ``get_conf`` checks every key before it sends anything, and the board part's wire
+    (QueryOnlyTransport) refuses any console line that is not a read and any register write."""
+
+    from driver_moteus.part import GET_CONF  # WHY lazily: as _shared_board, the part module is heavy
+
+    answer = component._answer
+
+    def _answer(request: Any, publish: set[str]) -> Any:
+        if getattr(request, "verb", None) == GET_CONF:
+            return _get_conf_response(component, request)
+        return answer(request, publish)
+
+    component.__dict__["_answer"] = _answer
+    return component
+
+
+# WHY "get" in the answer's meta: RobotComponent.forward reads a response WITHOUT it as a utility that ran and re-reads the
+# config (``conf get`` of the settings keys) the same step; get_conf changed nothing, so it must read as a get, whose
+# answer is published on ``response`` itself.
+GET_META = {"get": "response", "get_conf": "true"}
+
+
+def _get_conf_response(component: Any, request: Any) -> Any:
+    import json
+
+    from driver_moteus.part import parse_conf_keys
+    from robot_msgs.interaction import UserResponse
+    from robot_msgs.std import Header
+
+    header = {"stamp": component.now(), "frame_id": component.diagnostic_path()}
+
+    def refused(reason: str) -> Any:
+        component.log.warning(reason)  # WHY warning: a bad request is the sender's mistake, not this board's fault
+        return UserResponse(header=Header(**header, meta={**GET_META, "ok": "false"}),
+                            request_id=request.request_id, status="refused", text=reason)
+
+    try:
+        keys = parse_conf_keys(request.text)  # WHY first: a bad key is refused before the driver is even asked
+    except ValueError as error:
+        return refused(str(error))
+    get_conf = getattr(component.driver, "get_conf", None)
+    if get_conf is None:
+        return refused(f"get_conf refused: {type(component.driver).__name__} offers no get_conf; nothing sent")
+    try:
+        result = get_conf(keys)
+    except Exception as error:  # noqa: BLE001  WHY: one failed read must not stop the boards' group
+        return refused(f"get_conf failed: {type(error).__name__}: {error}")
+    meta = {**GET_META, "ok": "true", "can_id": str(result["can_id"]), "uuid": result["uuid"],
+            "values": json.dumps(result["values"])}
+    return UserResponse(header=Header(**header, meta=meta), request_id=request.request_id, status="done",
+                        text=json.dumps(result))
 
 
 def adapter_deployment(serial: str, *, hz: float = BOARD_HZ, adapter_hz: float = ADAPTER_HZ, **options: Any) -> Any:
@@ -463,6 +531,6 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
 
-__all__ = ["PORTS", "PortRefused", "SharedAdapter", "adapter_deployment", "adapter_system", "device_key", "main",
-           "scan_ran", "serve"]
+__all__ = ["PORTS", "PortRefused", "SharedAdapter", "adapter_deployment", "adapter_system", "answers_get_conf",
+           "device_key", "main", "scan_ran", "serve"]
 

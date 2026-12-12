@@ -64,6 +64,7 @@ from __future__ import annotations
 
 import asyncio
 import math
+import re
 import time
 from pathlib import Path
 from types import SimpleNamespace
@@ -200,6 +201,21 @@ class MoteusServoPart(ActuatorBase):
         for key, value in writes.items():
             self._run(self.twin.conf_set(key, value))
 
+    # ---- get_conf (a read, never a utility: it takes keys)
+    def get_conf(self, keys: Any) -> dict[str, Any]:
+        """``{"can_id", "uuid", "values": {key: raw value string, or None for a key the board does not have}}``. Every
+        key is checked (``conf_keys``) before any is read. The twin has no UUID registers: its uuid is ""."""
+
+        from .hardware import MoteusConfigError  # noqa: PLC0415
+
+        values: dict[str, str | None] = {}
+        for key in conf_keys(keys):
+            try:
+                values[key] = _raw_conf(self._run(self.twin.conf_get(key)))
+            except MoteusConfigError:
+                values[key] = None
+        return {"can_id": self._can_id, "uuid": "", "values": values}
+
     # ---- utilities
     def _reset(self) -> None:
         self.twin.close()
@@ -235,6 +251,50 @@ SETTINGS_KEYS = ("servo.max_current_A", "servo.max_velocity", "servo.default_tim
 # The console lines a read-only part may send: reads of config and telemetry. WHY ``tel fmt``: it only switches a
 # telemetry channel's console format to binary (RAM, as ``moteus_tool --info`` does every run); no conf, no motion.
 READ_ONLY_CONSOLE = (b"conf get ", b"conf enumerate ", b"tel stop", b"tel schema ", b"tel fmt ", b"tel get ")
+
+# ``get_conf``: a raw ``conf get`` of keys a client names (the owner's ``get_conf`` request). WHY a whitelist of characters,
+# checked for EVERY key before anything is sent: a key is spliced into a console line, so a space, a newline or a ``;``
+# could carry a second command (``x\nconf write``, ``servopos.position_min 1`` = a ``conf set`` minus its verb). A plain
+# dotted conf key (``servo.pid_position.ilimit``, ``aux1.pins[0].mode``) never needs anything else.
+GET_CONF = "get_conf"
+CONF_KEY = re.compile(r"[A-Za-z0-9_.\[\]]+")
+MAX_CONF_KEYS = 64
+MAX_CONF_KEY_CHARS = 96
+
+
+def conf_keys(keys: Any) -> tuple[str, ...]:
+    """``keys`` checked as plain dotted moteus conf keys, in order, duplicates dropped; ValueError naming the first that
+    is not one (whitespace, a newline, a second verb, anything outside ``[A-Za-z0-9_.[]]``), or for none / too many."""
+
+    if isinstance(keys, (str, bytes)):
+        raise ValueError(f"get_conf takes a list of keys, not one string: {keys!r}")
+    checked: list[str] = []
+    for key in keys:
+        if not isinstance(key, str) or len(key) > MAX_CONF_KEY_CHARS or CONF_KEY.fullmatch(key) is None:
+            raise ValueError(f"get_conf refused: {key!r} is not a plain dotted conf key (letters, digits, _ . [ ] only, "
+                             f"at most {MAX_CONF_KEY_CHARS} characters); nothing sent")
+        if key not in checked:
+            checked.append(key)
+    if not checked:
+        raise ValueError("get_conf refused: it names no key; nothing sent")
+    if len(checked) > MAX_CONF_KEYS:
+        raise ValueError(f"get_conf refused: {len(checked)} keys, at most {MAX_CONF_KEYS} per request; nothing sent")
+    return tuple(checked)
+
+
+def parse_conf_keys(text: str) -> tuple[str, ...]:
+    """A request's ``text`` -> its keys: comma-separated (``"servopos.position_min, motor.Kv"``), plain spaces around a
+    comma allowed, every key then checked by ``conf_keys``. WHY commas, not whitespace: whitespace inside a key is what
+    must be refused, so it cannot also be the separator."""
+
+    return conf_keys([item.strip(" ") for item in str(text).split(",")])
+
+
+def _raw_conf(value: Any) -> str:
+    """The twin's conf value as the board's console prints it: an integer without a point, a float as Python spells it."""
+
+    number = float(value)
+    return str(int(number)) if number.is_integer() and abs(number) < 2**31 else repr(number)
 
 
 def _check_watchdog(watchdog_timeout_s: float, period_s: float) -> None:
@@ -639,6 +699,44 @@ class RealMoteusServoPart(MoteusServoPart):
                 values[key] = value
         return values
 
+    async def _conf_read_raw(self, keys: tuple[str, ...]) -> dict[str, str | None]:
+        """``conf get`` of each key, as the board said it (stripped), None for an ``ERR`` (no such key); bracketed by two
+        ``conf get id.id`` that must both answer this board's id (``_conf_read``'s WHY)."""
+
+        from .hardware import MoteusCommunicationError  # noqa: PLC0415
+
+        stream = await self._console()
+        values: dict[str, str | None] = {}
+        for index, key in enumerate((ID_KEY, *keys, ID_KEY)):
+            if index in (0, len(keys) + 1):
+                value = await self._conf_get(stream, ID_KEY)
+                if value != float(self._can_id):
+                    raise MoteusCommunicationError(f"conf get {ID_KEY} answered {value:g}, not {self._can_id}: the "
+                                                   "console is out of step or another board answered")
+                continue
+            raw = await asyncio.wait_for(stream.command(f"conf get {key}".encode("ascii"), allow_any_response=True),
+                                         self.console_timeout_s)
+            text = (raw.decode("ascii", "replace") if isinstance(raw, (bytes, bytearray)) else str(raw)).strip()
+            values[key] = None if text.startswith("ERR") else text
+        return values
+
+    def get_conf(self, keys: Any) -> dict[str, Any]:
+        """A raw ``conf get`` of each key plus the board's uuid: ``{"can_id", "uuid", "values": {key: raw string or
+        None}}``. READ-ONLY on any part (read-only or commanding): the UUID register query, ``tel stop`` and ``conf get``
+        lines, nothing else, and the wire (QueryOnlyTransport / CommandGuardTransport) refuses any other console line.
+        Every key is checked (``conf_keys``) before anything is sent. WHY the UUID registers: moteus has no
+        ``id.uuid`` conf key; ``moteus_tool`` and discovery read 0x150-0x153 (``identity`` does the same)."""
+
+        from .diagnostics import _uuid_of, _uuid_query  # noqa: PLC0415
+
+        keys = conf_keys(keys)
+        moteus_module = self.servo._moteus
+        reply = self._run(self._query(lambda controller: _uuid_query(controller, moteus_module)))
+        board_uuid = _uuid_of(reply) if reply is not None else ""
+        bound = FLUSH_TIMEOUT_S + (len(keys) + 3) * self.console_timeout_s
+        values = self._run(self._conf_read_raw(keys), bound)
+        return {"can_id": self._can_id, "uuid": board_uuid, "values": values}
+
     # ---- the stream
     def _read(self) -> ServoState:
         from .hardware import MoteusCommunicationError  # noqa: PLC0415
@@ -944,5 +1042,5 @@ class RealMoteusServoPart(MoteusServoPart):
                                f"{stop_error}); its watchdog ({self.watchdog_timeout:g} s) stops it") from stop_error
 
 
-__all__ = ["CommandGuardTransport", "CommandRefusal", "MoteusServoPart", "QueryOnlyTransport", "ReadOnlyRefusal",
-           "RealMoteusServoPart"]
+__all__ = ["GET_CONF", "CommandGuardTransport", "CommandRefusal", "MoteusServoPart", "QueryOnlyTransport",
+           "ReadOnlyRefusal", "RealMoteusServoPart", "conf_keys", "parse_conf_keys"]
