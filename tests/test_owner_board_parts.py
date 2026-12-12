@@ -95,6 +95,36 @@ def test_a_board_its_parts_cannot_fill_keeps_the_bus_config_says_why_and_still_r
     assert said in caplog.text
 
 
+# The rack's CAN 15 (one_dof_test_rack wrist_pendulum): a c1 driving a SteadyWin GIM whose model nobody knows. robotparts'
+# steadywin-gim-unidentified states its 10:1 (twin estimates) and no current limit (NOT_FOUND: "no datasheet until the model
+# is known"). A JMC sourced the same way, for the chain that must still fill.
+RATIO_ONLY_MOTOR = part("steadywin-gim-unidentified", gear_ratio=spec(10.0, ""))
+SOURCED_JMC = part("jmc-60asm200-5-1024c", max_phase_current=spec(19.8, "A"), voltage_max=spec(48.0, "V"))
+REDUCER = part("stepperonline-ad60-g10-d14", gear_ratio=spec(10.0, ""))
+
+
+def test_a_motor_that_states_no_current_never_gets_the_boards():
+    """The board + a motor stating only its ratio must not fill the joint with the board's own 20 A."""
+    catalog = {**CATALOG, "steadywin-gim-unidentified": RATIO_ONLY_MOTOR}
+    filled = board_configs(SERIAL, (15,), wired={15: ("mjbots-moteus-c1", "steadywin-gim-unidentified")},
+                           get_part=catalog.__getitem__)[15]
+    assert filled.config == MoteusConfig(fdcanusb=SERIAL)
+    assert "steadywin-gim-unidentified" in filled.error and "state no max_phase_current" in filled.error
+    assert "20" in filled.error  # the board's limit it refused to pass off as the joint's
+    with pytest.raises(PartConfigError, match="state no max_phase_current"):
+        board_configs(SERIAL, (15,), wired={15: ("mjbots-moteus-c1", "steadywin-gim-unidentified")},
+                      get_part=catalog.__getitem__, strict=True)
+
+
+def test_a_reducer_stating_only_its_ratio_is_fine_when_the_motor_states_its_current():
+    catalog = {**CATALOG, "jmc-60asm200-5-1024c": SOURCED_JMC, "stepperonline-ad60-g10-d14": REDUCER}
+    filled = board_configs(SERIAL, (12,), wired={12: ("mjbots-moteus-r4-11", "jmc-60asm200-5-1024c",
+                                                      "stepperonline-ad60-g10-d14")}, get_part=catalog.__getitem__)[12]
+    assert filled.error == ""
+    assert filled.config == MoteusConfig(fdcanusb=SERIAL, max_current_a=19.8, max_voltage_v=44.0,
+                                         rotor_to_output_ratio=0.1)
+
+
 def test_strict_parts_raises_instead(tmp_path, no_tty):
     with pytest.raises(PartConfigError, match="no board model id"):
         _system(tmp_path, {12: ("mjbots-moteus-r4-11",)}, strict_parts=True)
