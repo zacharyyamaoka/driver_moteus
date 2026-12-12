@@ -6,7 +6,7 @@ repo_url: https://github.com/zacharyyamaoka/driver_moteus
 edit_uri: edit/main/docs/
 theme:
   name: material
-  features: [navigation.tabs, navigation.sections, navigation.top, navigation.indexes, content.code.copy, search.suggest]
+  features: [navigation.tabs, navigation.sections, navigation.top, navigation.indexes, content.code.copy, content.tabs.link, search.suggest]
   palette:
     - media: "(prefers-color-scheme: light)"
       scheme: default
@@ -18,10 +18,17 @@ nav:
   - Home: index.md
   - Tutorial: tutorial/index.md
   - Gallery: gallery/
-  - How-to: how-to/index.md
-  - Reference: reference/index.md
+  - How-to:
+      - how-to/index.md
+      - Install, and the pilot C1 application: how-to/install.md
+      - Run the tests: how-to/run-the-tests.md
+  - Reference:
+      - reference/index.md
+      - API: reference/api.md
   - Explanation:
       - explanation/index.md
+      - Scope: explanation/scope.md
+      - Success ladder: explanation/ladder.md
       - System: explanation/system.md
       - Domain model: explanation/domain-model.md
       - Contract: explanation/contract.md
@@ -33,6 +40,7 @@ hooks:
   - tools/mkdocs_hooks/decisions.py
   - tools/mkdocs_hooks/domain_model.py
   - tools/mkdocs_hooks/gallery_cards.py
+  - tools/mkdocs_hooks/hero.py
 extra_css:
   - stylesheets/extra.css
 extra_javascript:
@@ -49,17 +57,29 @@ markdown_extensions:
           class: mermaid
           format: !!python/name:pymdownx.superfences.fence_code_format
   - pymdownx.tilde          # ~~strike~~ for superseded decisions
+  # WHY (Zach, 2026-12-10): a block rendered from code sits in Table | Source tabs, Source pulling the real lines
+  # with pymdownx.snippets; content.tabs.link flips every block on every page at once. See AGENTS.md.
+  - pymdownx.tabbed:
+      alternate_style: true
   - pymdownx.snippets:
       base_path: ["."]
       check_paths: true
 plugins:
   - search
-  # WHY (Zach, 2026-12-10: "its to small for me to see"): full screen + Alt-scroll zoom on every diagram and image.
+  # WHY (Zach, 2026-12-10: "its to small for me to see, is there a way to display so it expands when I click it";
+  # later: "nicer if ... it almost kind of opened a modal", "I don't really like the hold Alt option underneath. It's
+  # distracting"): a click on an image opens it in a lightbox modal (mkdocs-glightbox, Material's recommended stock
+  # plugin; click again for full resolution, drag to pan, Esc closes). Mermaid diagrams keep panzoom's full-screen
+  # button with its hint hidden. panzoom stays off images so the two never fight over one click.
   - panzoom:
       mermaid: true
-      images: true
+      images: false
       full_screen: true
-      always_show_hint: true
+      always_show_hint: false
+  - glightbox:
+      zoomable: true
+      draggable: true
+      skip_classes: [pz-ignore]   # gallery cards (tools/mkdocs_hooks/gallery_cards.py): a click opens the example
   - gallery:
       examples_dirs: examples
       gallery_dirs: docs/gallery

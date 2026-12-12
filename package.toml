@@ -35,3 +35,21 @@ name = "robot-msgs"
 url = "https://github.com/zacharyyamaoka/robot_msgs"
 kind = "ours"
 for = "the contract's data types: ServoCommand / ServoState / ServoSettings, DeviceAddress for discovery, JointPhysics for the joint model"
+
+[[built_on]]
+name = "robot-drivers"
+url = "https://github.com/zacharyyamaoka/robot_drivers"
+kind = "ours"
+for = "the servo outside contract, its conformance suite and the D-ladder; robot_drivers.foc, the FOC driver slot"
+
+[[built_on]]
+name = "robot-components"
+url = "https://github.com/zacharyyamaoka/robot_components"
+kind = "ours"
+for = "the D3 like_keras component over this driver (dev only: tests and gallery)"
+
+[[built_on]]
+name = "like-keras"
+url = "https://github.com/zacharyyamaoka/like_keras"
+kind = "ours"
+for = "running the D3 component and the two-joint arm (dev only: tests and gallery)"
