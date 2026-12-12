@@ -97,3 +97,46 @@ def test_a_warm_up_that_faults_or_is_asked_nonsense_is_not_ok(monkeypatch):
     monkeypatch.setattr(bench, "_move", faulted)
     answer = bench.execute_joint_trajectory("warmup_pick_place", 0.5)
     assert answer["ok"] is False and answer["peak_bus_voltage_v"] is None
+
+
+def test_july_bench_replays_the_stopped_boards_voltage_and_temperature():
+    twin, _, servo, _ = ServoTwinAcceptance().bench()
+    try:
+        assert twin.state.board.bus_voltage_v == 36.5
+        assert twin.state.board.temperature_c == 25.0
+    finally:
+        servo.close()
+
+
+def test_july_pwm_readback_detects_another_rate(monkeypatch):
+    bench = ServoTwinAcceptance()
+    original = bench.bench
+
+    def different_rate():
+        twin, wire, servo, plant = original()
+        twin.state.board.conf_set("servo.pwm_rate_hz", 24000)
+        return twin, wire, servo, plant
+
+    monkeypatch.setattr(bench, "bench", different_rate)
+    result = bench.run_gate("S2")
+    assert result["status"] == "fail"
+    assert result["evidence"]["diff"] == {"servo.pwm_rate_hz": {"record": 30000, "live": 24000}}
+
+
+def test_s1_rejects_two_query_replies_even_when_one_board_answers_the_console(monkeypatch):
+    from driver_moteus.hardware import _load_moteus
+    from driver_moteus.twin_wire import FirmwareTwinWire
+
+    query = bytes(_load_moteus().Controller(id=16).make_query().data)
+    original_cycle = FirmwareTwinWire.cycle
+
+    async def duplicate_query_reply(wire, commands, *args, **kwargs):
+        replies = await original_cycle(wire, commands, *args, **kwargs)
+        if len(commands) == 1 and bytes(commands[0].data) == query:
+            return replies + replies
+        return replies
+
+    monkeypatch.setattr(FirmwareTwinWire, "cycle", duplicate_query_reply)
+    result = ServoTwinAcceptance().run_gate("S1")
+    assert result["status"] == "fail"
+    assert result["evidence"]["answering_ids"] == [16, 16]

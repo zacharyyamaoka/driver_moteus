@@ -78,10 +78,12 @@ class BenchRotorRecord:
     host_max_torque_source: str
     observed_runs: tuple[str, ...] = ()
     twin_only: Mapping[str, str] = field(default_factory=dict)
+    bus_voltage_v: float = 24.0
+    temperature_c: float = 30.0
 
 
 # WHY these values (2026-12-10): can16-bench-rotor is the Jul 28 bench (JMC 60ASM400 + 10:1, nothing on the output;
-# bam_dev_pkgs src/deployments/can16-bench-rotor/deployment.json). Its record has no uuid, adapter or firmware. Its
+# bam_dev_pkgs src/deployments/can16-bench-rotor/deployment.json). Its board UUID and flashed firmware are unknown. Its
 # board gains were read OFF THE BOARD that day (manifest.json hardware.hardware_pid). Today's CAN 16 board dump
 # (/archive/datasets/bam_rig/rack_2026-11-13/config_backups/can16-*-before.cfg: motor.poles 28, five-bar W3) is a
 # different motor, so it is NOT this unit's config of record. Inertia is the datasheet's, never the Jul 28 fit
@@ -92,9 +94,9 @@ CAN16_BENCH_ROTOR = BenchRotorRecord(
     firmware=None,
     config_of_record={"servo.pid_position.kp": 2.0, "servo.pid_position.kd": 0.01, "servo.pid_position.ki": 0.0,
                       "servo.pid_position.ilimit": 0.0, "servo.pid_position.iratelimit": -1.0,
-                      "motor_position.rotor_to_output_ratio": 0.1},
+                      "motor_position.rotor_to_output_ratio": 0.1, "servo.pwm_rate_hz": 30000},
     config_source=(f"{JUL28}/manifest.json hardware.hardware_pid (read off CAN 16, 2026-07-28T17:02); "
-                   "rotor_to_output_ratio 0.1 from deployment.json gearbox '10:1'"),
+                   "rotor_to_output_ratio 0.1 from deployment.json gearbox '10:1'; PWM rate from July 28 17:32Z conf get servo.pwm_rate_hz"),
     description_sign=1,
     description_sign_source=("nominal +1: deployment.json names no axis direction; cross-checked against the Jul 28 "
                              "real runs (measured position follows the target with a positive slope)"),
@@ -104,6 +106,9 @@ CAN16_BENCH_ROTOR = BenchRotorRecord(
     host_max_torque_nm=0.25,
     host_max_torque_source=f"{JUL28}/manifest.json config.safety.maximum_torque_nm",
     observed_runs=tuple(f"{JUL28}/{name}__real__ff_fb.npz" for name in ("gentle_step", "fast_step", "chirp")),
+    # WHY fixed: July 28 17:32Z CAN 16 query measured this stopped state; no rail transient was logged.
+    bus_voltage_v=36.5,
+    temperature_c=25.0,
     twin_only={
         "firmware": ("the twin reports its port's source revision (data/twin_firmware_profile.json ported_commit "
                      "e158ce7), not a flashed build; the unit's own firmware is not on record"),
@@ -111,8 +116,7 @@ CAN16_BENCH_ROTOR = BenchRotorRecord(
         "servo.max_current_A": "twin image default 4.0 A (no bench record)",
         "motor.Kv": "twin image default (no bench record)",
         "servo.max_voltage": "twin image default 46 V (no bench record)",
-        "bus_voltage_v": ("24 V, constant (twin default; the Jul 28 bus is not on record; the twin models no regen, so "
-                          "CheckBusHealth's peak is the twin's, not a measured spike)"),
+        "bus_voltage_v": ("held constant at the July stopped-board reading; the twin models no regenerative voltage rise"),
         "friction": "0 (nominal: the Jul 28 Coulomb 53 mN.m is a fit, M2)",
     },
 )
@@ -223,10 +227,12 @@ class ServoTwinAcceptance:
                                 iratelimit=rec["servo.pid_position.iratelimit"])
         if "S2" in self.faults:
             gains = MoteusPidConfig(**{**asdict(gains), "kp": gains.kp * 1.5})
-        config = MoteusConfig(rotor_to_output_ratio=rec["motor_position.rotor_to_output_ratio"], pid=gains)
+        config = MoteusConfig(rotor_to_output_ratio=rec["motor_position.rotor_to_output_ratio"], pid=gains,
+                              pwm_rate_hz=rec.get("servo.pwm_rate_hz"))
         plant = RigidJointModel(inertia_kg_m2=self.record.rotor_inertia_kg_m2)
         board_can_id = 17 if "S1" in self.faults else self.record.can_id
         twin = MoteusServoTwin(config, board_can_id, clock=VirtualClock(),
+                               bus_voltage_v=self.record.bus_voltage_v, temperature_c=self.record.temperature_c,
                                model=ReversedMotor(plant) if "S3" in self.faults else plant)
         image = {"firmware_git_hash": WRONG_IMAGE} if "S1.image" in self.faults else {}
         wire = FirmwareTwinWire(twin, period_s=self.period_s, **image)
@@ -331,7 +337,15 @@ class ServoTwinAcceptance:
         from .hardware import MoteusCommunicationError
 
         _, wire, servo, _ = self.bench()
-        evidence: dict[str, Any] = {}
+        # WHY: one board can answer the identity console while a second answers the same telemetry address.
+        answering = _replies_to(wire, self.record.can_id)
+        count = measurement("replies_on_configured_can_id", answering.count(self.record.can_id), "", 1, 1,
+                            outcome="pass" if answering == [self.record.can_id] else "fail")
+        if answering != [self.record.can_id]:
+            servo.close()
+            return {"status": "fail", "measurements": [count],
+                    "evidence": self._evidence(asked_can_id=self.record.can_id, answering_ids=answering,
+                                               reason="expected exactly one reply from the configured CAN id")}
         try:
             id_seen = servo._run(servo._conf_read(()))  # conf get id.id, twice: raises unless it is the asked id
             state = servo.read()
@@ -349,7 +363,7 @@ class ServoTwinAcceptance:
         stray = _replies_to(wire, wrong_id)
         servo.close()
         self._clock_s = wire.clock.monotonic()
-        measurements = [measurement("answered_on_can_id", self.record.can_id, "", self.record.can_id,
+        measurements = [count, measurement("answered_on_can_id", self.record.can_id, "", self.record.can_id,
                                     self.record.can_id),
                         measurement("query_reply_position_rad", float(state.position[0]), "rad"),
                         measurement(f"replies_to_can_{wrong_id}", len(stray), "", 0, 0)]
