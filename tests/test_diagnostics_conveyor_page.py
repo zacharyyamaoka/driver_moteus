@@ -1,7 +1,7 @@
 """The conveyor's contract page in RobotDx, declared by the moteus plugin (describe) and filled by diagnose, on the fake bus
 of tests/test_diagnostics_plugin.py: no test opens a real port.
 
-- ``describe`` declares a ``conveyor`` page (robot_models' CONVEYOR types: JointState / ServoCommand / ConveyorSettings) beside
+- ``describe`` declares a ``conveyor`` page (robot_models' CONVEYOR types: JointState / ServoCommand / ConveyorConfig) beside
   the servo and can_bus pages, every field it names checked against the contract by robot_models' own ``page_problems``;
 - ``diagnose --conveyor 51`` adds, for that board only, a conveyor entity reached via the board and a ``reading`` with the
   conveyor page: the board's own servo reading in belt units (m, m/s, N), no extra frame and no write.

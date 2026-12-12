@@ -26,7 +26,10 @@ pytest.importorskip("robot_models")
 
 from robot_drivers import CONVEYOR  # noqa: E402
 from robot_drivers.conformance import Case, checks, run_case  # noqa: E402
-from robot_drivers.conveyor import ConveyorSettings  # noqa: E402
+try:  # WHY both (robot_drivers e2af3a7, Settings -> Config): the deployed runner stack has ConveyorConfig, this repo's pinned robot_drivers ConveyorSettings
+    from robot_drivers.conveyor import ConveyorConfig  # noqa: E402
+except ImportError:  # pragma: no cover - the older pin
+    from robot_drivers.conveyor import ConveyorSettings as ConveyorConfig  # noqa: E402
 from robot_msgs.control import ServoCommand  # noqa: E402
 
 from driver_moteus.conveyor import (  # noqa: E402
@@ -108,7 +111,7 @@ def test_read_only_is_the_default_and_refuses_every_motion():
     state = part.read()
     assert state.name == (NAME,) and float(state.velocity[0]) == 0.0
     for refused in (lambda: part.command(speed(0.01)), lambda: part.command(STOP), part.stop, part.clear_fault,
-                    lambda: part.configure(ConveyorSettings(max_speed=0.01))):
+                    lambda: part.configure(ConveyorConfig(max_speed=0.01))):
         with pytest.raises(ValueError):
             refused()
     assert part.run("identify").ok is False
@@ -283,11 +286,11 @@ def test_the_conveyor_wire_refuses_frames_outside_velocity_mode_and_the_caps_eve
 
 def test_configure_slows_the_belt_but_never_past_the_constructors_caps():
     part = belt()
-    assert part.configure(ConveyorSettings(max_speed=0.02)) == ConveyorSettings(max_speed=0.02, acceleration=MAX_ACCEL)
+    assert part.configure(ConveyorConfig(max_speed=0.02)) == ConveyorConfig(max_speed=0.02, acceleration=MAX_ACCEL)
     rows = run(part, speed(0.05), 1.0)
     assert rows[-1][2] == pytest.approx(0.02, abs=0.002)
     with pytest.raises(ValueError):
-        part.configure(ConveyorSettings(max_speed=MAX_SPEED * 2))
+        part.configure(ConveyorConfig(max_speed=MAX_SPEED * 2))
     part.close()
 
 
@@ -297,7 +300,7 @@ def test_configure_slows_the_belt_but_never_past_the_constructors_caps():
 def _case() -> Case:
     return Case("moteus conveyor on the firmware twin", CONVEYOR,
                 lambda: belt(max_speed_m_s=0.2, max_accel_m_s2=0.5, max_effort_nm=2.0),
-                change=ConveyorSettings(max_speed=0.15), refused=ConveyorSettings(max_speed=10.0))
+                change=ConveyorConfig(max_speed=0.15), refused=ConveyorConfig(max_speed=10.0))
 
 
 @pytest.mark.parametrize("check", checks(CONVEYOR), ids=lambda c: c.name)

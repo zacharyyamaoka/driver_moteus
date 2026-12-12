@@ -55,7 +55,10 @@ from typing import Any
 import numpy as np
 from robot_models.conveyors.conveyor.models import CoulombViscousConveyor, belt_position, drive_force, motor_angle
 from robot_drivers import conveyor as _conveyor
-from robot_drivers.conveyor import ConveyorSettings
+try:  # WHY both (robot_drivers e2af3a7, Settings -> Config): the deployed runner stack has ConveyorConfig, this repo's pinned robot_drivers ConveyorSettings
+    from robot_drivers.conveyor import ConveyorConfig  # noqa: E402
+except ImportError:  # pragma: no cover - the older pin
+    from robot_drivers.conveyor import ConveyorSettings as ConveyorConfig  # noqa: E402
 from robot_models.joint_model import RigidJointModel
 from robot_msgs.control import ServoCommand
 from robot_msgs.sensor import JointState
@@ -152,7 +155,7 @@ class ConveyorPart(RealMoteusServoPart):
     """robot_models' ``Conveyor`` over one moteus board (module docstring). ``backend="firmware_twin"`` (default) or
     ``"real"``; ``read_only=True`` by default on both."""
 
-    settings_type = ConveyorSettings
+    settings_type = ConveyorConfig
     command_type = ServoCommand
     UTILITIES = _conveyor.UTILITIES
 
@@ -365,11 +368,11 @@ class ConveyorPart(RealMoteusServoPart):
         self._cycle, self.commanded, self.speed_goal = None, False, 0.0
 
     # ---- settings
-    def _settings(self) -> ConveyorSettings:
+    def _settings(self) -> ConveyorConfig:
         if self.read_only:
             board = self.board_settings()
-            return ConveyorSettings(max_speed=belt_position(self.belt, board.max_velocity))
-        return ConveyorSettings(max_speed=self.max_speed, acceleration=self.max_accel)
+            return ConveyorConfig(max_speed=belt_position(self.belt, board.max_velocity))
+        return ConveyorConfig(max_speed=self.max_speed, acceleration=self.max_accel)
 
     def _apply(self, changes: dict[str, Any]) -> None:
         if self.read_only:
