@@ -12,8 +12,11 @@ records.
 
 Three runs (robot_skills ``only``), as record_fivebar_acceptance.py: identity (the ten identity gates of the cell),
 bringup (the arm's servo.S3, after PreflightCheck's warm-up on the twin arm), health (servo.S5). The tree stops at a stage
-that is not all pass, and the identity stage cannot be (the staircase and the baler have no twin), so bringup and health
-run on their own; the roadmap scores the newest run of each gate.
+that is not all pass, and the identity stage cannot be (staircase_up SC1, "fits its envelope as built", stays not_run:
+nothing is built), so bringup and health run on their own; the roadmap scores the newest run of each gate.
+
+The staircase lift and the baler are CANDIDATE MODELS, ASSUMED, NOT BOUGHT (robot_skills models.NORTH_SHORE_ASSUMED, read
+at ROBOT_SKILLS_REV): their C1 and L1 rows pass in sim only and say so in every row.
 
 The must-fail controls run inside each gate and are written into its evidence; ``--controls-out`` also writes the runs.
 """

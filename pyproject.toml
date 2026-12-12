@@ -99,7 +99,7 @@ build-backend = "hatchling.build"
 [tool.hatch.build.targets.wheel]
 # WHY: existing pilot callers receive both from the same wheel (docs/peps/0004). driver_moteus_owner (2026-12-11): the
 # like_keras owner of one fdcanusb, beside the driver for the same reason (the driver never imports like_keras).
-packages = ["src/driver_moteus", "src/bam_pilot_cell_acceptance", "src/driver_moteus_owner"]
+packages = ["src/driver_moteus", "src/bam_pilot_cell_acceptance", "src/north_shore_candidates", "src/driver_moteus_owner"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
