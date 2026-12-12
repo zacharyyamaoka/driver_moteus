@@ -104,15 +104,8 @@ exclusive = true
 contract = "servo"
 module = "driver_moteus.ownerless"
 
-[[driver.utility]]
-name = "reboot"
-title = "Reboot…"
-summary = "restart one board: it drops off the bus for about a second"
-side_effect = "interrupts"
-needs_owner = false
-exclusive = true
-contract = "servo"
-module = "driver_moteus.ownerless"
+# WHY no [[driver.utility]] "reboot" here (2026-12-11): robot_drivers 81fab61 made reboot a standard contract name, which the
+# registry refuses in this file (the deploy gate was red); driver_moteus.ownerless still runs it, as driver_realsense 621862b.
 
 # D0, vendor only (robot_drivers.vendor_only, a top-level table): `robot-drivers status --run --hardware` runs this read-only script (one
 # query + two `conf get`, no motion, no writes) on each fdcanusb above that is plugged in and free, by its by-id path.

@@ -131,7 +131,8 @@ def test_toml_utilities_are_diagnostics_actions():
     data = tomllib.loads((ROOT / "robot-driver.toml").read_text())
     (driver,) = data["driver"]
     utilities = driver["utility"]
-    assert {item["name"] for item in utilities} == set(ownerless.UTILITIES)
+    # reboot is a standard contract name since robot_drivers 81fab61: ownerless runs it, the TOML may not declare it
+    assert {item["name"] for item in utilities} == set(ownerless.UTILITIES) - {"reboot"}
     for item in utilities:
         action = diagnostics.ACTIONS[item["name"]]
         assert (item["title"], item["side_effect"]) == (action.title, action.danger)
