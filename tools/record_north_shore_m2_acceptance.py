@@ -123,13 +123,13 @@ class Bridge:
 
 
 class S4Bridge(Bridge):
-    """The arm's servo node for servo.S4 only. WHY home() is the receipt (the S4 lane, 2026-12-12): S4's measurement IS
-    the twin's cold home - tools/pilot_m2_s4.py ran the M2 owner's deck-safe cold home five times from one start; home()
-    says whether all five nominal homes ran to their end with every check against the truth passed (pilot recorder's)."""
+    """The arm's servo node for servo.S4 only: home() is the twin's cold home of record (tools/pilot_m2_s4.py's receipt,
+    the pilot recorder's rule); the PreflightCheck's warm-up is A2's and refused, so S4 records not_run with the measured
+    answer in its reason (``_refusal``)."""
 
     def __init__(self, prefix: str) -> None:
         super().__init__(prefix, motion_refused="")
-        self.motion_refused = ""
+        self.motion_refused = _refusal(f"{ARM}.servo.S4", _call(f"{ARM}.servo.S4"))
 
     def home(self) -> bool:
         spec = importlib.util.spec_from_file_location("pilot_m2_s4", DRIVER / "tools" / "pilot_m2_s4.py")

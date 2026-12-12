@@ -101,21 +101,40 @@ class Bridge:
 
 
 class S4Bridge(Bridge):
-    """A slot unit's servo child for servo.S4 only. WHY home() is the receipt, not False (the S4 lane, 2026-12-12): S4's
-    measurement IS the twin's cold home - tools/pilot_m2_s4.py ran the M2 owner's deck-safe cold home five times from the
-    same start; home() says whether all five nominal homes ran to their end with every check against the truth passed.
-    calibrate() is M1's servo bridge's (nominal values); nothing else moves."""
+    """A slot unit's servo child for servo.S4 only. home() is the twin's cold home of record (tools/pilot_m2_s4.py ran the
+    M2 owner's deck-safe cold home five times from one start: True when all five ran to their end with every check against
+    the truth passed); calibrate() is M1's servo bridge's. The servo tree's PreflightCheck then asks for the warm-up ramp,
+    which is A2's (the M2 owner's, red in sim on its 100 % warm-up), so this bridge refuses it and robot_skills records S4
+    not_run with ``motion_refused``: the measured S4, said in words (WHY: the S4 lane, 2026-12-12 - never fake the
+    warm-up, never drop the measurement)."""
 
-    motion_refused = ""
+    def __init__(self, unit: str) -> None:
+        super().__init__(unit)
+        self._s4 = _s4_module()
+        answer = self._s4.answer(self._s4.UNIT_DRIVES[unit])
+        evidence = answer.get("evidence") or {}
+        per_joint = {j: (e.get("status"), e.get("sigma_mrad") and round(e["sigma_mrad"], 3), e.get("allocation_mrad")
+                         and round(e["allocation_mrad"], 3)) for j, e in (evidence.get("per_joint") or {}).items()}
+        self.motion_refused = (f"servo.S4 measured in sim by driver_moteus tools/pilot_m2_s4.py, outside this tree: "
+                               f"{answer['status']} (joint: status, sigma mrad, allocation mrad = {per_joint}; receipt "
+                               f"{evidence.get('receipt')}); the tree cannot record it until its PreflightCheck's warm-up "
+                               f"can run: {self.motion_refused_base}")
+
+    motion_refused_base = ("waits on A2 deck-safe cold home (M2 owner): the warm-up ramp is A2's, red in sim; this lane "
+                           "never fakes it")
 
     def home(self) -> bool:
-        spec = importlib.util.spec_from_file_location("pilot_m2_s4", DRIVER / "tools" / "pilot_m2_s4.py")
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        return module.cold_home_reached(module.newest_receipt())
+        return self._s4.cold_home_reached(self._s4.newest_receipt())
 
     def calibrate(self) -> bool:
         return True
+
+
+def _s4_module():
+    spec = importlib.util.spec_from_file_location("pilot_m2_s4", DRIVER / "tools" / "pilot_m2_s4.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 def _summary(data: dict, only) -> dict:
