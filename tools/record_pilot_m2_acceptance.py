@@ -40,11 +40,13 @@ UNIT_GATES = ("A3",)
 BRINGUP = ("arm.servo.S4", "fivebar.servo.S4", "arm.A2", "fivebar.A2", "C2")
 PERFORMANCE = ("C4", "arm.A4", "fivebar.A4")  # arm/fivebar A3 and servo.S6 are read through the slots in every run
 STAGES = (BRINGUP, PERFORMANCE)
+RUN_ID = time.strftime("%Y%m%dT%H%M%S", time.gmtime()) + f"-{os.getpid()}"
 
 
 def _call(*args: str) -> dict:
     env = {k: v for k, v in os.environ.items() if k not in ("VIRTUAL_ENV", "PYTHONPATH")}
     env.setdefault("BAM_LANE_NO_DEVICES", "1")
+    env["PILOT_M2_RUN"] = RUN_ID  # one seven-drive measurement per recording, shared by both slots
     # WHY the pin hook (record_north_shore_acceptance.py's): shared checkouts change under a run
     if os.environ.get("MEASURE_PYTHONPATH"):
         env["PYTHONPATH"] = os.environ["MEASURE_PYTHONPATH"]

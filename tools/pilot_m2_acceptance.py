@@ -11,10 +11,10 @@ Where each M2 gate comes from (nothing here forks a recipe; WHY: the lane brief,
 
 - **A3 / A4** (kinematic residual, ISO 9283 AP/RP): ``fivebar_acceptance.FiveBarTwinAcceptance._gate_A3/_gate_A4`` at the
   committed driver_moteus snapshot ``A3A4_PIN`` (main, not yet on origin/main), run from a ``git archive`` of that commit
-  so a peer's checkout never changes under a run. That recipe measures the seven-drive pilot simulation and itself
-  attributes it to ``bam-fb-arm`` ("the held-out full-arm TCPs belong to bam-fb-arm"); for ``fivebar-bench`` it raises
-  RecordMissing, so the fivebar slot's A3/A4 read not_run in the recipe's own words. Control: the recipe's fault
-  (one degree on the J2 zero) must turn the gate red.
+  so a peer's checkout never changes under a run. It measures the seven-drive pilot simulation, which spans BOTH slots
+  (arm = w1-w3, fivebar = j1/j2/c1), so the result names the drives it measured and carries one control per slot:
+  J2 (the recipe's own fault) for fivebar, W2 (``tools/pilot_m2_controls``) for arm. robot_skills credits it to a slot
+  only with a caught control on that slot's own drives (``robot_skills.tasks.acceptance.slot_credit``).
 - **A2** (cold bring-up, scene verified): owned and being rebuilt by the Milestone 2 owner; this reads that lane's newest
   A2 result and never runs or fixes homing. Red there -> fail here with the M2 owner's reason.
 - **servo.S4** (5 homes within the stop allocation) and **C2** (whole cell to READY from cold) need that cold home;
@@ -56,16 +56,42 @@ A2_RESULTS = os.environ.get("PILOT_M2_A2_RESULTS", os.pathsep.join((
     str(TWIN_ROOT / "bam-fb-arm" / "20*.json"),
     "/archive/datasets/bam_rig/fivebar_m1_sim/*/failed-acceptance/bam-fb-arm/20*.json")))
 WAITS_ON_A2 = "waits on A2 deck-safe cold home (M2 owner)"
-FAULT_TEXT = {"A3": "add one degree to the fitted J2 zero at held-out targets",
-              "A4": "offset the J2 encoder zero by one degree before traversing all thirty cycles"}
+# The seven drives of the pilot simulation the A3/A4 recipe measures (its encoders and true-drive traces)
+SEVEN_DRIVES = ("j1", "j2", "c1", "w1", "w2", "w3", "claw")
+# One must-fail control per slot, on that slot's own drives (WHY: the roadmap coordinator, 2026-12-11: "a slot's pass
+# must carry a must-fail control on THAT slot's own drives"). fivebar: the recipe's own J2 fault; arm: one degree on
+# W2's zero (tools/pilot_m2_controls), the same size as the recipe's J2 fault.
+CONTROLS = {"A3": {"J2": {"drives": ["j2"], "slot": "fivebar", "injected": "add one degree to the fitted J2 zero at "
+                                                                            "held-out targets (the recipe's own fault)"},
+                   "W2": {"drives": ["w2"], "slot": "arm", "injected": "add one degree to the fitted W2 zero at "
+                                                                         "held-out targets (pilot_m2_controls/a3_joint_zero.py)"}},
+            "A4": {"J2": {"drives": ["j2"], "slot": "fivebar", "injected": "the recipe's simulated trace with the J2 "
+                                                                            "encoder zero one degree off (its own fault)"},
+                   "W2": {"drives": ["w2"], "slot": "arm", "injected": "the nominal true-drive trace with W2 held one "
+                                                                         "degree off, quasi-static (pilot_m2_controls/a4_joint_zero.py)"}}}
+CONTROL_SCRIPTS = Path(__file__).resolve().parent / "pilot_m2_controls"
+# WHY a cache: arm.A4 and fivebar.A4 (and the two slot units' A3) are ONE seven-drive measurement; the recorder sets
+# PILOT_M2_RUN so each is measured once per recording, never mixed across recordings
+CACHE = Path(os.environ.get("PILOT_M2_CACHE", Path.home() / ".cache/driver_moteus/pilot_m2"))
 
 _RUNNER = r"""
 import json, sys
-deployment, gate, *faults = sys.argv[1:]
-from driver_moteus.fivebar_acceptance import FiveBarTwinAcceptance, RecordMissing
+from pathlib import Path
+deployment, gate, joint, controls, *faults = sys.argv[1:]
+import driver_moteus.fivebar_acceptance as fivebar_acceptance
+if joint:
+    # the recipe's own environment and inputs, its measuring script swapped for the joint-zero control
+    run = fivebar_acceptance.subprocess.run
+    def swapped(args, **kw):
+        script = Path(args[1]) if len(args) > 1 else Path()
+        if script.name not in ("evaluate.py", "measure.py"):
+            return run(args, **kw)
+        name = "a3_joint_zero.py" if script.name == "evaluate.py" else "a4_joint_zero.py"
+        return run([args[0], str(Path(controls) / name), str(script.parent), *args[2:], "--joint", joint], **kw)
+    fivebar_acceptance.subprocess.run = swapped
 try:
-    driver = FiveBarTwinAcceptance(deployment, faults=faults)
-except RecordMissing as missing:
+    driver = fivebar_acceptance.FiveBarTwinAcceptance(deployment, faults=faults)
+except fivebar_acceptance.RecordMissing as missing:
     print(json.dumps({"status": "not_run", "evidence": {"reason": str(missing)}})); sys.exit(0)
 print(json.dumps(driver.run_gate(gate), default=str))
 """
@@ -79,17 +105,8 @@ def _servo_tool():
     return module
 
 
-def with_controls(status: str, evidence: dict, controls: dict) -> dict:
-    """M1's rule (pilot_servo_acceptance.with_controls): a control that stays green turns the gate red; not_run stays."""
-    blind = [f for f, c in controls.items() if not c["caught"]]
-    if blind and status != "not_run":
-        status = "fail"
-        evidence["error"] = f"controls stayed green: {blind}"
-    return {"status": status, "evidence": evidence}
-
-
 def pinned_source(sha: str = A3A4_PIN) -> Path:
-    """The pinned commit's tree (src/ + tools/), extracted once from driver_moteus's object store."""
+    """The pinned commit's tree (src/), extracted once from driver_moteus's object store."""
     home = PINS / sha
     if not (home / "src/driver_moteus/fivebar_acceptance.py").is_file():
         blob = subprocess.run(["git", "-C", str(DRIVER), "archive", sha, "src"], check=True, capture_output=True).stdout
@@ -99,8 +116,9 @@ def pinned_source(sha: str = A3A4_PIN) -> Path:
     return home
 
 
-def pinned_gate(deployment: str, gate: str, faults: tuple[str, ...] = ()) -> dict:
-    """The pinned FiveBarTwinAcceptance(deployment, faults).run_gate(gate), in driver_moteus's python."""
+def pinned_gate(deployment: str, gate: str, faults: tuple[str, ...] = (), joint: str = "") -> dict:
+    """The pinned FiveBarTwinAcceptance(deployment, faults).run_gate(gate) in driver_moteus's python; ``joint``: the
+    same run with the recipe's measuring script swapped for that joint's zero-offset control."""
     try:
         home = pinned_source()
     except (subprocess.CalledProcessError, OSError) as error:
@@ -108,33 +126,49 @@ def pinned_gate(deployment: str, gate: str, faults: tuple[str, ...] = ()) -> dic
                                                             f"read: {error}"}}
     env = {k: v for k, v in os.environ.items() if k not in ("VIRTUAL_ENV", "PYTHONPATH")}
     env.update(PYTHONPATH=str(home / "src"), BAM_LANE_NO_DEVICES="1")
-    out = subprocess.run([PYTHON, "-c", _RUNNER, deployment, gate, *faults], cwd=home, env=env, capture_output=True,
-                         text=True, timeout=3600)
+    out = subprocess.run([PYTHON, "-c", _RUNNER, deployment, gate, joint, str(CONTROL_SCRIPTS), *faults], cwd=home,
+                         env=env, capture_output=True, text=True, timeout=3600)
     if out.returncode:
         return {"status": "fail", "evidence": {"error": out.stderr.strip()[-1800:]}}
     return json.loads(out.stdout.strip().splitlines()[-1])
 
 
-def measured_gate(deployment: str, gate: str) -> dict:
-    """A3 or A4 on ``deployment`` by the pinned recipe, then the same gate under its fault: the fault must turn it red."""
+def _control(gate: str, name: str) -> dict:
+    """One slot's control: the gate re-measured with that slot's fault; caught only on a measured red (a crash is not)."""
+    spec = CONTROLS[gate][name]
+    faulted = (pinned_gate("bam-fb-arm", gate, (gate,)) if name == "J2" else
+               pinned_gate("bam-fb-arm", gate, joint=name))
+    error = (faulted.get("evidence") or {}).get("error")
+    return {**spec, "fault_id": name, "expected": "fail", "got": faulted["status"], "error": error,
+            "caught": faulted["status"] == "fail" and not error,
+            "measurements": [m for m in faulted.get("measurements") or () if m.get("outcome") == "fail"]
+            or faulted.get("measurements") or []}
+
+
+def seven_drive_gate(gate: str) -> dict:
+    """A3 or A4 measured ONCE on the seven-drive pilot simulation, with one control per slot. The result names every
+    drive it measured and the drives each control moved, so robot_skills credits it to a slot only on that slot's own
+    drives (``robot_skills.tasks.acceptance.slot_credit``). The recipe itself names its deployment ``bam-fb-arm``."""
+    run_id = os.environ.get("PILOT_M2_RUN")
+    cached = CACHE / A3A4_PIN / f"{run_id}-{gate}.json" if run_id else None
+    if cached and cached.is_file():
+        return json.loads(cached.read_text())
     began = time.perf_counter()
-    nominal = pinned_gate(deployment, gate)
-    controls = {}
-    if nominal["status"] != "not_run":
-        faulted = pinned_gate(deployment, gate, (gate,))
-        controls[gate] = {"injected": FAULT_TEXT[gate], "fault_id": gate, "expected": "fail", "got": faulted["status"],
-                          # WHY a measured red only: a crashed fault run (the recipe's RuntimeError) proves nothing
-                          "caught": faulted["status"] == "fail" and not (faulted.get("evidence") or {}).get("error"),
-                          "error": (faulted.get("evidence") or {}).get("error"),
-                          "red_measurements": [m["name"] for m in faulted.get("measurements") or ()
-                                               if m.get("outcome") == "fail"]}
+    nominal = pinned_gate("bam-fb-arm", gate)
+    controls = {} if nominal["status"] == "not_run" else {name: _control(gate, name) for name in CONTROLS[gate]}
+    status = nominal["status"]
     evidence = {**(nominal.get("evidence") or {}), "receipt_schema": RECEIPT_SCHEMA,
-                "recipe": f"driver_moteus {A3A4_PIN} fivebar_acceptance.FiveBarTwinAcceptance({deployment!r})._gate_{gate}",
-                "controls": controls}
-    answer = with_controls(nominal["status"], evidence, controls)
+                "recipe": f"driver_moteus {A3A4_PIN} fivebar_acceptance.FiveBarTwinAcceptance('bam-fb-arm')._gate_{gate}",
+                "measured_as": "the seven-drive pilot simulation (j1 j2 c1 w1 w2 w3 claw), once for both slots",
+                "measured_drives": list(SEVEN_DRIVES), "controls": controls}
+    if controls and not any(c["caught"] for c in controls.values()) and status != "not_run":
+        status, evidence["error"] = "fail", "no control turned the gate red"  # a check nothing can turn red proves nothing
+    answer = {"status": status, "evidence": evidence, "duration_s": round(time.perf_counter() - began, 4)}
     if nominal.get("measurements"):
         answer["measurements"] = nominal["measurements"]
-    answer["duration_s"] = round(time.perf_counter() - began, 4)
+    if cached:
+        cached.parent.mkdir(parents=True, exist_ok=True)
+        cached.write_text(json.dumps(answer, default=str))
     return answer
 
 
@@ -193,7 +227,7 @@ def run_gate(gate_id: str) -> dict:
     if inner == "A2":
         return a2_gate(slot)
     if inner in ("A3", "A4"):
-        answer = measured_gate(deployment, inner)
+        answer = seven_drive_gate(inner)
         answer["evidence"]["pilot_slot"] = {"slot": slot, "deployment": deployment}
         return answer
     return {"status": "not_run", "evidence": {"reason": f"{gate_id} is not a pilot M2 gate"}}
@@ -203,7 +237,9 @@ def unit_gate(deployment: str, gate: str) -> dict:
     """A slot unit's own A3: the pilot reads arm.A3 / fivebar.A3 through its slots (robot_skills' stored path), from the
     newest twin result of the unit installed there."""
     if gate == "A3":
-        return measured_gate(deployment, "A3")
+        answer = seven_drive_gate("A3")
+        answer["evidence"]["unit_deployment"] = deployment
+        return answer
     return {"status": "not_run", "evidence": {"reason": f"{gate} is not a pilot M2 unit gate"}}
 
 
