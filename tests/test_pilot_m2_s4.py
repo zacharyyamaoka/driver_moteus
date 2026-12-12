@@ -106,3 +106,16 @@ def test_the_pilot_and_north_shore_s4_read_the_receipt_not_a_fixed_not_run(tmp_p
     answer = north.run_gate(f"{north.ARM}.servo.S4")
     assert answer["status"] == "pass"
     assert answer["evidence"]["measured_drives"] == list(north.ARM_DRIVES)
+
+
+def test_the_s4_bridge_homes_only_when_every_nominal_cold_home_passed_its_checks(tmp_path):
+    tool = _load("pilot_m2_s4")
+    ok = [{"condition": "nominal", "repeat": k, "status": "done", "checks": [{"name": "c", "passed": True}]} for k in range(5)]
+    path = tmp_path / "r.json"
+    path.write_text(json.dumps({"homes": ok}))
+    assert tool.cold_home_reached(path)
+    path.write_text(json.dumps({"homes": ok[:4] + [{**ok[4], "checks": [{"name": "c", "passed": False}]}]}))
+    assert not tool.cold_home_reached(path)
+    path.write_text(json.dumps({"homes": ok[:4] + [{"condition": "nominal", "repeat": 4, "refused": "no pose"}]}))
+    assert not tool.cold_home_reached(path)
+    assert not tool.cold_home_reached(None)
