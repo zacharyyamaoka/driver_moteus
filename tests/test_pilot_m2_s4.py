@@ -24,7 +24,10 @@ def _load(name):
 ALLOC = {"j1": 0.527, "j2": 0.507, "c1": 0.543, "w1": 0.776, "w2": 0.853, "w3": 4.26, "claw": 2.82}
 
 
-def _receipt(tool, spread_mrad, *, zero=None, stop=None, missing=()):
+SOURCED = {j: "test source" for j in ALLOC}
+
+
+def _receipt(tool, spread_mrad, *, zero=None, stop=None, missing=(), unsourced=()):
     """A receipt whose homes put each joint's zeros at +-spread (sigma of [-a,-a/2,0,a/2,a] = a * sqrt(0.625))."""
     zero, stop = zero or {}, stop or {}
     rows = []
@@ -36,7 +39,8 @@ def _receipt(tool, spread_mrad, *, zero=None, stop=None, missing=()):
     return {"schema": tool.SCHEMA, "stamp": "t", "recipe": "r", "allocation": table, "controls": {"zero_noise": "z",
             "stop_breaks_allocation": "s"}, "draws": {}, "left_out": {}, "homes": rows,
             "lever": {"pick": {"lever_worst_m_per_rad": dict.fromkeys(ALLOC, 0.5)}},
-            "joints": tool.score(rows, table)}
+            "sourced_noise": {j: (None if j in unsourced else v) for j, v in SOURCED.items()},
+            "joints": tool.score(rows, table, {j: (None if j in unsourced else v) for j, v in SOURCED.items()})}
 
 
 def test_sigma_is_ddof_1_in_mrad_and_needs_five_homes():
@@ -119,3 +123,27 @@ def test_the_s4_bridge_homes_only_when_every_nominal_cold_home_passed_its_checks
     path.write_text(json.dumps({"homes": ok[:4] + [{"condition": "nominal", "repeat": 4, "refused": "no pose"}]}))
     assert not tool.cold_home_reached(path)
     assert not tool.cold_home_reached(None)
+
+
+def test_a_joint_with_no_sourced_noise_is_not_run_never_a_pass_on_zero_sigma():
+    """WHY (the roadmap coordinator, 2026-12-12): sigma ~ 0 from 'no noise modelled' is not repeatability."""
+    tool = _load("pilot_m2_s4")
+    big = {j: 3 * a for j, a in ALLOC.items()}
+    receipt = _receipt(tool, dict.fromkeys(ALLOC, 0.0), zero=big, stop=big, unsourced=("j1",))
+    assert receipt["joints"]["j1"]["status"] == "not_run"
+    assert receipt["joints"]["j1"]["reason"] == "repeatability unmodelled: no sourced noise for j1"
+    answer = tool.answer_from(receipt, tool.UNIT_DRIVES["fivebar-bench"])
+    assert answer["status"] == "not_run"
+    assert "repeatability unmodelled: no sourced noise for j1" in answer["evidence"]["reason"]
+    assert answer["evidence"]["per_joint"]["j1"]["status"] == "not_run"
+    assert receipt["joints"]["j2"]["status"] == "pass"  # a sourced joint is still scored
+
+
+def test_a_failed_sourced_joint_still_fails_its_unit_beside_an_unmodelled_one():
+    tool = _load("pilot_m2_s4")
+    big = {j: 3 * a for j, a in ALLOC.items()}
+    spreads = dict.fromkeys(ALLOC, 0.0) | {"j2": 2.0 * ALLOC["j2"]}
+    receipt = _receipt(tool, spreads, zero=big, stop=big, unsourced=("j1",))
+    answer = tool.answer_from(receipt, tool.UNIT_DRIVES["fivebar-bench"])
+    assert answer["status"] == "fail" and "j2" in answer["evidence"]["reason"]
+    assert "repeatability unmodelled: no sourced noise for j1" in answer["evidence"]["reason"]
