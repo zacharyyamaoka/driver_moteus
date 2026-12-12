@@ -66,7 +66,8 @@ def _refusal(gate_id: str, answer: dict) -> str:
     if answer["status"] in ("pass", "partial", "fail"):
         controls = {f: c.get("got") for f, c in (evidence.get("controls") or {}).items()}
         own = (f"measured in sim by driver_moteus tools/north_shore_m2_acceptance.py, outside this tree: {answer['status']}"
-               f" (controls {controls}; {evidence.get('partial_because') or evidence.get('candidate') or ''}); the "
+               f" ({evidence.get('reason') or ''}; controls {controls}; "
+               f"{evidence.get('partial_because') or evidence.get('candidate') or ''}); the "
                "stock tree cannot record it until its PreflightCheck can run")
     return (f"{own}; this lane never runs the facility's PreflightCheck (its cold home is the arm's, red in sim): "
             f"{WAITS_ON_A2}")

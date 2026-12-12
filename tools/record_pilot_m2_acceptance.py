@@ -116,7 +116,8 @@ class S4Bridge(Bridge):
         per_joint = {j: (e.get("status"), e.get("sigma_mrad") and round(e["sigma_mrad"], 3), e.get("allocation_mrad")
                          and round(e["allocation_mrad"], 3)) for j, e in (evidence.get("per_joint") or {}).items()}
         self.motion_refused = (f"servo.S4 measured in sim by driver_moteus tools/pilot_m2_s4.py, outside this tree: "
-                               f"{answer['status']} (joint: status, sigma mrad, allocation mrad = {per_joint}; receipt "
+                               f"{answer['status']} ({evidence.get('reason') or 'every joint within its allocation'}; joint: status, sigma mrad, "
+                               f"allocation mrad = {per_joint}; receipt "
                                f"{evidence.get('receipt')}); the tree cannot record it until its PreflightCheck's warm-up "
                                f"can run: {self.motion_refused_base}")
 
