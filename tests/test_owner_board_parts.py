@@ -180,3 +180,75 @@ def test_the_racks_hardware_folder_wires_each_can_id_to_its_parts(tmp_path, monk
     # a folder for another adapter wires nothing here
     assert "no board model id" in board_configs("0607623A", (14,), hardware_folders=(rack,),
                                                 get_part=catalog.__getitem__)[14].error
+
+
+# ------------------------------------------------- the part-derived config is published, not only held (RobotDx reads it)
+
+
+def _published_config(system, child):
+    """``current_config`` as the board's component publishes it (one update), the port RobotDx and Foxglove read."""
+    return system._children[child].update().current_config
+
+
+def test_the_part_derived_config_and_its_part_ids_ride_on_the_boards_current_config(tmp_path, no_tty):
+    system = _system(tmp_path, {11: ("mjbots-moteus-c1", "steadywin-gim4305-10"), 12: ("mjbots-moteus-r4-11",)})
+    try:
+        joint, board = _published_config(system, "can11"), _published_config(system, "can12")
+    finally:
+        system.__dict__["adapter"].shutdown()
+    assert joint.max_effort is not None  # still the board's own read: the part's limits ride beside it, in the header
+    meta = joint.header.meta
+    assert meta["part.id"] == "mjbots-moteus-c1"
+    assert meta["part.ids"] == "mjbots-moteus-c1,steadywin-gim4305-10"
+    assert (meta["part.max_current_a"], meta["part.max_voltage_v"], meta["part.rotor_to_output_ratio"]) == (
+        "5.6", "24", "0.1")
+    assert meta["part.error"] == ""
+    assert board.header.meta["part.max_current_a"] == "100" and "part.rotor_to_output_ratio" not in board.header.meta
+
+
+def test_a_board_its_parts_cannot_fill_publishes_why_on_its_current_config(tmp_path, no_tty):
+    system = _system(tmp_path, {11: ("mjbots-moteus-c1", "unsourced-motor"), 12: ("mjbots-moteus-r4-11",)})
+    try:
+        meta = _published_config(system, "can11").header.meta
+        error = system.__dict__["board_configs"]["can11"].error
+    finally:
+        system.__dict__["adapter"].shutdown()
+    assert meta["part.error"] == error and "state no" in error
+    assert meta["part.id"] == ""  # D405's convention: "" when no part filled the config
+    assert meta["part.ids"] == "mjbots-moteus-c1,unsourced-motor"  # what was tried, so the row can say which
+    assert "part.max_current_a" not in meta
+
+
+# ------------------------------------------- a bare `lk start` finds the hardware folders RobotDx already keeps
+
+
+def _export(root, name, sha, at, serial, can_id=14):
+    """One io-diagnostics export: ``<root>/<name>@<sha>/{EXPORTED.json, <name>/}``; the folder itself is a stand-in."""
+    import json
+
+    folder = root / f"{name}@{sha}"
+    (folder / name).mkdir(parents=True)
+    (folder / "EXPORTED.json").write_text(json.dumps({"sha": sha, "exported_at": at}))
+    return folder / name
+
+
+def test_with_no_env_the_folders_are_the_newest_export_of_each_hardware_in_the_io_diagnostics_store(tmp_path,
+                                                                                                    monkeypatch):
+    from driver_moteus_owner import board_parts
+
+    root = tmp_path / "hardware"
+    _export(root, "one_dof_test_rack", "95744841c", "2026-12-11T06:57:16Z", "272813EF")
+    newest = _export(root, "one_dof_test_rack", "8259aa9da", "2026-12-11T07:47:51Z", "272813EF")
+    _export(root, "one_dof_test_rack", "6b41bc35a", "2026-12-11T07:08:07Z", "272813EF")
+    pendulum = _export(root, "pendulum_can11", "8259aa9da", "2026-12-11T07:47:51Z", "272813EF")
+    (root / "not_an_export").mkdir()
+    monkeypatch.delenv(board_parts.FOLDERS_ENV, raising=False)
+    monkeypatch.setattr(board_parts, "IO_DIAGNOSTICS_HARDWARE", root)
+    assert set(board_parts.folders_from_env()) == {newest, pendulum}
+    # the variable still wins, even set to one folder
+    monkeypatch.setenv(board_parts.FOLDERS_ENV, str(pendulum))
+    assert board_parts.folders_from_env() == (pendulum,)
+    # no store at all: no folders, never a crash (every board then says "no board model id")
+    monkeypatch.delenv(board_parts.FOLDERS_ENV)
+    monkeypatch.setattr(board_parts, "IO_DIAGNOSTICS_HARDWARE", tmp_path / "absent")
+    assert board_parts.folders_from_env() == ()
