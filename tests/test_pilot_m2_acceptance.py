@@ -124,3 +124,14 @@ def test_recorder_selects_only_the_m2_tree_gates_and_never_homes():
     # nothing is measured in bringup: robot_skills records not_run with this reason, never a fail
     assert bridge.motion_refused.startswith("waits on A2 deck-safe cold home (M2 owner)")
     assert "serial" not in recorder["Bridge"]().unit()  # the pilot's own run keeps Deployment DB's unit
+
+
+def test_every_control_is_a_re_simulation_and_the_result_is_provisional(monkeypatch):
+    """WHY (the roadmap coordinator, 2026-12-11): no control may edit a recorded trace or perturb the result after the
+    fit; and the receipts rest on unpublished df6189a."""
+    tool = _tool()
+    assert all(c["type"].startswith("re-simulation") for gate in tool.CONTROLS.values() for c in gate.values())
+    assert not (TOOLS / "pilot_m2_controls" / "a4_joint_zero.py").exists()  # the trace-shift control is gone
+    monkeypatch.delenv("PILOT_M2_RUN", raising=False)
+    monkeypatch.setattr(tool, "pinned_gate", _fake_recipe({"J2": True, "W2": True}))
+    assert "df6189a" in tool.seven_drive_gate("A3")["evidence"]["provisional"]
