@@ -385,8 +385,8 @@ def test_lk_call_dry_run_reset_on_twin_board_answers_done(tmp_path, monkeypatch,
     from driver_moteus.part import MoteusServoPart
 
     _short_runtime(monkeypatch)
-    monkeypatch.setattr(owner, "_shared_board", lambda can_id, serial, shared: MoteusServoPart(f"CAN {can_id}",
-                                                                                                can_id=can_id))
+    monkeypatch.setattr(owner, "_shared_board", lambda can_id, serial, shared, config=None: MoteusServoPart(
+        f"CAN {can_id}", can_id=can_id))
     fake = FakeMoteus(ids=(11,))
     deployment = adapter_deployment(SERIAL, layout_result=_scanned(tmp_path, ids=(11,)), seams=_seams(tmp_path, fake))
     address = deployment.describe()["attach"]["socket"]

@@ -23,6 +23,12 @@ component's ``current_state``, ``current_config``, ``diagnostics``, ``request`` 
 RobotDx maps them back through the sheet's ``exposed`` map. Part names are the display labels:
 ``fdcanusb 272813EF`` (CanBusStatus.header.frame_id, as layout()'s adapter child) and ``CAN 11`` (ServoState.name).
 
+Each board part holds a ``MoteusConfig`` filled from its robotparts parts (``board_parts``): the board model id and the
+motor / gearbox a hardware folder wires to that CAN id (``hardware_folders=`` or ``$DRIVER_MOTEUS_HARDWARE_FOLDERS``) ->
+``MoteusConfig.from_part(...)``, with this adapter's serial applied. A board whose parts cannot fill it keeps the
+bus-only config, and the deployment says why (``system.board_configs``, a log warning). Holding is all: nothing is
+written to a board.
+
 Every part is read-only and the adapter is opened ONCE (``SharedAdapter``):
 
 - WHY one opener: a second reader of an fdcanusb silently steals the first one's bytes, and moteus 1.0.0's transport
@@ -280,9 +286,17 @@ def _system_name(serial: str) -> str:
 
 def adapter_system(serial: str, *, name: str | None = None, scan_range: range = range(1, 128), timeout_s: float = 8.0,
                    seams: Seams | None = None, layout_result: Layout | None = None,
-                   adapter: SharedAdapter | None = None) -> Any:
+                   adapter: SharedAdapter | None = None, hardware_folders: Any = None,
+                   wired: Any = None, get_part: Any = None, strict_parts: bool = False) -> Any:
     """One like_keras System for the adapter (see the module docstring). ``adapter`` replaces the shared opener (a
-    test's fake); the system keeps it at ``system.adapter`` for ``shutdown()``."""
+    test's fake); the system keeps it at ``system.adapter`` for ``shutdown()``.
+
+    Each board's ``MoteusConfig`` comes from its robotparts parts (``board_parts.board_configs``: the board model id and
+    the motor / gearbox a hardware folder wires to that CAN id, default ``$DRIVER_MOTEUS_HARDWARE_FOLDERS``; ``wired``
+    = {CAN id: part ids} replaces the folders, ``get_part`` replaces ``robotparts.v2.get``). A board whose parts cannot
+    fill it keeps the bus-only config and its reason, at ``system.board_configs[<child>].error`` and in the log;
+    ``strict_parts`` raises ``PartConfigError`` instead. WHY (Zach, 2026-12-11): "the part should fill both the model
+    and the driver"."""
 
     import like_keras as lk
     from robot_drivers import CONTRACTS
@@ -304,15 +318,19 @@ def adapter_system(serial: str, *, name: str | None = None, scan_range: range = 
                                                                    moteus=seams.moteus)
         adapter_part = FdcanusbPart(adapter_name(serial), serial=serial, port=port, open_serial=shared.open_line)
         parts = {"self": component(adapter_part)}
-        for child in result.children:
-            if child.kind != "board":
-                continue
-            parts[child.path] = answers_get_conf(component(_shared_board(child.args["can_id"], serial, shared)))
+        boards = [child for child in result.children if child.kind == "board"]
+        configs = _board_configs(serial, boards, hardware_folders=hardware_folders, wired=wired, get_part=get_part,
+                                 strict=strict_parts)
+        for child in boards:
+            config = configs[child.path].config
+            parts[child.path] = answers_get_conf(component(_shared_board(child.args["can_id"], serial, shared,
+                                                                         config)))
     else:
         # SAFETY: the scan never ran (held, locked, absent): one component that cannot open anything
         shared = None
         adapter_part = FdcanusbPart(adapter_name(serial), serial=serial, port=port, open_serial=_refuse(result.note))
         parts = {"self": component(adapter_part)}
+        configs = {}
 
     system = lk.System(name or _system_name(serial))
     for child_name, part in parts.items():
@@ -322,16 +340,39 @@ def adapter_system(serial: str, *, name: str | None = None, scan_range: range = 
     system.__dict__["adapter"] = shared
     system.__dict__["layout"] = result
     system.__dict__["parts"] = {child_name: part.driver for child_name, part in parts.items()}
+    system.__dict__["board_configs"] = configs
     return system
 
 
-def _shared_board(can_id: int, serial: str, shared: SharedAdapter) -> Any:
-    """``layout.board_part``'s read-only real part, on the shared adapter instead of an opener of its own."""
+def _board_configs(serial: str, boards: list, *, hardware_folders: Any, wired: Any, get_part: Any,
+                   strict: bool) -> dict:
+    """``{child path: BoardConfig}`` for the scanned boards (``board_parts.board_configs``), each failure logged."""
+    import logging
+
+    from driver_moteus_owner.board_parts import board_configs, robotparts_get
+
+    by_id = board_configs(serial, [child.args["can_id"] for child in boards], hardware_folders=hardware_folders,
+                          wired=wired, uuids={child.args["can_id"]: child.hardware_id for child in boards},
+                          get_part=get_part or robotparts_get, strict=strict)
+    log = logging.getLogger("driver_moteus_owner")
+    for can_id, filled in by_id.items():
+        if filled.error:
+            # WHY a warning, never silent (Zach: never hide failures): the board still reads, on the bus-only config
+            log.warning("deployment fdcanusb %s: %s; CAN %d keeps the bus-only config", serial, filled.error, can_id)
+    return {child.path: by_id[child.args["can_id"]] for child in boards}
+
+
+def _shared_board(can_id: int, serial: str, shared: SharedAdapter, config: Any = None) -> Any:
+    """``layout.board_part``'s read-only real part, on the shared adapter instead of an opener of its own, holding
+    ``config`` (from its parts, ``_board_configs``); the adapter's serial is always the bus's own."""
+    import dataclasses
+
     from driver_moteus.config import MoteusConfig
     from driver_moteus.part import MoteusServoPart
 
-    return MoteusServoPart(f"CAN {can_id}", MoteusConfig(fdcanusb=serial), can_id=can_id, backend="real",
-                           read_only=True, transport=shared)
+    # WHY replace fdcanusb even on a filled config: the bus this deployment holds names the adapter, never a part
+    config = dataclasses.replace(config, fdcanusb=serial) if config is not None else MoteusConfig(fdcanusb=serial)
+    return MoteusServoPart(f"CAN {can_id}", config, can_id=can_id, backend="real", read_only=True, transport=shared)
 
 
 def answers_get_conf(component: Any) -> Any:
