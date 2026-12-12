@@ -1,5 +1,5 @@
 # Changes here will be overwritten by Copier; NEVER EDIT MANUALLY
-_commit: e08e255
+_commit: 9eac06b
 _src_path: /home/bam/package_template
 author: Zach Yamaoka
 kind: library
@@ -14,3 +14,4 @@ repo: driver_moteus
 summary: 'The moteus driver package (robotparts PEP 0008): the real board through
     mjbots'' moteus SDK and a twin that simulates what runs on the board (position
     PID, limits, faults, the config key table) behind one API.'
+version: 0.1.0

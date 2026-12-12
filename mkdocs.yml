@@ -36,6 +36,9 @@ nav:
       - Provenance: provenance.md
       - Decisions: peps/index.md
       - Built on · Used by: explanation/graph.md
+      - Versioning: explanation/versioning.md
+  # WHY a tab of its own (versioning/1 §7): what changed in each release is what a dependent reads before bumping a pin.
+  - Changelog: changelog.md
 hooks:
   - tools/mkdocs_hooks/ci_gallery.py
   - tools/mkdocs_hooks/decisions.py

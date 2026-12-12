@@ -1,5 +1,7 @@
 [project]
 name = "driver-moteus"
+# WHY static (versioning/1, Zach 2026-12-12): this line is the one truth a dependent pins. Never edit it by hand:
+# `python3 tools/release.py` sets it from the change fragments in changes/ (docs/explanation/versioning.md).
 version = "0.1.0"
 description = "moteus servo commands + config in → board feedback out, on a real board or its firmware twin, one API"
 readme = "README.md"  # WHY not ../README.md: hatchling refuses a readme outside the project; this one points up
@@ -58,7 +60,7 @@ moteus-net = "driver_moteus.cli:main"
 # WHY one group again (2026-12-11): robot_components, robot_drivers and robot_state_machine went public, so CI installs
 # all of dev and needs no read token (the dev-public split and DEPS_READ_TOKEN are gone).
 dev = ["pytest>=8", "robot-models-lib[mujoco]>=0.12.0", "mujoco>=3.11", "robot-msgs>=0.37.0", "like-keras[wire]",
-       "robot-components"]  # mujoco named: see the sim extra's WHY
+       "robot-components", "towncrier>=24.7", "griffe>=1"]  # mujoco named: see the sim extra's WHY
 # WHY pinned majors: every package's site must look the same; bump them here in the template, then `copier update`.
 docs = [
     "mkdocs>=1.6,<2",          # 2.0 drops plugins; stay on 1.x until Zensical
@@ -95,6 +97,45 @@ robot-drivers = { git = "https://github.com/zacharyyamaoka/robot_drivers", rev =
 robot-msgs = { git = "https://github.com/zacharyyamaoka/robot_msgs", rev = "be4c021" }  # WHY git, not the local path: CI (docs workflow) has no /home/bam; bump rev with robot_msgs
 like-keras = { git = "https://github.com/zacharyyamaoka/like_keras", rev = "fcfa140" }  # dev only (D3); same WHY git
 robot-components = { git = "https://github.com/zacharyyamaoka/robot_components", rev = "5ace046" }  # dev only (D3); same WHY git; >= fc1ba43 for robot_components.ready (ReadySignal, the North Shore tests)
+
+# The changelog (versioning/1): one fragment per change in changes/<slug>.<type>.md; tools/release.py runs towncrier.
+[tool.towncrier]
+directory = "changes"
+filename = "CHANGELOG.md"
+start_string = "<!-- towncrier release notes start -->\n"
+title_format = "## {version} — {project_date}"
+# WHY our own template: towncrier's markdown default prints each fragment's slug as an issue link and lists trivial.
+template = "tools/changelog_template.md"
+
+[[tool.towncrier.type]]
+directory = "breaking"
+name = "Breaking"
+showcontent = true
+
+[[tool.towncrier.type]]
+directory = "added"
+name = "Added"
+showcontent = true
+
+[[tool.towncrier.type]]
+directory = "changed"
+name = "Changed"
+showcontent = true
+
+[[tool.towncrier.type]]
+directory = "deprecated"
+name = "Deprecated"
+showcontent = true
+
+[[tool.towncrier.type]]
+directory = "fixed"
+name = "Fixed"
+showcontent = true
+
+[[tool.towncrier.type]]
+directory = "trivial"
+name = "Trivial"
+showcontent = false
 
 [build-system]
 requires = ["hatchling"]
