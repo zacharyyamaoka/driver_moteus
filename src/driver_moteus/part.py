@@ -14,7 +14,7 @@ The mapping is ``driver_moteus.messages`` (pure functions); the two places the s
 - ``ServoCommand`` -> ``MoteusCommand``: position, velocity, feedforward_effort and max_effort as they are (SI);
   ``stiffness`` / ``damping`` (N.m/rad, N.m.s/rad) become kp/kd *scales* of the board's gains (moteus has no absolute
   per-command gains); mode ``stop`` is the board's stop; ``brake`` is refused (not in this driver's command set).
-- ``ServoSettings``: ``max_effort`` = ``servo.max_current_A`` x Kt / ``rotor_to_output_ratio``, ``max_velocity`` =
+- ``ServoConfig``: ``max_effort`` = ``servo.max_current_A`` x Kt / ``rotor_to_output_ratio``, ``max_velocity`` =
   ``servo.max_velocity`` (rev/s) in rad/s, ``watchdog_timeout`` = ``servo.default_timeout_s``.
   **Float32**: the board stores C floats, so a value read back can differ from the one set by ~1e-8 relative, above
   the contract's 1e-9 read-back tolerance; ``configure`` reads back exactly only for float32-exact board values.
@@ -72,7 +72,7 @@ from typing import Any
 import numpy as np
 from robot_drivers import servo as _servo
 from robot_models.interfaces.base import ActuatorBase, wiggle
-from robot_msgs.control import ServoCommand, ServoSettings, ServoState
+from robot_msgs.control import ServoCommand, ServoConfig, ServoState
 
 from . import firmware as fw
 from . import messages
@@ -106,7 +106,7 @@ def _backend(name: str) -> str:
 
 
 class MoteusServoPart(ActuatorBase):
-    settings_type = ServoSettings
+    settings_type = ServoConfig
     command_type = ServoCommand
     UTILITIES = _servo.UTILITIES
 
@@ -189,7 +189,7 @@ class MoteusServoPart(ActuatorBase):
         self.clock.advance(self.period_s)
 
     # ---- settings
-    def _settings(self) -> ServoSettings:
+    def _settings(self) -> ServoConfig:
         return messages.servo_settings(self.twin.board.conf, self.twin.board.config)
 
     def _apply(self, changes: dict[str, Any]) -> None:
@@ -827,23 +827,23 @@ class RealMoteusServoPart(MoteusServoPart):
                                  "command refused, nothing sent")
 
     # ---- settings
-    def _board_servo_settings(self, conf: dict[str, float]) -> ServoSettings:
+    def _board_servo_settings(self, conf: dict[str, float]) -> ServoConfig:
         kv = conf["motor.Kv"]
         # WHY the board's own Kt rule (board.py _update_config): Kt = TORQUE_FACTOR / Kv, the firmware default at Kv 0
         board = SimpleNamespace(torque_constant=fw.TORQUE_FACTOR / kv if kv != 0.0 else fw.DEFAULT_TORQUE_CONSTANT,
                                 rotor_to_output_ratio=conf["motor_position.rotor_to_output_ratio"])
         return messages.servo_settings(conf, board)
 
-    def board_settings(self) -> ServoSettings:
+    def board_settings(self) -> ServoConfig:
         """The board's own settings (``conf get``): its ceilings. A read-only part's ``settings()`` is this."""
 
         return self._board_servo_settings(self._run(self._conf_read(SETTINGS_KEYS)))
 
-    def _settings(self) -> ServoSettings:
+    def _settings(self) -> ServoConfig:
         if self.read_only:
             return self.board_settings()
         # A commanding part's settings are ITS limits, applied to every frame it sends (see configure).
-        return ServoSettings(max_effort=self.max_effort, max_velocity=self.max_velocity,
+        return ServoConfig(max_effort=self.max_effort, max_velocity=self.max_velocity,
                              watchdog_timeout=self.watchdog_timeout)
 
     def configure(self, changes: Any) -> Any:

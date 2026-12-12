@@ -18,7 +18,7 @@ The case's two fields, and why the suite could not derive them (docs/explanation
 - ``change``: the suite's default is half the first positive setting (max_effort 1.4639... N.m); the board stores it
   as a C float, which reads back ~1e-8 off, over the contract's 1e-9. A float32-exact board value reads back exactly:
   ``servo.max_velocity`` 250 rev/s, i.e. 250 x 2 pi rad/s.
-- ``refused``: every ServoSettings field is supported, and the board refuses no value; this outside refuses a
+- ``refused``: every ServoConfig field is supported, and the board refuses no value; this outside refuses a
   ``max_effort`` the board's current sense cannot reach (the board would clamp it silently).
 
 Backends: only ``"twin"``. ``MoteusServoPart`` wraps the firmware twin alone today; the real board's halves are
@@ -39,7 +39,7 @@ from robot_drivers import SERVO  # noqa: E402
 from robot_drivers.driver_rulers import DriverRulers  # noqa: E402
 from robot_drivers.driver_spec import DriverSpec, ignore_step  # noqa: E402
 from robot_drivers.ladder import MessageCodec  # noqa: E402
-from robot_msgs.control import ServoSettings  # noqa: E402
+from robot_msgs.control import ServoConfig  # noqa: E402
 
 from driver_moteus import FirmwareTwin, MoteusConfig, MoteusPidConfig, RigidJointModel, VirtualClock, replay  # noqa: E402
 from driver_moteus.codec import MoteusCodec, standard_samples  # noqa: E402
@@ -105,8 +105,8 @@ SPEC = DriverSpec(
     # WHY the board's command intake: it is where the firmware latches a frame (moteus fw/moteus_controller.cc fills
     # command_), so the deaf twin still answers queries and conf, and only acting on commands is gone.
     mutate_twin=ignore_step("twin.board.command"),
-    change=ServoSettings(max_velocity=250.0 * 2.0 * math.pi),
-    refused=ServoSettings(max_effort=1e6),
+    change=ServoConfig(max_velocity=250.0 * 2.0 * math.pi),
+    refused=ServoConfig(max_effort=1e6),
     inner=moteus_inner_joint,  # inner_contract defaults from SERVO: JOINT_MODEL
     messages=d1_codec(moteus_twin_part),
 )

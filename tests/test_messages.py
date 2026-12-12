@@ -10,7 +10,7 @@ import math
 
 import numpy as np
 import pytest
-from robot_msgs.control import ServoCommand, ServoSettings
+from robot_msgs.control import ServoCommand, ServoConfig
 
 from driver_moteus import MoteusFeedback, firmware_twin
 from driver_moteus import messages
@@ -51,7 +51,7 @@ def test_modes_outside_the_command_set_are_refused():
 
 def test_settings_read_and_write_through_the_board_keys(board):
     settings = messages.servo_settings(board.conf, board.config)
-    assert isinstance(settings, ServoSettings)
+    assert isinstance(settings, ServoConfig)
     writes = messages.settings_writes({"max_velocity": TAU, "watchdog_timeout": 0.2}, board.conf, board.config)
     assert writes == {"servo.max_velocity": 1.0, "servo.default_timeout_s": 0.2}
     with pytest.raises(ValueError, match="senses at most"):

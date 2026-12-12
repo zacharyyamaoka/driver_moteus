@@ -15,14 +15,14 @@ pytest.importorskip("robot_drivers.foc_rulers")
 
 from robot_drivers.foc import FocDriver  # noqa: E402
 from robot_drivers.foc_rulers import FocDriverRulers  # noqa: E402
-from robot_msgs.control import ServoSettings  # noqa: E402
+from robot_msgs.control import ServoConfig  # noqa: E402
 
 from driver_moteus.part import MoteusServoPart  # noqa: E402
 
 
 class TestMoteusServoPartIsAFocDriver(FocDriverRulers):
     # WHY a float32-exact change: the board stores C floats (part.py "Float32"), so only such values read back exactly
-    change = ServoSettings(watchdog_timeout=0.5)
+    change = ServoConfig(watchdog_timeout=0.5)
 
     def make_driver(self, model):
         return MoteusServoPart("hinge", model=model)

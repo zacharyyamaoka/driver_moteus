@@ -12,7 +12,7 @@ world and the model there is a contract between the driver and the physics model
 
 ```mermaid
 flowchart TB
-  caller([your code, like_keras, RobotDx]) -->|"SERVO: the OUTSIDE contract<br/>ServoCommand / ServoState / ServoSettings"| driver["driver_moteus: MoteusServoPart(backend=)"]
+  caller([your code, like_keras, RobotDx]) -->|"SERVO: the OUTSIDE contract<br/>ServoCommand / ServoState / ServoConfig"| driver["driver_moteus: MoteusServoPart(backend=)"]
   driver -->|real| board[(the real moteus board)]
   driver -->|firmware_twin| twin["FirmwareTwin: a copy of the board's software<br/>conf table, modes, faults, position loop"]
   twin -->|"JOINT_MODEL: the INNER contract (robot_models PEP 0011)<br/>JointCommand(effort) / JointState / JointPhysics / reset"| model["the physics model (robot_models)<br/>RigidJointModel | a servo rung | a MuJoCo joint<br/>| a stepped callable | a FreeRunning model"]
@@ -34,7 +34,7 @@ step, and a `FreeRunning` model runs on its own clock while the twin writes the 
   what runs on the board: its config table (`conf get/set` answered as the board does), position loop, trajectory
   limiter, position bounds, current and torque limits, watchdog and fault codes. Its core is pure functions over a
   frozen `FirmwareState` (`firmware_twin.step(state, command, dt) -> (state, reply)`); the class is a thin shell.
-- The contract as data: robot_msgs `ServoCommand` / `ServoState` / `ServoSettings` <-> the board's types
+- The contract as data: robot_msgs `ServoCommand` / `ServoState` / `ServoConfig` <-> the board's types
   (`driver_moteus.messages`), and passive discovery (`MATCHES`, `discover()`: robot_msgs `DeviceAddress`).
 - The RobotDx plugin (`python -m driver_moteus.diagnostics`), with "open tview" behind the port-free gate.
 - `MoteusConfig`, this driver's config type (robotparts PEP 0008 §4).

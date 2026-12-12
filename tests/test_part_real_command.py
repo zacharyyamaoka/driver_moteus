@@ -33,7 +33,7 @@ import pytest
 moteus = pytest.importorskip("moteus")
 
 from robot_models.joint_model import RigidJointModel  # noqa: E402
-from robot_msgs.control import ServoCommand, ServoSettings  # noqa: E402
+from robot_msgs.control import ServoCommand, ServoConfig  # noqa: E402
 
 from driver_moteus import MoteusConfig, MoteusPidConfig, VirtualClock  # noqa: E402
 from driver_moteus import frame_budget  # noqa: E402
@@ -113,7 +113,7 @@ def test_read_only_is_still_the_default_and_refuses_every_motion(monkeypatch):
     with pytest.raises(ValueError, match="read-only"):
         servo.stop()
     with pytest.raises(ValueError, match="read-only"):
-        servo.configure(ServoSettings(max_effort=1.0))
+        servo.configure(ServoConfig(max_effort=1.0))
     servo.close()
     assert_only_reads(board)
     with pytest.raises(ReadOnlyRefusal):
@@ -349,16 +349,16 @@ def test_every_command_await_is_bounded():
 def test_configure_sets_the_parts_limits_and_never_writes_the_boards_config():
     board, clock = board_with_gains(), Clock()
     servo = commanding(board, clock=clock)
-    back = servo.configure(ServoSettings(max_effort=1.5, max_velocity=math.radians(5.0), watchdog_timeout=0.1))
+    back = servo.configure(ServoConfig(max_effort=1.5, max_velocity=math.radians(5.0), watchdog_timeout=0.1))
     assert back.max_effort == 1.5 and back.watchdog_timeout == 0.1
     servo.command(command(START_RAD + 1.0, max_effort=3.0))
     frame = position_frames(board)[-1]
     assert frame[0x025] == pytest.approx(1.5) and frame[0x027] == pytest.approx(0.1)
     assert (frame[0x020] * TAU - START_RAD) == pytest.approx(math.radians(5.0) * PERIOD_S, abs=F32_RAD)
     with pytest.raises(ValueError, match="above the board"):
-        servo.configure(ServoSettings(max_effort=100.0))
+        servo.configure(ServoConfig(max_effort=100.0))
     with pytest.raises(ValueError, match="watchdog"):
-        servo.configure(ServoSettings(watchdog_timeout=1.0))
+        servo.configure(ServoConfig(watchdog_timeout=1.0))
     assert servo.settings().max_effort == 1.5
     assert all(line.startswith((b"conf get ", b"tel stop")) for line in board.console_lines)
     servo.close()

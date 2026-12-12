@@ -136,7 +136,7 @@ Zach's seven decisions (dispatcher brief `driver-pass2-brief.md`, his words quot
   period, viscous decay). `driver_moteus.plant` keeps only the `Plant` protocol and lazily re-exports robot_models'
   names, so `import driver_moteus` still needs the standard library alone (the lifted
   `test_package_imports_with_the_standard_library_alone` is unchanged and green).
-- **Contract as data:** `messages.py`, robot_msgs `ServoCommand` / `ServoState` / `ServoSettings` <-> `MoteusCommand` /
+- **Contract as data:** `messages.py`, robot_msgs `ServoCommand` / `ServoState` / `ServoConfig` <-> `MoteusCommand` /
   `MoteusFeedback` as pure functions, lifted out of `part.py` (which now calls them; behaviour unchanged).
 - **Discovery:** `discovery.MATCHES` / `discover()` over robot_msgs 0.28.0 `DeviceAddress`; sysfs files only.
 - **D2 evidence:** the seven guarded config writes bam_rack_twin recorded on 2026-11-15/16

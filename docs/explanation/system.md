@@ -3,7 +3,7 @@
 <!-- --8<-- [start:diagram] -->
 ```mermaid
 flowchart TB
-  caller([your code, like_keras, RobotDx]) -->|"SERVO, the OUTSIDE contract<br/>ServoCommand / ServoState / ServoSettings"| servopart["MoteusServoPart / Servo(config, can_id, backend=)"]
+  caller([your code, like_keras, RobotDx]) -->|"SERVO, the OUTSIDE contract<br/>ServoCommand / ServoState / ServoConfig"| servopart["MoteusServoPart / Servo(config, can_id, backend=)"]
   part[(robotparts part.py<br/>driver_config)] -.->|MoteusConfig| servopart
   servopart -->|backend=real| real[RealMoteusServoPart / MoteusServo<br/>caps, clamp before the wire, guard transport]
   real -->|moteus SDK 1.0.0, frame budget| board_real[(moteus board on CAN-FD)]

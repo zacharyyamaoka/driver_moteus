@@ -34,7 +34,7 @@ for = "the firmware twin's models (joint_model, the servo rungs, the shared MuJo
 name = "robot-msgs"
 url = "https://github.com/zacharyyamaoka/robot_msgs"
 kind = "ours"
-for = "the contract's data types: ServoCommand / ServoState / ServoSettings, DeviceAddress for discovery, JointPhysics for the joint model"
+for = "the contract's data types: ServoCommand / ServoState / ServoConfig, DeviceAddress for discovery, JointPhysics for the joint model"
 
 [[built_on]]
 name = "robot-drivers"

@@ -72,7 +72,7 @@ A longer walk-through, with the fault register: [`examples/plot_01_twin_quicksta
 |---|---|---|
 | [moteus](https://github.com/mjbots/moteus) | stock | talking to a real board (the vendor SDK, pinned at 1.0.0); the twin ports its firmware e158ce7 |
 | [robot-models-lib](https://github.com/zacharyyamaoka/robot_models) | ours | the firmware twin's models (joint_model, the servo rungs, the shared MuJoCo world, a stepped or free-running joint_model signature) behind the inner JOINT_MODEL contract, the Servo outside, its conformance suite and the shared driver rulers |
-| [robot-msgs](https://github.com/zacharyyamaoka/robot_msgs) | ours | the contract's data types: ServoCommand / ServoState / ServoSettings, DeviceAddress for discovery, JointPhysics for the joint model |
+| [robot-msgs](https://github.com/zacharyyamaoka/robot_msgs) | ours | the contract's data types: ServoCommand / ServoState / ServoConfig, DeviceAddress for discovery, JointPhysics for the joint model |
 | [robot-drivers](https://github.com/zacharyyamaoka/robot_drivers) | ours | the servo outside contract, its conformance suite and the D-ladder; robot_drivers.foc, the FOC driver slot |
 | [robot-components](https://github.com/zacharyyamaoka/robot_components) | ours | the D3 like_keras component over this driver (dev only: tests and gallery) |
 | [like-keras](https://github.com/zacharyyamaoka/like_keras) | ours | running the D3 component and the two-joint arm (dev only: tests and gallery) |

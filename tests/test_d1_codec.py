@@ -14,7 +14,7 @@ from collections.abc import Mapping
 
 import numpy as np
 import pytest
-from robot_msgs.control import ServoCommand, ServoSettings, ServoState
+from robot_msgs.control import ServoCommand, ServoConfig, ServoState
 from robot_msgs.std import Header
 
 from driver_moteus import firmware_twin, messages
@@ -126,7 +126,7 @@ def random_states(count=50, seed=11):
 
 def test_the_ladder_samples_cover_the_servo_messages_and_round_trip(codec):
     samples = standard_samples(codec)
-    assert {type(sample) for sample in samples} == {ServoCommand, ServoState, ServoSettings}
+    assert {type(sample) for sample in samples} == {ServoCommand, ServoState, ServoConfig}
     for sample in samples:
         assert same_message(sample, round_trip(codec, sample)), sample
 
@@ -151,10 +151,10 @@ def test_states_with_unmeasured_fields_round_trip_as_none(codec):
 def test_settings_round_trip_whole_and_partial(codec, sensable_nm):
     rng = np.random.default_rng(3)
     for _ in range(50):
-        settings = ServoSettings(max_effort=float(rng.uniform(0.01, sensable_nm)),
+        settings = ServoConfig(max_effort=float(rng.uniform(0.01, sensable_nm)),
                                  max_velocity=float(rng.uniform(0.1, 400.0)), watchdog_timeout=float(rng.uniform(0.01, 5)))
         assert same_message(settings, round_trip(codec, settings))
-    for partial in (ServoSettings(max_velocity=3.0), ServoSettings(watchdog_timeout=0.5), ServoSettings()):
+    for partial in (ServoConfig(max_velocity=3.0), ServoConfig(watchdog_timeout=0.5), ServoConfig()):
         assert same_message(partial, round_trip(codec, partial)), partial
 
 
@@ -216,9 +216,9 @@ def test_the_vendor_side_is_in_the_moteus_librarys_units(codec, board):
     assert registers[POSITION] == pytest.approx(-0.25) and registers[VELOCITY] == pytest.approx(2.0)
     assert registers[TORQUE] == 1.5
 
-    conf = codec.to_vendor(ServoSettings(max_velocity=10 * TAU, watchdog_timeout=0.1))
+    conf = codec.to_vendor(ServoConfig(max_velocity=10 * TAU, watchdog_timeout=0.1))
     assert conf == pytest.approx({"servo.max_velocity": 10.0, "servo.default_timeout_s": 0.1})  # rev/s, s
-    current = codec.to_vendor(ServoSettings(max_effort=1.0))["servo.max_current_A"]
+    current = codec.to_vendor(ServoConfig(max_effort=1.0))["servo.max_current_A"]
     assert current == pytest.approx(1.0 / messages.torque_per_amp(board.config))  # A
 
 
@@ -240,10 +240,10 @@ def test_commands_outside_the_boards_range_are_refused(codec, bad):
 
 def test_efforts_just_over_the_sense_are_refused_and_just_under_pass(codec, sensable_nm):
     over, under = sensable_nm * 1.001, sensable_nm * 0.999
-    codec.to_vendor(ServoSettings(max_effort=under))
+    codec.to_vendor(ServoConfig(max_effort=under))
     codec.to_vendor(ServoCommand(name=("j1",), position=[0.0], max_effort=[under]))
     with pytest.raises(ValueError, match="senses at most"):
-        codec.to_vendor(ServoSettings(max_effort=over))
+        codec.to_vendor(ServoConfig(max_effort=over))
     with pytest.raises(ValueError, match="senses at most"):
         codec.to_vendor(ServoCommand(name=("j1",), position=[0.0], max_effort=[over]))
 
@@ -262,7 +262,7 @@ def test_states_no_reply_could_carry_are_refused(codec, bad):
     ({99: (MAKE_STOP, {})}, ServoCommand),
     ({11: ("make_brake", {})}, ServoCommand),
     ({11: ("make_position", {"position": 0.0, "kp_scale": -1.0})}, ServoCommand),
-    ({"servo.pwm_rate_hz": 30000.0}, ServoSettings),
+    ({"servo.pwm_rate_hz": 30000.0}, ServoConfig),
 ], ids=["unknown-can-id", "unknown-call", "negative-scale", "not-a-settings-key"])
 def test_vendor_data_with_no_robot_msgs_meaning_is_refused(codec, vendor, kind):
     with pytest.raises(ValueError):

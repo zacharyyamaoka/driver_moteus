@@ -6,7 +6,7 @@
     moteus_command = to_moteus_command(ServoCommand(name=("hinge",), position=np.array([0.1])), board_config)
     state = to_servo_state("hinge", feedback, seq=1, stamp=0.01)
 
-The types a servo driver accepts and produces are robot_msgs' (``ServoCommand``, ``ServoState``, ``ServoSettings``:
+The types a servo driver accepts and produces are robot_msgs' (``ServoCommand``, ``ServoState``, ``ServoConfig``:
 robot_models' ``SERVO`` contract), never redefined here; the board's are this package's frozen ``MoteusCommand`` /
 ``MoteusFeedback`` and the firmware's ``ServoConfig``. Every function here is pure (Zach, 2026-12-10: "the contract
 than is just like the data types that the driver needs to accept and produce"). ``part.MoteusServoPart`` and the
@@ -23,7 +23,7 @@ Where the shapes do not line up on their own (docs/explanation/robot-models.md):
   the total output", moteus ``fw/error.h``) beside real faults. ``fault`` carries only real faults (robot_msgs: any
   nonzero fault ends a sequence); a limit goes to ``header.meta`` as ``limit_code`` (``"102"``) and ``limit``
   (``"kLimitMaxTorque"``), and ``from_servo_state`` puts it back in the register.
-- ``ServoSettings.max_effort`` is ``servo.max_current_A`` x Kt / ``rotor_to_output_ratio``; ``max_velocity`` is
+- ``ServoConfig.max_effort`` is ``servo.max_current_A`` x Kt / ``rotor_to_output_ratio``; ``max_velocity`` is
   ``servo.max_velocity`` (rev/s) in rad/s; ``watchdog_timeout`` is ``servo.default_timeout_s``.
 """
 
@@ -34,7 +34,7 @@ from collections.abc import Mapping
 from typing import Any
 
 import numpy as np
-from robot_msgs.control import ServoCommand, ServoSettings, ServoState
+from robot_msgs.control import ServoCommand, ServoConfig, ServoState
 from robot_msgs.std import Header
 
 from . import firmware as fw
@@ -151,10 +151,10 @@ def torque_per_amp(board: fw.ServoConfig) -> float:
     return board.torque_constant / board.rotor_to_output_ratio
 
 
-def servo_settings(conf: Mapping[str, float], board: fw.ServoConfig) -> ServoSettings:
-    """``ServoSettings`` from the board's config values (``conf get``) and its derived ``ServoConfig``."""
+def servo_settings(conf: Mapping[str, float], board: fw.ServoConfig) -> ServoConfig:
+    """``ServoConfig`` from the board's config values (``conf get``) and its derived ``ServoConfig``."""
 
-    return ServoSettings(max_effort=float(conf["servo.max_current_A"]) * torque_per_amp(board),
+    return ServoConfig(max_effort=float(conf["servo.max_current_A"]) * torque_per_amp(board),
                          max_velocity=float(conf["servo.max_velocity"]) * TAU,
                          watchdog_timeout=float(conf["servo.default_timeout_s"]))
 
@@ -182,7 +182,7 @@ def settings_writes(changes: Mapping[str, float], conf: Mapping[str, float], boa
         elif name == "watchdog_timeout":
             writes["servo.default_timeout_s"] = value
         else:
-            raise KeyError(f"{name!r} is not a ServoSettings field")
+            raise KeyError(f"{name!r} is not a ServoConfig field")
     return writes
 
 

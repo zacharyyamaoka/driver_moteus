@@ -108,7 +108,7 @@ def test_describe_declares_the_servo_contract_and_its_page_as_contract_page_0():
                         "field": "name", "to": "joint"}
     motion = next(panel for panel in state if panel["title"] == "Motion")
     assert motion["kind"] == "plot" and {"path": "position", "unit": "rad", "label": "position"} in motion["fields"]
-    # Command and Settings name no fields: each lists its contract type's fields (generated from ServoCommand / ServoSettings)
+    # Command and Settings name no fields: each lists its contract type's fields (generated from ServoCommand / ServoConfig)
     command = page["sections"][1]["panels"][0]
     assert command["kind"] == "command_form" and command["generated"] is True
     rows = {row["path"]: row for row in command["fields"]}

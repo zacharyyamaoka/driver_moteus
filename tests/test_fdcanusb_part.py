@@ -16,7 +16,7 @@ pytest.importorskip("robot_drivers.can_bus", reason="needs robot_models with the
 
 from robot_drivers.can_bus import CAN_BUS  # noqa: E402
 from robot_drivers.conformance import Case, checks, run_case  # noqa: E402
-from robot_msgs.control import CanBusSettings, CanBusStatus, Usb, address_key  # noqa: E402
+from robot_msgs.control import CanBusConfig, CanBusStatus, Usb, address_key  # noqa: E402
 
 from driver_moteus.fdcanusb_part import (  # noqa: E402
     FdcanusbPart,
@@ -26,7 +26,7 @@ from driver_moteus.fdcanusb_part import (  # noqa: E402
 )
 
 SERIAL = "272813EF"
-REFUSED = CanBusSettings(nominal_bitrate=2e6)
+REFUSED = CanBusConfig(nominal_bitrate=2e6)
 # What a sensor that identifies itself by address cannot do: no command, no camera_info, no zero offset.
 NOT_APPLICABLE = {"command", "camera_info", "encoder_zero"}
 
@@ -77,8 +77,8 @@ def test_reset_is_conf_load_and_brings_a_bus_off_adapter_back() -> None:
 def test_settings_are_conf_gets_and_configure_is_conf_set() -> None:
     twin = FdcanusbTwin(SERIAL)
     part = FdcanusbPart.twin(serial=SERIAL, twin=twin)
-    assert part.settings() == CanBusSettings(nominal_bitrate=1e6, data_bitrate=5e6, fd=True, termination=True)
-    back = part.configure(CanBusSettings(nominal_bitrate=5e5, termination=False))
+    assert part.settings() == CanBusConfig(nominal_bitrate=1e6, data_bitrate=5e6, fd=True, termination=True)
+    back = part.configure(CanBusConfig(nominal_bitrate=5e5, termination=False))
     assert back.nominal_bitrate == 5e5 and back.termination is False
     assert twin.live["can.bitrate"] == "500000" and twin.live["can.termination"] == "0"
     assert part.read().nominal_bitrate == 5e5
@@ -89,7 +89,7 @@ def test_a_key_the_firmware_lacks_reads_as_unsupported_and_is_refused() -> None:
     part = FdcanusbPart.twin(serial=SERIAL, twin=twin)
     assert part.settings().termination is None
     with pytest.raises(ValueError, match="termination"):
-        part.configure(CanBusSettings(termination=True))
+        part.configure(CanBusConfig(termination=True))
 
 
 # The CAN keys the real fdcanusb 272813EF's firmware listed for `conf enumerate` on 2026-12-10 (read only, bam_ws
@@ -102,15 +102,15 @@ REAL_FIRMWARE_CONF = {"can.bitrate": "1000000", "can.fd_bitrate": "5000000", "ca
 def test_every_mapped_key_is_one_the_real_firmware_knows() -> None:
     twin = FdcanusbTwin(SERIAL, conf=REAL_FIRMWARE_CONF)
     part = FdcanusbPart.twin(serial=SERIAL, twin=twin)
-    assert part.settings() == CanBusSettings(nominal_bitrate=1e6, data_bitrate=5e6, fd=True, termination=True)
+    assert part.settings() == CanBusConfig(nominal_bitrate=1e6, data_bitrate=5e6, fd=True, termination=True)
     assert part.read().data_bitrate == 5e6
-    back = part.configure(CanBusSettings(data_bitrate=2e6))
+    back = part.configure(CanBusConfig(data_bitrate=2e6))
     assert back.data_bitrate == 2e6 and twin.live["can.fd_bitrate"] == "2000000"
 
 
 def test_a_classic_bus_reports_no_data_bitrate() -> None:
     part = FdcanusbPart.twin(serial=SERIAL)
-    part.configure(CanBusSettings(fd=False))
+    part.configure(CanBusConfig(fd=False))
     assert part.read().data_bitrate is None
 
 
@@ -118,12 +118,12 @@ def test_a_classic_bus_reports_no_data_bitrate() -> None:
     ({"nominal_bitrate": 2e6}, "1 Mbit/s"), ({"data_bitrate": 5e5}, "slower"),
 ])
 def test_what_no_bus_can_run_is_refused_before_anything_is_sent(changes, said) -> None:
-    current = CanBusSettings(nominal_bitrate=1e6, data_bitrate=5e6, fd=True, termination=True)
+    current = CanBusConfig(nominal_bitrate=1e6, data_bitrate=5e6, fd=True, termination=True)
     assert said in refusal(current, changes)
     twin = FdcanusbTwin(SERIAL)
     part = FdcanusbPart.twin(serial=SERIAL, twin=twin)
     with pytest.raises(ValueError, match=said):
-        part.configure(CanBusSettings(**changes))
+        part.configure(CanBusConfig(**changes))
     assert not any(command.startswith("conf set") for command in twin.written)
 
 

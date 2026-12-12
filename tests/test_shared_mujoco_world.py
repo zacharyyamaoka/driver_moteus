@@ -30,7 +30,7 @@ from robot_drivers.conformance import Case, check_reset  # noqa: E402
 from robot_models.joint_model import RigidJointModel  # noqa: E402
 from robot_models.mujoco_world import MujocoWorld, TickError  # noqa: E402
 
-from robot_msgs.control import ServoCommand, ServoSettings  # noqa: E402
+from robot_msgs.control import ServoCommand, ServoConfig  # noqa: E402
 
 from driver_moteus import FirmwareTwin, MoteusCommand, MoteusConfig, MoteusPidConfig, VirtualClock  # noqa: E402
 from driver_moteus.part import MoteusServoPart  # noqa: E402
@@ -196,4 +196,4 @@ def test_a_part_on_a_shared_world_joint_passes_robot_models_conformance_reset_ch
         return shoulder
 
     check_reset(Case("moteus twin on a shared MuJoCo world", SERVO, make,
-                     change=ServoSettings(max_velocity=250.0 * 2.0 * math.pi)))
+                     change=ServoConfig(max_velocity=250.0 * 2.0 * math.pi)))

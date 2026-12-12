@@ -1621,7 +1621,7 @@ CONFIG_KEYS = (
     ConfigKey("temperature_margin", "servo.temperature_margin", "K", "any", optional=True),
     ConfigKey("fault_temperature", "servo.fault_temperature", "Cel", "any"),
     # WHY these two (io-diagnostics lane fivebar-wire, 2026-12-10): with max_current_A, default_timeout_s and the ratio they make
-    # the board's robot_msgs ServoSettings (servo_settings_of), which RobotDx's Settings form shows as values, not only types.
+    # the board's robot_msgs ServoConfig (servo_settings_of), which RobotDx's Settings form shows as values, not only types.
     # WHY optional: only the Settings form uses them, so a board that does not answer them loses those two settings, never its
     # config verdict.
     ConfigKey("max_velocity", "servo.max_velocity", "{rev}/s", "any", optional=True),
@@ -3338,7 +3338,7 @@ def servo_readings(
                   "stamp": common["stamp"], "expected_period_s": common.get("expected_period_s"), "source": SOURCE,
                   "value": value}
         # WHY sources (io-diagnostics record 0.2 addendum, Reading.sources): the page's Settings form reads its "settings"
-        # source; without it the form listed the ServoSettings fields with their types and no value
+        # source; without it the form listed the ServoConfig fields with their types and no value
         sources = {}
         if board.config_state in ("read", "partial"):
             sources["settings"] = servo_settings_of(board.config)
@@ -3355,7 +3355,7 @@ def servo_readings(
 
 
 def servo_settings_of(config: Mapping[str, Any]) -> dict[str, float | None]:
-    """The board's robot_msgs ``ServoSettings`` (without its header) from the config values this run read, as plain JSON:
+    """The board's robot_msgs ``ServoConfig`` (without its header) from the config values this run read, as plain JSON:
     ``max_effort`` N.m = ``servo.max_current_A`` x Kt / ``rotor_to_output_ratio`` (Kt = the firmware's TORQUE_FACTOR / Kv, its
     default at Kv 0), ``max_velocity`` rad/s = ``servo.max_velocity`` (output rev/s) x 2 pi, ``watchdog_timeout`` s =
     ``servo.default_timeout_s``: the rules of ``messages.servo_settings`` and ``part.Servo.board_settings``. A setting whose key
@@ -3621,7 +3621,7 @@ def can_bus_reading(root: str, adapter: Adapter, findings: BusFindings, common: 
 
     if findings.can_status is None:
         return []
-    from robot_msgs.control import CanBusSettings, Usb  # noqa: PLC0415
+    from robot_msgs.control import CanBusConfig, Usb  # noqa: PLC0415
     from robot_msgs.std import Header  # noqa: PLC0415
 
     from .fdcanusb_part import status_from_flags  # noqa: PLC0415 - fdcanusb_part imports this module; lazy breaks the cycle
@@ -3631,7 +3631,7 @@ def can_bus_reading(root: str, adapter: Adapter, findings: BusFindings, common: 
 
     address = Usb(hex_id("idVendor", FDCANUSB_USB_ID[0]), hex_id("idProduct", FDCANUSB_USB_ID[1]), serial=adapter.serial,
                   port_path=adapter.usb_port)
-    unread = CanBusSettings(header=Header(stamp=common["stamp"]))  # WHY all None: diagnose sends no `conf get can.*`
+    unread = CanBusConfig(header=Header(stamp=common["stamp"]))  # WHY all None: diagnose sends no `conf get can.*`
     state = status_from_flags(findings.can_status, unread, adapter=address, name=adapter.name, stamp=common["stamp"])
     record = {"schema": SCHEMA, "record": "reading", "path": root, "page": CAN_BUS_PAGE_KEY, "stamp": common["stamp"],
               "expected_period_s": common.get("expected_period_s"), "source": SOURCE, "value": _json_number(state)}

@@ -3,7 +3,7 @@
     from driver_moteus.fdcanusb_part import FdcanusbPart
     bus = FdcanusbPart.twin("fdcanusb", serial="272813EF")   # the adapter's text line, simulated
     bus.read()            # robot_msgs CanBusStatus: state from `can status`, bitrates, the adapter's Usb address
-    bus.settings()        # robot_msgs CanBusSettings, from `conf get can.*`
+    bus.settings()        # robot_msgs CanBusConfig, from `conf get can.*`
     bus.run("identify")   # which adapter: serial, by-id port, address key; nothing goes on the bus
 
     real = FdcanusbPart("fdcanusb", serial="272813EF")         # opens its by-id port only when asked something
@@ -36,7 +36,7 @@ from typing import Any
 
 from robot_drivers import can_bus as _can_bus
 from robot_models.interfaces.base import PartBase
-from robot_msgs.control import CanBusSettings, CanBusStatus, DeviceAddress, Usb, address_key
+from robot_msgs.control import CanBusConfig, CanBusStatus, DeviceAddress, Usb, address_key
 from robot_msgs.std import Header
 
 from .diagnostics import _open_pyserial, parse_can_status, read_can_status
@@ -44,7 +44,7 @@ from .discovery import discover
 from .fdcanusb_path import by_id_path
 
 # WHY a table: the fdcanusb's persistent-config keys (mjbots fdcanusb reference, `conf enumerate`), each mapped to one
-# CanBusSettings field. A key the firmware lacks answers ERR and reads as None, so a wrong guess here shows up as
+# CanBusConfig field. A key the firmware lacks answers ERR and reads as None, so a wrong guess here shows up as
 # "unsupported", never as a wrong value.
 # WHY can.fd_bitrate (2026-12-10): the real fdcanusb 272813EF's `conf enumerate` lists can.fd_bitrate (5000000) and answers
 # ERR to can.data_bitrate, the name first guessed here; the other three keys were confirmed on the same read.
@@ -76,7 +76,7 @@ def bus_state_from_flags(flags: Mapping[str, int]) -> str:
     return "active"
 
 
-def status_from_flags(flags: Mapping[str, int], settings: CanBusSettings, *, adapter: DeviceAddress | None,
+def status_from_flags(flags: Mapping[str, int], settings: CanBusConfig, *, adapter: DeviceAddress | None,
                       name: str, stamp: float) -> CanBusStatus:
     """One ``can status`` reading as a CanBusStatus; bitrates from `settings` (None data bitrate on a classic bus)."""
     extra = {key: str(value) for key, value in sorted(flags.items()) if key not in STATUS_FLAGS}
@@ -85,8 +85,8 @@ def status_from_flags(flags: Mapping[str, int], settings: CanBusSettings, *, ada
                         header=Header(stamp=stamp, frame_id=name, meta=extra))
 
 
-def settings_from_conf(values: Mapping[str, str | None]) -> CanBusSettings:
-    """``conf get`` answers by field (None = the key is unknown to this firmware) -> CanBusSettings."""
+def settings_from_conf(values: Mapping[str, str | None]) -> CanBusConfig:
+    """``conf get`` answers by field (None = the key is unknown to this firmware) -> CanBusConfig."""
     out: dict[str, Any] = {}
     for field, text in values.items():
         if text is None:
@@ -95,15 +95,15 @@ def settings_from_conf(values: Mapping[str, str | None]) -> CanBusSettings:
             out[field] = int(float(text)) != 0
         else:
             out[field] = float(text)
-    return CanBusSettings(**out)
+    return CanBusConfig(**out)
 
 
 def conf_text(field: str, value: Any) -> str:
-    """A CanBusSettings value as the ``conf set`` argument the adapter stores."""
+    """A CanBusConfig value as the ``conf set`` argument the adapter stores."""
     return str(int(bool(value))) if field in SWITCHES else str(int(round(float(value))))
 
 
-def refusal(current: CanBusSettings, changes: Mapping[str, Any]) -> str | None:
+def refusal(current: CanBusConfig, changes: Mapping[str, Any]) -> str | None:
     """Why `changes` cannot run on a bus, or None."""
     nominal = changes.get("nominal_bitrate", current.nominal_bitrate)
     data = changes.get("data_bitrate", current.data_bitrate)
@@ -145,7 +145,7 @@ def exchange(port: str, open_serial: Callable[[str], Any], command: str, *, dead
 
 
 class FdcanusbPart(PartBase):
-    settings_type = CanBusSettings
+    settings_type = CanBusConfig
     UTILITIES = _can_bus.UTILITIES
 
     def __init__(self, name: str = "fdcanusb", *, serial: str, port: str | None = None,
@@ -158,7 +158,7 @@ class FdcanusbPart(PartBase):
         self.simulated = bool(simulated)
         self._open_serial = open_serial if open_serial is not None else _open_pyserial
         self._clock = clock
-        self._cached: CanBusSettings | None = None
+        self._cached: CanBusConfig | None = None
 
     @classmethod
     def twin(cls, name: str = "fdcanusb", *, serial: str = "272813EF", twin: FdcanusbTwin | None = None,
@@ -180,7 +180,7 @@ class FdcanusbPart(PartBase):
         return status_from_flags(flags, settings, adapter=self.adapter, name=self.name, stamp=self._clock())
 
     # ---- settings
-    def _settings(self) -> CanBusSettings:
+    def _settings(self) -> CanBusConfig:
         answers: dict[str, str | None] = {}
         for field, key in CONF_KEYS.items():
             try:

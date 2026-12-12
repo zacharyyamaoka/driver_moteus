@@ -27,11 +27,11 @@ requires-python = ">=3.12"
 # robot_models main without robot_drivers. robot-drivers no longer pulls robot-components (its extra `component`, e6033e2).
 # WHY robot-msgs >= 0.36.0 + robot-models-lib >= 0.12.0 (2026-12-11, robot_models PEP 0015 step 3): the twin can push
 # q-axis current (JointCommand mode "current") into a servo_model_from_parts model (firmware_twin servo_model=).
-dependencies = ["moteus==1.0.0", "robot-msgs>=0.36.0", "robot-models-lib>=0.12.0", "robot-drivers>=0.1.0"]
+dependencies = ["moteus==1.0.0", "robot-msgs>=0.37.0", "robot-models-lib>=0.12.0", "robot-drivers>=0.1.0"]
 
 [project.optional-dependencies]
 # Kept so `driver-moteus[robot-models]` still resolves; both are now required dependencies.
-robot-models = ["robot-models-lib>=0.12.0", "robot-msgs>=0.36.0"]
+robot-models = ["robot-models-lib>=0.12.0", "robot-msgs>=0.37.0"]
 # A shared MuJoCo world under several firmware twins (robot_models.mujoco_world; tests/test_shared_mujoco_world.py).
 # WHY an extra, never a dependency: the twin needs only a JointModel; mujoco is one backend of the model.
 # WHY no mujoco pin of its own (2026-12-10): the pin to 3.11.0 worked around robot_models 0.6.0 refusing every hinge on
@@ -57,7 +57,7 @@ moteus-net = "driver_moteus.cli:main"
 # like_keras' `robot` extra).
 # WHY one group again (2026-12-11): robot_components, robot_drivers and robot_state_machine went public, so CI installs
 # all of dev and needs no read token (the dev-public split and DEPS_READ_TOKEN are gone).
-dev = ["pytest>=8", "robot-models-lib[mujoco]>=0.12.0", "mujoco>=3.11", "robot-msgs>=0.36.0", "like-keras[wire]",
+dev = ["pytest>=8", "robot-models-lib[mujoco]>=0.12.0", "mujoco>=3.11", "robot-msgs>=0.37.0", "like-keras[wire]",
        "robot-components"]  # mujoco named: see the sim extra's WHY
 # WHY pinned majors: every package's site must look the same; bump them here in the template, then `copier update`.
 docs = [
@@ -77,7 +77,7 @@ docs = [
 # WHY the like-keras, robot-diagnostics and robot-state-machine overrides too: robot_components' own sources are local
 # paths (/home/bam/...) that CI does not have; one git rev each for the whole graph, like-keras the same rev as below.
 # robot-drivers is only in robot_components' dev group, which a dependency never installs.
-override-dependencies = ["robot-msgs @ git+https://github.com/zacharyyamaoka/robot_msgs@7d4cbed",
+override-dependencies = ["robot-msgs @ git+https://github.com/zacharyyamaoka/robot_msgs@016b315",
                          "like-keras @ git+https://github.com/zacharyyamaoka/like_keras@7f7c62a",
                          "robot-diagnostics @ git+https://github.com/zacharyyamaoka/robot_diagnostics@ab262db",
                          "robot-state-machine @ git+https://github.com/zacharyyamaoka/robot_state_machine@499fcad",
@@ -88,7 +88,7 @@ override-dependencies = ["robot-msgs @ git+https://github.com/zacharyyamaoka/rob
 [tool.uv.sources]
 robot-models-lib = { git = "https://github.com/zacharyyamaoka/robot_models", rev = "d416fe5" }  # WHY git: as above (0.12.1: from_part reads a part's own parameter_mapping, for MoteusConfig.from_part and examples/plot_05, plot_06; 0.12.0: with_drive + drivetrain + servo_model_from_parts)
 robot-drivers = { git = "https://github.com/zacharyyamaoka/robot_drivers", rev = "75eb070" }  # same WHY git; 75eb070: robot_drivers.foc (the FOC driver slot + ruler, its PEP 0004)
-robot-msgs = { git = "https://github.com/zacharyyamaoka/robot_msgs", rev = "7d4cbed" }  # WHY git, not the local path: CI (docs workflow) has no /home/bam; bump rev with robot_msgs
+robot-msgs = { git = "https://github.com/zacharyyamaoka/robot_msgs", rev = "016b315" }  # WHY git, not the local path: CI (docs workflow) has no /home/bam; bump rev with robot_msgs
 like-keras = { git = "https://github.com/zacharyyamaoka/like_keras", rev = "7f7c62a" }  # dev only (D3); same WHY git
 robot-components = { git = "https://github.com/zacharyyamaoka/robot_components", rev = "1d95baa" }  # dev only (D3); same WHY git
 

@@ -7,7 +7,7 @@ fdcanusb's own text-line twin (FdcanusbTwin: its ``can status`` flags and ``conf
 What must show:
 
 - after one update the twin's CanBusStatus is on `current_state` (active, 1 / 5 Mbit/s, the adapter's Usb address),
-  its CanBusSettings on `current_config`, `diagnostics.level == "ok"`, and the twin heard only queries (read-only);
+  its CanBusConfig on `current_config`, `diagnostics.level == "ok"`, and the twin heard only queries (read-only);
 - in a Deployment the bus reads active with ok diagnostics until the twin's adapter reports ``busoff``; then
   current_state says ``bus_off`` and the diagnostics turn to error;
 - robot_drivers' D3 ruler (`check_component`) puts it in CanBusComponent and passes (skips without robot_drivers; the
@@ -31,7 +31,7 @@ lk = pytest.importorskip("like_keras")
 rc = pytest.importorskip("robot_components")
 pytest.importorskip("robot_drivers.can_bus", reason="needs robot_models with the can_bus contract")
 
-from robot_msgs.control import CanBusSettings, CanBusStatus, Usb  # noqa: E402
+from robot_msgs.control import CanBusConfig, CanBusStatus, Usb  # noqa: E402
 from robot_msgs.std import DiagnosticRecord  # noqa: E402
 
 from driver_moteus.fdcanusb_part import FdcanusbPart, FdcanusbTwin  # noqa: E402
@@ -49,7 +49,7 @@ def test_one_update_puts_the_bus_status_on_current_state_with_ok_diagnostics():
     assert isinstance(state, CanBusStatus) and state.state == "active"
     assert (state.nominal_bitrate, state.data_bitrate) == (1e6, 5e6)
     assert state.adapter == Usb(0x1209, 0x2323, serial=SERIAL, port_path="7-1")
-    assert isinstance(out.current_config, CanBusSettings)
+    assert isinstance(out.current_config, CanBusConfig)
     assert (out.current_config.fd, out.current_config.termination) == (True, True)
     assert out.diagnostics is not None and out.diagnostics.level == "ok", out.diagnostics
     # read-only: the adapter was only asked, never told (no conf set, no conf load)

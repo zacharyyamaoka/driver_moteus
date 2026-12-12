@@ -3,7 +3,7 @@
 - a motor row read "motor aifitlab-8541438771336": it now reads as the part robotparts names ("SteadyWin GIM4305-10 motor"),
   its robotparts id still in ``identity.model_id``;
 - the servo page's Settings form showed only field types: each board's reading now carries ``sources.settings``, the
-  robot_msgs ``ServoSettings`` its config values make (max_effort N.m, max_velocity rad/s, watchdog_timeout s).
+  robot_msgs ``ServoConfig`` its config values make (max_effort N.m, max_velocity rad/s, watchdog_timeout s).
 
 Fake bus of tests/test_diagnostics_plugin.py: no test opens a real port.
 

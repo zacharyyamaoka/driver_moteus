@@ -12,7 +12,7 @@ It fits without contortion, with two things the suite could not derive on its ow
 | | What the suite does by default | Why that does not fit a moteus | What the case names |
 |---|---|---|---|
 | `change` | half of the first positive setting (`max_effort` 1.4639… N.m) | the board stores config as C floats, so the value reads back ~1e-8 off; the contract's read-back tolerance is 1e-9 | `max_velocity` = 250 rev/s x 2 pi (float32-exact on the board) |
-| `refused` | set an unsupported field | every `ServoSettings` field is supported, and the board refuses **no value** (mjlib parses any text) | `max_effort` = 1e6 N.m, which this outside refuses because the board could not sense the current (it would clamp silently) |
+| `refused` | set an unsupported field | every `ServoConfig` field is supported, and the board refuses **no value** (mjlib parses any text) | `max_effort` = 1e6 N.m, which this outside refuses because the board could not sense the current (it would clamp silently) |
 
 Four mapping choices, in `messages.py` (the parts call it):
 

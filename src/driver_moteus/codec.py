@@ -8,7 +8,7 @@
     vendor = codec.to_vendor(command)                  # {11: ("make_position", {"position": 0.0637, ...})}
     assert same(codec.from_vendor(vendor, ServoCommand), command)
 
-The robot_msgs side is ``robot_models``' SERVO contract (``ServoCommand``, ``ServoState``, ``ServoSettings``), SI. The
+The robot_msgs side is ``robot_models``' SERVO contract (``ServoCommand``, ``ServoState``, ``ServoConfig``), SI. The
 vendor side is plain data, in the library's own units, addressed by CAN id (the joint name -> CAN id map is the codec's
 one deployment fact):
 
@@ -16,7 +16,7 @@ one deployment fact):
   rev, rev/s, N.m, kp/kd scales) or ``{can_id: ("make_stop", {})}`` for a stop or a limp row.
 - ``ServoState`` -> ``{can_id: {register: value}}``, as ``moteus.Result.values`` holds a query reply (register numbers:
   1 POSITION rev, 2 VELOCITY rev/s, 3 TORQUE N.m, 13 VOLTAGE V, 14 TEMPERATURE C, 15 FAULT).
-- ``ServoSettings`` -> ``{conf key: value}``, the ``conf set`` lines (``servo.max_current_A`` A, ``servo.max_velocity``
+- ``ServoConfig`` -> ``{conf key: value}``, the ``conf set`` lines (``servo.max_current_A`` A, ``servo.max_velocity``
   rev/s, ``servo.default_timeout_s`` s).
 
 Every function is pure: the board's gains and current sense are passed in as data (``for_board`` snapshots them once).
@@ -51,7 +51,7 @@ from types import MappingProxyType, SimpleNamespace
 from typing import Any
 
 import numpy as np
-from robot_msgs.control import ServoCommand, ServoSettings, ServoState
+from robot_msgs.control import ServoCommand, ServoConfig, ServoState
 from robot_msgs.std import Header
 
 from . import firmware as fw
@@ -65,7 +65,7 @@ MAKE_STOP = "make_stop"
 # moteus ``Register`` numbers (moteus fw/register.h; the library's ``moteus.Register``), as hardware._register_value.
 POSITION, VELOCITY, TORQUE, VOLTAGE, TEMPERATURE, FAULT = 1, 2, 3, 13, 14, 15
 
-# ServoSettings field -> the conf key its value is written to (messages.settings_writes' keys).
+# ServoConfig field -> the conf key its value is written to (messages.settings_writes' keys).
 SETTINGS_KEYS = {"max_effort": "servo.max_current_A", "max_velocity": "servo.max_velocity",
                  "watchdog_timeout": "servo.default_timeout_s"}
 # The board's conf values the conversions read: the current sense for the max_effort refusal.
@@ -119,18 +119,18 @@ class MoteusCodec:
             return self.command_to_vendor(message)
         if isinstance(message, ServoState):
             return self.state_to_vendor(message)
-        if isinstance(message, ServoSettings):
+        if isinstance(message, ServoConfig):
             return self.settings_to_vendor(message)
-        raise TypeError(f"{type(message).__name__} is not a servo message (ServoCommand, ServoState, ServoSettings)")
+        raise TypeError(f"{type(message).__name__} is not a servo message (ServoCommand, ServoState, ServoConfig)")
 
     def from_vendor(self, vendor: Any, kind: type) -> Any:
         if kind is ServoCommand:
             return self.command_from_vendor(vendor)
         if kind is ServoState:
             return self.state_from_vendor(vendor)
-        if kind is ServoSettings:
+        if kind is ServoConfig:
             return self.settings_from_vendor(vendor)
-        raise TypeError(f"{kind.__name__} is not a servo message (ServoCommand, ServoState, ServoSettings)")
+        raise TypeError(f"{kind.__name__} is not a servo message (ServoCommand, ServoState, ServoConfig)")
 
     # ------------------------------------------------------------------ ServoCommand <-> make_position / make_stop
 
@@ -233,16 +233,16 @@ class MoteusCodec:
             voltage=_column([feedback.voltage_v for feedback, _ in replies]),
             fault=fault if fault is None or np.isnan(fault).any() else fault.astype(int), header=Header(meta=meta))
 
-    # ------------------------------------------------------------------ ServoSettings <-> conf set
+    # ------------------------------------------------------------------ ServoConfig <-> conf set
 
-    def settings_to_vendor(self, settings: ServoSettings) -> dict[str, float]:
+    def settings_to_vendor(self, settings: ServoConfig) -> dict[str, float]:
         changes = {name: getattr(settings, name) for name in SETTINGS_KEYS if getattr(settings, name) is not None}
         return messages.settings_writes(changes, self.conf, self.board)
 
-    def settings_from_vendor(self, conf: Mapping[str, float]) -> ServoSettings:
+    def settings_from_vendor(self, conf: Mapping[str, float]) -> ServoConfig:
         unknown = sorted(set(conf) - set(SETTINGS_KEYS.values()))
         if unknown:
-            raise ValueError(f"conf keys {unknown} are not ServoSettings fields")
+            raise ValueError(f"conf keys {unknown} are not ServoConfig fields")
         values: dict[str, float] = {}
         if "servo.max_current_A" in conf:
             values["max_effort"] = float(conf["servo.max_current_A"]) * messages.torque_per_amp(self.board)
@@ -250,7 +250,7 @@ class MoteusCodec:
             values["max_velocity"] = float(conf["servo.max_velocity"]) * TAU
         if "servo.default_timeout_s" in conf:
             values["watchdog_timeout"] = float(conf["servo.default_timeout_s"])
-        return ServoSettings(**values)
+        return ServoConfig(**values)
 
     # ------------------------------------------------------------------ helpers
 
@@ -280,7 +280,7 @@ def standard_samples(codec: MoteusCodec) -> tuple[Any, ...]:
                      stiffness=[0.5 * kp], damping=[2.0 * kd], max_effort=[0.7]),
         ServoState(name=(joint,), position=[0.3], velocity=[-0.1], effort=[0.02], temperature=[31.5],
                    voltage=[24.1], fault=[0]),
-        ServoSettings(max_effort=0.7, max_velocity=250.0 * TAU, watchdog_timeout=0.2),
+        ServoConfig(max_effort=0.7, max_velocity=250.0 * TAU, watchdog_timeout=0.2),
     )
 
 

@@ -8,7 +8,7 @@ as a board would (query registers, the console's ``conf get``). No hardware, no 
 The rulers (written before the backend existed, red until it did):
 
 - ``read()`` is a ``ServoState`` in SI (the board's revolutions as radians);
-- ``settings()`` is a ``ServoSettings`` from the board's ``conf get`` values;
+- ``settings()`` is a ``ServoConfig`` from the board's ``conf get`` values;
 - read-only refuses ``command()`` / ``configure()`` / ``identify`` and NO frame it ever sends writes a register or a
   console line other than a read (``conf get``, ``conf enumerate``, ``tel stop/schema/fmt/get``);
 - every await on the transport is bounded: a board that never answers is an error within the bound, never a hang;
@@ -30,7 +30,7 @@ import pytest
 
 moteus = pytest.importorskip("moteus")
 
-from robot_msgs.control import ServoCommand, ServoSettings, ServoState  # noqa: E402
+from robot_msgs.control import ServoCommand, ServoConfig, ServoState  # noqa: E402
 
 from driver_moteus import MoteusConfig  # noqa: E402
 from driver_moteus import frame_budget  # noqa: E402
@@ -180,7 +180,7 @@ def test_read_is_a_servo_state_in_si(board):
 def test_settings_is_servo_settings_from_the_boards_conf(board):
     servo = make_part(board)
     settings = servo.settings()
-    assert isinstance(settings, ServoSettings)
+    assert isinstance(settings, ServoConfig)
     # max_effort = max_current_A x Kt / rotor_to_output_ratio; Kv 0 -> the firmware's default Kt (0.1 N.m/A)
     assert settings.max_effort == pytest.approx(20.0 * 0.1 / 0.1)
     assert settings.max_velocity == pytest.approx(2.5 * 2 * math.pi)
@@ -212,7 +212,7 @@ def test_read_only_refuses_command_configure_and_identify_sending_nothing(board)
         servo.command(ServoCommand(name=("can11_hinge",), position=np.array([0.0]), mode=("stop",)))
     assert len(board.frames) == sent
     with pytest.raises(ValueError, match="read-only"):
-        servo.configure(ServoSettings(max_effort=1.0))
+        servo.configure(ServoConfig(max_effort=1.0))
     assert "identify" not in {utility.name for utility in servo.utilities()}
     with pytest.raises(KeyError):
         servo.run("identify")  # not offered: identify is a wiggle (motion)
@@ -375,7 +375,7 @@ def test_like_keras_part_component_serves_the_real_part(board, monkeypatch, tmp_
     responses = [value for topic, value, _ in rows.rows if topic.endswith(".utility_response")]
     assert len(reads) >= 3 and all(isinstance(state, ServoState) for state in reads)
     assert reads[0].position[0] == pytest.approx(POSITION_REV * 2 * math.pi)
-    assert settings and isinstance(settings[0], ServoSettings)
+    assert settings and isinstance(settings[0], ServoConfig)
     comms = utility_result(responses[0])
     assert comms.ok and comms.values["uuid"] == str(BOARD_UUID)
     assert_only_reads(board)
