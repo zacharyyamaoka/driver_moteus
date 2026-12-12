@@ -7,6 +7,8 @@ a deployment with no receipt of its own (bam-fb-arm A6, fivebar-bench A5) reads 
 from __future__ import annotations
 
 import importlib.util
+import json
+import os
 import shutil
 from pathlib import Path
 
@@ -74,12 +76,6 @@ def test_no_receipt_of_its_own_reads_not_run(tmp_path):
     assert receipt_gate("fivebar-bench", "A5", folders=(tmp_path,))["status"] == "not_run"
 
 
-@needs
-def test_bam_fb_arm_a6_reads_not_run_with_the_real_receipts_present(capsys):
-    assert main(["gate", "bam-fb-arm", "A6"]) == 0
-    assert '"status": "not_run"' in capsys.readouterr().out
-
-
 def test_the_recorder_runs_the_performance_stage_in_a_chosen_python():
     path = Path(__file__).resolve().parents[1] / "tools" / "record_fivebar_acceptance.py"
     spec = importlib.util.spec_from_file_location("record_fivebar_acceptance", path)
@@ -87,3 +83,52 @@ def test_the_recorder_runs_the_performance_stage_in_a_chosen_python():
     spec.loader.exec_module(recorder)
     assert recorder.STAGES["performance"] == ("A5", "A6")
     assert recorder.python_of("/x/bin/python") == Path("/x/bin/python")
+
+
+@needs
+def test_a_receipt_with_no_status_reads_not_run(tmp_path):
+    """Even with every hash re-made to match, a receipt without its own verdict is never read as one."""
+    import hashlib
+
+    data = json.loads(A6_BENCH.read_bytes())
+    del data["status"]
+    raw = json.dumps(data, indent=2).encode()
+    (tmp_path / f"fivebar-bench-{hashlib.sha256(raw).hexdigest()[:12]}.json").write_bytes(raw)
+    answer = receipt_gate("fivebar-bench", "A6", folders=(tmp_path,))
+    assert answer["status"] == "not_run" and "status" in answer["evidence"]["reason"]
+
+
+
+A6_ARM = Path.home() / ".local/share/sim2real/fivebar-a6/bam-fb-arm-b629afc60c13.json"
+DRAFT_ARM_A6 = Path.home() / ".local/share/sim2real/fivebar-a6/bam-fb-arm-41847a4505a0.json"
+needs_arm = pytest.mark.skipif(not (A6_ARM.exists() and DRAFT_ARM_A6.exists()),
+                               reason="the full-arm A6 receipt and its draft are not here")
+
+
+@needs_arm
+def test_a6_arm_records_fail_from_the_reissued_receipt(capsys):
+    assert main(["gate", "bam-fb-arm", "A6"]) == 0
+    answer = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
+    assert answer["status"] == "fail"
+    ev = answer["evidence"]
+    assert ev["receipt"] == str(A6_ARM) and ev["simulated"] is True and ev["provisional"] is True
+    assert ev["stock_board_span_deg"] == pytest.approx(77.34, abs=0.01) and ev["reference_deg"] == pytest.approx(85.76, abs=0.01)
+    assert "candidate draft 41847a4505a0 not scored" in ev["not_covered"]
+
+
+@needs_arm
+def test_a_draft_beside_the_real_receipt_is_ignored_even_when_newer(tmp_path):
+    real, draft = tmp_path / A6_ARM.name, tmp_path / DRAFT_ARM_A6.name
+    shutil.copy(A6_ARM, real)
+    shutil.copy(DRAFT_ARM_A6, draft)
+    os.utime(real, (1_000_000_000, 1_000_000_000))  # the draft is the newest file
+    answer = receipt_gate("bam-fb-arm", "A6", folders=(tmp_path,))
+    assert answer["status"] == "fail" and answer["evidence"]["receipt"] == str(real)
+    assert answer["evidence"]["skipped_drafts"] == ["candidate draft 41847a4505a0 not scored"]
+
+
+@needs_arm
+def test_a_draft_alone_reads_not_run(tmp_path):
+    shutil.copy(DRAFT_ARM_A6, tmp_path / DRAFT_ARM_A6.name)
+    answer = receipt_gate("bam-fb-arm", "A6", folders=(tmp_path,))
+    assert answer["status"] == "not_run" and "schema/status" in answer["evidence"]["reason"]

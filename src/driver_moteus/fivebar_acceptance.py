@@ -9,6 +9,11 @@ servo.S3, servo.S5 and A1, every board of the deployment on ONE simulated CAN-FD
     python -m driver_moteus.fivebar_acceptance gate bam-fb-arm servo.S1 --backend release
     python -m driver_moteus.fivebar_acceptance gate bam-fb-arm servo.S2 [--fault j2.S2]
     python -m driver_moteus.fivebar_acceptance controls fivebar-bench [--out FILE]   # every gate nominal + every fault
+    python -m driver_moteus.fivebar_acceptance gate bam-fb-arm A5     # M3: read from sim2real's newest A5 receipt
+
+Five-bar M3's A5 (speed ladder) and A6 (claw cycles) are not measured here: ``receipt_gate`` reads sim2real's versioned
+simulation receipts (``~/.local/share/sim2real/fivebar-a5|a6/<deployment>-<sha12>.json``), checks their own hashes and
+copies their verdict; missing or tampered reads not_run.
 
 ``tools/record_fivebar_acceptance.py`` hands this to robot_skills' arm tree (``servo`` is the arm's in-place child, so
 ``servo.S1`` is ONE gate over every joint: it fails when any board fails, is partial when any board is).
@@ -45,6 +50,7 @@ import hashlib
 import io
 import json
 import math
+import os
 import subprocess
 import sys
 import tarfile
@@ -52,6 +58,7 @@ import tempfile
 import time
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -357,6 +364,8 @@ class FiveBarTwinAcceptance:
 
     # ------------------------------------------------------------------ robot_skills' driver protocol
     def run_gate(self, gate_id: str) -> dict:
+        if gate_id in RECEIPT_GATES:
+            return receipt_gate(self.deployment, gate_id)
         began = time.perf_counter()
         gates = {"servo.S1": self._gate_S1, "servo.S2": self._gate_S2, "A1": self._gate_A1, "servo.S3": self._gate_S3,
                  "servo.S5": self._gate_S5}
@@ -617,6 +626,205 @@ class FiveBarTwinAcceptance:
             per_joint=seen, rule="a fault code outside 96-105 or mode 1/11, a lost reply or a refused command fails")}
 
 
+# ------------------------------------------------------------------------------------- M3: A5 / A6 from sim receipts
+#
+# A5 (speed ladder) and A6 (claw cycles) are measured by sim2real's five-bar simulations (Codex's M3 runs), each into a
+# versioned receipt named <deployment>-<sha256[:12] of its bytes>.json. This module only READS them, as
+# tools/pilot_m2_acceptance.py's unit_s6 reads the unit-twin S6 receipt: the gate's status is the receipt's own verdict,
+# never recomputed here (WHY, the M3 brief 2026-12-12: "Never compute a pass from anything except the receipt's own
+# verdict"). A receipt that is missing, or fails its own hash check, reads not_run, never pass.
+
+RECEIPT_GATES = ("A5", "A6")
+RECEIPT_SCHEMA = {"A5": "sim2real/fivebar-a5/1", "A6": "sim2real/fivebar-a6/1"}
+_SIM2REAL = Path.home() / ".local/share/sim2real"
+RECEIPT_FOLDERS_ENV = {"A5": "FIVEBAR_A5_RECEIPTS", "A6": "FIVEBAR_A6_RECEIPTS"}
+# a deployment with no receipt of its own (drafts without schema/status do not count) says why (WHY: the bench's CAN17 jaw run is not the arm's A6, even though the
+# arm's record points at the same board)
+NO_RECEIPT_REASON = {("bam-fb-arm", "A6"): "no independent full-arm A6 run; the fivebar-bench CAN17 jaw receipt does not "
+                                           "cover the arm"}
+LADDER = (0.1, 0.25, 0.5, 0.75, 1.0)
+
+
+class ReceiptRefused(LookupError):
+    """The receipt fails its own checks: not_run, never pass."""
+
+
+def receipt_folders(gate: str) -> tuple[Path, ...]:
+    default = str(_SIM2REAL / ("fivebar-" + gate.lower()))
+    return tuple(Path(p) for p in os.environ.get(RECEIPT_FOLDERS_ENV[gate], default).split(os.pathsep) if p)
+
+
+def _sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _check_file(path: str, want: str, what: str) -> None:
+    file = Path(path)
+    if not file.is_file():
+        raise ReceiptRefused(f"{what} {path} is missing")
+    if _sha256(file) != want:
+        raise ReceiptRefused(f"{what} {path} fails its hash check")
+
+
+def _read_receipt(path: Path, deployment: str, gate: str) -> dict:
+    """The receipt's JSON once its own hashes hold: the file name's sha256 prefix over its bytes, and every file it pins."""
+    raw = path.read_bytes()
+    if hashlib.sha256(raw).hexdigest()[:12] != path.stem.rsplit("-", 1)[-1]:
+        raise ReceiptRefused(f"{path} fails its hash check (its name pins sha256 {path.stem.rsplit('-', 1)[-1]})")
+    data = json.loads(raw)
+    for key, want in (("schema", RECEIPT_SCHEMA[gate]), ("gate", gate), ("deployment", deployment)):
+        if data.get(key) != want:
+            raise ReceiptRefused(f"{path}: {key} is {data.get(key)!r}, not {want!r}")
+    if data.get("status") not in ("pass", "fail", "partial"):
+        raise ReceiptRefused(f"{path} carries no verdict (status {data.get('status')!r})")
+    if gate == "A5":
+        for group in ("nominal", "halved_j2_kp", "candidate"):
+            for row in data.get(group, ()):
+                _check_file(row["trace"], row["trace_sha256"], f"{group} trace")
+    else:
+        _check_file(data["reference"], data["reference_sha256"], "reference recording")
+        # the recipe is the seek/cycle runner the receipt pins, by hash, among the evidence root's scripts
+        root = Path(data["evidence_root"])
+        if not any(_sha256(f) == data["recipe_sha256"] for f in root.glob("*.py")):
+            raise ReceiptRefused(f"no script in {root} matches the recipe hash {data['recipe_sha256'][:12]}")
+    return data
+
+
+def _receipt_evidence(path: Path, data: dict) -> dict:
+    stamp = datetime.fromtimestamp(path.stat().st_mtime, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return {"backend": "sim2real five-bar simulation receipt (read, not measured, by driver_moteus)",
+            "receipt_schema": data["schema"], "receipt": str(path.resolve()), "receipt_stamp": stamp,
+            "receipt_stamp_source": "the receipt file's mtime (the receipt carries no stamp of its own)",
+            "receipt_sha256": _sha256(path), "receipt_status": data.get("status"),
+            "simulated": bool(data.get("simulated")), "provisional": bool(data.get("provisional")),
+            "recipe": data.get("recipe"), "recipe_sha256": data.get("recipe_sha256"),
+            "deployment_commit": data.get("deployment_commit"),
+            "dependency_revisions": data.get("dependency_revisions"), "evidence_root": data.get("evidence_root")}
+
+
+def _first_failure(rows: list[dict]) -> float | None:
+    return next((r["factor"] for r in rows if r["tracking"] != "SUCCESS" or r["bus"] != "SUCCESS"), None)
+
+
+def _a5(path: Path, data: dict) -> dict:
+    limit_deg = math.degrees(float(data["tracking_limit_rad"]))
+    by_factor = {float(r["factor"]): r for r in data["nominal"]}
+    rows = []
+    for factor in LADDER:
+        row = by_factor.get(factor)
+        name = f"rung {factor:g}"
+        if row is None:
+            rows += [measurement(f"{name}: peak tracking error", None, "deg", high=limit_deg, outcome="not_run"),
+                     measurement(f"{name}: modelled bus peak", None, "V", outcome="not_run")]
+            continue
+        # the outcome is the receipt's own CheckTrackingError / CheckBusHealth verdict, copied, never re-judged
+        rows += [measurement(f"{name}: peak tracking error", row["peak_deg"], "deg", high=limit_deg,
+                             outcome="pass" if row["tracking"] == "SUCCESS" else "fail"),
+                 measurement(f"{name}: modelled bus peak", row["bus_model_v"], "V",
+                             outcome="pass" if row["bus"] == "SUCCESS" else "fail")]
+    unmeasured = [str(f) for f in LADDER if f not in by_factor]
+    halved, bus = data.get("halved_j2_kp", []), data.get("bus_fault", {})
+    controls = [
+        {"name": "J2 kp halved", "caught": _first_failure(halved) is not None, "failed_at": _first_failure(halved),
+         "rungs": [{"factor": r["factor"], "tracking": r["tracking"], "j2_deg": r["per_axis_deg"].get("j2")} for r in halved]},
+        {"name": "45 V source", "caught": bus.get("status") == "FAILURE", "failed_at": bus.get("rung"),
+         "source_v": bus.get("source_v"), "peak_bus_v": bus.get("peak_bus_v"), "limit_v": bus.get("limit_v")}]
+    worst = next((r for r in data["nominal"] if r["tracking"] != "SUCCESS"), None)
+    evidence = _receipt_evidence(path, data) | {
+        "tracking_limit_deg": limit_deg,
+        "per_axis_deg": {f"{r['factor']:g}": r["per_axis_deg"] for r in data["nominal"]},
+        "first_failure": ({"factor": worst["factor"], "joint": max(worst["per_axis_deg"], key=worst["per_axis_deg"].get),
+                           "peak_deg": worst["peak_deg"], "limit_deg": limit_deg} if worst else None),
+        "controls": controls,
+        "other_trials": {"j2_velocity_targets": [{"factor": r["factor"], "tracking": r["tracking"],
+                                                  "peak_deg": r["peak_deg"]} for r in data.get("candidate", [])],
+                         "j2_velocity_targets_stop": data.get("candidate_stop")},
+        "source_capture": data.get("source_capture"),
+        "not_covered": [f"rung {', '.join(unmeasured)} unmeasured: the ladder stops at its first failing rung"]
+                       * bool(unmeasured)
+                       + [f"bus model: {data.get('model_limits')}", "simulated plant only: no real-arm tracking at speed"]}
+    return {"status": data["status"], "measurements": rows, "evidence": evidence}
+
+
+def _a6(path: Path, data: dict) -> dict:
+    nominal = data["scores"]["nominal"]
+    ok = "pass" if nominal["pass_gate"] else "fail"  # the receipt's own scorer verdict, copied
+    rows = [measurement("claw cycles", nominal["events"] // 2, "", outcome=ok),
+            measurement("stops contact-confirmed (of 200)", nominal["events"], "", outcome=ok),
+            measurement("largest stop angle vs the recorded jog", nominal["max_reference_error_deg"], "deg",
+                        high=5.0, outcome=ok),
+            measurement("stale replies (ideal simulated transport: not measured)", nominal["stale"], "",
+                        outcome="not_run")]
+    if "stock_board_span_deg" in data:
+        rows.append(measurement("stock claw range (reference_deg from the recorded jog)", data["stock_board_span_deg"],
+                                "deg", outcome=ok))
+    controls = [{"name": name, "caught": not data["scores"][key]["pass_gate"],
+                 "refused_at_cycle": data["scores"][key]["last"]["cycle"], "events": data["scores"][key]["events"],
+                 "max_reference_error_deg": data["scores"][key]["max_reference_error_deg"]}
+                for key, name in (("blocked", "object blocks the claw half-open"), ("moved", "open stop moved 12 deg"))
+                if key in data["scores"]]
+    not_covered = [f"real stale replies: the simulated transport was ideal (0 stale of {nominal['exchanges']} exchanges "
+                   "says nothing about the real fdcanusb)",
+                   "the 5 deg comparison band is provisional (draft diagnostic choice from the recorded jog margin)"]
+    if data["deployment"] == "fivebar-bench":
+        not_covered += [f"real stop accuracy: the stops are configured from the 11-13 recording ({data.get('reference')}), "
+                        "so matching them is by construction",
+                        "the full arm: this is the isolated CAN17 jaw on the bench"]
+    else:
+        not_covered += ["no real run"]
+    if isinstance(data.get("candidate"), dict):
+        not_covered.append(f"candidate draft {Path(data['candidate'].get('receipt', '')).stem.rsplit('-', 1)[-1]} "
+                           "not scored")
+    evidence = _receipt_evidence(path, data) | {
+        "scope": data.get("scope"), "reference": data.get("reference"), "reference_sha256": data.get("reference_sha256"),
+        "reference_deg": data.get("reference_deg"), "stock_board_span_deg": data.get("stock_board_span_deg"),
+        "report_commit": data.get("report_commit"), "shared_arm_component": data.get("shared_arm_component"),
+        "judge_assumption": data.get("judge_assumption"), "controls": controls, "not_covered": not_covered}
+    return {"status": data["status"], "measurements": rows, "evidence": evidence}
+
+
+def _is_draft(path: Path) -> bool:
+    """A JSON object without schema or status is a draft (a runner's candidate), never a receipt: it is skipped, so it is
+    neither scored nor allowed to mask a real receipt. Unreadable bytes are NOT a draft: they are read, and refused."""
+    try:
+        data = json.loads(path.read_bytes())
+    except (OSError, ValueError):
+        return False
+    return isinstance(data, dict) and not ("schema" in data and "status" in data)
+
+
+def receipt_gate(deployment: str, gate: str, folders: Iterable[Path] | None = None) -> dict:
+    """A5 / A6 of ``deployment`` from its newest sim2real receipt; not_run when there is none or it fails its checks."""
+    began = time.perf_counter()
+    folders = tuple(Path(f) for f in (folders if folders is not None else receipt_folders(gate)))
+    files = [p for folder in folders for p in folder.glob(f"{deployment}-*.json")
+             if p.stem[len(deployment) + 1:].isalnum()]
+    drafts = [p for p in files if _is_draft(p)]
+    found = [p for p in files if p not in drafts]
+    skipped = [f"candidate draft {p.stem.rsplit('-', 1)[-1]} not scored" for p in drafts]
+    if not found:
+        reason = (f"only draft receipts (no schema/status) for {deployment} {gate}: {', '.join(p.name for p in drafts)}"
+                  if drafts else NO_RECEIPT_REASON.get((deployment, gate)) or
+                  f"no {gate} simulation receipt for {deployment} in {', '.join(map(str, folders))}")
+        answer = {"status": "not_run", "evidence": {"reason": reason, "looked_in": [str(f) for f in folders],
+                                                    "skipped_drafts": skipped}}
+    else:
+        newest = max(found, key=lambda p: p.stat().st_mtime)
+        try:
+            data = _read_receipt(newest, deployment, gate)
+            answer = (_a5 if gate == "A5" else _a6)(newest, data)
+            if answer["status"] not in ("pass", "fail", "partial"):
+                answer = {"status": "not_run", "evidence": {**answer["evidence"],
+                                                            "reason": f"receipt verdict {answer['status']!r}"}}
+        except (ReceiptRefused, KeyError, TypeError, ValueError, OSError) as refused:
+            answer = {"status": "not_run", "evidence": {"reason": f"{type(refused).__name__}: {refused}",
+                                                        "receipt": str(newest)}}
+        if skipped:
+            answer["evidence"]["skipped_drafts"] = skipped
+    answer["duration_s"] = round(time.perf_counter() - began, 4)
+    return answer
+
+
 # ---------------------------------------------------------------------------------------------------------- controls
 
 
@@ -664,6 +872,10 @@ def main(argv: list[str] | None = None) -> int:
     both.add_argument("--gate", action="append", default=[])
     both.add_argument("--out", type=Path)
     args = parser.parse_args(argv)
+    if args.verb == "gate" and args.gate in RECEIPT_GATES:
+        # M3's A5/A6 read a sim receipt: no twin bus, no record read (WHY: a receipt answer must not depend on the twin)
+        print(json.dumps(receipt_gate(args.deployment, args.gate), default=str))
+        return 0
     if args.verb == "gate":
         driver = FiveBarTwinAcceptance(args.deployment, faults=args.fault, rev=args.rev, backend=args.backend)
         print(json.dumps(driver.run_gate(args.gate), default=str))
