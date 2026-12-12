@@ -367,32 +367,9 @@ def _twin_only(board: RackBoard, comp: Mapping[str, Any], image_source: str) -> 
 # ---------------------------------------------------------------------------------------------------------- the bus
 
 
-class SharedTwinBus:
-    """One CAN-FD bus with several firmware-twin boards on it: every frame reaches every board, and each board answers
-    only the frames addressed to it (``FirmwareTwinWire.cycle``). The moteus transport protocol (``cycle``/``write``/
-    ``read``/``close``), so ``MoteusServoPart(backend="real", transport=bus)`` drives one board on a shared bus."""
-
-    def __init__(self, wires: Iterable[Any], clock: Any) -> None:
-        self.wires = tuple(wires)
-        self.clock = clock
-        self.frames: list[bytes] = []
-
-    async def cycle(self, commands: Any, *args: Any, **kwargs: Any) -> list[Any]:
-        commands = list(commands)
-        self.frames += [bytes(c.data) for c in commands]
-        replies: list[Any] = []
-        for wire in self.wires:
-            replies += await wire.cycle(commands)
-        return replies
-
-    async def write(self, command: Any, *args: Any, **kwargs: Any) -> None:
-        await self.cycle([command])
-
-    async def read(self) -> None:
-        await asyncio.Event().wait()
-
-    def close(self) -> None:
-        pass
+# WHY re-exported (2026-12-12): SharedTwinBus moved to twin_bus.py so the bus component imports it as its twin
+# transport; fivebar_acceptance and older callers still name it here.
+from .twin_bus import SharedTwinBus  # noqa: E402,F401
 
 
 def _replies_to(bus: Any, can_id: int) -> list[int]:
