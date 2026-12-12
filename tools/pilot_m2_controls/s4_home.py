@@ -81,7 +81,13 @@ EPOCHS = {
     "w3": {"boundary": None, "why": _WRIST_KEPT,
            "homes": tuple(zip(_WRIST_STAMPS, (0.0, -144.415, -143.926, -143.964, -143.878, -143.629, -143.609, -144.022,
                                               -144.932)))},
-    "claw": {"boundary": None, "why": _WRIST_KEPT, "homes": tuple(zip(
+    # WHY the boundary (documented, 2026-11-16): adhesive pads fitted by hand on both claw fingers - Zach asked for the fingers
+    # limp to fit them (bam_dev_pkgs fa8e50ba5, 2026-11-16T16:22Z), the pads entered the claw model with their contact measured
+    # at board -0.7840 (8a578369d / bdece1e00); the closed stop the claw homes on is the pads' contact from then on
+    "claw": {"boundary": ("2026-11-16T16:22:12Z", "adhesive pads fitted on both claw fingers (Zach, 2026-11-16: fingers limp to "
+                                                  "fit them by hand; bam_dev_pkgs fa8e50ba5, 8a578369d / bdece1e00: pad contact "
+                                                  "measured at board -0.7840) - the closed stop the claw homes on moved"),
+             "why": "the claw's closed stop is its pads' contact since 2026-11-16", "homes": tuple(zip(
         ("2026-11-13T17:22:43Z", "2026-11-13T17:50:48Z", "2026-11-14T01:17:08Z", "2026-11-19T13:17:16Z", "2026-11-22T17:56:25Z",
          "2026-11-28T12:42:15Z", "2026-12-01T20:09:05Z", "2026-12-03T17:50:47Z"),
         (0.0, 2.224, -0.173, 36.854, 37.266, 37.707, 41.015, 39.903)))},
