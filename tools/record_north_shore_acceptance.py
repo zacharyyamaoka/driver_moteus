@@ -54,7 +54,8 @@ class Bridge:
         env.setdefault("BAM_LANE_NO_DEVICES", "1")
         # WHY a pin hook: robot_components' env reads robot_msgs etc. editable from the shared checkouts, which peers edit
         # mid-run (2026-12-11: robot_msgs' ServoSettings alias went away under a run); MEASURE_PYTHONPATH puts committed
-        # snapshots first, and the receipt's drivers block names what was imported.
+        # snapshots first (with ``ROBOT_DRIVERS_SRC`` etc. for the driver sources bam_pilot_cell_acceptance puts on
+        # sys.path), and the receipt's drivers block names what was imported.
         if os.environ.get("MEASURE_PYTHONPATH"):
             env["PYTHONPATH"] = os.environ["MEASURE_PYTHONPATH"]
         out = subprocess.run([*MEASURE, *args], cwd=DRIVER, env=env, check=True, capture_output=True, text=True,
