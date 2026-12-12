@@ -73,9 +73,14 @@ CONTROLS = {"A3": {"J2": {"drives": ["j2"], "slot": "fivebar", "type": "re-simul
             "A4": {"J2": {"drives": ["j2"], "slot": "fivebar", "type": "re-simulation (the recipe's own fault)",
                           "injected": "the pilot twin re-flown over the thirty ISO cycles with the J2 encoder zero one "
                                       "degree off (recipe simulate.py --wrong-j2, its recorded tape)"},
-                   "W2": {"drives": ["w2"], "slot": "arm", "type": "re-simulation",
-                          "injected": "the pilot twin re-flown over the thirty ISO cycles with the W2 encoder zero one "
-                                      "degree off (pilot_m2_controls/a4_resim.py: the recipe's simulate.simulate)"}}}
+                   # WHY 1.5 deg, not 1 (the roadmap coordinator, 2026-12-11): re-flown, W2 +1 deg reads AP 3.81 mm,
+                   # under the unchanged 5 mm bar, so A4 cannot see it; 1.5 deg is the smallest offset of the committed
+                   # sweep (pilot_m2_controls/a4_w2_sweep.json) that A4 catches. The receipt says so.
+                   "W2": {"drives": ["w2"], "slot": "arm", "type": "re-simulation", "degrees": 1.5,
+                          "control": "W2 +1.5 deg (smallest caught; +1 deg gives 3.81 mm, NOT caught)",
+                          "injected": "the pilot twin re-flown over the thirty ISO cycles with the W2 encoder zero 1.5 "
+                                      "degrees off (pilot_m2_controls/a4_resim.py: the recipe's simulate.simulate)"}}}
+A4_W2_SWEEP = Path(__file__).resolve().parent / "pilot_m2_controls" / "a4_w2_sweep.json"
 PROVISIONAL = ("provisional: measured by driver_moteus df6189a's A3/A4 recipe, not yet on origin/main; re-record "
                "from origin once it is published")
 CONTROL_SCRIPTS = Path(__file__).resolve().parent / "pilot_m2_controls"
@@ -127,7 +132,8 @@ if joint:
                         "--joint", joint], **kw)
         if script.name == "measure.py":  # A4: re-fly the route; a 30-cycle flight outlasts the 30 min scoring timeout
             kw.pop("timeout", None)
-            return run([args[0], str(controls / "a4_resim.py"), str(script.parent), *args[2:], "--joint", joint], **kw)
+            return run([args[0], str(controls / "a4_resim.py"), str(script.parent), *args[2:], "--joint", joint,
+                        f"--degrees={os.environ.get('PILOT_M2_DEGREES', '1')}"], **kw)
         return run(args, **kw)
     fivebar_acceptance.subprocess.run = swapped
 try:
@@ -157,7 +163,7 @@ def pinned_source(sha: str = A3A4_PIN) -> Path:
     return home
 
 
-def pinned_gate(deployment: str, gate: str, faults: tuple[str, ...] = (), joint: str = "") -> dict:
+def pinned_gate(deployment: str, gate: str, faults: tuple[str, ...] = (), joint: str = "", degrees: float = 1.0) -> dict:
     """The pinned FiveBarTwinAcceptance(deployment, faults).run_gate(gate) in driver_moteus's python; ``joint``: the
     same run with the recipe's measuring script swapped for that joint's zero-offset control."""
     try:
@@ -166,7 +172,7 @@ def pinned_gate(deployment: str, gate: str, faults: tuple[str, ...] = (), joint:
         return {"status": "not_run", "evidence": {"reason": f"driver_moteus {A3A4_PIN[:9]} (the A3/A4 recipe) cannot be "
                                                             f"read: {error}"}}
     env = {k: v for k, v in os.environ.items() if k not in ("VIRTUAL_ENV", "PYTHONPATH")}
-    env.update(PYTHONPATH=str(home / "src"), BAM_LANE_NO_DEVICES="1")
+    env.update(PYTHONPATH=str(home / "src"), BAM_LANE_NO_DEVICES="1", PILOT_M2_DEGREES=f"{degrees:g}")
     out = subprocess.run([PYTHON, "-c", _RUNNER, deployment, gate, joint, str(CONTROL_SCRIPTS), *faults], cwd=home,
                          env=env, capture_output=True, text=True, timeout=3600)
     if out.returncode:
@@ -179,7 +185,7 @@ def _control(gate: str, name: str) -> dict:
     spec = CONTROLS[gate][name]
     # A4 J2 is the recipe's own re-simulated fault; every other control re-simulates through pilot_m2_controls
     faulted = (pinned_gate("bam-fb-arm", gate, (gate,)) if (gate, name) == ("A4", "J2") else
-               pinned_gate("bam-fb-arm", gate, joint=name))
+               pinned_gate("bam-fb-arm", gate, joint=name, degrees=spec.get("degrees", 1.0)))
     error = (faulted.get("evidence") or {}).get("error")
     return {**spec, "fault_id": name, "expected": "fail", "got": faulted["status"], "error": error,
             "caught": faulted["status"] == "fail" and not error,
@@ -203,6 +209,10 @@ def seven_drive_gate(gate: str) -> dict:
                 "recipe": f"driver_moteus {A3A4_PIN} fivebar_acceptance.FiveBarTwinAcceptance('bam-fb-arm')._gate_{gate}",
                 "measured_as": "the seven-drive pilot simulation (j1 j2 c1 w1 w2 w3 claw), once for both slots",
                 "measured_drives": list(SEVEN_DRIVES), "controls": controls, "provisional": PROVISIONAL}
+    if gate == "A4":  # the gate's measured blindness to wrist zero errors travels with every A4 result
+        sweep = json.loads(A4_W2_SWEEP.read_text())
+        evidence["a4_wrist_blindness"] = {k: sweep[k] for k in ("finding", "smallest_caught_deg", "sweep",
+                                                                 "claw_error_for_1deg_w2_zero")}
     if controls and not any(c["caught"] for c in controls.values()) and status != "not_run":
         status, evidence["error"] = "fail", "no control turned the gate red"  # a check nothing can turn red proves nothing
     answer = {"status": status, "evidence": evidence, "duration_s": round(time.perf_counter() - began, 4)}
