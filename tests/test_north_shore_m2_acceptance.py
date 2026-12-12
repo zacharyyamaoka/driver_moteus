@@ -114,8 +114,8 @@ def test_l2_never_passes_when_every_bringup_is_forced_but_one_is_not_run():
 
 
 def _fake_pinned(nominal: str, faulted: str):
-    def pinned(deployment, gate, faults=()):
-        status = faulted if faults else nominal
+    def pinned(deployment, gate, faults=(), joint=""):
+        status = faulted if faults or joint else nominal
         return {"status": status, "evidence": {"reason": "fake"},
                 "measurements": [{"name": "residual", "outcome": "fail" if status == "fail" else "pass"}]}
     return pinned
