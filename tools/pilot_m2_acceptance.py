@@ -18,9 +18,12 @@ Where each M2 gate comes from (nothing here forks a recipe; WHY: the lane brief,
   only with a caught control on that slot's own drives (``robot_skills.tasks.acceptance.slot_credit``).
 - **A2** (cold bring-up, scene verified): owned and being rebuilt by the Milestone 2 owner; this reads that lane's newest
   A2 result and never runs or fixes homing. Red there -> fail here with the M2 owner's reason.
-- **servo.S4** (5 homes within the stop allocation) and **C2** (whole cell to READY from cold) need that cold home;
-  **C4** (belt plane by probing with the homed tool point, ``robot_skills.skills.calibrate.belt_plane``) needs it too:
-  not_run, "waits on A2 deck-safe cold home (M2 owner)".
+- **servo.S4** (5 homes within the stop allocation): ``tools/pilot_m2_s4.py`` runs the M2 owner's deck-safe cold home
+  (bam_dev_pkgs ac64b975a ``deployment.home()``, unchanged) 5 times from the same start with a hidden draw per home, plus
+  both must-fail controls, into a versioned receipt; each slot's S4 is read from the newest one over its own drives,
+  against the five-bar's own allocation (sim2real ``FIVEBAR_STOP_ALLOCATION_MRAD``; never the rack's CAN-keyed table).
+- **C2** (whole cell to READY from cold) and **C4** (belt plane by probing with the homed tool point,
+  ``robot_skills.skills.calibrate.belt_plane``) still read not_run, "waits on A2 deck-safe cold home (M2 owner)".
 - **servo.S6** (unit twin T1 T2 T5 T6) is read by robot_skills through each slot's servo results (``<unit>/servo``):
   ``sim2real.hardware.fivebar_unit_s6`` (the CAN 16 bench rotor's S6 recipe rebound to each board's own record: gains,
   current, ratio, Kv) measures every board over hidden draws into a versioned receipt; ``unit-gate <unit> S6`` answers
@@ -277,7 +280,9 @@ def run_gate(gate_id: str) -> dict:
         return {"status": "not_run", "evidence": {"reason": f"{gate_id} is not a pilot M2 gate"}}
     deployment = _servo_tool().slot_of_record(slot)["deployment"]
     if inner == "servo.S4":
-        return _waits("S4 is the spread of 5 homes of the pilot's homing recipe, which the M2 owner is rebuilding")
+        answer = s4(UNIT_DRIVES[deployment])
+        answer["evidence"]["pilot_slot"] = {"slot": slot, "deployment": deployment}
+        return answer
     if inner == "A2":
         return a2_gate(slot)
     if inner in ("A3", "A4"):
@@ -319,9 +324,21 @@ def unit_s6(drives) -> dict:
     return _s6_answer(receipt, tuple(drives))
 
 
+def s4(drives) -> dict:
+    """servo.S4 over ``drives`` from the newest five-bar S4 receipt (tools/pilot_m2_s4.py); not_run without one."""
+    spec = importlib.util.spec_from_file_location("pilot_m2_s4", Path(__file__).resolve().parent / "pilot_m2_s4.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.answer(tuple(drives))
+
+
 def unit_gate(deployment: str, gate: str) -> dict:
     """A slot unit's own A3: the pilot reads arm.A3 / fivebar.A3 through its slots (robot_skills' stored path), from the
     newest twin result of the unit installed there. S6: the unit's servo child's unit twin over the unit's own drives."""
+    if gate == "S4" and deployment in UNIT_DRIVES:
+        answer = s4(UNIT_DRIVES[deployment])
+        answer["evidence"]["unit_deployment"] = deployment
+        return answer
     if gate == "S6" and deployment in UNIT_DRIVES:
         answer = unit_s6(UNIT_DRIVES[deployment])
         answer.setdefault("evidence", {})["unit_deployment"] = deployment

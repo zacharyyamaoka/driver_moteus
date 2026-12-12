@@ -10,7 +10,9 @@ does that and hands each answer to robot_skills' stock transfer_station tree.)
 Nothing here forks a recipe (WHY: the lane brief, 2026-12-11 "read and reuse, don't fork"):
 
 - **the station's arm** is North Shore M1's: "a BAM five-bar", bam_fb_v2's seven boards (bam-fb-arm, ``ARM_DRIVES``).
-  - **A2** (cold bring-up, scene verified), **servo.S4** (5 homes), **ST2** (station from cold incl. scene), **ST3**
+  - **servo.S4** (5 cold homes from one start within the five-bar's own allocation): ``pilot_m2_acceptance.s4`` over the
+    seven drives, from ``tools/pilot_m2_s4.py``'s receipt (the M2 owner's cold home run unchanged, both controls).
+  - **A2** (cold bring-up, scene verified), **ST2** (station from cold incl. scene), **ST3**
     (hand-eye, flown with the homed arm), **sorting_row C2** (row from cold) and **sorting_row C4** (belt plane probed with
     the homed tool point) all need the five-bar's deck-safe cold home, which the Milestone 2 owner is rebuilding: A2 is
     read from that owner (``pilot_m2_acceptance.m2_owner_a2``), never run or fixed here; red there -> not_run here.
@@ -400,7 +402,8 @@ def run_gate(gate_id: str) -> dict:
         if gate_id == f"{ARM}.A2":
             answer = a2_gate()
         elif gate_id == f"{ARM}.servo.S4":
-            answer = waits("S4 is the spread of 5 homes of the five-bar's homing recipe, which the M2 owner is rebuilding")
+            answer = PILOT.s4(ARM_DRIVES)  # the five-bar S4 receipt over the arm's seven drives (tools/pilot_m2_s4.py)
+            answer["evidence"].update(gate=f"{ARM}.servo.S4", deployment=DEPLOYMENT)
         elif gate_id == f"{STATION}.ST2":
             answer = waits("the station's PreflightCheck from cold (ScanScene, VerifyCollisionScene) homes the arm first")
         elif gate_id == f"{STATION}.ST3":
