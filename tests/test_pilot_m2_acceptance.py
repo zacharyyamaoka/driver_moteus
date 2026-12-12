@@ -96,4 +96,15 @@ def test_recorder_selects_only_the_m2_tree_gates_and_never_homes():
     assert recorder["UNIT_GATES"] == ("A3",)
     bridge = recorder["Bridge"]("bam-fb-arm", "untagged:bam-fb-arm")
     assert bridge.home() is False and bridge.unit()["serial"] == "untagged:bam-fb-arm"
+    # nothing is measured in bringup: robot_skills records not_run with this reason, never a fail
+    assert bridge.motion_refused.startswith("waits on A2 deck-safe cold home (M2 owner)")
     assert "serial" not in recorder["Bridge"]().unit()  # the pilot's own run keeps Deployment DB's unit
+
+
+def test_a_crashed_fault_run_is_not_a_caught_control(monkeypatch):
+    tool = _tool()
+    monkeypatch.setattr(tool, "pinned_gate", lambda dep, gate, faults=():
+                        {"status": "fail", "evidence": {"error": "RuntimeError: "}} if faults else
+                        {"status": "pass", "evidence": {}})
+    answer = tool.measured_gate("bam-fb-arm", "A4")
+    assert answer["status"] == "fail" and answer["evidence"]["controls"]["A4"]["caught"] is False

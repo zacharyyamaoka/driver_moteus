@@ -123,7 +123,9 @@ def measured_gate(deployment: str, gate: str) -> dict:
     if nominal["status"] != "not_run":
         faulted = pinned_gate(deployment, gate, (gate,))
         controls[gate] = {"injected": FAULT_TEXT[gate], "fault_id": gate, "expected": "fail", "got": faulted["status"],
-                          "caught": faulted["status"] == "fail",
+                          # WHY a measured red only: a crashed fault run (the recipe's RuntimeError) proves nothing
+                          "caught": faulted["status"] == "fail" and not (faulted.get("evidence") or {}).get("error"),
+                          "error": (faulted.get("evidence") or {}).get("error"),
                           "red_measurements": [m["name"] for m in faulted.get("measurements") or ()
                                                if m.get("outcome") == "fail"]}
     evidence = {**(nominal.get("evidence") or {}), "receipt_schema": RECEIPT_SCHEMA,

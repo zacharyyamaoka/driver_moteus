@@ -13,7 +13,8 @@ result of the unit Deployment DB installs there (``links.latest_for_unit``), not
    read it;
 2. the pilot's pick_cell tree, ``only`` its M2 tree gates (servo.S4, A2, C2 in bringup; C4, A4 in performance); every
    run also reads the stored A3 / servo.S6 through the slots. Bringup runs first in its own run: PreflightCheck's cold home is the M2 owner's
-   (red in sim), so the bridge's ``home()`` says False and the stage is not green; performance is its own run.
+   (red in sim), which this lane never runs: the bridge refuses motion, so robot_skills records the bringup gates
+   not_run with that reason; performance is its own run.
 
 The must-fail controls run inside each measured gate and are written into its evidence.
 """
@@ -56,7 +57,11 @@ class Bridge:
     """robot_skills' acceptance driver for the pilot (``unit=None``) or one slot unit (``unit=<deployment>``)."""
 
     acceptance_mode = "twin"
-    motion_refused = ""
+    # WHY refused, not a failed home (the first run, 04-43-57Z, read arm.servo.S4 "fail: PreflightCheck failed" though
+    # nothing was measured): this lane never runs homing, so PreflightCheck's cold home is not tried here; robot_skills
+    # then records the bringup gates not_run with this reason (RunGate's motion_refused rule)
+    motion_refused = ("waits on A2 deck-safe cold home (M2 owner): this sim lane never runs or fakes homing; the pilot's "
+                      "seven-drive cold home is the Milestone 2 owner's and its newest A2 in sim is red")
 
     def __init__(self, unit: str | None = None, serial: str | None = None) -> None:
         self.target, self.serial = unit, serial
@@ -101,6 +106,8 @@ def _summary(data: dict, only) -> dict:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--controls-out", type=Path, help="also write the runs (with their controls) to this folder")
+    parser.add_argument("--stages", type=lambda text: set(text.split(",")), default={"units", "bringup", "performance"},
+                        help="comma list of units, bringup, performance (default all)")
     args = parser.parse_args()
     if "robot_acceptance_twin" not in os.environ.get("ROBOT_ACCEPTANCE", ""):
         sys.exit("set ROBOT_ACCEPTANCE=~/.local/share/robot_acceptance_twin: a twin run never goes in the real root")
@@ -108,14 +115,16 @@ def main() -> int:
     from robot_skills.tasks.acceptance.run import run_acceptance_test
 
     runs = []
-    for slot, deployment in UNITS.items():
+    for slot, deployment in UNITS.items() if "units" in args.stages else ():
         install = links.unit_in(DEPLOYMENT, slot)
         if install is None or install.deployment != deployment:
             sys.exit(f"Deployment DB installs {install} in {DEPLOYMENT}:{slot}, this recorder expects {deployment}")
         data = run_acceptance_test((deployment, "arm"), robot=Bridge(deployment, install.unit), only=UNIT_GATES).to_json()
         runs.append(data)
         print(json.dumps(_summary(data, UNIT_GATES)), flush=True)
-    for only in STAGES:
+    for name, only in zip(("bringup", "performance"), STAGES):
+        if name not in args.stages:
+            continue
         data = run_acceptance_test((DEPLOYMENT, "pick_cell"), robot=Bridge(), only=only).to_json()
         runs.append(data)
         print(json.dumps(_summary(data, only)), flush=True)
