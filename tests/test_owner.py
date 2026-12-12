@@ -393,7 +393,7 @@ def test_lk_call_dry_run_reset_on_twin_board_answers_done(tmp_path, monkeypatch,
     deployment.start()
     try:
         ran = subprocess.run([sys.executable, "-m", "like_keras.cli", "call", address, "can11__request",
-                              "{verb: reset, args: [1.0]}", "--timeout", "10"],
+                              "{verb: reboot, args: [1.0]}", "--timeout", "10"],
                              capture_output=True, text=True, timeout=60, stdin=subprocess.DEVNULL)
     finally:
         deployment.stop()
@@ -403,7 +403,8 @@ def test_lk_call_dry_run_reset_on_twin_board_answers_done(tmp_path, monkeypatch,
     reply = answer["reply"]
     assert reply["status"] == "done", reply
     meta = reply["header"]["meta"]
-    assert meta["utility"] == "reset" and json.loads(meta["dry_run"]) is True and json.loads(meta["ok"]) is True
+    # WHY "reboot": robot_models PEP 0016 renamed the part utility run('reset') to run('reboot') (robot_components main).
+    assert meta["utility"] == "reboot" and json.loads(meta["dry_run"]) is True and json.loads(meta["ok"]) is True
 
 
 def test_a_console_line_holds_the_wire_only_until_its_one_answer(tmp_path, no_tty):

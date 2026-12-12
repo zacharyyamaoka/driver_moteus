@@ -4,12 +4,13 @@ requires-python = ">=3.12"
 
 [manifest]
 overrides = [
-    { name = "like-keras", git = "https://github.com/zacharyyamaoka/like_keras?rev=7f7c62a" },
+    { name = "like-keras", git = "https://github.com/zacharyyamaoka/like_keras?rev=fcfa140" },
     { name = "robot-components", git = "https://github.com/zacharyyamaoka/robot_components?rev=5ace046" },
-    { name = "robot-diagnostics", git = "https://github.com/zacharyyamaoka/robot_diagnostics?rev=ab262db" },
+    { name = "robot-diagnostics", git = "https://github.com/zacharyyamaoka/robot_diagnostics?rev=7272d61" },
+    { name = "robot-metrics", git = "https://github.com/zacharyyamaoka/robot_metrics?rev=9375e28" },
     { name = "robot-models-lib", git = "https://github.com/zacharyyamaoka/robot_models?rev=e1a0cae" },
     { name = "robot-msgs", git = "https://github.com/zacharyyamaoka/robot_msgs?rev=be4c021" },
-    { name = "robot-state-machine", git = "https://github.com/zacharyyamaoka/robot_state_machine?rev=499fcad" },
+    { name = "robot-state-machine", git = "https://github.com/zacharyyamaoka/robot_state_machine?rev=8ce13d1" },
 ]
 
 [[package]]
@@ -375,7 +376,7 @@ provides-extras = ["robot-models", "sim", "dora"]
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "like-keras", extras = ["wire"], git = "https://github.com/zacharyyamaoka/like_keras?rev=7f7c62a" },
+    { name = "like-keras", extras = ["wire"], git = "https://github.com/zacharyyamaoka/like_keras?rev=fcfa140" },
     { name = "mujoco", specifier = ">=3.11" },
     { name = "pytest", specifier = ">=8" },
     { name = "robot-components", git = "https://github.com/zacharyyamaoka/robot_components?rev=5ace046" },
@@ -658,7 +659,7 @@ wheels = [
 [[package]]
 name = "like-keras"
 version = "0.1.0"
-source = { git = "https://github.com/zacharyyamaoka/like_keras?rev=7f7c62a#7f7c62ac4a131f53f7663d2bbfcf4ac903e403d7" }
+source = { git = "https://github.com/zacharyyamaoka/like_keras?rev=fcfa140#fcfa1408eea789db61bf4a0589e0697139a449fd" }
 
 [[package]]
 name = "markdown"
@@ -1602,9 +1603,10 @@ dependencies = [
 
 [[package]]
 name = "robot-diagnostics"
-version = "0.2.0"
-source = { git = "https://github.com/zacharyyamaoka/robot_diagnostics?rev=ab262db#ab262dbb82b7639b21bf32afc14df2a4ce903487" }
+version = "0.4.1"
+source = { git = "https://github.com/zacharyyamaoka/robot_diagnostics?rev=7272d61#7272d6171cc5931ac342e2ee56ff119828af2223" }
 dependencies = [
+    { name = "robot-metrics" },
     { name = "robot-msgs" },
 ]
 
@@ -1615,6 +1617,15 @@ source = { git = "https://github.com/zacharyyamaoka/robot_drivers?rev=cb2e22f#cb
 dependencies = [
     { name = "numpy" },
     { name = "robot-models-lib" },
+    { name = "robot-msgs" },
+]
+
+[[package]]
+name = "robot-metrics"
+version = "0.4.0"
+source = { git = "https://github.com/zacharyyamaoka/robot_metrics?rev=9375e28#9375e288f01039fe6322c3c6eb132bdf6e702f52" }
+dependencies = [
+    { name = "numpy" },
     { name = "robot-msgs" },
 ]
 
@@ -1639,7 +1650,7 @@ dependencies = [
 [[package]]
 name = "robot-state-machine"
 version = "0.1.0"
-source = { git = "https://github.com/zacharyyamaoka/robot_state_machine?rev=499fcad#499fcad549c8efc57314e43b0067eb394c10277c" }
+source = { git = "https://github.com/zacharyyamaoka/robot_state_machine?rev=8ce13d1#8ce13d1a5f1c1fa3f52b0ee697d291c82fd2ef4a" }
 dependencies = [
     { name = "python-statemachine" },
 ]
