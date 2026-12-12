@@ -162,7 +162,8 @@ def run(stamp: str | None = None) -> Path:
     jobs = [(c, k) for c in CONDITIONS for k in range(REPEATS)]
     # WHY a per-home cache and one retry (2026-12-12: a home died with no stderr under memory pressure): each home is a
     # pure function of (pins, allocation, condition, repeat), so a rerun resumes instead of re-flying finished homes
-    work = RECEIPTS / "work" / f"{home.name}-{hashlib.sha256(json.dumps(alloc, sort_keys=True).encode()).hexdigest()[:10]}"
+    key = hashlib.sha256(json.dumps(alloc, sort_keys=True).encode() + Path(script).read_bytes()).hexdigest()[:10]
+    work = RECEIPTS / "work" / f"{home.name}-{key}"  # the pins, the allocation and the measurer's own source
     work.mkdir(parents=True, exist_ok=True)
 
     def one(job):

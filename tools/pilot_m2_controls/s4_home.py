@@ -225,7 +225,26 @@ def home(condition: str, repeat: int, allocation_mrad: dict) -> dict:
     world = replace(world, camera_error={j: v * DEG for j, v in hidden["camera_deg"].items()},
                     encoder_offset={j: n * 36.0 * DEG for j, n in hidden["relatch_turns"].items()})
     # the plant's true stops move; the recipe's description (bam_cad_descriptions) does not
-    sim.STOPS = {j: ({s: v + hidden["stop_shift_deg"].get(j, 0.0) * DEG for s, v in sides.items()}) for j, sides in STOPS.items()}
+    shift = {j: hidden["stop_shift_deg"].get(j, 0.0) * DEG for j in STOPS}
+    sim.STOPS = {j: ({s: v + shift[j] for s, v in sides.items()}) for j, sides in STOPS.items()}
+    # WHY the model's own range moves too (2026-12-12, first run): ServoPlant._stopped_model intersects a scene stop with
+    # the joint's own MJCF range, which sits at the CAD stops, so a stop moved outward was clipped back to the CAD one and
+    # only inward moves showed. The hard stop IS that range in the twin: move it with the stop.
+    from robot_controllers.bench.plant import ServoPlant
+
+    stopped_model = ServoPlant._stopped_model
+
+    def moved_range(self, model, scene, joint_ids, start_q):
+        import copy
+
+        model = copy.deepcopy(model)
+        for index, jid in enumerate(joint_ids):
+            joint = self.joint_names[index]
+            if shift.get(joint) and model.jnt_limited[jid]:
+                model.jnt_range[jid] = (model.jnt_range[jid][0] + shift[joint], model.jnt_range[jid][1] + shift[joint])
+        return stopped_model(self, model, scene, joint_ids, start_q)
+
+    ServoPlant._stopped_model = moved_range
     zero = {j: v * DEG for j, v in hidden["zero_noise_deg"].items()}
 
     class Plant(sim.PilotSim):
