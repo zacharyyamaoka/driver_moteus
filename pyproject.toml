@@ -77,20 +77,20 @@ docs = [
 # WHY the like-keras, robot-diagnostics and robot-state-machine overrides too: robot_components' own sources are local
 # paths (/home/bam/...) that CI does not have; one git rev each for the whole graph, like-keras the same rev as below.
 # robot-drivers is only in robot_components' dev group, which a dependency never installs.
-override-dependencies = ["robot-msgs @ git+https://github.com/zacharyyamaoka/robot_msgs@016b315",
+override-dependencies = ["robot-msgs @ git+https://github.com/zacharyyamaoka/robot_msgs@be4c021",
                          "like-keras @ git+https://github.com/zacharyyamaoka/like_keras@7f7c62a",
                          "robot-diagnostics @ git+https://github.com/zacharyyamaoka/robot_diagnostics@ab262db",
                          "robot-state-machine @ git+https://github.com/zacharyyamaoka/robot_state_machine@499fcad",
                          # WHY these two too (2026-12-11): robot_drivers' own sources are local paths; one rev each.
-                         "robot-models-lib @ git+https://github.com/zacharyyamaoka/robot_models@d416fe5",
-                         "robot-components @ git+https://github.com/zacharyyamaoka/robot_components@1d95baa"]
+                         "robot-models-lib @ git+https://github.com/zacharyyamaoka/robot_models@e1a0cae",
+                         "robot-components @ git+https://github.com/zacharyyamaoka/robot_components@5ace046"]
 
 [tool.uv.sources]
-robot-models-lib = { git = "https://github.com/zacharyyamaoka/robot_models", rev = "d416fe5" }  # WHY git: as above (0.12.1: from_part reads a part's own parameter_mapping, for MoteusConfig.from_part and examples/plot_05, plot_06; 0.12.0: with_drive + drivetrain + servo_model_from_parts)
-robot-drivers = { git = "https://github.com/zacharyyamaoka/robot_drivers", rev = "75eb070" }  # same WHY git; 75eb070: robot_drivers.foc (the FOC driver slot + ruler, its PEP 0004)
-robot-msgs = { git = "https://github.com/zacharyyamaoka/robot_msgs", rev = "016b315" }  # WHY git, not the local path: CI (docs workflow) has no /home/bam; bump rev with robot_msgs
+robot-models-lib = { git = "https://github.com/zacharyyamaoka/robot_models", rev = "e1a0cae" }  # WHY git: as above (0.13.0: CameraConfig, needed by robot-msgs >= 0.39; 0.12.1: from_part reads a part's own parameter_mapping, for MoteusConfig.from_part and examples/plot_05, plot_06; 0.12.0: with_drive + drivetrain + servo_model_from_parts)
+robot-drivers = { git = "https://github.com/zacharyyamaoka/robot_drivers", rev = "cb2e22f" }  # same WHY git; cb2e22f: robot_drivers.ideal.GenericConveyorDriver (b373f5a, North Shore M2); 75eb070: robot_drivers.foc (its PEP 0004)
+robot-msgs = { git = "https://github.com/zacharyyamaoka/robot_msgs", rev = "be4c021" }  # WHY git, not the local path: CI (docs workflow) has no /home/bam; bump rev with robot_msgs
 like-keras = { git = "https://github.com/zacharyyamaoka/like_keras", rev = "7f7c62a" }  # dev only (D3); same WHY git
-robot-components = { git = "https://github.com/zacharyyamaoka/robot_components", rev = "1d95baa" }  # dev only (D3); same WHY git
+robot-components = { git = "https://github.com/zacharyyamaoka/robot_components", rev = "5ace046" }  # dev only (D3); same WHY git; >= fc1ba43 for robot_components.ready (ReadySignal, the North Shore tests)
 
 [build-system]
 requires = ["hatchling"]
