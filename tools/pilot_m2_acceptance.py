@@ -1,0 +1,222 @@
+"""Pilot cell M2 "Calibrated" (bam_fb_pilot_nov_28_2026) in SIMULATION: the gates that have a twin recipe are measured by
+the recipe that already exists, every other gate says why it is not_run.
+
+    python tools/pilot_m2_acceptance.py gate arm.A4            # nominal + its must-fail control, one JSON line
+    python tools/pilot_m2_acceptance.py unit-gate bam-fb-arm A3  # a slot unit's own (isolated) gate, same shape
+
+``tools/record_pilot_m2_acceptance.py`` hands this to robot_skills' trees (driver_moteus measures, robot_skills records),
+as tools/record_pilot_servo_acceptance.py does for M1.
+
+Where each M2 gate comes from (nothing here forks a recipe; WHY: the lane brief, 2026-12-11 "reuse the existing pieces"):
+
+- **A3 / A4** (kinematic residual, ISO 9283 AP/RP): ``fivebar_acceptance.FiveBarTwinAcceptance._gate_A3/_gate_A4`` at the
+  committed driver_moteus snapshot ``A3A4_PIN`` (main, not yet on origin/main), run from a ``git archive`` of that commit
+  so a peer's checkout never changes under a run. That recipe measures the seven-drive pilot simulation and itself
+  attributes it to ``bam-fb-arm`` ("the held-out full-arm TCPs belong to bam-fb-arm"); for ``fivebar-bench`` it raises
+  RecordMissing, so the fivebar slot's A3/A4 read not_run in the recipe's own words. Control: the recipe's fault
+  (one degree on the J2 zero) must turn the gate red.
+- **A2** (cold bring-up, scene verified): owned and being rebuilt by the Milestone 2 owner; this reads that lane's newest
+  A2 result and never runs or fixes homing. Red there -> fail here with the M2 owner's reason.
+- **servo.S4** (5 homes within the stop allocation) and **C2** (whole cell to READY from cold) need that cold home;
+  **C4** (belt plane by probing with the homed tool point, ``robot_skills.skills.calibrate.belt_plane``) needs it too:
+  not_run, "waits on A2 deck-safe cold home (M2 owner)".
+- **servo.S6** (unit twin T1 T2 T5 T6) is read by robot_skills through each slot's servo results; no unit-twin recipe
+  exists for the pilot's boards (sim2real has S6 only for the CAN 16 bench rotor and the pendulum station, other
+  plants), so nothing here records one: it stays not_run.
+"""
+
+from __future__ import annotations
+
+import argparse
+import glob
+import importlib.util
+import json
+import os
+import subprocess
+import sys
+import tarfile
+import io
+import time
+from pathlib import Path
+
+DRIVER = Path(__file__).resolve().parents[1]
+PILOT = "bam_fb_pilot_nov_28_2026"
+RECEIPT_SCHEMA = "driver_moteus/pilot-m2-twin/1"
+SLOTS = ("arm", "fivebar")
+# WHY a pinned commit: the A3/A4 recipe lives on driver_moteus main (df6189a, Codex's five-bar A3/A4 lanes), 34 commits
+# apart from origin/main; a git archive of that commit is what runs, never a moving checkout
+A3A4_PIN = os.environ.get("PILOT_M2_A3A4_PIN", "df6189a8b3468178e0f721468e3169c3f61b7e59")
+PINS = Path(os.environ.get("PILOT_M2_PINS", Path.home() / ".cache/driver_moteus/pins"))
+PYTHON = os.environ.get("MEASURE_PYTHON") or next(
+    (str(p) for p in (DRIVER / ".venv/bin/python", Path("/home/bam/driver_moteus/.venv/bin/python")) if p.exists()),
+    sys.executable)
+TWIN_ROOT = Path(os.environ.get("ROBOT_ACCEPTANCE_TWIN_READ", Path.home() / ".local/share/robot_acceptance_twin"))
+# The M2 owner's A2 results: the twin root and the rerun lane's failed-acceptance folders (newest stamp wins)
+A2_RESULTS = os.environ.get("PILOT_M2_A2_RESULTS", os.pathsep.join((
+    str(TWIN_ROOT / "bam-fb-arm" / "20*.json"),
+    "/archive/datasets/bam_rig/fivebar_m1_sim/*/failed-acceptance/bam-fb-arm/20*.json")))
+WAITS_ON_A2 = "waits on A2 deck-safe cold home (M2 owner)"
+FAULT_TEXT = {"A3": "add one degree to the fitted J2 zero at held-out targets",
+              "A4": "offset the J2 encoder zero by one degree before traversing all thirty cycles"}
+
+_RUNNER = r"""
+import json, sys
+deployment, gate, *faults = sys.argv[1:]
+from driver_moteus.fivebar_acceptance import FiveBarTwinAcceptance, RecordMissing
+try:
+    driver = FiveBarTwinAcceptance(deployment, faults=faults)
+except RecordMissing as missing:
+    print(json.dumps({"status": "not_run", "evidence": {"reason": str(missing)}})); sys.exit(0)
+print(json.dumps(driver.run_gate(gate), default=str))
+"""
+
+
+def _servo_tool():
+    spec = importlib.util.spec_from_file_location("pilot_servo_acceptance", DRIVER / "tools" / "pilot_servo_acceptance.py")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def with_controls(status: str, evidence: dict, controls: dict) -> dict:
+    """M1's rule (pilot_servo_acceptance.with_controls): a control that stays green turns the gate red; not_run stays."""
+    blind = [f for f, c in controls.items() if not c["caught"]]
+    if blind and status != "not_run":
+        status = "fail"
+        evidence["error"] = f"controls stayed green: {blind}"
+    return {"status": status, "evidence": evidence}
+
+
+def pinned_source(sha: str = A3A4_PIN) -> Path:
+    """The pinned commit's tree (src/ + tools/), extracted once from driver_moteus's object store."""
+    home = PINS / sha
+    if not (home / "src/driver_moteus/fivebar_acceptance.py").is_file():
+        blob = subprocess.run(["git", "-C", str(DRIVER), "archive", sha, "src"], check=True, capture_output=True).stdout
+        home.mkdir(parents=True, exist_ok=True)
+        with tarfile.open(fileobj=io.BytesIO(blob)) as tar:
+            tar.extractall(home)
+    return home
+
+
+def pinned_gate(deployment: str, gate: str, faults: tuple[str, ...] = ()) -> dict:
+    """The pinned FiveBarTwinAcceptance(deployment, faults).run_gate(gate), in driver_moteus's python."""
+    try:
+        home = pinned_source()
+    except (subprocess.CalledProcessError, OSError) as error:
+        return {"status": "not_run", "evidence": {"reason": f"driver_moteus {A3A4_PIN[:9]} (the A3/A4 recipe) cannot be "
+                                                            f"read: {error}"}}
+    env = {k: v for k, v in os.environ.items() if k not in ("VIRTUAL_ENV", "PYTHONPATH")}
+    env.update(PYTHONPATH=str(home / "src"), BAM_LANE_NO_DEVICES="1")
+    out = subprocess.run([PYTHON, "-c", _RUNNER, deployment, gate, *faults], cwd=home, env=env, capture_output=True,
+                         text=True, timeout=3600)
+    if out.returncode:
+        return {"status": "fail", "evidence": {"error": out.stderr.strip()[-1800:]}}
+    return json.loads(out.stdout.strip().splitlines()[-1])
+
+
+def measured_gate(deployment: str, gate: str) -> dict:
+    """A3 or A4 on ``deployment`` by the pinned recipe, then the same gate under its fault: the fault must turn it red."""
+    began = time.perf_counter()
+    nominal = pinned_gate(deployment, gate)
+    controls = {}
+    if nominal["status"] != "not_run":
+        faulted = pinned_gate(deployment, gate, (gate,))
+        controls[gate] = {"injected": FAULT_TEXT[gate], "fault_id": gate, "expected": "fail", "got": faulted["status"],
+                          "caught": faulted["status"] == "fail",
+                          "red_measurements": [m["name"] for m in faulted.get("measurements") or ()
+                                               if m.get("outcome") == "fail"]}
+    evidence = {**(nominal.get("evidence") or {}), "receipt_schema": RECEIPT_SCHEMA,
+                "recipe": f"driver_moteus {A3A4_PIN} fivebar_acceptance.FiveBarTwinAcceptance({deployment!r})._gate_{gate}",
+                "controls": controls}
+    answer = with_controls(nominal["status"], evidence, controls)
+    if nominal.get("measurements"):
+        answer["measurements"] = nominal["measurements"]
+    answer["duration_s"] = round(time.perf_counter() - began, 4)
+    return answer
+
+
+def m2_owner_a2() -> dict | None:
+    """The M2 owner's newest recorded A2 (any of A2_RESULTS), or None."""
+    newest = None
+    for pattern in A2_RESULTS.split(os.pathsep):
+        for path in glob.glob(pattern):
+            try:
+                data = json.loads(Path(path).read_text())
+            except (OSError, ValueError):
+                continue
+            gate = next((g for g in data.get("gates", []) if g.get("id") == "A2" and g.get("status") != "not_run"), None)
+            if gate and (newest is None or data.get("stamp", "") > newest["stamp"]):
+                newest = {"path": path, "stamp": data.get("stamp", ""), "mode": data.get("mode"),
+                          "status": gate["status"], "evidence": gate.get("evidence") or {}}
+    return newest
+
+
+def a2_gate(slot: str) -> dict:
+    owner = m2_owner_a2()
+    if owner is None:
+        return {"status": "not_run", "evidence": {"reason": f"{WAITS_ON_A2}: no A2 result of the M2 owner found",
+                                                  "looked_in": A2_RESULTS.split(os.pathsep)}}
+    seen = {"m2_owner_result": owner["path"], "m2_owner_stamp": owner["stamp"], "m2_owner_mode": owner["mode"],
+            "m2_owner_status": owner["status"], "m2_owner_reason": owner["evidence"].get("reason"),
+            "scope": f"the seven-drive pilot cold home (both slots, {slot} among them); this lane never runs homing"}
+    if owner["status"] == "pass":
+        # WHY not adopted as a pass: its controls ran under bam-fb-arm; re-record through this tree once it lands
+        return {"status": "not_run", "evidence": {**seen, "reason": "the M2 owner's A2 is green: adopt it by re-running "
+                                                                    "this recorder after it lands on main"}}
+    return {"status": "fail", "evidence": {**seen, "reason": f"{WAITS_ON_A2}: its newest A2 is {owner['status']} "
+                                                             f"({owner['evidence'].get('reason')})"}}
+
+
+def _waits(why: str) -> dict:
+    owner = m2_owner_a2()
+    return {"status": "not_run", "evidence": {"reason": f"{WAITS_ON_A2}: {why}",
+                                              "m2_owner_result": owner and owner["path"],
+                                              "m2_owner_status": owner and owner["status"]}}
+
+
+def run_gate(gate_id: str) -> dict:
+    """One pilot M2 gate (the ids in the pilot's pick_cell tree)."""
+    slot, _, inner = gate_id.partition(".")
+    if gate_id == "C2":
+        return _waits("READY from cold needs every station's cold home first")
+    if gate_id == "C4":
+        return _waits("identify_belt_plane probes the stationary belt with the homed, calibrated tool point; no pilot "
+                      "belt-speed twin either")
+    if slot not in SLOTS:
+        return {"status": "not_run", "evidence": {"reason": f"{gate_id} is not a pilot M2 gate"}}
+    deployment = _servo_tool().slot_of_record(slot)["deployment"]
+    if inner == "servo.S4":
+        return _waits("S4 is the spread of 5 homes of the pilot's homing recipe, which the M2 owner is rebuilding")
+    if inner == "A2":
+        return a2_gate(slot)
+    if inner in ("A3", "A4"):
+        answer = measured_gate(deployment, inner)
+        answer["evidence"]["pilot_slot"] = {"slot": slot, "deployment": deployment}
+        return answer
+    return {"status": "not_run", "evidence": {"reason": f"{gate_id} is not a pilot M2 gate"}}
+
+
+def unit_gate(deployment: str, gate: str) -> dict:
+    """A slot unit's own A3: the pilot reads arm.A3 / fivebar.A3 through its slots (robot_skills' stored path), from the
+    newest twin result of the unit installed there."""
+    if gate == "A3":
+        return measured_gate(deployment, "A3")
+    return {"status": "not_run", "evidence": {"reason": f"{gate} is not a pilot M2 unit gate"}}
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="tools/pilot_m2_acceptance.py", description=__doc__.splitlines()[0])
+    sub = parser.add_subparsers(dest="verb", required=True)
+    sub.add_parser("gate").add_argument("gate")
+    unit = sub.add_parser("unit-gate")
+    unit.add_argument("deployment")
+    unit.add_argument("gate")
+    args = parser.parse_args(argv)
+    answer = run_gate(args.gate) if args.verb == "gate" else unit_gate(args.deployment, args.gate)
+    print(json.dumps(answer, default=str))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
