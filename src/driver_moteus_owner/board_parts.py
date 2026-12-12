@@ -20,7 +20,9 @@ the joint's but is not would be wrong silently. WHY an error value and not a rai
 read-only and RobotDx needs all of them, so one unsourced part must not take the adapter's rows down
 (``strict=True`` raises ``PartConfigError`` instead, for a script that needs the config).
 
-The config is only held by the board part: nothing here writes to a board (applying is ``apply_config``, explicit).
+The config is held by the board part and published, never applied: each board's ``current_config`` carries it (or why
+not) as ``part.*`` in ``header.meta`` (``BoardConfig.meta``). Nothing here writes to a board (applying is
+``apply_config``, explicit).
 """
 
 from __future__ import annotations
@@ -41,6 +43,14 @@ CONFIG_ROLES = ("driver", "motor", "gearbox")
 #: per-device ``lk`` unit calls ``launch.deployment(device)`` with no options of its own.
 FOLDERS_ENV = "DRIVER_MOTEUS_HARDWARE_FOLDERS"
 
+#: Where io-diagnostics / RobotDx keep their exported hardware folders (``<name>@<sha>/<name>`` beside an
+#: ``EXPORTED.json`` stamp, io-monitor PEP 0009), read here, never written. The default when ``FOLDERS_ENV`` is unset.
+IO_DIAGNOSTICS_HARDWARE = Path.home() / ".local/share/io-diagnostics/hardware"
+
+#: The ``header.meta`` keys a board's published ``current_config`` carries its part-derived config under, as the D405
+#: carries ``part.id`` / ``part.frame_rate_max`` (driver_realsense idle.py). Values are strings (Header.meta).
+META_FIELDS = ("max_current_a", "max_voltage_v", "rotor_to_output_ratio")
+
 
 class PartConfigError(ValueError):
     """A board's robotparts parts cannot fill its MoteusConfig (no model id, an unknown id, nothing stated, a unit the
@@ -56,10 +66,66 @@ class BoardConfig:
     part_ids: tuple[str, ...] = ()
     error: str = ""
 
+    def meta(self) -> dict[str, str]:
+        """The ``header.meta`` entries a board's ``current_config`` publishes (``part.*``): ``part.id`` the board's part
+        ("" when the parts did not fill the config, the D405's convention), ``part.ids`` every part tried (board first,
+        comma-joined), each stated ``MoteusConfig`` limit in the board's units, and ``part.error`` ("" or why not).
+
+        WHY in the header of the config the board already publishes, never a port of its own (Zach, 2026-12-12 goal:
+        RobotDx and Foxglove show the part-derived config): ServoConfig's fields are the board's own read (its
+        ``conf get`` ceilings, in SI), and the part-derived config is a different thing in the board's units, so it
+        rides beside them as the camera's part limits do; a reader needs no new topic."""
+
+        meta = {"part.id": self.part_ids[0] if self.part_ids and not self.error else "",
+                "part.ids": ",".join(self.part_ids), "part.error": self.error}
+        if not self.error:
+            meta.update({f"part.{name}": f"{getattr(self.config, name):g}" for name in META_FIELDS
+                         if getattr(self.config, name) is not None})
+        return meta
+
 
 def folders_from_env(environ: Mapping[str, str] | None = None) -> tuple[Path, ...]:
-    value = (environ if environ is not None else os.environ).get(FOLDERS_ENV, "")
-    return tuple(Path(item) for item in value.split(os.pathsep) if item.strip())
+    """``$DRIVER_MOTEUS_HARDWARE_FOLDERS`` when set (even to one folder), else ``exported_hardware_folders()``.
+
+    WHY a default at all (2026-12-12): a bare ``lk start usb:1209:2323:272813EF`` (RobotDx's Start, a udev hand-over)
+    passes no environment, so every board came up bus-only although RobotDx already keeps the folders that wire this
+    adapter's CAN ids to their parts. ``wired_parts`` keeps only the folders whose ``bus`` is this adapter's, so the
+    whole store is a safe default; the variable still overrides it (a test rig, a folder not exported yet)."""
+
+    environ = environ if environ is not None else os.environ
+    if FOLDERS_ENV in environ:
+        return tuple(Path(item) for item in environ[FOLDERS_ENV].split(os.pathsep) if item.strip())
+    return exported_hardware_folders()
+
+
+def exported_hardware_folders(root: Path | None = None) -> tuple[Path, ...]:
+    """The newest export of each hardware in io-diagnostics' store (``IO_DIAGNOSTICS_HARDWARE``): per ``<name>``, the
+    ``<name>@<sha>/<name>`` whose ``EXPORTED.json`` has the latest ``exported_at``. () when there is no store.
+
+    WHY the newest per name, not every export: the store keeps older exports of one hardware (one_dof_test_rack at three
+    shas), and two of them wiring a CAN id to different parts would be a clash (``wired_parts`` then drops the id)."""
+
+    import json
+
+    root = root if root is not None else IO_DIAGNOSTICS_HARDWARE
+    newest: dict[str, tuple[str, Path]] = {}
+    try:
+        exports = sorted(root.iterdir())
+    except OSError:
+        return ()
+    for export in exports:
+        name = export.name.partition("@")[0]
+        folder = export / name
+        try:
+            stamp = json.loads((export / "EXPORTED.json").read_text())
+        except (OSError, ValueError):
+            continue  # WHY skip: not an export (no stamp), or one mid-write; never a crash of the deployment
+        if not folder.is_dir():
+            continue
+        at = str(stamp.get("exported_at") or "")
+        if name not in newest or at > newest[name][0]:
+            newest[name] = (at, folder)
+    return tuple(folder for _, folder in sorted(newest.values(), key=lambda item: str(item[1])))
 
 
 def wired_parts(serial: str, folders: Iterable[Path]) -> tuple[dict[int, tuple[str, ...]], dict[int, str], list[str]]:
@@ -159,8 +225,8 @@ def board_configs(serial: str, can_ids: Iterable[int], *, hardware_folders: Iter
                   wired: Mapping[int, Sequence[str]] | None = None, uuids: Mapping[int, str] | None = None,
                   get_part: Callable[[str], Any] = robotparts_get, strict: bool = False) -> dict[int, BoardConfig]:
     """``{CAN id: BoardConfig}`` for every answering board. ``wired`` ({CAN id: part ids}) replaces the hardware folders
-    (default: ``$DRIVER_MOTEUS_HARDWARE_FOLDERS``); ``uuids`` ({CAN id: uuid the scan read}) is checked against a
-    folder's ``uuid_prefix``, so a board moved to another adapter under the same id is not given another joint's parts.
+    (default ``folders_from_env()``: ``$DRIVER_MOTEUS_HARDWARE_FOLDERS``, else io-diagnostics' exports); ``uuids`` ({CAN
+    id: uuid the scan read}) is checked against a folder's ``uuid_prefix``, so a board moved to another adapter under the same id is not given another joint's parts.
     ``strict`` raises the first ``PartConfigError`` instead of recording it."""
 
     problems: list[str] = []
@@ -190,5 +256,6 @@ def board_configs(serial: str, can_ids: Iterable[int], *, hardware_folders: Iter
     return result
 
 
-__all__ = ["BoardConfig", "CONFIG_ROLES", "FOLDERS_ENV", "PartConfigError", "board_config", "board_configs",
-           "folders_from_env", "robotparts_get", "wired_parts"]
+__all__ = ["BoardConfig", "CONFIG_ROLES", "FOLDERS_ENV", "IO_DIAGNOSTICS_HARDWARE", "META_FIELDS", "PartConfigError",
+           "board_config", "board_configs", "exported_hardware_folders", "folders_from_env", "robotparts_get",
+           "wired_parts"]

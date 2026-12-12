@@ -24,10 +24,12 @@ RobotDx maps them back through the sheet's ``exposed`` map. Part names are the d
 ``fdcanusb 272813EF`` (CanBusStatus.header.frame_id, as layout()'s adapter child) and ``CAN 11`` (ServoState.name).
 
 Each board part holds a ``MoteusConfig`` filled from its robotparts parts (``board_parts``): the board model id and the
-motor / gearbox a hardware folder wires to that CAN id (``hardware_folders=`` or ``$DRIVER_MOTEUS_HARDWARE_FOLDERS``) ->
-``MoteusConfig.from_part(...)``, with this adapter's serial applied. A board whose parts cannot fill it keeps the
-bus-only config, and the deployment says why (``system.board_configs``, a log warning). Holding is all: nothing is
-written to a board.
+motor / gearbox a hardware folder wires to that CAN id (``hardware_folders=``, else ``$DRIVER_MOTEUS_HARDWARE_FOLDERS``,
+else the newest export of each hardware in ``~/.local/share/io-diagnostics/hardware``) -> ``MoteusConfig.from_part(...)``,
+with this adapter's serial applied. A board whose parts cannot fill it keeps the bus-only config, and the deployment
+says why (``system.board_configs``, a log warning). Each board's ``current_config`` publishes it as ``part.*`` in
+``header.meta`` (``part.ids``, ``part.max_current_a`` ..., or ``part.error``). Holding and publishing are all: nothing
+is written to a board.
 
 Every part is read-only and the adapter is opened ONCE (``SharedAdapter``):
 
@@ -292,9 +294,10 @@ def adapter_system(serial: str, *, name: str | None = None, scan_range: range = 
     test's fake); the system keeps it at ``system.adapter`` for ``shutdown()``.
 
     Each board's ``MoteusConfig`` comes from its robotparts parts (``board_parts.board_configs``: the board model id and
-    the motor / gearbox a hardware folder wires to that CAN id, default ``$DRIVER_MOTEUS_HARDWARE_FOLDERS``; ``wired``
+    the motor / gearbox a hardware folder wires to that CAN id, default ``board_parts.folders_from_env()``; ``wired``
     = {CAN id: part ids} replaces the folders, ``get_part`` replaces ``robotparts.v2.get``). A board whose parts cannot
-    fill it keeps the bus-only config and its reason, at ``system.board_configs[<child>].error`` and in the log;
+    fill it keeps the bus-only config and its reason, at ``system.board_configs[<child>].error``, in the log and as
+    ``part.error`` on its ``current_config`` (``publishes_part_config``: a filled one publishes ``part.*`` there);
     ``strict_parts`` raises ``PartConfigError`` instead. WHY (Zach, 2026-12-11): "the part should fill both the model
     and the driver"."""
 
@@ -322,9 +325,9 @@ def adapter_system(serial: str, *, name: str | None = None, scan_range: range = 
         configs = _board_configs(serial, boards, hardware_folders=hardware_folders, wired=wired, get_part=get_part,
                                  strict=strict_parts)
         for child in boards:
-            config = configs[child.path].config
-            parts[child.path] = answers_get_conf(component(_shared_board(child.args["can_id"], serial, shared,
-                                                                         config)))
+            filled = configs[child.path]
+            parts[child.path] = answers_get_conf(component(publishes_part_config(
+                _shared_board(child.args["can_id"], serial, shared, filled.config), filled)))
     else:
         # SAFETY: the scan never ran (held, locked, absent): one component that cannot open anything
         shared = None
@@ -373,6 +376,31 @@ def _shared_board(can_id: int, serial: str, shared: SharedAdapter, config: Any =
     # WHY replace fdcanusb even on a filled config: the bus this deployment holds names the adapter, never a part
     config = dataclasses.replace(config, fdcanusb=serial) if config is not None else MoteusConfig(fdcanusb=serial)
     return MoteusServoPart(f"CAN {can_id}", config, can_id=can_id, backend="real", read_only=True, transport=shared)
+
+
+def publishes_part_config(part: Any, filled: Any) -> Any:
+    """``part`` (a board's read-only servo part) whose ``settings()``, and so its component's ``current_config``, also
+    carries ``filled`` (its ``BoardConfig``) as ``part.*`` in ``header.meta``: the part ids, the part-derived
+    ``MoteusConfig`` limits, or ``part.error`` saying why the parts could not fill it.
+
+    WHY (2026-12-12 goal): the deployment held the part-derived config (CAN 11-13: 20 A, 44 V, ratio 0.1) but nothing
+    published it, so RobotDx and Foxglove could not show it. WHY in the retained current_config's header and not a new
+    port: the D405's deployment already says its part limits there (driver_realsense ``part.id`` /
+    ``part.frame_rate_max``), and a reader of the servo contract needs no new topic. WHY on the instance, as
+    ``answers_get_conf``: the part stays ``RealMoteusServoPart``, built by ``MoteusServoPart(backend="real")``."""
+
+    import dataclasses
+
+    read = part._settings
+    meta = filled.meta()
+
+    def _settings() -> Any:
+        settings = read()
+        return dataclasses.replace(settings, header=dataclasses.replace(
+            settings.header, meta={**settings.header.meta, **meta}))
+
+    part.__dict__["_settings"] = _settings
+    return part
 
 
 def answers_get_conf(component: Any) -> Any:
