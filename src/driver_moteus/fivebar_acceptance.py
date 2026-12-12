@@ -709,6 +709,18 @@ def _first_failure(rows: list[dict]) -> float | None:
 def _a5(path: Path, data: dict) -> dict:
     limit_deg = math.degrees(float(data["tracking_limit_rad"]))
     by_factor = {float(r["factor"]): r for r in data["nominal"]}
+    if data["status"] == "pass":
+        # A stopped ladder can support a failure; a passing verdict requires evidence from every speed.
+        if len(data["nominal"]) != len(LADDER) or set(by_factor) != set(LADDER):
+            raise ReceiptRefused("passing A5 requires one nominal trace at each ladder speed")
+        if not math.isfinite(limit_deg) or limit_deg <= 0:
+            raise ReceiptRefused("passing A5 has an invalid tracking tolerance")
+        for row in data["nominal"]:
+            peak, voltage = float(row["peak_deg"]), float(row["bus_model_v"])
+            if (row["tracking"] != "SUCCESS" or row["bus"] != "SUCCESS" or row["fault"] is not False
+                    or type(row["samples"]) is not int or row["samples"] <= 0
+                    or not 0 <= peak <= limit_deg or not math.isfinite(voltage)):
+                raise ReceiptRefused(f"passing A5 contradicts nominal evidence at speed {row['factor']}")
     rows = []
     for factor in LADDER:
         row = by_factor.get(factor)

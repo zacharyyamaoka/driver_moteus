@@ -22,11 +22,13 @@ needs = pytest.mark.skipif(not (A5_ARM.exists() and A6_BENCH.exists()), reason="
 
 
 @needs
-def test_a5_arm_records_fail_from_the_real_receipt():
-    answer = receipt_gate("bam-fb-arm", "A5")
+def test_a5_arm_records_fail_from_the_real_receipt(tmp_path):
+    pinned = tmp_path / A5_ARM.name
+    shutil.copy(A5_ARM, pinned)
+    answer = receipt_gate("bam-fb-arm", "A5", folders=(tmp_path,))
     assert answer["status"] == "fail"
     ev = answer["evidence"]
-    assert ev["receipt"] == str(A5_ARM) and ev["receipt_schema"] == "sim2real/fivebar-a5/1"
+    assert ev["receipt"] == str(pinned) and ev["receipt_schema"] == "sim2real/fivebar-a5/1"
     assert ev["simulated"] is True and ev["provisional"] is True and ev["receipt_stamp"]
     assert ev["recipe_sha256"].startswith("b5ba0e04") and ev["deployment_commit"].startswith("592b1f9f")
     rungs = {m["name"]: m for m in answer["measurements"]}
@@ -132,3 +134,35 @@ def test_a_draft_alone_reads_not_run(tmp_path):
     shutil.copy(DRAFT_ARM_A6, tmp_path / DRAFT_ARM_A6.name)
     answer = receipt_gate("bam-fb-arm", "A6", folders=(tmp_path,))
     assert answer["status"] == "not_run" and "schema/status" in answer["evidence"]["reason"]
+
+
+@pytest.mark.parametrize("mutation", ["none", "empty", "missing", "duplicate", "fault", "tracking", "voltage", "samples"])
+def test_passing_a5_requires_complete_consistent_rungs(tmp_path, mutation):
+    import hashlib
+
+    trace = tmp_path / "trace"
+    trace.write_bytes(b"test trace")
+    rows = [dict(factor=speed, peak_deg=1.0, per_axis_deg={"j2": 1.0}, bus_model_v=36.5,
+                 tracking="SUCCESS", bus="SUCCESS", fault=False, samples=2,
+                 trace=str(trace), trace_sha256=hashlib.sha256(trace.read_bytes()).hexdigest())
+            for speed in (0.1, 0.25, 0.5, 0.75, 1.0)]
+    if mutation == "empty":
+        rows.clear()
+    elif mutation == "missing":
+        rows.pop()
+    elif mutation == "duplicate":
+        rows.append(rows[-1])
+    elif mutation == "fault":
+        rows[-1]["fault"] = True
+    elif mutation == "tracking":
+        rows[-1]["peak_deg"] = 4.0
+    elif mutation == "voltage":
+        rows[-1]["bus"] = "FAILURE"
+    elif mutation == "samples":
+        rows[-1]["samples"] = 0
+    data = dict(schema="sim2real/fivebar-a5/1", gate="A5", deployment="bam-fb-arm", status="pass",
+                tracking_limit_rad=.05, nominal=rows)
+    raw = json.dumps(data).encode()
+    (tmp_path / f"bam-fb-arm-{hashlib.sha256(raw).hexdigest()[:12]}.json").write_bytes(raw)
+    answer = receipt_gate("bam-fb-arm", "A5", folders=(tmp_path,))
+    assert answer["status"] == ("pass" if mutation == "none" else "not_run")
