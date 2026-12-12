@@ -18,6 +18,13 @@ Three stages:
    with that refusal and the measuring side's own reason for the gate. Baler C2 and L2 ARE measured (the candidate
    baler's cold bring-up, the line composed through ReadySignal): their answers, with controls, go into the refusal
    reason and into ``--controls-out``; the stock tree cannot record them as measured until PreflightCheck can run.
+   WHAT WOULD BE NEEDED (checked 2026-12-11, robot_skills 88439f5): the tree generator (tasks/acceptance/tree.py) puts
+   ``SubTree PreflightCheck`` at the head of EVERY model's bringup stage, staircase_cell / baler_cell / line included,
+   and PreflightCheck has no per-node or capability opt-out for the arm (its only ``Uses`` gate is the camera); so no
+   existing mechanism lets a non-arm machine's C2 or L2 record while the arm cannot cold-home. It would take a
+   per-model preflight choice in the generator (e.g. ``ModelType.preflight``: a cell-controller bring-up subtree for
+   staircase_cell / baler_cell, with lines composing their children's stored C2 instead of ticking the arm's), a
+   robot_skills tree change, not a criteria change.
 3. **performance**: the top tree, ``only`` C4 x3, ST3, arm.A4 (A3 / S6 read through stage 1).
 
 The must-fail controls run inside each measured gate and are written into its evidence.
