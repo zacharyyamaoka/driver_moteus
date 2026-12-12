@@ -5,7 +5,7 @@ requires-python = ">=3.12"
 [manifest]
 overrides = [
     { name = "like-keras", git = "https://github.com/zacharyyamaoka/like_keras?rev=7f7c62a" },
-    { name = "robot-components", git = "https://github.com/zacharyyamaoka/robot_components?rev=b9ce31e" },
+    { name = "robot-components", git = "https://github.com/zacharyyamaoka/robot_components?rev=1d95baa" },
     { name = "robot-diagnostics", git = "https://github.com/zacharyyamaoka/robot_diagnostics?rev=ab262db" },
     { name = "robot-models-lib", git = "https://github.com/zacharyyamaoka/robot_models?rev=d416fe5" },
     { name = "robot-msgs", git = "https://github.com/zacharyyamaoka/robot_msgs?rev=7d4cbed" },
@@ -377,7 +377,7 @@ dev = [
     { name = "like-keras", extras = ["wire"], git = "https://github.com/zacharyyamaoka/like_keras?rev=7f7c62a" },
     { name = "mujoco", specifier = ">=3.11" },
     { name = "pytest", specifier = ">=8" },
-    { name = "robot-components", git = "https://github.com/zacharyyamaoka/robot_components?rev=b9ce31e" },
+    { name = "robot-components", git = "https://github.com/zacharyyamaoka/robot_components?rev=1d95baa" },
     { name = "robot-models-lib", extras = ["mujoco"], git = "https://github.com/zacharyyamaoka/robot_models?rev=d416fe5" },
     { name = "robot-msgs", git = "https://github.com/zacharyyamaoka/robot_msgs?rev=7d4cbed" },
 ]
@@ -1578,7 +1578,7 @@ wheels = [
 [[package]]
 name = "robot-components"
 version = "0.1.0"
-source = { git = "https://github.com/zacharyyamaoka/robot_components?rev=b9ce31e#b9ce31e667eab1c45668dfefb5c8814e0cc6a031" }
+source = { git = "https://github.com/zacharyyamaoka/robot_components?rev=1d95baa#1d95baa12daee3fcd8bbf8404637b7ff9dd41fdd" }
 dependencies = [
     { name = "like-keras" },
     { name = "robot-diagnostics" },
