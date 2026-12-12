@@ -152,3 +152,36 @@ def test_arm_a4_control_is_the_smallest_caught_w2_offset_and_says_plus_one_is_bl
     evidence = tool.seven_drive_gate("A4")["evidence"]
     assert evidence["controls"]["W2"]["control"] == w2["control"]
     assert evidence["a4_wrist_blindness"]["smallest_caught_deg"]["plus"] == 1.5
+
+
+def test_unit_s6_reads_the_newest_unit_twin_receipt_over_the_units_own_drives(tmp_path, monkeypatch):
+    """servo.S6 of each slot unit = sim2real.hardware.fivebar_unit_s6 over THAT unit's boards (Deployment DB Slot.drives),
+    read from the newest versioned receipt; no receipt -> not_run naming where it looked."""
+    tool = _tool()
+    old, new = tmp_path / "a", tmp_path / "b"
+    old.mkdir(), new.mkdir()
+    (old / "2026-12-12T06-00-00.000000Z.json").write_text("{}")
+    (new / "2026-12-12T07-00-00.000000Z.json").write_text("{}")
+    monkeypatch.setattr(tool, "UNIT_S6_RECEIPTS", f"{old}{tool.os.pathsep}{new}")
+    calls = []
+
+    def answer(receipt, drives):
+        calls.append((Path(receipt).name, tuple(drives)))
+        return {"status": "pass", "evidence": {"measured_drives": list(drives)}}
+
+    monkeypatch.setattr(tool, "_s6_answer", answer)
+    assert tool.unit_gate("bam-fb-arm", "S6")["status"] == "pass"
+    assert tool.unit_gate("fivebar-bench", "S6")["evidence"]["unit_deployment"] == "fivebar-bench"
+    assert calls == [("2026-12-12T07-00-00.000000Z.json", ("w1", "w2", "w3")),
+                     ("2026-12-12T07-00-00.000000Z.json", ("j1", "j2", "c1"))]
+    monkeypatch.setattr(tool, "UNIT_S6_RECEIPTS", str(tmp_path / "none"))
+    missing = tool.unit_gate("bam-fb-arm", "S6")
+    assert missing["status"] == "not_run" and "no unit-twin S6 receipt" in missing["evidence"]["reason"]
+
+
+def test_recorder_records_each_units_servo_s6_without_the_units_serial():
+    """The pilot reads arm.servo.S6 from bam-fb-arm's arm tree, which reads servo.S6 from bam-fb-arm/servo: the recorder
+    ticks that servo child first, with no serial (a serial would make it the unit's newest result and hide A3)."""
+    recorder = runpy.run_path(str(TOOLS / "record_pilot_m2_acceptance.py"))
+    assert recorder["SERVO_GATES"] == ("S6",)
+    assert "serial" not in recorder["Bridge"]("bam-fb-arm").unit()

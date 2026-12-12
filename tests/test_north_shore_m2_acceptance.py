@@ -10,7 +10,8 @@
   machine is not_run, never pass; "start upstream first" and a baler with no laser reading each turn it red;
 - A3 / A4 come from the five-bar recipe at its pinned commit: while that commit is on no remote they are provisional
   (partial, never pass); a control that stays green, or one that moves no drive of the arm, fails or uncredits the gate;
-- servo.S6 stays not_run (no unit-twin recipe for the arm's boards).
+- servo.S6 is sim2real.hardware.fivebar_unit_s6's newest receipt over the arm's seven drives; a control that stays green
+  fails it.
 
 Twins only, in robot_components' environment, behind the device-free wrapper:
 
@@ -190,9 +191,24 @@ def test_arm_gate_whose_control_stays_green_fails(monkeypatch):
     assert m2.run_gate(f"{ARM}.A4")["status"] == "fail"
 
 
-def test_s6_has_no_unit_twin_recipe():
+def test_s6_is_the_unit_twin_receipt_over_the_arms_seven_drives(monkeypatch):
+    calls = []
+
+    def unit_s6(drives):
+        calls.append(tuple(drives))
+        return {"status": "pass", "evidence": {"measured_drives": list(drives),
+                                               "controls": {f"{d}:T2-friction-x4": {"drives": [d], "caught": True} for d in drives}}}
+
+    monkeypatch.setattr(m2.PILOT, "unit_s6", unit_s6)
     answer = m2.run_gate(f"{ARM}.servo.S6")
-    assert answer["status"] == "not_run" and "unit-twin" in answer["evidence"]["reason"]
+    assert calls == [m2.ARM_DRIVES] and answer["status"] == "pass"
+    assert answer["evidence"]["gate"] == f"{ARM}.servo.S6" and answer["evidence"]["measured_drives"] == list(m2.ARM_DRIVES)
+
+
+def test_s6_whose_control_stays_green_fails(monkeypatch):
+    monkeypatch.setattr(m2.PILOT, "unit_s6", lambda drives: {"status": "pass", "evidence": {
+        "measured_drives": list(drives), "controls": {"j1:T2-friction-x4": {"drives": ["j1"], "caught": False}}}})
+    assert m2.run_gate(f"{ARM}.servo.S6")["status"] == "fail"
 
 
 def test_the_cell_file_lists_exactly_these_gates():
