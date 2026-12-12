@@ -52,11 +52,25 @@ STOP_SPAN_DEG = {"j2": 0.2252, "c1": 0.01648}
 # The two must-fail controls, applied on every joint that has an allocation (each joint judged alone):
 CONTROLS = {
     "zero_noise": "noise on the homing zero (a loose encoder magnet): every define the recipe sends a joint is off by one "
-                  "hidden normal draw per repeat, sigma = 4 x that joint's allocation",
+                  "hidden normal draw per repeat, the 5 draws' sample sigma = 4 x that joint's allocation",
     "stop_breaks_allocation": "the stop moves between homes at a level that breaks the allocation: each joint's true stop "
-                              "(the plant's, never the recipe's) shifted by a hidden uniform draw per repeat, half-width "
-                              "2 x sqrt(3) x allocation (sigma = 2 x allocation)",
+                              "(the plant's, never the recipe's) shifted by a hidden normal draw per repeat on top of the nominal "
+                              "draw, the 5 draws' sample sigma = 2 x allocation; a joint resting on that stop rests on it moved",
 }
+
+
+REPEATS = 5
+
+
+def _control_column(condition: str, repeat: int, allocation_mrad: dict, times: float) -> dict:
+    """A control's hidden offsets (mrad) for one repeat: normal draws over the 5 repeats, rescaled so their sample sigma
+    is exactly ``times`` x the joint's allocation. WHY rescaled (2026-12-12, first run): plain draws at 4 x the allocation
+    gave W2 a 5-sample sigma of 0.67 mrad (under its 0.853), a control that missed by luck; the control's size must be
+    the size it claims."""
+    rng = np.random.default_rng([sum(map(ord, condition)), 99])
+    table = rng.standard_normal((REPEATS, len(allocation_mrad)))
+    table = (table - table.mean(axis=0)) / table.std(axis=0, ddof=1)
+    return {j: float(table[repeat, k] * times * a) for k, (j, a) in enumerate(sorted(allocation_mrad.items()))}
 
 
 def draw(condition: str, repeat: int, allocation_mrad: dict) -> dict:
@@ -68,10 +82,10 @@ def draw(condition: str, repeat: int, allocation_mrad: dict) -> dict:
     stop = {j: float(rng.uniform(-0.5, 0.5) * STOP_SPAN_DEG[j]) for j in STOP_SPAN_DEG}
     zero = {}
     if condition == "zero_noise":
-        zero = {j: float(rng.normal(0.0, 4.0 * a) / 1000.0 / DEG) for j, a in allocation_mrad.items()}
+        zero = {j: v / 1000.0 / DEG for j, v in _control_column(condition, repeat, allocation_mrad, 4.0).items()}
     if condition == "stop_breaks_allocation":
-        half = {j: 2.0 * math.sqrt(3.0) * a / 1000.0 / DEG for j, a in allocation_mrad.items()}
-        stop = {j: stop.get(j, 0.0) + float(rng.uniform(-h, h)) for j, h in half.items()}
+        extra = _control_column(condition, repeat, allocation_mrad, 2.0)
+        stop = {j: stop.get(j, 0.0) + v / 1000.0 / DEG for j, v in extra.items()}
     return {"camera_deg": camera, "relatch_turns": relatch, "stop_shift_deg": stop, "zero_noise_deg": zero}
 
 
@@ -226,6 +240,13 @@ def home(condition: str, repeat: int, allocation_mrad: dict) -> dict:
                     encoder_offset={j: n * 36.0 * DEG for j, n in hidden["relatch_turns"].items()})
     # the plant's true stops move; the recipe's description (bam_cad_descriptions) does not
     shift = {j: hidden["stop_shift_deg"].get(j, 0.0) * DEG for j in STOPS}
+    # WHY: a joint that rests on a stop (the claw on its closed one) rests on it where it moved to, the same start otherwise
+    start = dict(world.start_q)
+    for j, d in shift.items():
+        if j in start and d:
+            low, high = STOPS[j][-1] + d, STOPS[j][1] + d
+            start[j] = min(max(start[j], low + 1e-6), high - 1e-6)
+    world = replace(world, start_q=start)
     sim.STOPS = {j: ({s: v + shift[j] for s, v in sides.items()}) for j, sides in STOPS.items()}
     # WHY the model's own range moves too (2026-12-12, first run): ServoPlant._stopped_model intersects a scene stop with
     # the joint's own MJCF range, which sits at the CAD stops, so a stop moved outward was clipped back to the CAD one and
