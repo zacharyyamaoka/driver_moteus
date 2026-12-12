@@ -61,33 +61,74 @@ SEVEN_DRIVES = ("j1", "j2", "c1", "w1", "w2", "w3", "claw")
 # One must-fail control per slot, on that slot's own drives (WHY: the roadmap coordinator, 2026-12-11: "a slot's pass
 # must carry a must-fail control on THAT slot's own drives"). fivebar: the recipe's own J2 fault; arm: one degree on
 # W2's zero (tools/pilot_m2_controls), the same size as the recipe's J2 fault.
-CONTROLS = {"A3": {"J2": {"drives": ["j2"], "slot": "fivebar", "injected": "add one degree to the fitted J2 zero at "
-                                                                            "held-out targets (the recipe's own fault)"},
-                   "W2": {"drives": ["w2"], "slot": "arm", "injected": "add one degree to the fitted W2 zero at "
-                                                                         "held-out targets (pilot_m2_controls/a3_joint_zero.py)"}},
-            "A4": {"J2": {"drives": ["j2"], "slot": "fivebar", "injected": "the recipe's simulated trace with the J2 "
-                                                                            "encoder zero one degree off (its own fault)"},
-                   "W2": {"drives": ["w2"], "slot": "arm", "injected": "the nominal true-drive trace with W2 held one "
-                                                                         "degree off, quasi-static (pilot_m2_controls/a4_joint_zero.py)"}}}
+# Every control is a REAL re-simulation of the twin with the fault (WHY: the roadmap coordinator, 2026-12-11: no edits
+# of recorded traces, no perturbations applied after the fit). "type" says which. A4 J2 is the recipe's own (its
+# simulate.py flies the pilot with pilot.offset[j2] += 1 deg); the other three are tools/pilot_m2_controls.
+CONTROLS = {"A3": {"J2": {"drives": ["j2"], "slot": "fivebar", "type": "re-simulation",
+                          "injected": "true J2 one degree off its encoder, five-bar loop re-closed: captures and held-out "
+                                      "tips re-rendered, re-fit from encoders + pixels (pilot_m2_controls/a3_resim.py)"},
+                   "W2": {"drives": ["w2"], "slot": "arm", "type": "re-simulation",
+                          "injected": "true W2 one degree off its encoder: captures and held-out tips re-rendered, "
+                                      "re-fit from encoders + pixels (pilot_m2_controls/a3_resim.py)"}},
+            "A4": {"J2": {"drives": ["j2"], "slot": "fivebar", "type": "re-simulation (the recipe's own fault)",
+                          "injected": "the pilot twin re-flown over the thirty ISO cycles with the J2 encoder zero one "
+                                      "degree off (recipe simulate.py --wrong-j2, its recorded tape)"},
+                   "W2": {"drives": ["w2"], "slot": "arm", "type": "re-simulation",
+                          "injected": "the pilot twin re-flown over the thirty ISO cycles with the W2 encoder zero one "
+                                      "degree off (pilot_m2_controls/a4_resim.py: the recipe's simulate.simulate)"}}}
+PROVISIONAL = ("provisional: measured by driver_moteus df6189a's A3/A4 recipe, not yet on origin/main; re-record "
+               "from origin once it is published")
 CONTROL_SCRIPTS = Path(__file__).resolve().parent / "pilot_m2_controls"
 # WHY a cache: arm.A4 and fivebar.A4 (and the two slot units' A3) are ONE seven-drive measurement; the recorder sets
 # PILOT_M2_RUN so each is measured once per recording, never mixed across recordings
 CACHE = Path(os.environ.get("PILOT_M2_CACHE", Path.home() / ".cache/driver_moteus/pilot_m2"))
 
 _RUNNER = r"""
-import json, sys
+import json, os, subprocess, sys
 from pathlib import Path
 deployment, gate, joint, controls, *faults = sys.argv[1:]
 import driver_moteus.fivebar_acceptance as fivebar_acceptance
+run = fivebar_acceptance.subprocess.run
+controls = Path(controls)
+
+
+def scene_env():
+    # the A4 recipe's python + path (the pilot scene, MuJoCo): what the A3 re-render needs
+    seen = {}
+
+    class Done:
+        returncode, stdout, stderr = 0, '{"status": "pass", "evidence": {}}', ""
+
+    def capture(args, **kw):
+        if len(args) > 1 and Path(args[1]).name == "measure.py":
+            seen.update(python=args[0], env=kw["env"])
+            return Done()
+        return run(args, **kw)
+    fivebar_acceptance.subprocess.run = capture
+    fivebar_acceptance.FiveBarTwinAcceptance("bam-fb-arm").run_gate("A4")
+    fivebar_acceptance.subprocess.run = run
+    return seen
+
+
 if joint:
-    # the recipe's own environment and inputs, its measuring script swapped for the joint-zero control
-    run = fivebar_acceptance.subprocess.run
+    cache = Path(os.environ.get("PILOT_M2_A3RESIM", Path.home() / ".cache/driver_moteus/pilot_m2/a3resim")) / f"{joint}-1"
+
     def swapped(args, **kw):
         script = Path(args[1]) if len(args) > 1 else Path()
-        if script.name not in ("evaluate.py", "measure.py"):
-            return run(args, **kw)
-        name = "a3_joint_zero.py" if script.name == "evaluate.py" else "a4_joint_zero.py"
-        return run([args[0], str(Path(controls) / name), str(script.parent), *args[2:], "--joint", joint], **kw)
+        if script.name == "evaluate.py":  # A3: re-render in the scene's python, then grade in the recipe's
+            dataset, flight = args[2], args[3]
+            if not (cache / "wristrender-8.json").is_file():
+                scene = scene_env()
+                rendered = run([scene["python"], str(controls / "a3_resim.py"), "render", dataset, str(cache), "--joint",
+                                joint], env={**scene["env"], "MUJOCO_GL": "egl"}, capture_output=True, text=True)
+                if rendered.returncode:
+                    return rendered
+            return run([args[0], str(controls / "a3_resim.py"), "grade", str(script.parent), dataset, str(cache), flight,
+                        "--joint", joint], **kw)
+        if script.name == "measure.py":  # A4: re-fly the route; a 30-cycle flight outlasts the 30 min scoring timeout
+            kw.pop("timeout", None)
+            return run([args[0], str(controls / "a4_resim.py"), str(script.parent), *args[2:], "--joint", joint], **kw)
+        return run(args, **kw)
     fivebar_acceptance.subprocess.run = swapped
 try:
     driver = fivebar_acceptance.FiveBarTwinAcceptance(deployment, faults=faults)
@@ -136,7 +177,8 @@ def pinned_gate(deployment: str, gate: str, faults: tuple[str, ...] = (), joint:
 def _control(gate: str, name: str) -> dict:
     """One slot's control: the gate re-measured with that slot's fault; caught only on a measured red (a crash is not)."""
     spec = CONTROLS[gate][name]
-    faulted = (pinned_gate("bam-fb-arm", gate, (gate,)) if name == "J2" else
+    # A4 J2 is the recipe's own re-simulated fault; every other control re-simulates through pilot_m2_controls
+    faulted = (pinned_gate("bam-fb-arm", gate, (gate,)) if (gate, name) == ("A4", "J2") else
                pinned_gate("bam-fb-arm", gate, joint=name))
     error = (faulted.get("evidence") or {}).get("error")
     return {**spec, "fault_id": name, "expected": "fail", "got": faulted["status"], "error": error,
@@ -160,7 +202,7 @@ def seven_drive_gate(gate: str) -> dict:
     evidence = {**(nominal.get("evidence") or {}), "receipt_schema": RECEIPT_SCHEMA,
                 "recipe": f"driver_moteus {A3A4_PIN} fivebar_acceptance.FiveBarTwinAcceptance('bam-fb-arm')._gate_{gate}",
                 "measured_as": "the seven-drive pilot simulation (j1 j2 c1 w1 w2 w3 claw), once for both slots",
-                "measured_drives": list(SEVEN_DRIVES), "controls": controls}
+                "measured_drives": list(SEVEN_DRIVES), "controls": controls, "provisional": PROVISIONAL}
     if controls and not any(c["caught"] for c in controls.values()) and status != "not_run":
         status, evidence["error"] = "fail", "no control turned the gate red"  # a check nothing can turn red proves nothing
     answer = {"status": status, "evidence": evidence, "duration_s": round(time.perf_counter() - began, 4)}
