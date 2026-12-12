@@ -54,32 +54,57 @@ def test_gates_that_need_the_cold_home_wait_on_the_m2_owner(gate, monkeypatch):
     assert answer["evidence"]["reason"].startswith(tool.WAITS_ON_A2)
 
 
-def test_a_measured_gate_whose_fault_stays_green_fails(monkeypatch):
-    tool = _tool()
-    monkeypatch.setattr(tool, "pinned_gate", lambda dep, gate, faults=(): {"status": "pass", "evidence": {}})
-    answer = tool.measured_gate("bam-fb-arm", "A4")
-    assert answer["status"] == "fail" and answer["evidence"]["controls"]["A4"]["caught"] is False
+def _fake_recipe(caught):
+    """pinned_gate stand-in: nominal passes; a control is red when ``caught[name]`` (J2 = the recipe's fault)."""
+    def pinned(dep, gate, faults=(), joint=""):
+        name = "J2" if faults else joint
+        if not name:
+            return {"status": "pass", "evidence": {}}
+        return {"status": "fail" if caught[name] else "pass", "evidence": {}}
+    return pinned
 
 
-def test_a_measured_gate_passes_only_when_its_fault_turns_it_red(monkeypatch):
+def test_the_seven_drive_result_names_its_drives_and_one_control_per_slot(monkeypatch):
     tool = _tool()
-    monkeypatch.setattr(tool, "pinned_gate", lambda dep, gate, faults=():
-                        {"status": "fail" if faults else "pass", "evidence": {}})
-    answer = tool.measured_gate("bam-fb-arm", "A3")
-    assert answer["status"] == "pass" and answer["evidence"]["controls"]["A3"]["got"] == "fail"
+    monkeypatch.delenv("PILOT_M2_RUN", raising=False)
+    monkeypatch.setattr(tool, "pinned_gate", _fake_recipe({"J2": True, "W2": False}))
+    answer = tool.seven_drive_gate("A4")
+    evidence = answer["evidence"]
+    assert answer["status"] == "pass"  # the measurement itself; robot_skills judges each slot's credit
+    assert set(evidence["measured_drives"]) >= {"j1", "j2", "c1", "w1", "w2", "w3"}
+    assert evidence["controls"]["J2"]["drives"] == ["j2"] and evidence["controls"]["J2"]["caught"] is True
+    assert evidence["controls"]["W2"]["drives"] == ["w2"] and evidence["controls"]["W2"]["caught"] is False
+
+
+def test_a_measurement_no_control_can_turn_red_fails(monkeypatch):
+    tool = _tool()
+    monkeypatch.delenv("PILOT_M2_RUN", raising=False)
+    monkeypatch.setattr(tool, "pinned_gate", _fake_recipe({"J2": False, "W2": False}))
+    assert tool.seven_drive_gate("A3")["status"] == "fail"
+
+
+def test_a_crashed_control_is_not_caught(monkeypatch):
+    tool = _tool()
+    monkeypatch.delenv("PILOT_M2_RUN", raising=False)
+    monkeypatch.setattr(tool, "pinned_gate", lambda dep, gate, faults=(), joint="":
+                        {"status": "fail", "evidence": {"error": "RuntimeError: "}} if (faults or joint) else
+                        {"status": "pass", "evidence": {}})
+    answer = tool.seven_drive_gate("A4")
+    assert not any(c["caught"] for c in answer["evidence"]["controls"].values()) and answer["status"] == "fail"
 
 
 def test_a_recipe_that_cannot_measure_stays_not_run_and_runs_no_control(monkeypatch):
     tool = _tool()
+    monkeypatch.delenv("PILOT_M2_RUN", raising=False)
     calls = []
 
-    def pinned(dep, gate, faults=()):
-        calls.append(faults)
-        return {"status": "not_run", "evidence": {"reason": "the full seven-drive pilot trace belongs to bam-fb-arm"}}
+    def pinned(dep, gate, faults=(), joint=""):
+        calls.append((faults, joint))
+        return {"status": "not_run", "evidence": {"reason": "inputs unavailable"}}
 
     monkeypatch.setattr(tool, "pinned_gate", pinned)
-    answer = tool.measured_gate("fivebar-bench", "A4")
-    assert answer["status"] == "not_run" and calls == [()]
+    answer = tool.seven_drive_gate("A4")
+    assert answer["status"] == "not_run" and calls == [((), "")]
 
 
 def test_recorder_refuses_the_real_root(monkeypatch):
@@ -99,12 +124,3 @@ def test_recorder_selects_only_the_m2_tree_gates_and_never_homes():
     # nothing is measured in bringup: robot_skills records not_run with this reason, never a fail
     assert bridge.motion_refused.startswith("waits on A2 deck-safe cold home (M2 owner)")
     assert "serial" not in recorder["Bridge"]().unit()  # the pilot's own run keeps Deployment DB's unit
-
-
-def test_a_crashed_fault_run_is_not_a_caught_control(monkeypatch):
-    tool = _tool()
-    monkeypatch.setattr(tool, "pinned_gate", lambda dep, gate, faults=():
-                        {"status": "fail", "evidence": {"error": "RuntimeError: "}} if faults else
-                        {"status": "pass", "evidence": {}})
-    answer = tool.measured_gate("bam-fb-arm", "A4")
-    assert answer["status"] == "fail" and answer["evidence"]["controls"]["A4"]["caught"] is False
