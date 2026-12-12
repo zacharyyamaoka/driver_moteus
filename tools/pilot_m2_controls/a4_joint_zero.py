@@ -27,7 +27,7 @@ def main() -> int:
     parser.add_argument("dataset", type=Path)
     parser.add_argument("flight", type=Path)
     parser.add_argument("workspace", type=Path)
-    parser.add_argument("--joint", required=True, choices=COLUMNS[:6])
+    parser.add_argument("--joint", required=True, type=str.lower, choices=COLUMNS[:6])  # "W2" or "w2"
     parser.add_argument("--degrees", type=float, default=1.0)
     args = parser.parse_args()
     sys.path.insert(0, str(args.recipe))
