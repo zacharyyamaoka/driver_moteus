@@ -14,10 +14,10 @@ Nothing here forks a recipe (WHY: the lane brief, 2026-12-11 "read and reuse, do
     (hand-eye, flown with the homed arm), **sorting_row C2** (row from cold) and **sorting_row C4** (belt plane probed with
     the homed tool point) all need the five-bar's deck-safe cold home, which the Milestone 2 owner is rebuilding: A2 is
     read from that owner (``pilot_m2_acceptance.m2_owner_a2``), never run or fixed here; red there -> not_run here.
-  - **A3 / A4**: ``pilot_m2_acceptance.measured_gate`` (the five-bar recipe ``FiveBarTwinAcceptance._gate_A3/_gate_A4``
-    at its pinned commit, with the recipe's J2 fault as the must-fail control). The recipe measures the seven-drive
-    five-bar, which IS this arm, so it is credited to the arm's own drives only (the slot-credit rule, robot_skills
-    88439f5: a gate is credited to the drives it measured, and its control must move one of them). While the pinned
+  - **A3 / A4**: ``pilot_m2_acceptance.seven_drive_gate`` (the five-bar recipe ``FiveBarTwinAcceptance._gate_A3/_gate_A4``
+    at its pinned commit, controls: the recipe's J2 fault and Pilot M2's W2 joint-zero fault). It measures the
+    seven-drive five-bar, which IS this arm, so it is credited to the arm's own drives only (the slot-credit rule,
+    robot_skills 88439f5: credited to the drives it measured, with a caught control on one of them). While the pinned
     commit is on no remote the row is PROVISIONAL: partial, never pass.
   - **servo.S6** (unit twin T1 T2 T5 T6): no unit-twin recipe exists for the arm's boards -> not_run.
 - **staircase_up / baler**: CANDIDATE MODELS, ASSUMED, NOT BOUGHT (robot_skills ``models.NORTH_SHORE_ASSUMED``; twins in
@@ -55,8 +55,6 @@ CANDIDATE = "candidate model, assumed, not bought"
 CELLS = ("staircase_up", "sorting_row", "baler")  # flow order, upstream first (north_shore_acceptance.CELLS)
 # The North Shore arm's own drives: bam_fb_v2's seven boards (CAN 11-17), North Shore M1's arm of record
 ARM_DRIVES = ("j1", "j2", "c1", "w1", "w2", "w3", "claw")
-# The recipe's must-fail control per gate (pilot_m2_acceptance.FAULT_TEXT) and the drive it moves
-CONTROL_DRIVES = {"A3": ("j2",), "A4": ("j2",)}
 GATES = (f"{ARM}.servo.S4", f"{ARM}.A2", f"{STATION}.ST2", "sorting_line.staircase_up.C2", f"{ROW}.C2",
          "sorting_line.baler.C2", "sorting_line.L2", "sorting_line.staircase_up.C4", f"{STATION}.ST3", f"{ROW}.C4",
          "sorting_line.baler.C4", f"{ARM}.A3", f"{ARM}.servo.S6", f"{ARM}.A4")
@@ -132,6 +130,15 @@ def a2_gate() -> dict:
                                                                 f"({owner['evidence'].get('reason')})"}}
 
 
+def with_controls(status: str, evidence: dict, controls: dict) -> dict:
+    """M1's rule: a control that stays green turns the gate red; not_run stays not_run."""
+    blind = [f for f, c in controls.items() if not c["caught"]]
+    if blind and status != "not_run":
+        status = "fail"
+        evidence["error"] = f"controls stayed green: {blind}"
+    return {"status": status, "evidence": evidence}
+
+
 def published(sha: str) -> bool:
     """True when ``sha`` is on any driver_moteus remote branch (fetched refs)."""
     out = subprocess.run(["git", "-C", str(DRIVER), "branch", "-r", "--contains", sha], capture_output=True, text=True)
@@ -139,21 +146,24 @@ def published(sha: str) -> bool:
 
 
 def arm_measured(inner: str) -> dict:
-    """A3 or A4 by the pinned five-bar recipe on bam-fb-arm (this arm's seven drives), credited to the arm's own drives;
+    """A3 or A4 by Pilot M2's seven-drive measurement (the pinned five-bar recipe on bam-fb-arm, one control per joint
+    family: J2 the recipe's own, W2 pilot_m2_controls), credited to the arm's own drives only: the North Shore arm IS
+    those seven drives, so it is credited when a caught control moved one of them (robot_skills slot_credit's rule);
     provisional (partial) while the pinned commit is on no remote."""
-    answer = PILOT.measured_gate("bam-fb-arm", inner)
+    answer = PILOT.seven_drive_gate(inner)
     evidence = answer["evidence"]
+    measured = list(evidence.get("measured_drives") or ())
     evidence.update(receipt_schema=RECEIPT_SCHEMA, deployment=DEPLOYMENT, gate=f"{ARM}.{inner}",
-                    measured_as=f"bam-fb-arm {inner} (the North Shore arm is 'a BAM five-bar': bam_fb_v2's seven boards)",
-                    measured_drives=list(ARM_DRIVES), arm_drives=list(ARM_DRIVES))
-    for control in (evidence.get("controls") or {}).values():
-        control["drives"] = list(CONTROL_DRIVES[inner])
-    moved = sorted({d for c in (evidence.get("controls") or {}).values() if c.get("caught") for d in c["drives"]}
-                   & set(ARM_DRIVES))
-    evidence["credited_drives"] = list(ARM_DRIVES) if moved else []
-    if answer["status"] == "pass" and not moved:
+                    north_shore_arm="'a BAM five-bar' (models.NORTH_SHORE): bam_fb_v2's seven boards, North Shore M1's "
+                                    "arm of record", arm_drives=list(ARM_DRIVES))
+    controls = evidence.get("controls") or {}
+    moved = sorted({d for c in controls.values() if c.get("caught") for d in c.get("drives") or ()} & set(ARM_DRIVES))
+    evidence["credited_drives"] = sorted(set(measured) & set(ARM_DRIVES)) if moved else []
+    evidence["blind_controls"] = sorted(f for f, c in controls.items() if not c.get("caught")) or None
+    if answer["status"] == "pass" and not (moved and set(measured) <= set(ARM_DRIVES)):
         answer["status"] = "not_run"
-        evidence["reason"] = "no caught must-fail control moved one of the arm's own drives (slot-credit rule)"
+        evidence["reason"] = ("not credited: no caught must-fail control moved one of the arm's own drives, or it "
+                              "measured drives outside the arm (slot-credit rule)")
     pin = PILOT.A3A4_PIN
     if answer["status"] in ("pass", "partial") and not published(pin):
         answer["status"] = "partial"
@@ -209,7 +219,7 @@ def baler_c2() -> dict:
                          "sequence; a real baler's PLC start-up is unknown until one is bought",
                 "twin": "north_shore_candidates.HarmonyHm2r185Baler (robot_drivers GenericConveyorDriver, a fresh twin "
                         "= a power-up)", "nominal": nominal, "controls": controls}
-    return PILOT.with_controls(nominal["status"], evidence, controls)
+    return with_controls(nominal["status"], evidence, controls)
 
 
 def handshake(local: dict[str, bool], *, upstream_first: bool = False) -> dict:
@@ -306,7 +316,7 @@ def l2_gate() -> dict:
                 "handshake_order": nominal["handshake_order"], "line_chain": nominal["line_chain"],
                 "partial_because": {c: why[c] for c in why},
                 "never_pass_while": "any machine's bring-up is not_run", "controls": controls}
-    return PILOT.with_controls(nominal["status"], evidence, controls)
+    return with_controls(nominal["status"], evidence, controls)
 
 
 # ------------------------------------------------------------------------------------------------- robot_skills' driver
