@@ -129,8 +129,8 @@ def _summary(data: dict, only) -> dict:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--controls-out", type=Path, help="also write the runs (with their controls) to this folder")
-    parser.add_argument("--stages", type=lambda text: set(text.split(",")), default={"units", "bringup", "performance"},
-                        help="comma list of units, bringup, performance (default all)")
+    parser.add_argument("--stages", type=lambda text: set(text.split(",")), default={"units", "s4", "bringup", "performance"},
+                        help="comma list of units, s4, bringup, performance (default all)")
     args = parser.parse_args()
     if "robot_acceptance_twin" not in os.environ.get("ROBOT_ACCEPTANCE", ""):
         sys.exit("set ROBOT_ACCEPTANCE=~/.local/share/robot_acceptance_twin: a twin run never goes in the real root")
@@ -147,12 +147,14 @@ def main() -> int:
         servo = run_acceptance_test((f"{deployment}/servo", "servo"), robot=Bridge(deployment), only=SERVO_GATES).to_json()
         runs.append(servo)
         print(json.dumps(_summary(servo, SERVO_GATES)), flush=True)
-        s4 = run_acceptance_test((f"{deployment}/servo", "servo"), robot=S4Bridge(deployment), only=("S4",)).to_json()
-        runs.append(s4)
-        print(json.dumps(_summary(s4, ("S4",))), flush=True)
         data = run_acceptance_test((deployment, "arm"), robot=Bridge(deployment, install.unit), only=UNIT_GATES).to_json()
         runs.append(data)
         print(json.dumps(_summary(data, UNIT_GATES)), flush=True)
+    for slot, deployment in UNITS.items() if "s4" in args.stages else ():
+        # each slot unit's servo child, only S4 (tools/pilot_m2_s4.py's receipt), homed by the twin's cold homes (S4Bridge)
+        s4 = run_acceptance_test((f"{deployment}/servo", "servo"), robot=S4Bridge(deployment), only=("S4",)).to_json()
+        runs.append(s4)
+        print(json.dumps(_summary(s4, ("S4",))), flush=True)
     for name, only in zip(("bringup", "performance"), STAGES):
         if name not in args.stages:
             continue
