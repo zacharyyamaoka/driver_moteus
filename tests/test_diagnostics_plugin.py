@@ -738,7 +738,7 @@ def test_describe_runs_as_a_module_and_prints_one_json_line():
     assert len(lines) == 1 and json.loads(lines[0]) == diagnostics.describe()
 
 
-def test_describe_matches_speak_the_hosts_vocabulary_and_equal_the_plugins_d_file():
+def test_describe_matches_speak_the_hosts_vocabulary_and_are_claimed_in_robot_driver_toml():
     """Dev-only: the host's match kinds are read out of io-diagnostics' plugins.py SOURCE (never
     imported; the driver must not depend on the host) and its plugins.d entry is read as TOML.
 
@@ -765,7 +765,16 @@ def test_describe_matches_speak_the_hosts_vocabulary_and_equal_the_plugins_d_fil
         assert kind in match_kinds, f"{match!r}: kind {kind!r} is not one of {match_kinds}"
     declared = tomllib.loads(PLUGIN_DECLARATION_PATH.read_text())
     assert declared["name"] == diagnostics.PLUGIN_NAME
-    assert matches == declared["matches"]
+    # WHY (io-monitor e2f2fba, PEP 0016, 2026-12-11): the host no longer lists matches in plugins.d; it reads this repo's
+    # robot-driver.toml [[driver.match]] through the driver registry (io-monitor plugins.registry_matches, USB keys only). So
+    # the declaration names this driver and lists nothing, and every USB id describe offers is one robot-driver.toml claims.
+    assert "matches" not in declared, "plugins.d lists matches again: the registry is the one source (io-monitor PEP 0016)"
+    assert declared.get("registry") == "driver_moteus"
+    driver_toml = tomllib.loads((Path(__file__).resolve().parents[1] / "robot-driver.toml").read_text())
+    (driver,) = [row for row in driver_toml["driver"] if row["name"] == "driver_moteus"]
+    claimed = {":".join(match["key"].split(":")[:3]) for match in driver.get("match", []) if match["key"].startswith("usb:")}
+    offered = {match for match in matches if match.startswith("usb:")}
+    assert offered and offered <= claimed, f"describe offers {sorted(offered)}, robot-driver.toml claims {sorted(claimed)}"
 
 
 # =========================================================================== diagnose

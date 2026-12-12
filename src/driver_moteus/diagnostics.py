@@ -121,7 +121,7 @@ UTILS_DIR = Path.home() / "bam_ws" / "src" / "core" / "mdp" / "agent" / "actuato
 FDCANUSB_USB_ID = ("0483", "5740")
 # WHY two ids: fdcanusb / mjcanfd-usb-1x firmware 0.1-20260108+ enumerates as 1209:2323 (gs_usb + CDC);
 # older firmware as 0483:5740. Both are the same adapter. HOST_MATCHES keeps the legacy id only, because
-# its by-id glob already finds both and it must match io-diagnostics plugins.d/moteus_servo.toml.
+# its by-id glob already finds both. The host itself matches from robot-driver.toml (io-monitor PEP 0016).
 FDCANUSB_USB_IDS = (FDCANUSB_USB_ID, ("1209", "2323"))
 BY_ID_GLOB = "/dev/serial/by-id/*fdcanusb*"
 # What ``describe`` tells the host to match. WHY these exact strings: they are the host's match
