@@ -39,6 +39,12 @@ class _CandidateMachine(GenericConveyorDriver):
 
     manufacturer = model = part_id = page = axis = ""
     parametric: dict[str, str] = {}
+    # The controller bring-up the cell preflight reads (robot_skills PEP 0001): the supply of record (one of the page's
+    # options, assumed) with its range, and the e-stop when the page prints one (None: the page prints none)
+    supply_v = 0.0
+    supply_note = ""
+    estop: str | None = None
+    SUPPLY_TOLERANCE = 0.10  # NEMA MG 1 (12.44): motors run within +/-10 % of rated voltage
 
     def __init__(self, name: str, *, transport: str = "twin", unplugged: bool = False,
                  answers_as: tuple[str, str] | None = None, **twin: Any) -> None:
@@ -56,6 +62,22 @@ class _CandidateMachine(GenericConveyorDriver):
         if self.unplugged:
             raise ConnectionError(f"{self.name!r}: no answer ({self.manufacturer} {self.model} twin unplugged)")
         return super()._read()
+
+    def supply(self) -> dict[str, Any]:
+        """The controller's supply reading (twin: the assumed supply of record) and its +/-10 % range."""
+        if self.unplugged:
+            raise ConnectionError(f"{self.name!r}: the controller answers nothing (twin unplugged)")
+        volts = self.supply_v
+        return {"supply_v": volts, "supply_min_v": round(volts * (1 - self.SUPPLY_TOLERANCE), 3),
+                "supply_max_v": round(volts * (1 + self.SUPPLY_TOLERANCE), 3), "note": self.supply_note}
+
+    def interlock(self, pressed: bool = False) -> str | None:
+        """The machine's own e-stop as its page describes it: None when the page prints none, else closed / open."""
+        if self.unplugged:
+            raise ConnectionError(f"{self.name!r}: the controller answers nothing (twin unplugged)")
+        if self.estop is None:
+            return None
+        return "open" if pressed else "closed"
 
     def identity(self) -> dict[str, Any]:
         """Who the twin says it is: the candidate's maker and model, no serial or firmware (nothing is bought), and
@@ -81,6 +103,10 @@ class PflowMSeriesLift(_CandidateMachine):
     parametric = {"moving_mass": "1,200 kg: s16's 3 m3 deck at 400 kg/m3, carriage mass not published (NOT_FOUND)",
                   "acceleration": "0.5 m/s2: not published (NOT_FOUND); a guess"}
 
+    supply_v = 460.0
+    supply_note = "the page's '230/460VAC, 3-phase' (460 V assumed); twin: reads its supply of record"
+    estop = "a mushroom-head emergency stop at each push-button station (the page's controls line)"
+
     def __init__(self, name: str = "lift", **options: Any) -> None:
         options.setdefault("max_speed", 100 * FT_PER_MIN)
         options.setdefault("speed_limit", 400 * FT_PER_MIN)
@@ -100,6 +126,10 @@ class HarmonyHm2r185Baler(_CandidateMachine):
     parametric = {"max_speed": "0.3 m/s: ram speed not published (NOT_FOUND); a guess",
                   "moving_mass": "500 kg: ram + platen mass not published; a guess",
                   "acceleration": "1.0 m/s2: not published; a guess"}
+
+    supply_v = 575.0
+    supply_note = "the page's '208/230/575 Volt, 3 Phase' (575 V assumed: Canadian three-phase); twin: reads its supply"
+    estop = None  # the page prints no e-stop or interlock (controls: HMI, laser distancing, UL listed panel)
 
     def __init__(self, name: str = "baler", **options: Any) -> None:
         options.setdefault("max_speed", 0.3)

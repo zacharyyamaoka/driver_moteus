@@ -27,10 +27,13 @@ Nothing here forks a recipe (WHY: the lane brief, 2026-12-11 "read and reuse, do
   - Harmony HM-2R185 (robotparts harmony-hm-2r185): "laser distancing, no limit switches" -> the ram's position is
     absolute, so cold -> READY needs no homing move: READY once the laser answers the ram position (baler C2, measured on
     the twin; control: no laser reading). Nothing to calibrate is printed (no plane, no ram speed) -> baler C4 not_run.
-- **L2** (whole line up from cold, downstream first): the per-machine bring-ups above, composed downstream first through
-  robot_components' ``ReadySignal`` (fc1ba43) in one like_keras Deployment: a cell's local ready is its bring-up's pass.
-  Machines still not_run make L2 partial, never pass. Controls: the line started upstream first (the chain wired the
-  wrong way round: an upstream cell's ready rises before its downstream's) and a baler with no laser reading.
+- **L2** (whole line up from cold, downstream first): each cell's newest STORED C2 (robot_skills PEP 0001: a line's L2
+  ticks no preflight of its own; ``stored_c2``), composed downstream first through robot_components' ``ReadySignal``
+  (fc1ba43) in one like_keras Deployment. A cell still not_run makes L2 partial, never pass. Controls: the line started
+  upstream first (the chain wired the wrong way round) and a red stored C2 at the baler.
+- **cell preflight** (robot_skills CellPreflightCheck, PEP 0001; ``cell-preflight <cell>``): an arm-less cell's own
+  controller on its candidate twin: supply of record within +/-10 % (NEMA MG 1), identity against NORTH_SHORE_ASSUMED,
+  the e-stop when the page prints one (the lift's push-button stations; the baler's page prints none).
 """
 
 from __future__ import annotations
@@ -165,7 +168,9 @@ def arm_measured(inner: str) -> dict:
         evidence["reason"] = ("not credited: no caught must-fail control moved one of the arm's own drives, or it "
                               "measured drives outside the arm (slot-credit rule)")
     pin = PILOT.A3A4_PIN
-    if answer["status"] in ("pass", "partial") and not published(pin):
+    if published(pin):
+        evidence.pop("provisional", None)  # Pilot M2 stamps it while the pin is unpublished; once published it is not
+    elif answer["status"] in ("pass", "partial"):
         answer["status"] = "partial"
         evidence["provisional"] = (f"rests on unpublished df6189a: the recipe ran from driver_moteus {pin[:9]}, on no "
                                    "remote (Codex's local main); credited partial, never pass, until it is published")
@@ -285,16 +290,73 @@ def compose_line(bringups: dict[str, str], *, upstream_first: bool = False) -> d
     return {"status": status, "cells": cells, "line_chain": chain, "handshake_order": order}
 
 
-def _bringups(faults=()) -> dict[str, str]:
-    lift = NO_RECIPE["sorting_line.staircase_up.C2"]
-    return {"staircase_up": "not_run", "sorting_row": "not_run", "baler": baler_bringup(faults)["status"],
-            "_why": {"staircase_up": lift[0], "sorting_row": f"{WAITS_ON_A2}: the row's station arm"}}
+TWIN_ROOT = PILOT.TWIN_ROOT
+UNRAN = ("not selected in this partial run", "an earlier stage was not green")
+
+
+def stored_c2() -> dict[str, dict]:
+    """Each cell's newest recorded C2 in robot_skills' twin results of this deployment (the stored results L2 composes,
+    robot_skills PEP 0001): the newest run that ran it; a run that skipped it ('not selected', 'an earlier stage...') is
+    not a reading. None found -> not_run."""
+    import glob
+
+    found: dict[str, dict] = {}
+    for path in sorted(glob.glob(str(TWIN_ROOT / DEPLOYMENT / "20*.json"))):
+        try:
+            run = json.loads(Path(path).read_text())
+        except (OSError, ValueError):
+            continue
+        if run.get("mode") != "twin":
+            continue
+        for gate in run.get("gates", []):
+            cell = gate["id"].removeprefix("sorting_line.").removesuffix(".C2")
+            if cell not in CELLS or not gate["id"].endswith(".C2"):
+                continue
+            reason = str((gate.get("evidence") or {}).get("reason") or "")
+            if gate.get("status") == "not_run" and reason.startswith(UNRAN):
+                continue
+            found[cell] = {"status": gate.get("status"), "source": path, "stamp": run.get("stamp"),
+                           "reason": reason or None}
+    return {cell: found.get(cell, {"status": "not_run", "source": None, "reason": "no recorded C2"}) for cell in CELLS}
+
+
+CELL_TWINS = {"sorting_line.staircase_up": "lift", "sorting_line.baler": "baler"}
+PREFLIGHT_FAULTS = {"lift.controller_absent", "baler.controller_absent", "lift.wrong_model", "baler.wrong_model",
+                    "lift.estop_pressed", "baler.estop_pressed"}
+
+
+def cell_preflight(cell: str, faults=()) -> dict:
+    """An arm-less cell's own controller bring-up (robot_skills CellPreflightCheck, PEP 0001) on its CANDIDATE twin:
+    supply voltage and range, controller identity against NORTH_SHORE_ASSUMED, its e-stop when its page prints one.
+    Raises ConnectionError when the controller answers nothing."""
+    sys.path.insert(0, str(DRIVER / "src"))
+    from north_shore_candidates import MACHINES
+
+    device = CELL_TWINS[cell]
+    faults = set(faults)
+    wrong = {"lift": ("PFlow", "F Series"), "baler": ("Harmony", "HM-60")}[device]
+    twin = MACHINES[device](device, unplugged=f"{device}.controller_absent" in faults,
+                            answers_as=wrong if f"{device}.wrong_model" in faults else None)
+    supply = twin.supply()
+    found = twin.identity()
+    assumed, source = _assumed()
+    pick = assumed[f"sorting_line/{cell.rsplit('.', 1)[1]}"]
+    identity_ok = (found["manufacturer"], found["model"]) == (pick["manufacturer"], pick["model"])
+    return {**{k: supply[k] for k in ("supply_v", "supply_min_v", "supply_max_v")}, "supply_note": supply["note"],
+            "identity_ok": identity_ok, "identity": {"want": [pick["manufacturer"], pick["model"]],
+                                                     "got": [found["manufacturer"], found["model"]]},
+            "interlock": twin.interlock(pressed=f"{device}.estop_pressed" in faults), "estop_of_record": twin.estop,
+            "candidate": f"{CANDIDATE}: {pick['assumption']}", "assumed_source": source}
 
 
 def l2_gate() -> dict:
-    bringups = _bringups()
-    why = bringups.pop("_why")
+    """L2 composed from each cell's STORED C2 (robot_skills PEP 0001: a line's L2 ticks no preflight of its own), through
+    the ReadySignal chain downstream first; partial while any cell is not_run, never pass."""
+    stored = stored_c2()
+    bringups = {c: stored[c]["status"] for c in CELLS}
     nominal = compose_line(bringups)
+    if all(v == "not_run" for v in bringups.values()):
+        nominal["status"] = "not_run"
     controls = {}
     upstream = compose_line(bringups, upstream_first=True)
     controls["line.start_upstream_first"] = {
@@ -302,20 +364,21 @@ def l2_gate() -> dict:
                     "as end of line), so an upstream cell's ready rises before the cell it feeds (the gate's own fault)",
         "expected": "fail", "got": upstream["status"], "caught": upstream["status"] == "fail",
         "handshake_order": upstream["handshake_order"]}
-    blind = _bringups(("baler.no_laser_reading",))
-    blind.pop("_why")
-    dark = compose_line(blind)
-    controls["baler.no_laser_reading"] = {
-        "injected": "the baler's laser answers nothing at power-up: the end of the line never comes up",
-        "expected": "fail", "got": dark["status"], "caught": dark["status"] == "fail", "cells": dark["cells"]}
+    red = compose_line({**bringups, "baler": "fail"})
+    controls["baler.stored_c2_red"] = {
+        "injected": "the baler's stored C2 is red (it never came up): the end of the line is down",
+        "expected": "fail", "got": red["status"], "caught": red["status"] == "fail", "cells": red["cells"]}
     evidence = {"receipt_schema": RECEIPT_SCHEMA, "deployment": DEPLOYMENT, "gate": "sorting_line.L2",
-                "backend": "each machine's cold bring-up that exists, composed downstream first through robot_components "
-                           "ReadySignal (fc1ba43) in ONE like_keras Deployment 'north_shore_line' (realtime False)",
+                "backend": "each cell's newest stored C2 (robot_skills twin results), composed downstream first through "
+                           "robot_components ReadySignal (fc1ba43) in ONE like_keras Deployment 'north_shore_line'",
                 "candidate": f"{CANDIDATE}: the staircase lift and the baler are twins of machines nobody has bought",
-                "cells": {c: {**nominal["cells"][c], **({"why": why[c]} if c in why else {})} for c in CELLS},
+                "cells": {c: {**nominal["cells"][c], "stored": stored[c].get("source"),
+                              "stored_reason": stored[c].get("reason")}
+                          for c in CELLS},
                 "handshake_order": nominal["handshake_order"], "line_chain": nominal["line_chain"],
-                "partial_because": {c: why[c] for c in why},
-                "never_pass_while": "any machine's bring-up is not_run", "controls": controls}
+                "partial_because": {c: stored[c].get("reason") or stored[c]["status"] for c in CELLS
+                                    if bringups[c] != "pass"},
+                "never_pass_while": "any cell's stored C2 is not pass", "controls": controls}
     return with_controls(nominal["status"], evidence, controls)
 
 
@@ -362,7 +425,16 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="tools/north_shore_m2_acceptance.py", description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="verb", required=True)
     sub.add_parser("gate").add_argument("gate")
+    pre = sub.add_parser("cell-preflight", help="an arm-less cell's own controller preflight, one JSON line")
+    pre.add_argument("cell")
+    pre.add_argument("--fault", action="append", default=[], choices=sorted(PREFLIGHT_FAULTS))
     args = parser.parse_args(argv)
+    if args.verb == "cell-preflight":
+        try:
+            print(json.dumps({"ok": True, "status": cell_preflight(args.cell, args.fault)}, default=str))
+        except ConnectionError as missing:
+            print(json.dumps({"ok": False, "error": f"ConnectionError: {missing}"}))
+        return 0
     print(json.dumps(run_gate(args.gate), default=str))
     return 0
 

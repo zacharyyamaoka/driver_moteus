@@ -12,19 +12,13 @@ Three stages:
 1. **units**: arm.A3 and arm.servo.S6 are isolated gates, read by every run from the stored result of the node below
    (transfer_station <- sorting_line <- sorting_row <- station <- arm <- servo). Each node runs bottom-up, ``only`` its
    cheap M2 performance gates (its own A3 / S6 where its tree runs them; never A4), so the top run reads A3 / S6.
-2. **bringup**: one top-level run per bringup gate (servo.S4, A2, ST2, the three C2, L2), so each gate carries its own
-   reason. The stock bringup stage starts with PreflightCheck, the facility's cold home, which is the arm's (red in sim,
-   the M2 owner's); this lane never runs or fakes it: the bridge refuses motion, so robot_skills records each gate not_run
-   with that refusal and the measuring side's own reason for the gate. Baler C2 and L2 ARE measured (the candidate
-   baler's cold bring-up, the line composed through ReadySignal): their answers, with controls, go into the refusal
-   reason and into ``--controls-out``; the stock tree cannot record them as measured until PreflightCheck can run.
-   WHAT WOULD BE NEEDED (checked 2026-12-11, robot_skills 88439f5): the tree generator (tasks/acceptance/tree.py) puts
-   ``SubTree PreflightCheck`` at the head of EVERY model's bringup stage, staircase_cell / baler_cell / line included,
-   and PreflightCheck has no per-node or capability opt-out for the arm (its only ``Uses`` gate is the camera); so no
-   existing mechanism lets a non-arm machine's C2 or L2 record while the arm cannot cold-home. It would take a
-   per-model preflight choice in the generator (e.g. ``ModelType.preflight``: a cell-controller bring-up subtree for
-   staircase_cell / baler_cell, with lines composing their children's stored C2 instead of ticking the arm's), a
-   robot_skills tree change, not a criteria change.
+2. **bringup**: one top-level run per bringup gate (servo.S4, A2, ST2, the three C2, L2), so each carries its own
+   reason. Since robot_skills PEP 0001 a bringup stage is grouped by what brings each owner up: the arm's gates (S4, A2,
+   ST2, sorting_row C2) stay behind the arm's PreflightCheck, which this lane never runs or fakes (the five-bar's cold
+   home is the M2 owner's, red in sim): the bridge refuses motion, so robot_skills records them not_run. The arm-less
+   cells' C2 (staircase lift, baler: candidate twins) run behind their own CellPreflightCheck (``cell_preflight``:
+   supply, identity, e-stop when the page prints one); L2 runs behind none and composes the cells' stored C2. Then the
+   cell preflight's must-fail controls (controller absent, wrong model, e-stop pressed), never saved.
 3. **performance**: the top tree, ``only`` C4 x3, ST3, arm.A4 (A3 / S6 read through stage 1).
 
 The must-fail controls run inside each measured gate and are written into its evidence.
@@ -55,12 +49,12 @@ EXPENSIVE = (f"{ARM}.A4",)  # run once, at the top
 WAITS_ON_A2 = "waits on A2 deck-safe cold home (M2 owner)"
 
 
-def _call(gate_id: str) -> dict:
+def _call(gate_id: str, *, verb: str = "gate", extra: tuple[str, ...] = ()) -> dict:
     env = {k: v for k, v in os.environ.items() if k not in ("VIRTUAL_ENV", "PYTHONPATH")}
     env.setdefault("BAM_LANE_NO_DEVICES", "1")
     if os.environ.get("MEASURE_PYTHONPATH"):  # WHY: shared checkouts change under a run (M1's pin hook)
         env["PYTHONPATH"] = os.environ["MEASURE_PYTHONPATH"]
-    out = subprocess.run([*MEASURE, "gate", gate_id], cwd=DRIVER, env=env, check=True, capture_output=True, text=True,
+    out = subprocess.run([*MEASURE, verb, gate_id, *extra], cwd=DRIVER, env=env, check=True, capture_output=True, text=True,
                          timeout=7200)
     return json.loads(out.stdout.strip().splitlines()[-1])
 
@@ -82,8 +76,10 @@ class Bridge:
 
     acceptance_mode = "twin"
 
-    def __init__(self, prefix: str = "", motion_refused: str = "") -> None:
+    def __init__(self, prefix: str = "", motion_refused: str = "", preflight_faults: tuple[str, ...] = ()) -> None:
         self.prefix = prefix
+        self.preflight_faults = preflight_faults
+        self.preflights: dict[str, dict] = {}
         self.answers: dict[str, dict] = {}
         self._t0 = time.monotonic()
         # WHY refused, not a failed home: this lane never runs the five-bar's cold home (the M2 owner's), so nothing is
@@ -96,6 +92,17 @@ class Bridge:
         answer = _call(full)
         self.answers[full] = answer
         return answer
+
+    def cell_preflight(self, cell: str) -> dict:
+        """An arm-less cell's own controller preflight (robot_skills CellPreflightCheck, PEP 0001), measured on its
+        candidate twin by tools/north_shore_m2_acceptance.py; a controller that answers nothing raises."""
+        full = ".".join(p for p in (self.prefix.rstrip("."), cell) if p)
+        extra = tuple(a for f in self.preflight_faults for a in ("--fault", f))
+        answer = _call(full, verb="cell-preflight", extra=extra)
+        self.preflights[full] = answer
+        if not answer.get("ok"):
+            raise ConnectionError(answer.get("error"))
+        return answer["status"]
 
     def home(self) -> bool:
         return False
@@ -158,12 +165,31 @@ def main() -> int:
             measured.update(bridge.answers)
             print(json.dumps(_summary(data, only)), flush=True)
     if "bringup" in args.stages:
-        for gate in BRINGUP:  # one run per gate: each records its own reason
-            answer = _call(gate)
-            measured[gate] = answer
-            data = run_acceptance_test(top, robot=Bridge(motion_refused=_refusal(gate, answer)), only=(gate,)).to_json()
+        # One run per gate, each with its own reason. The arm's gates stay behind the arm's PreflightCheck (refused);
+        # the arm-less cells' C2 run behind their own CellPreflightCheck and L2 behind none (robot_skills PEP 0001),
+        # staircase and baler first so L2 composes their freshly stored C2.
+        for gate in BRINGUP:
+            arm = gate.startswith(ARM) or gate in ("sorting_line.sorting_row.station.ST2", "sorting_line.sorting_row.C2")
+            bridge = Bridge(motion_refused=_refusal(gate, _call(gate)) if arm else "")
+            data = run_acceptance_test(top, robot=bridge, only=(gate,)).to_json()
             runs.append(data)
-            print(json.dumps({**_summary(data, (gate,)), "measured_outside_tree": answer["status"]}), flush=True)
+            measured.update(bridge.answers)
+            measured.update({f"preflight {c}": a for c, a in bridge.preflights.items()})
+            print(json.dumps(_summary(data, (gate,))), flush=True)
+        # the cell preflight's must-fail controls, never saved: each must refuse its cell's C2
+        for gate, fault in (("sorting_line.baler.C2", "baler.controller_absent"),
+                            ("sorting_line.baler.C2", "baler.wrong_model"),
+                            ("sorting_line.staircase_up.C2", "lift.controller_absent"),
+                            ("sorting_line.staircase_up.C2", "lift.estop_pressed")):
+            bridge = Bridge(motion_refused="", preflight_faults=(fault,))
+            control = run_acceptance_test(top, robot=bridge, only=(gate,), save=False).to_json()
+            row = next(g for g in control["gates"] if g["id"] == gate)
+            measured[f"control {gate} {fault}"] = {"got": row["status"], "caught": row["status"] == "fail",
+                                                   "reason": row["evidence"].get("reason"),
+                                                   "last_error": row["evidence"].get("last_error"),
+                                                   "asked_run_gate": gate in bridge.answers}
+            print(json.dumps({"control": fault, "gate": gate, "got": row["status"],
+                              "caught": row["status"] == "fail" and gate not in bridge.answers}), flush=True)
     if "performance" in args.stages:
         bridge = Bridge()
         data = run_acceptance_test(top, robot=bridge, only=PERFORMANCE).to_json()
