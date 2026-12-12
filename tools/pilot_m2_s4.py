@@ -186,6 +186,16 @@ def newest_receipt() -> Path | None:
     return Path(found[-1]) if found else None
 
 
+def cold_home_reached(path) -> bool:
+    """Did every nominal home of the receipt at ``path`` run to its end with every check against the truth passed (the
+    recipe done, each define within 0.1 deg of its true stop, READY within 1 deg, no guard, loop closed, cell cleared)?"""
+    if path is None:
+        return False
+    homes = [h for h in json.loads(Path(path).read_text())["homes"] if h["condition"] == "nominal"]
+    return len(homes) >= REPEATS and all(h.get("status") == "done" and h.get("checks") and all(c["passed"] for c in h["checks"])
+                                         for h in homes)
+
+
 def answer_from(receipt: dict, drives) -> dict:
     """S4 over ``drives``: fail if any measured joint fails; pass only when every drive passes, none is not_run, and both
     controls are caught on every drive; not_run when a drive has no allocation of record."""

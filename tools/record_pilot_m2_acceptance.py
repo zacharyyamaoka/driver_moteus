@@ -23,6 +23,7 @@ The must-fail controls run inside each measured gate and are written into its ev
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
 import os
 import subprocess
@@ -99,6 +100,24 @@ class Bridge:
         return time.monotonic() - self._t0
 
 
+class S4Bridge(Bridge):
+    """A slot unit's servo child for servo.S4 only. WHY home() is the receipt, not False (the S4 lane, 2026-12-12): S4's
+    measurement IS the twin's cold home - tools/pilot_m2_s4.py ran the M2 owner's deck-safe cold home five times from the
+    same start; home() says whether all five nominal homes ran to their end with every check against the truth passed.
+    calibrate() is M1's servo bridge's (nominal values); nothing else moves."""
+
+    motion_refused = ""
+
+    def home(self) -> bool:
+        spec = importlib.util.spec_from_file_location("pilot_m2_s4", DRIVER / "tools" / "pilot_m2_s4.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module.cold_home_reached(module.newest_receipt())
+
+    def calibrate(self) -> bool:
+        return True
+
+
 def _summary(data: dict, only) -> dict:
     return {"deployment": data["deployment"], "stamp": data.get("stamp"), "mode": data["mode"],
             "verdict": data.get("verdict"),
@@ -128,6 +147,9 @@ def main() -> int:
         servo = run_acceptance_test((f"{deployment}/servo", "servo"), robot=Bridge(deployment), only=SERVO_GATES).to_json()
         runs.append(servo)
         print(json.dumps(_summary(servo, SERVO_GATES)), flush=True)
+        s4 = run_acceptance_test((f"{deployment}/servo", "servo"), robot=S4Bridge(deployment), only=("S4",)).to_json()
+        runs.append(s4)
+        print(json.dumps(_summary(s4, ("S4",))), flush=True)
         data = run_acceptance_test((deployment, "arm"), robot=Bridge(deployment, install.unit), only=UNIT_GATES).to_json()
         runs.append(data)
         print(json.dumps(_summary(data, UNIT_GATES)), flush=True)
