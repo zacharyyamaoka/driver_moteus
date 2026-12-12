@@ -128,8 +128,10 @@ def spread_mrad(zeros_deg) -> float | None:
     return 1000.0 * math.radians(statistics.stdev(zeros)) if len(zeros) >= REPEATS else None
 
 
-def score(rows: list, table: dict) -> dict:
-    """Per joint: each condition's spread against the joint's allocation; nominal's verdict and each control's catch."""
+def score(rows: list, table: dict, sourced: dict) -> dict:
+    """Per joint: each condition's spread against the joint's allocation; nominal's verdict and each control's catch.
+    ``sourced``: joint -> the cited source of its repeat-to-repeat noise (None: none). WHY (the roadmap coordinator,
+    2026-12-12): a sigma ~ 0 because no noise was modelled is not repeatability; such a joint is not_run, never a pass."""
     joints = {}
     for joint, unit in JOINT_UNIT.items():
         limit = table["mrad"].get(f"{unit}/{joint}")
@@ -143,9 +145,12 @@ def score(rows: list, table: dict) -> dict:
             entry[condition] = {"sigma_mrad": sigma, "zeros_deg": zeros, "homes": len(homes), "not_done": refused,
                                 "within": None if sigma is None or limit is None else sigma <= limit, "red": red}
         crashed = [r["repeat"] for r in rows if r["condition"] == "nominal" and r.get("error")]
-        if limit is None or crashed:
+        entry["noise_source"] = sourced.get(joint)
+        if limit is None or crashed or not sourced.get(joint):
             entry["status"] = "not_run"
-            entry["reason"] = "no allocation of record" if limit is None else f"nominal homes {crashed} crashed in the harness"
+            entry["reason"] = ("no allocation of record" if limit is None else
+                               f"nominal homes {crashed} crashed in the harness" if crashed else
+                               f"repeatability unmodelled: no sourced noise for {joint}")
         else:
             entry["status"] = "pass" if entry["nominal"]["within"] else "fail"
         joints[joint] = entry
@@ -197,7 +202,8 @@ def run(stamp: str | None = None) -> Path:
                          "(cold_home.ColdHome) through sim.run_recipe, unchanged",
                "start": module.START, "repeats": REPEATS, "draws": module.DRAWS, "left_out": module.LEFT_OUT,
                "controls": module.CONTROLS, "allocation": table, "lever": lever, "pick_runs": PICK_RUNS,
-               "homes": rows, "joints": score(rows, table)}
+               "homes": rows, "sourced_noise": module.SOURCED_NOISE,
+               "joints": score(rows, table, module.SOURCED_NOISE)}
     RECEIPTS.mkdir(parents=True, exist_ok=True)
     path = RECEIPTS / f"{stamp}.json"
     path.write_text(json.dumps(receipt, indent=1, default=str))
@@ -224,6 +230,7 @@ def answer_from(receipt: dict, drives) -> dict:
     controls are caught on every drive; not_run when a drive has no allocation of record."""
     drives = tuple(drives)
     joints = {j: receipt["joints"][j] for j in drives}
+    unmodelled = [e["reason"] for e in joints.values() if e["status"] == "not_run" and e.get("reason")]
     controls = {}
     for condition in CONDITIONS[1:]:
         caught = [j for j in drives if joints[j][condition]["red"] and joints[j]["allocation_mrad"] is not None
@@ -243,7 +250,8 @@ def answer_from(receipt: dict, drives) -> dict:
     evidence = {
         "receipt_schema": receipt["schema"], "receipt_stamp": receipt["stamp"], "recipe": receipt["recipe"],
         "measured_drives": list(drives), "controls": controls,
-        "per_joint": {j: {"status": e["status"], "allocation_mrad": e["allocation_mrad"],
+        "per_joint": {j: {"status": e["status"], "reason": e.get("reason"), "noise_source": e.get("noise_source"),
+                          "allocation_mrad": e["allocation_mrad"],
                           "sigma_mrad": e["nominal"]["sigma_mrad"],
                           "tool_sigma_mm_at_worst_pose": None if e["nominal"]["sigma_mrad"] is None or j not in worst
                           else e["nominal"]["sigma_mrad"] * worst[j],
@@ -251,10 +259,14 @@ def answer_from(receipt: dict, drives) -> dict:
                           "stop_breaks_allocation_sigma_mrad": e["stop_breaks_allocation"]["sigma_mrad"]}
                       for j, e in joints.items()},
         "allocation_source": receipt["allocation"]["source"], "draws": receipt["draws"], "left_out": receipt["left_out"]}
+    reasons = []
     if status == "fail":
         failed = [j for j, s in statuses.items() if s == "fail"]
-        evidence["reason"] = (f"homing spread over the allocation on {failed}" if failed
-                              else f"a control was not caught: {[c for c, v in controls.items() if not v['caught']]}")
+        reasons.append(f"homing spread over the allocation on {failed}" if failed
+                       else f"a control was not caught: {[c for c, v in controls.items() if not v['caught']]}")
+    reasons += unmodelled
+    if reasons:
+        evidence["reason"] = "; ".join(reasons)
     return {"status": status, "evidence": evidence}
 
 

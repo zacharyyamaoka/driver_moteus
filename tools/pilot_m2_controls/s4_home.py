@@ -33,7 +33,9 @@ DRAWS = {
               "the same test's ERRORS)",
     "relatch": "each board's power-up encoder offset, a whole number of rotor turns (-2..+2) x 36 deg at the output "
                "(sim.py module docstring: 'a 10:1 board re-latches by whole rotor turns, 36 deg')",
-    "stop_position": "J2 and C1 only: uniform over the span of the real arm's stall-gate stop offsets in the Nov 22, Nov 28 "
+    "stop_position_wrist_claw": "W1-W3 and the claw: a normal stop offset per repeat at the sigma of the real arm's homed "
+                                "history (STOP_SIGMA_MRAD, " + "full_arm/homed/homed_*.json)",
+    "stop_position": "J2 and C1: uniform over the span of the real arm's stall-gate stop offsets in the Nov 22, Nov 28 "
                      "and Dec 1 full-arm stall archives (J2 0.2252 deg, C1 0.01648 deg; "
                      "/archive/datasets/bam_rig/fivebar_m1_sim/reference-spread-1vUArQ/archive-stops.json). The uniform "
                      "shape is assumed, not calibrated",
@@ -44,11 +46,34 @@ LEFT_OUT = {
     "friction": "no fit uncertainty recorded for the five-bar's fitted Coulomb/viscous (bam_pid_tunning rack_truths "
                 "TWIN_SEEDED_PLL, bam_ur_wrist_coverage it5: point values only)",
     "stop_compliance": "no source of its spread (the cad2robot hard stops give positions; no measured stiffness scatter)",
-    "stop_position_j1_wrist_claw": "no stall-archive span for J1, W1-W3 or the claw (the archives' stall gate records "
-                                   "CAN 12 and 13 only)",
+    "stop_position_j1": "no repeat home of J1 on record: one top-stop seek (2026-11-14, full_arm/j1home_054105), every "
+                        "later J1 zero a deliberate shift (homed/latest_before_j1_zero_shift_*); five real J1 top-stop seeks "
+                        "from cold, or J1 stall readings in each rehome, would source it",
     "start_jitter": "the brief's SAME start; no measured rest-to-rest scatter of the deck rest",
 }
 STOP_SPAN_DEG = {"j2": 0.2252, "c1": 0.01648}
+# The real arm's repeat homes, per joint: the homing zero of every distinct homing run in the full-arm homed history
+# (/archive/datasets/bam_rig/full_arm/homed/homed_*.json, zero_board_rad), taken modulo one rotor turn at the output (2 pi / 10:
+# a power-up re-latches by whole rotor turns), sample sigma (ddof 1). Drawn per repeat as a normal stop offset (shape assumed).
+#   w1 (CAN 14) 1.079 mrad, 9 runs of wrist_home_v1 2026-11-13 17:24 / 17:50 / 18:24, 11-14, 11-19, 11-22, 11-28, 12-01, 12-03
+#   w2 (CAN 15) 1.072 mrad, the same 9 runs
+#   w3 (CAN 16) 0.436 mrad, the 8 runs from 11-13 17:50 on; the first (11-13 17:24) sits 144 mrad (8.3 deg) from all eight
+#      later ones, which agree within 1.3 mrad: a different feature found or a re-anchor, not scatter (left out, said so)
+#   claw (CAN 17) 1.810 mrad, the 5 claw_jog runs from 11-19 on (11-19, 11-22, 11-28, 12-01, 12-03); the three before
+#      (11-13 x2, 11-14) sit 37 mrad lower and the closed-to-open span changed 87.6 -> 85.4 deg between: the claw changed
+#   j1: none - every J1 zero after the one top-stop seek of 11-14 (full_arm/j1home_054105) is a deliberate zero shift
+#      (latest_before_j1_zero_shift_*), not a repeat home
+STOP_SIGMA_MRAD = {"w1": 1.079, "w2": 1.072, "w3": 0.436, "claw": 1.810}
+HOMED_HISTORY = "/archive/datasets/bam_rig/full_arm/homed/homed_*.json (zero_board_rad per distinct homing run, mod one rotor turn)"
+# joint -> the cited source of its repeat-to-repeat noise; a joint missing here is scored not_run (pilot_m2_s4.score)
+SOURCED_NOISE = {
+    "j2": "stop position: real stall-gate offsets, Nov 22 / Nov 28 / Dec 1 full-arm stall archives (span 0.2252 deg, "
+          "uniform assumed; reference-spread-1vUArQ/archive-stops.json)",
+    "c1": "stop position: the same stall archives (span 0.01648 deg, uniform assumed); C1's sigma also carries J2's through "
+          "the closed loop",
+    **{j: f"stop / zero: the real arm's {n}-run homed history, sigma {STOP_SIGMA_MRAD[j]} mrad, normal assumed ({HOMED_HISTORY})"
+       for j, n in (("w1", 9), ("w2", 9), ("w3", 8), ("claw", 5))},
+}
 # The two must-fail controls, applied on every joint that has an allocation (each joint judged alone):
 CONTROLS = {
     "zero_noise": "noise on the homing zero (a loose encoder magnet): every define the recipe sends a joint is off by one "
@@ -80,6 +105,7 @@ def draw(condition: str, repeat: int, allocation_mrad: dict) -> dict:
     camera["claw"] = float(rng.uniform(0.0, 3.0))
     relatch = {j: int(rng.integers(-2, 3)) for j in JOINTS}
     stop = {j: float(rng.uniform(-0.5, 0.5) * STOP_SPAN_DEG[j]) for j in STOP_SPAN_DEG}
+    stop.update({j: float(rng.normal(0.0, sigma)) / 1000.0 / DEG for j, sigma in STOP_SIGMA_MRAD.items()})
     zero = {}
     if condition == "zero_noise":
         zero = {j: v / 1000.0 / DEG for j, v in _control_column(condition, repeat, allocation_mrad, 4.0).items()}
