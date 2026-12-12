@@ -144,6 +144,14 @@ def board_config(serial: str, can_id: int, part_ids: Sequence[str],
         what = ("max_phase_current, voltage_max or gear_ratio" if silent else
                 " or ".join({"max_current_a": "max_phase_current", "max_voltage_v": "voltage_max"}[m] for m in missing))
         raise PartConfigError(f"{where}: {', '.join(part_id for part_id, _ in named)} state no {what} ({stated})")
+    # WHY the joint's parts must state the current themselves (Zach, 2026-11-13: a cap is the datasheet's, never a
+    # stand-in): a motor that states only its ratio (the rack's CAN 15, robotparts steadywin-gim-unidentified, "no
+    # datasheet until the model is known") is not silent, so the check above lets min() fall back to the board's own
+    # peak (a c1's 20 A) and the config reads as the joint's while it is the board's. Board first (wired_parts' role
+    # order), so every part after it is the joint's: one of them must state max_phase_current.
+    if len(parts) > 1 and MoteusConfig.from_part(*parts[1:]).max_current_a is None:
+        raise PartConfigError(f"{where}: {', '.join(part_ids[1:])} state no max_phase_current, so the joint's current "
+                              f"limit is unknown; the board's own {config.max_current_a:g} A ({part_ids[0]}) is not it")
     return config
 
 
